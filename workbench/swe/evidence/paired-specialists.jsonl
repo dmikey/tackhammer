@@ -1,0 +1,36 @@
+{"mode": "base", "scope": "copy", "line": "yield envelope", "exact": false, "seconds": 2.9328809999860823, "calls": 2, "peak": 380715252}
+{"mode": "base", "scope": "copy", "line": "yield serial, bundle", "exact": false, "seconds": 0.10407650005072355, "calls": 1, "peak": 382091564}
+{"mode": "base", "scope": "set", "line": "return list(badges)", "exact": false, "seconds": 0.14047587511595339, "calls": 1, "peak": 382091564}
+{"mode": "base", "scope": "set", "line": "return [p for p in pins]", "exact": false, "seconds": 0.09202320803888142, "calls": 1, "peak": 382091564}
+{"mode": "base", "scope": "empty", "line": "if packets[0] == tag:", "exact": false, "seconds": 0.19436900003347546, "calls": 2, "peak": 382091564}
+{"mode": "base", "scope": "empty", "line": "if isinstance(coupons[0], int):", "exact": false, "seconds": 0.09232262498699129, "calls": 1, "peak": 382189868}
+{"mode": "base", "scope": "sum", "line": "if min(tolls) > cap:", "exact": false, "seconds": 0.20261550007853657, "calls": 2, "peak": 383615236}
+{"mode": "base", "scope": "sum", "line": "if max(fares.values()) >= limit:", "exact": false, "seconds": 0.1934611659962684, "calls": 2, "peak": 383615236}
+{"mode": "base", "scope": "group", "line": "return str(factor)", "exact": false, "seconds": 0.09285512496717274, "calls": 1, "peak": 383615236}
+{"mode": "base", "scope": "group", "line": "return str(subtree)", "exact": false, "seconds": 0.13050891703460366, "calls": 1, "peak": 383615236}
+{"mode": "base", "scope": "group", "line": "return str(divisor)", "exact": false, "seconds": 0.12601762497797608, "calls": 1, "peak": 383615236}
+{"mode": "base", "scope": "group", "line": "return str(clause)", "exact": false, "seconds": 0.07805116602685302, "calls": 1, "peak": 383615236}
+{"mode": "adapter", "scope": "copy", "line": "yield envelope", "exact": true, "seconds": 0.18991066596936435, "calls": 2, "peak": 384408870}
+{"mode": "adapter", "scope": "copy", "line": "yield serial, bundle", "exact": false, "seconds": 0.0900480420095846, "calls": 1, "peak": 385965694}
+{"mode": "adapter", "scope": "set", "line": "return list(badges)", "exact": true, "seconds": 0.20366991602350026, "calls": 2, "peak": 385965694}
+{"mode": "adapter", "scope": "set", "line": "return [p for p in pins]", "exact": true, "seconds": 0.25879066705238074, "calls": 2, "peak": 385965694}
+{"mode": "adapter", "scope": "empty", "line": "if packets[0] == tag:", "exact": false, "seconds": 0.24508829100523144, "calls": 2, "peak": 385965694}
+{"mode": "adapter", "scope": "empty", "line": "if isinstance(coupons[0], int):", "exact": true, "seconds": 0.27748754201456904, "calls": 2, "peak": 385965694}
+{"mode": "adapter", "scope": "sum", "line": "if min(tolls) > cap:", "exact": true, "seconds": 0.2490973339881748, "calls": 2, "peak": 387555230}
+{"mode": "adapter", "scope": "sum", "line": "if max(fares.values()) >= limit:", "exact": true, "seconds": 0.25569808296859264, "calls": 2, "peak": 387555230}
+{"mode": "adapter", "scope": "group", "line": "return str(factor)", "exact": true, "seconds": 0.25410654197912663, "calls": 2, "peak": 387555230}
+{"mode": "adapter", "scope": "group", "line": "return str(subtree)", "exact": true, "seconds": 0.23238079203292727, "calls": 2, "peak": 387555230}
+{"mode": "adapter", "scope": "group", "line": "return str(divisor)", "exact": true, "seconds": 0.2516295419773087, "calls": 2, "peak": 387555230}
+{"mode": "adapter", "scope": "group", "line": "return str(clause)", "exact": true, "seconds": 0.25478499999735504, "calls": 2, "peak": 387555230}
+{"mode": "medium-base", "scope": "copy", "line": "yield envelope", "exact": false, "seconds": 1.9248268749797717, "calls": 2, "peak": 608604194}
+{"mode": "medium-base", "scope": "copy", "line": "yield serial, bundle", "exact": false, "seconds": 0.26943862496409565, "calls": 2, "peak": 613736018}
+{"mode": "medium-base", "scope": "set", "line": "return list(badges)", "exact": false, "seconds": 0.26887470798101276, "calls": 2, "peak": 614671790}
+{"mode": "medium-base", "scope": "set", "line": "return [p for p in pins]", "exact": false, "seconds": 0.10970433300826699, "calls": 1, "peak": 614671790}
+{"mode": "medium-base", "scope": "empty", "line": "if packets[0] == tag:", "exact": false, "seconds": 0.1199153329944238, "calls": 1, "peak": 614671790}
+{"mode": "medium-base", "scope": "empty", "line": "if isinstance(coupons[0], int):", "exact": false, "seconds": 0.11003958305809647, "calls": 1, "peak": 614671790}
+{"mode": "medium-base", "scope": "sum", "line": "if min(tolls) > cap:", "exact": false, "seconds": 0.34099116700235754, "calls": 2, "peak": 620257162}
+{"mode": "medium-base", "scope": "sum", "line": "if max(fares.values()) >= limit:", "exact": false, "seconds": 0.35451087506953627, "calls": 2, "peak": 620257162}
+{"mode": "medium-base", "scope": "group", "line": "return str(factor)", "exact": false, "seconds": 0.13722074998077005, "calls": 1, "peak": 620257162}
+{"mode": "medium-base", "scope": "group", "line": "return str(subtree)", "exact": false, "seconds": 0.13164341694209725, "calls": 1, "peak": 620257162}
+{"mode": "medium-base", "scope": "group", "line": "return str(divisor)", "exact": false, "seconds": 0.12809716700576246, "calls": 1, "peak": 620257162}
+{"mode": "medium-base", "scope": "group", "line": "return str(clause)", "exact": false, "seconds": 0.12470916705206037, "calls": 1, "peak": 620257162}

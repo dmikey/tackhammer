@@ -41,11 +41,14 @@ def specialist_scope(line, requirement):
     if not scope:
         return None
     terms = {
+        'group': r'parentheses|parenthesize|round brackets',
         'copy': r'cop(?:y|ies)|snapshots?|independent|aliasing|mutab(?:le|ility)|reus\w*|shared (?:buffer|state)',
         'set': r'sets?|unique|duplicates?|deduplicat\w*',
         'sum': r'totals?|sum|combined|add(?:ing)? up|accumulat\w*',
         'empty': r'empty|zero length|no (?:items|elements|values)|zero (?:items|elements)',
     }
+    if scope=='group' and re.search(r'\b(?:strip|remove|drop|redundant|extra|unnecessary|avoid|without|not|never)\b',requirement,re.I):
+        return None
     if (not re.search(r'\b(?:not (?:a |the )?|never |avoid |without |do not )(?:'+terms[scope]+r')\b', requirement, re.I)
             and re.search(r'\b(?:'+terms[scope]+r')\b', requirement, re.I)):
         return scope
@@ -56,6 +59,8 @@ def statement_scope(line):
     """Limit the line adapter to statements represented in its training schema."""
     if re.fullmatch(r'yield (?:\w+, )?\w+', line):
         return 'copy'
+    if re.fullmatch(r'return str\(\w+\)', line):
+        return 'group'
     if line.startswith(('return list(', 'return [')):
         return 'set'
     if line.startswith('if ') and line.endswith(':'):
@@ -81,6 +86,14 @@ def checked_statement(line, candidate, operation):
     a,b=source.body[0],proposed.body[0]
     def same(x,y):
         return ast.dump(x)==ast.dump(y)
+    if operation=='group' and isinstance(a,ast.Return):
+        # Only accept a pair of literal delimiters around the original expression.
+        expr=b.value
+        return (isinstance(expr,ast.BinOp) and isinstance(expr.op,ast.Add)
+                and isinstance(expr.right,ast.Constant) and expr.right.value==')'
+                and isinstance(expr.left,ast.BinOp) and isinstance(expr.left.op,ast.Add)
+                and isinstance(expr.left.left,ast.Constant) and expr.left.left.value=='('
+                and same(a.value,expr.left.right))
     if operation=='copy' and isinstance(a,ast.Expr) and isinstance(a.value,ast.Yield) and isinstance(b.value,ast.Yield):
         old,new=a.value.value,b.value.value
         if isinstance(old,ast.Tuple) and isinstance(new,ast.Tuple) and len(old.elts)==len(new.elts)==2 and same(old.elts[0],new.elts[0]):

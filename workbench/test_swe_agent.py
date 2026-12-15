@@ -222,6 +222,17 @@ class SpecialistRetryTests(unittest.TestCase):
         self.assertIsNone(specialist_scope('return list(xs)', 'Fix the total'))
         self.assertEqual(specialist_scope('yield row', 'Produce independent rows'), 'copy')
 
+    def test_grouping_specialist_requires_preserved_expression(self):
+        from swe_agent import specialist_scope, checked_statement
+        line = 'return str(value)'
+        self.assertEqual(specialist_scope(line, 'Add missing parentheses'), 'group')
+        for task in ('Remove unnecessary parentheses', 'Do not add parentheses', 'Format currency'):
+            self.assertIsNone(specialist_scope(line, task))
+        self.assertTrue(checked_statement(line, 'return "(" + str(value) + ")"', 'group'))
+        for candidate in ('return "(" + str(other) + ")"', 'return "(" + call() + ")"',
+                          'return "[" + str(value) + "]"', 'return "(" + str(value) + ")"; call()'):
+            self.assertFalse(checked_statement(line, candidate, 'group'))
+
     def test_rejects_unrelated_edits(self):
         from swe_agent import checked_statement as check
         self.assertTrue(check('yield row', 'yield row.copy()', 'copy'))

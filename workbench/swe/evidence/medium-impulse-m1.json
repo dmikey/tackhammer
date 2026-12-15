@@ -1,0 +1,288 @@
+{
+  "progress": {
+    "total": 300,
+    "predicted": 300,
+    "patches": 91,
+    "multi_file_attempts": 1,
+    "graded": 91
+  },
+  "peak_mlx_bytes": 2763608574,
+  "elapsed": {
+    "prediction_case_s": 3134.8130600770237,
+    "verification_case_s": 2158.2810254184296
+  },
+  "run": "b91147a196c9485f878420451149d070fff5e6b885a7db8935241a12150283e4",
+  "verifier": "13b63bc984092d2fe2c94fddd077a4150e5f0f6a19d1e4db9a494832a4315c49",
+  "groups": {
+    "additional": {
+      "failed": 36,
+      "ungraded": 180,
+      "blocked": 31,
+      "check_error": 1,
+      "verified": 1
+    },
+    "previous": {
+      "ungraded": 29,
+      "failed": 7,
+      "blocked": 3,
+      "check_error": 1,
+      "verified": 11
+    }
+  },
+  "repositories": {
+    "astropy/astropy": {
+      "failed": 1,
+      "ungraded": 5
+    },
+    "django/django": {
+      "ungraded": 81,
+      "failed": 14,
+      "blocked": 19
+    },
+    "matplotlib/matplotlib": {
+      "ungraded": 17,
+      "blocked": 5,
+      "failed": 1
+    },
+    "mwaskom/seaborn": {
+      "ungraded": 3,
+      "failed": 1
+    },
+    "pallets/flask": {
+      "failed": 2,
+      "blocked": 1
+    },
+    "psf/requests": {
+      "ungraded": 5,
+      "blocked": 1
+    },
+    "pydata/xarray": {
+      "ungraded": 5
+    },
+    "pylint-dev/pylint": {
+      "ungraded": 4,
+      "failed": 1,
+      "blocked": 1
+    },
+    "pytest-dev/pytest": {
+      "ungraded": 11,
+      "blocked": 4,
+      "check_error": 2
+    },
+    "scikit-learn/scikit-learn": {
+      "ungraded": 18,
+      "failed": 2,
+      "blocked": 3
+    },
+    "sphinx-doc/sphinx": {
+      "ungraded": 14,
+      "failed": 2
+    },
+    "sympy/sympy": {
+      "ungraded": 46,
+      "failed": 19,
+      "verified": 12
+    }
+  },
+  "scope": "Frozen Medium mini-SWE-agent, local M1 ARM64 offline targeted tests. Not an official SWE-bench score. Rerun after focused retries, verified tokenizer reuse and Impulse ranking signal at fee0d4e. Earlier medium28 partial timing trial kept separate. New hybrid prompt cache and chat loop guard excluded.",
+  "sealed_sha256": "121b3148a3dd92f3fe28f21921bf8a396fba4d6169783d5f79e935c69515ebe6",
+  "model_calls": {
+    "Qwen3.5 4B": 497,
+    "Qwen3.5 0.8B": 257,
+    "intent": 2,
+    "line": 2
+  },
+  "prediction_errors": 0,
+  "eligible": 57,
+  "resolved": [
+    "sympy__sympy-13480",
+    "sympy__sympy-20590",
+    "sympy__sympy-20639",
+    "sympy__sympy-21612",
+    "sympy__sympy-21627",
+    "sympy__sympy-22005",
+    "sympy__sympy-22714",
+    "sympy__sympy-23117",
+    "sympy__sympy-23191",
+    "sympy__sympy-24102",
+    "sympy__sympy-24152",
+    "sympy__sympy-24213"
+  ],
+  "median_prediction_s": 10.177175646007527,
+  "inference_seconds": 2407.1285703951726,
+  "generated_tokens": 10428,
+  "median_first_token_ms": 2530.4169795126654,
+  "focused_retry_development_only": {
+    "exact_ast_after_forced_rejection": 7,
+    "cases": 12,
+    "inference_s": 2.498773709172383
+  },
+  "resolved_inference_calls": {
+    "sympy__sympy-13480": 3,
+    "sympy__sympy-20590": 0,
+    "sympy__sympy-20639": 0,
+    "sympy__sympy-21612": 0,
+    "sympy__sympy-21627": 0,
+    "sympy__sympy-22005": 0,
+    "sympy__sympy-22714": 1,
+    "sympy__sympy-23117": 0,
+    "sympy__sympy-23191": 0,
+    "sympy__sympy-24102": 0,
+    "sympy__sympy-24152": 0,
+    "sympy__sympy-24213": 0
+  },
+  "tokenizer_switch_probe": [
+    {
+      "reuse": false,
+      "small": true,
+      "seconds": 2.8693934170296416,
+      "peak": 546041218
+    },
+    {
+      "reuse": false,
+      "small": false,
+      "seconds": 6.7048481670208275,
+      "peak": 2497216746
+    },
+    {
+      "reuse": false,
+      "small": true,
+      "seconds": 1.8894116249866784,
+      "peak": 546041218
+    },
+    {
+      "reuse": false,
+      "small": false,
+      "seconds": 3.9389382909284905,
+      "peak": 2497216746
+    },
+    {
+      "reuse": true,
+      "small": true,
+      "seconds": 2.662320208037272,
+      "peak": 546041218
+    },
+    {
+      "reuse": true,
+      "small": false,
+      "seconds": 2.0752014169702306,
+      "peak": 2497216746
+    },
+    {
+      "reuse": true,
+      "small": true,
+      "seconds": 0.32455483300145715,
+      "peak": 546041218
+    },
+    {
+      "reuse": true,
+      "small": false,
+      "seconds": 1.5569633329287171,
+      "peak": 2497216746
+    }
+  ],
+  "comparison": {
+    "baseline": "medium-m1.json",
+    "gained": [],
+    "lost": []
+  },
+  "prompt_tokens": 299031,
+  "inference_paths": {
+    "Qwen3.5 4B": {
+      "cases": 24,
+      "patches": 24,
+      "verified": 0,
+      "seconds": 156.12706354213879
+    },
+    "Qwen3.5 4B \u2192 Qwen3.5 0.8B \u2192 Qwen3.5 4B": {
+      "cases": 64,
+      "patches": 2,
+      "verified": 0,
+      "seconds": 887.3656752953539
+    },
+    "Qwen3.5 4B \u2192 Qwen3.5 0.8B": {
+      "cases": 76,
+      "patches": 22,
+      "verified": 0,
+      "seconds": 477.31031094747595
+    },
+    "Qwen3.5 4B \u2192 Qwen3.5 0.8B \u2192 Qwen3.5 4B \u2192 Qwen3.5 4B": {
+      "cases": 13,
+      "patches": 0,
+      "verified": 0,
+      "seconds": 252.82369687512983
+    },
+    "Qwen3.5 0.8B \u2192 Qwen3.5 4B \u2192 Qwen3.5 4B \u2192 Qwen3.5 4B": {
+      "cases": 17,
+      "patches": 1,
+      "verified": 0,
+      "seconds": 298.60186579125
+    },
+    "Qwen3.5 0.8B \u2192 Qwen3.5 4B \u2192 Qwen3.5 4B": {
+      "cases": 66,
+      "patches": 17,
+      "verified": 1,
+      "seconds": 739.6732030420098
+    },
+    "Qwen3.5 0.8B": {
+      "cases": 9,
+      "patches": 9,
+      "verified": 1,
+      "seconds": 16.64123199984897
+    },
+    "Qwen3.5 4B \u2192 Qwen3.5 4B": {
+      "cases": 6,
+      "patches": 0,
+      "verified": 0,
+      "seconds": 69.41826345701702
+    },
+    "Qwen3.5 0.8B \u2192 Qwen3.5 4B \u2192 Qwen3.5 4B \u2192 Qwen3.5 4B \u2192 Qwen3.5 4B": {
+      "cases": 3,
+      "patches": 0,
+      "verified": 0,
+      "seconds": 71.47329733311199
+    },
+    "Qwen3.5 0.8B \u2192 Qwen3.5 4B": {
+      "cases": 6,
+      "patches": 5,
+      "verified": 0,
+      "seconds": 53.00146887486335
+    },
+    "intent \u2192 line": {
+      "cases": 1,
+      "patches": 1,
+      "verified": 0,
+      "seconds": 2.9746200839290395
+    },
+    "intent \u2192 line \u2192 Qwen3.5 0.8B \u2192 Qwen3.5 4B \u2192 Qwen3.5 4B": {
+      "cases": 1,
+      "patches": 0,
+      "verified": 0,
+      "seconds": 13.565534749999642
+    },
+    "Qwen3.5 4B \u2192 Qwen3.5 4B \u2192 Qwen3.5 4B": {
+      "cases": 2,
+      "patches": 0,
+      "verified": 0,
+      "seconds": 30.231062666978687
+    },
+    "Qwen3.5 0.8B \u2192 Qwen3.5 4B \u2192 Qwen3.5 4B \u2192 Qwen3.5 4B \u2192 Qwen3.5 4B \u2192 Qwen3.5 4B": {
+      "cases": 1,
+      "patches": 0,
+      "verified": 0,
+      "seconds": 29.61814337503165
+    },
+    "no inference": {
+      "cases": 10,
+      "patches": 10,
+      "verified": 10,
+      "seconds": 15.834794584894553
+    },
+    "Qwen3.5 4B \u2192 Qwen3.5 0.8B \u2192 Qwen3.5 4B \u2192 Qwen3.5 4B \u2192 Qwen3.5 4B": {
+      "cases": 1,
+      "patches": 0,
+      "verified": 0,
+      "seconds": 20.152827457990497
+    }
+  }
+}
