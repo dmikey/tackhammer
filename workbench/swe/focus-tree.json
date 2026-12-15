@@ -1,0 +1,45 @@
+{
+  "feature": "density",
+  "threshold": 0.18949999660253525,
+  "left": {
+    "feature": "body_title",
+    "threshold": 1.5,
+    "left": {
+      "probability": 0.0
+    },
+    "right": {
+      "feature": "freq",
+      "threshold": 4.5,
+      "left": {
+        "probability": 0.03225806451612903
+      },
+      "right": {
+        "probability": 0.25
+      }
+    }
+  },
+  "right": {
+    "feature": "freq",
+    "threshold": 0.5,
+    "left": {
+      "feature": "size",
+      "threshold": 15.5,
+      "left": {
+        "probability": 0.0
+      },
+      "right": {
+        "probability": 1.0
+      }
+    },
+    "right": {
+      "feature": "shared",
+      "threshold": 5.5,
+      "left": {
+        "probability": 0.0
+      },
+      "right": {
+        "probability": 0.12903225806451613
+      }
+    }
+  }
+}

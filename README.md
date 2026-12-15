@@ -63,3 +63,5 @@ To reproduce the paired comparisons, use the following commands. Output files co
 .venv/bin/python run.py --tokens 64 --modes serial,adaptive,margin,rule --output large-repeat.jsonl
 .venv/bin/python analyze.py small-repeat.jsonl large-repeat.jsonl
 ```
+
+See the [Python repair results](workbench/swe/OPERATORS.md) for the M1 comparison and reproduction steps.

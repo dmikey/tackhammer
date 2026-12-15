@@ -1,0 +1,28 @@
+{
+  "hashes": {
+    "trial.py": "6288830091bb35f193d7d422312e41758a9efcf6a75c7641956d987a1608d3d7",
+    "solve.py": "3b2c69a32b23d2891c7fe0c13217f2874062515ae39c101fa596bba447d2884b",
+    "train_repairs.py": "a6b2336cfcdc26970c97ebe378196d0ade9fde0ea35a509f95233c73e2b64f4f",
+    "mutations.py": "ce4720e9f9dd53053c12da3a3853a95fae524a05a0bc62ef57cd1c448576f7b6",
+    "focus.py": "d3d17f11a70d03d11526c7d8a612892ec061985702e1c81ba67c13637d5c9491",
+    "locate.py": "2d3408e4544ecb34e45d8e16c0c3ea116e3ddc53d8ad1b0089db7267d35f552d",
+    "focus-tree.json": "77bc1fa46a159def67b35917863b96616639f504fe8241ebb1ca4336a61ba160",
+    "cohort.py": "073efa657044d725fae03b01d9f119e042f498922e3e2d87f9a9b97d530801a6",
+    "harness.py": "704e9d95705916c4c5bdce90e870d80d4c290ae3464bcc874e3443e3c0bba3d8",
+    "../engine.py": "66db558cb9acabf192bd0072cd74bb7ae852f385c376a75ec10d2ee55168c156",
+    "../lora-repair/adapter/adapters.safetensors": "7fca8752752f8a609c6845c01ff2b4999c7ff762157f63752c780e8f7a533a77"
+  },
+  "cases": [
+    "sympy__sympy-12454",
+    "sympy__sympy-13043",
+    "sympy__sympy-13647",
+    "sympy__sympy-13971",
+    "sympy__sympy-18532",
+    "sympy__sympy-20049",
+    "sympy__sympy-20154",
+    "sympy__sympy-21055",
+    "sympy__sympy-21379",
+    "sympy__sympy-22840",
+    "sympy__sympy-24066"
+  ]
+}

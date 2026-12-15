@@ -1,0 +1,78 @@
+"""Rank Python functions without executing the checkout or importing model weights."""
+import re,json,heapq
+from pathlib import Path
+from locate import terms,score
+
+def functions(root,issue,anchors_only=False):
+    title=issue.splitlines()[0]
+    primary,words=terms(title),terms(issue)
+    calls=set(re.findall(r'(\w+)\s*\(',title.lower()))
+    stack=set(re.findall(r'in (\w+)\s*\n',issue.lower()))
+    paths=set(re.findall(r'(\w+\.py)',issue.lower()))
+    for p in sorted(root.rglob('*.py')):
+        rel=p.relative_to(root)
+        if any(part.startswith(('.','test')) or part in ('examples','doc','venv','build') for part in rel.parts):continue
+        if p.is_symlink() or p.stat().st_size>1500000:continue
+        src=p.read_text(errors='replace')
+        if anchors_only and not any('def '+n+'(' in src or 'class '+n in src for n in re.findall(r'(\w+)\s*\(\)',title)):continue
+        lines=src.splitlines()
+        matches=list(re.finditer(r'^( *)(def|class) (\w+)\b',src,re.M))
+        points=iter(enumerate(lines,1))
+        start=[i for i,line in points if re.match(r'^ *(def|class) \w+\b',line)]
+        if len(start)!=len(matches):continue
+        container=''
+        for m,a,b in zip(matches,start,start[1:]+[len(lines)+1]):
+            name=m[3].lower()
+            if m[2]=='class':container=name
+            elif not m[1]:container=''
+            text='\n'.join(lines[a-1:b-1])
+            if not text:continue
+            tok=terms(text)
+            shared=words&tok
+            if not shared and name not in calls:continue
+            parts=set(name.split('_'))-{''}
+            f=dict(call=int(name in calls),title_name=int(name in primary),mention=int(name in words),
+                   trace=int(p.name.lower() in paths),frame=int(name in stack),
+                   module=int(p.stem.lower() in words),owner=int(container in words),
+                   partial=len(parts&primary),body_title=len(tok&primary),shared=len(shared),
+                   freq=min(10,issue.lower().count(name)),density=round(len(shared)/max(len(tok),1),3),
+                   size=min(200,b-a),is_class=int(m[2]=='class'))
+            yield (str(rel),a,b-1),f
+
+def prior(f):
+    return (50*f['call']+18*f['title_name']+8*f['frame']+5*f['trace']+3*f['module']+
+            3*f['mention']+2*f['owner']+f['partial']+f['body_title']+0.15*f['shared'])
+
+def shortlist(root,issue):
+    return heapq.nlargest(25,functions(root,issue),key=lambda pair:prior(pair[1]))
+
+def rank(root,issue,tree):
+    # The experimental tree lost grouped validation. Record its choice separately.
+    exact=[]
+    if re.search(r'\w+\(\)',issue.splitlines()[0]):
+        exact=[pair for pair in functions(root,issue,True) if pair[1]['call']]
+    return sorted(exact or shortlist(root,issue),key=lambda x:prior(x[1]),reverse=True)
+
+if __name__=='__main__':
+    from harness import DEV,TEST,rows,extract,tempfile
+    from supervision import hits
+    import csv
+    with open('focus.csv','w') as out:
+        writer=None
+        for r in rows():
+            key=r['instance_id']
+            with tempfile.TemporaryDirectory() as d:
+                root=Path(d)
+                extract(r,root)
+                selected=shortlist(root,r['problem_statement'])
+                labels=set(hits(r['patch']))
+                indices=[]
+                for index,((file,a,b),features) in enumerate(selected):
+                    hit=any(file==p and a<=n<=b for p,n in labels)
+                    if hit:indices.append(index)
+                    record=dict(task_id=(DEV+TEST).index(key),**features,hit=int(hit))
+                    if not writer:
+                        writer=csv.DictWriter(out,fieldnames=record)
+                        writer.writeheader()
+                    writer.writerow(record)
+                print(key,indices,flush=True)

@@ -34,3 +34,5 @@ $PY summarize_runs.py
 ```
 
 Each run emits local predictions in SWE-bench JSONL format. The reporting script requires every listed regression and failing test to pass, a clean pytest exit and a reproduced baseline. Keep development output separate from test runs. The existing router.json is frozen. Reproducing inference does not require an Impulse account.
+
+For the follow-up M1 experiment with a repair LoRA, see the [operator study](OPERATORS.md).

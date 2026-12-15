@@ -1,0 +1,54 @@
+{
+  "fresh": {
+    "check": {
+      "id": "sympy__sympy-20154",
+      "strict": true,
+      "passed": true,
+      "patch": true,
+      "check_s": 5.1360080420272425,
+      "wall_s": 14.766398375038989,
+      "receipt": {
+        "nonpassing": [],
+        "status": 0,
+        "n": 43,
+        "fail": [
+          "passed",
+          "passed"
+        ],
+        "regression": 0,
+        "p": 40,
+        "missing": [],
+        "notes": [],
+        "baseline": false,
+        "resolved": true
+      }
+    },
+    "patch_sha256": "d9309b959c800925873202604f91377b41693c3ed9b84bf1c85f43eadf645055"
+  },
+  "light": {
+    "check": {
+      "id": "sympy__sympy-20154",
+      "strict": true,
+      "passed": true,
+      "patch": true,
+      "check_s": 4.9290757910348475,
+      "wall_s": 11.133056625025347,
+      "receipt": {
+        "nonpassing": [],
+        "status": 0,
+        "n": 43,
+        "fail": [
+          "passed",
+          "passed"
+        ],
+        "regression": 0,
+        "p": 40,
+        "missing": [],
+        "notes": [],
+        "baseline": false,
+        "resolved": true
+      }
+    },
+    "patch_sha256": "d9309b959c800925873202604f91377b41693c3ed9b84bf1c85f43eadf645055"
+  }
+}

@@ -2,3 +2,6 @@ data/
 dev.json
 *.log
 __pycache__/
+/*-freeze.json
+/fresh-results.json
+/focus-report.md

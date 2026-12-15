@@ -114,6 +114,7 @@ def resident(small, *, adapter=None):
     if small and adapter!=active_adapter:
         prompt_prefix.prefix.clear()
         choices={'edit':HOME/'exact-edit'/'adapter',
+                 'repair':HOME/'workbench'/'lora-repair'/'adapter',
                  'chat':HOME/'workbench'/'lora-chat'/'adapter',
                  'code':HOME/'workbench'/'lora-code-v2'/'adapter',
                  'tools':HOME/'workbench'/'lora-tools-v2'/'adapter'}
@@ -132,6 +133,9 @@ def local_model(original,instruction,relative,mode,*,root=None,handoffs=None):
             from code_specialist import propose
             narrow=propose(original,instruction,relative,resident)
             if narrow: return narrow
+            from swe.attached import preview
+            focused=preview(original,instruction,relative,resident)
+            if focused: return focused
         from routing import route
         mode=route(original,instruction.split('\nPrevious attempt failed validation:',1)[0])
     small = mode == '0.6B adapter' and '\nPrevious attempt failed validation:' not in instruction

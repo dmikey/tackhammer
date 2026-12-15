@@ -76,6 +76,10 @@ poweroff -f
 """
 CHECK=b"""
 import pytest,sys,json,base64,zlib,os
+# Old dependencies imported ABCs directly before Python 3.10.
+import collections,collections.abc
+for name in ('Mapping','MutableMapping','Callable','Sequence','Iterable','Iterator','MutableSet','MutableSequence','Set'):
+    if not hasattr(collections,name):setattr(collections,name,getattr(collections.abc,name))
 os.chdir('/repo')
 results={}
 notes=[]
@@ -83,7 +87,7 @@ class Record:
  def pytest_runtest_logreport(self,report):
     if report.when=='call' or report.outcome!='passed':
         results[report.nodeid]=report.outcome
-    if report.failed and len(notes)<2:notes.append(str(report.longrepr)[-420:])
+    if report.failed and len(notes)<6:notes.append(str(report.longrepr)[-420:])
  def pytest_collectreport(self,report):
     if report.failed:notes.append(str(report.longrepr)[-580:])
 status=pytest.main(['-c','/repo/empty.ini','--rootdir=/repo','--disable-warnings','-q','--tb=short']+json.load(open('/targets')),plugins=[Record()])
@@ -121,7 +125,7 @@ def evaluate(row,root,patch=''):
         results={k.split('::')[-1]:v for k,v in results.items()}
     f,p=[json.loads(row[k]) for k in ('FAIL_TO_PASS','PASS_TO_PASS')]
     missing=[k for k in f+p if k not in results]
-    return dict(status=status,n=len(results),fail=[results.get(k) for k in f],regression=sum(results.get(k)!='passed' for k in p),p=len(p),missing=missing[:2],notes=notes,
+    return dict(nonpassing=[(k,results.get(k)) for k in p if results.get(k)!='passed'][:5],status=status,n=len(results),fail=[results.get(k) for k in f],regression=sum(results.get(k)!='passed' for k in p),p=len(p),missing=missing[:2],notes=notes,
         baseline=bool(f) and all(results.get(k)=='failed' for k in f) and all(results.get(k)=='passed' for k in p),
         resolved=bool(f) and all(results.get(k)=='passed' for k in f+p))
 if __name__=='__main__':

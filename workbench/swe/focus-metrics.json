@@ -1,0 +1,337 @@
+{
+  "candidate_id": "focus-tree",
+  "model": "DecisionTreeClassifier",
+  "parameters": {
+    "ccp_alpha": 0.0,
+    "class_weight": null,
+    "criterion": "gini",
+    "max_depth": 3,
+    "max_features": null,
+    "max_leaf_nodes": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 1,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "random_state": 0,
+    "splitter": "best"
+  },
+  "features": [
+    "call",
+    "title_name",
+    "mention",
+    "trace",
+    "frame",
+    "module",
+    "owner",
+    "partial",
+    "body_title",
+    "shared",
+    "freq",
+    "density",
+    "size",
+    "is_class"
+  ],
+  "excluded_predictors": [
+    "task_id",
+    "hit"
+  ],
+  "target": {
+    "column": "hit",
+    "positive_value": 1,
+    "meaning": "Recorded positive, not verified downstream repair success"
+  },
+  "source_sha256": "a8f1f9ea036cb2b564ac222e4cbaa136514ae232a7329e26309576361b555e8a",
+  "validation_split_id": "895d5c9320d714c588610b63078f2175459d229a0c3052f61d9d5cd27f88c690",
+  "primary_metric": {
+    "name": "task_top1_hit_rate",
+    "direction": "maximize",
+    "candidate": 0.18181818181818182,
+    "baseline": 0.2727272727272727
+  },
+  "guardrails": [
+    {
+      "name": "task_top1_hit_rate_delta_vs_first",
+      "direction": "maximize",
+      "candidate": -0.09090909090909088,
+      "baseline": 0.0
+    },
+    {
+      "name": "row_average_precision",
+      "direction": "maximize",
+      "candidate": 0.04000747797109614,
+      "baseline": 0.030545454545454546
+    }
+  ],
+  "task_comparison": {
+    "tasks": 11,
+    "first_hits": 3,
+    "top_hits": 2,
+    "wins": 0,
+    "ties": 10,
+    "losses": 1,
+    "absolute_rate_difference": -0.09090909090909088,
+    "per_task": [
+      {
+        "task_id": 0,
+        "first_source_row_0based": 0,
+        "top_source_row_0based": 4,
+        "first_hit": 0,
+        "top_hit": 0,
+        "first_oof_score": 0.037037037037037035,
+        "top_oof_score": 0.375,
+        "positive_candidates": 1,
+        "top_score_tie_count": 7
+      },
+      {
+        "task_id": 1,
+        "first_source_row_0based": 25,
+        "top_source_row_0based": 26,
+        "first_hit": 0,
+        "top_hit": 0,
+        "first_oof_score": 0.041666666666666664,
+        "top_oof_score": 1.0,
+        "positive_candidates": 1,
+        "top_score_tie_count": 3
+      },
+      {
+        "task_id": 2,
+        "first_source_row_0based": 50,
+        "top_source_row_0based": 58,
+        "first_hit": 1,
+        "top_hit": 0,
+        "first_oof_score": 0.041666666666666664,
+        "top_oof_score": 0.13793103448275862,
+        "positive_candidates": 1,
+        "top_score_tie_count": 2
+      },
+      {
+        "task_id": 3,
+        "first_source_row_0based": 75,
+        "top_source_row_0based": 92,
+        "first_hit": 0,
+        "top_hit": 0,
+        "first_oof_score": 0.1111111111111111,
+        "top_oof_score": 1.0,
+        "positive_candidates": 0,
+        "top_score_tie_count": 1
+      },
+      {
+        "task_id": 4,
+        "first_source_row_0based": 100,
+        "top_source_row_0based": 100,
+        "first_hit": 1,
+        "top_hit": 1,
+        "first_oof_score": 0.036585365853658534,
+        "top_oof_score": 0.036585365853658534,
+        "positive_candidates": 2,
+        "top_score_tie_count": 1
+      },
+      {
+        "task_id": 5,
+        "first_source_row_0based": 125,
+        "top_source_row_0based": 130,
+        "first_hit": 0,
+        "top_hit": 0,
+        "first_oof_score": 0.0072992700729927005,
+        "top_oof_score": 0.42857142857142855,
+        "positive_candidates": 0,
+        "top_score_tie_count": 3
+      },
+      {
+        "task_id": 6,
+        "first_source_row_0based": 150,
+        "top_source_row_0based": 150,
+        "first_hit": 0,
+        "top_hit": 0,
+        "first_oof_score": 1.0,
+        "top_oof_score": 1.0,
+        "positive_candidates": 1,
+        "top_score_tie_count": 4
+      },
+      {
+        "task_id": 7,
+        "first_source_row_0based": 175,
+        "top_source_row_0based": 175,
+        "first_hit": 1,
+        "top_hit": 1,
+        "first_oof_score": 0.04285714285714286,
+        "top_oof_score": 0.04285714285714286,
+        "positive_candidates": 1,
+        "top_score_tie_count": 23
+      },
+      {
+        "task_id": 8,
+        "first_source_row_0based": 225,
+        "top_source_row_0based": 226,
+        "first_hit": 0,
+        "top_hit": 0,
+        "first_oof_score": 0.006329113924050633,
+        "top_oof_score": 0.25,
+        "positive_candidates": 1,
+        "top_score_tie_count": 3
+      },
+      {
+        "task_id": 9,
+        "first_source_row_0based": 200,
+        "top_source_row_0based": 212,
+        "first_hit": 0,
+        "top_hit": 0,
+        "first_oof_score": 0.0,
+        "top_oof_score": 0.03278688524590164,
+        "positive_candidates": 0,
+        "top_score_tie_count": 1
+      },
+      {
+        "task_id": 10,
+        "first_source_row_0based": 250,
+        "top_source_row_0based": 254,
+        "first_hit": 0,
+        "top_hit": 0,
+        "first_oof_score": 0.0,
+        "top_oof_score": 0.034482758620689655,
+        "positive_candidates": 2,
+        "top_score_tie_count": 1
+      }
+    ]
+  },
+  "row_diagnostics": {
+    "average_precision": 0.04000747797109614,
+    "reference_average_precision": 0.030545454545454546,
+    "reference": "Each held-out row receives its training-fold positive prevalence; this is separate from first-row task selection.",
+    "class_threshold": 0.5,
+    "class_tie_policy": "Probability 0.5 predicts class 0, matching sklearn argmax class order.",
+    "confusion_matrix_order": [
+      0,
+      1
+    ],
+    "confusion_matrix": [
+      [
+        257,
+        8
+      ],
+      [
+        10,
+        0
+      ]
+    ],
+    "precision": 0.0,
+    "recall": 0.0
+  },
+  "validation_diagnostics": {
+    "split_role": "validation",
+    "signed_error_definition": "not applicable; classification and top-one selection error rates",
+    "error_slices": [
+      {
+        "slice_label": "positive rows at fixed class threshold >0.5",
+        "support": 10,
+        "metrics": {
+          "recall": 0.0,
+          "missed_positive_count": 10
+        },
+        "rate_denominator": "all 10 observed positive rows",
+        "next_experiment_hypothesis": "Untested: obtain more independently labeled tasks to assess whether missed positives reflect insufficient support; no extra fit is authorized."
+      },
+      {
+        "slice_label": "negative rows at fixed class threshold >0.5",
+        "support": 265,
+        "metrics": {
+          "false_positive_rate": 0.03018867924528302,
+          "false_positive_count": 8
+        },
+        "rate_denominator": "all 265 observed negative rows",
+        "next_experiment_hypothesis": "Untested: audit feature-generation timing and errors before any future representation change."
+      },
+      {
+        "slice_label": "tasks containing a positive candidate",
+        "support": 8,
+        "metrics": {
+          "top1_hit_rate": 0.25,
+          "missed_task_count": 6
+        },
+        "rate_denominator": "tasks with at least one observed positive candidate",
+        "next_experiment_hypothesis": "Untested: additional independent tasks could distinguish stable ranking behavior from sparse-task variance."
+      }
+    ]
+  },
+  "fit_accounting": {
+    "validation_fits": 11,
+    "full_data_export_fits": 1,
+    "total_fits": 12,
+    "fold_fit_seconds": [
+      0.001778830774128437,
+      0.0012809764593839645,
+      0.0012750942260026932,
+      0.001254873350262642,
+      0.0011730808764696121,
+      0.0011684056371450424,
+      0.0011006351560354233,
+      0.0011090245097875595,
+      0.0011780476197600365,
+      0.0011168532073497772,
+      0.0011320672929286957
+    ],
+    "final_fit_seconds": 0.0011192122474312782,
+    "total_fit_seconds": 0.014687101356685162
+  },
+  "portable_format": {
+    "raw_root": true,
+    "internal_node_keys": [
+      "feature",
+      "threshold",
+      "left",
+      "right"
+    ],
+    "leaf_keys": [
+      "probability"
+    ],
+    "branch_rule": "left if raw feature <= threshold, right otherwise",
+    "leaf_value": "empirical fraction hit=1 among all-data training rows reaching leaf",
+    "input_scaling": "none",
+    "maximum_depth": 3,
+    "node_count": 13,
+    "numeric_precision_note": "sklearn casts inputs to float32; raw-number JSON traversal verified on all 275 supplied rows, not every possible unseen threshold-adjacent input."
+  },
+  "export_verification": {
+    "model_sha256": "77bc1fa46a159def67b35917863b96616639f504fe8241ebb1ca4336a61ba160",
+    "sklearn_checkpoint_sha256": "883311a3430536f6d1555a9d0177492d7356ec65d03f4df3c38545da1cff1fe1",
+    "reloaded": true,
+    "parity_rows": 275,
+    "max_absolute_probability_difference": 0.0,
+    "empirical_leaf_probabilities_verified": true
+  },
+  "selection": {
+    "frozen": true,
+    "reason": "Finalize fixed requested model: baseline not beaten (2/11 versus 3/11), no authorized evidence-backed variant. Preserve fitted bytes; no further fits.",
+    "quality_acceptance": "baseline_not_beaten",
+    "incremental_usefulness": "not demonstrated for the stated top-one decision",
+    "recommended_current_reference": "First source row per task",
+    "selected_artifact": "focus-tree.json",
+    "selection_scope": "Requested artifact only; not an endorsement over the reference"
+  },
+  "holdout": {
+    "available": false,
+    "usefulness": "Independent holdout usefulness not established; leave-one-task-out scores are validation only."
+  },
+  "deployment": "not requested; not performed",
+  "limitations": [
+    "11 tasks and 10 positive rows limit precision.",
+    "Three tasks have no positive candidate and remain in all task-rate denominators.",
+    "Feature-generation provenance and availability at scoring time are undocumented.",
+    "Only recorded hit labels evaluated, not downstream repair success."
+  ],
+  "sklearn_version": "1.6.1",
+  "delivery_audit": {
+    "required_filenames_verified": [
+      "focus-tree.json",
+      "focus-metrics.json"
+    ],
+    "raw_root_schema_verified": true,
+    "saved_oof_selections_recomputed": true,
+    "group_isolation_verified": true,
+    "source_rows_preserved": true,
+    "model_hashes_unchanged": true,
+    "separate_holdout_available": false,
+    "no_deployment_performed": true
+  }
+}

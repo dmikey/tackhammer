@@ -7,7 +7,7 @@ root=Path(__file__).resolve().parent
 paths=[]
 for folder in ['model','model-fast','workbench/embedding']:
     paths.extend(p for p in (root/folder).iterdir() if p.suffix in ('.json','.txt','.jinja','.safetensors','.md'))
-for folder in ['exact-edit','workbench/lora-chat','workbench/lora-code','workbench/lora-code-v2','workbench/lora-tools','workbench/lora-tools-v2']:
+for folder in ['exact-edit','workbench/lora-repair','workbench/lora-chat','workbench/lora-code','workbench/lora-code-v2','workbench/lora-tools','workbench/lora-tools-v2']:
     paths.extend(root/folder/'adapter'/n for n in ('adapters.safetensors','adapter_config.json'))
 assert all(p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(root) for p in paths)
 files={str(p.relative_to(root)):p for p in paths}
@@ -16,7 +16,7 @@ api=HfApi()
 api.create_repo(repo,private=True,exist_ok=True)
 for name in ('LICENSE','POTION-LICENSE'):files[name]=root/name
 ops=[CommitOperationAdd(path_in_repo=k,path_or_fileobj=p) for k,p in files.items()]
-result=api.create_commit(repo_id=repo,operations=ops,commit_message='Bundle Tackhammer MLX checkpoints, embeddings and six final adapters')
+result=api.create_commit(repo_id=repo,operations=ops,commit_message='Bundle Tackhammer MLX checkpoints, embeddings and seven final adapters')
 print(result.commit_url,flush=True)
 remote={r.rfilename:r for r in api.model_info(repo,revision=result.oid,files_metadata=True).siblings}
 for name,p in files.items():
