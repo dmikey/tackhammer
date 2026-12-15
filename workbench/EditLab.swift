@@ -708,7 +708,10 @@ struct Workbench: View {
             if !browser.expanded {
             if (state.narrow ? state.narrowSidebar : state.sidebar) { sidebar.frame(minWidth: 195, idealWidth: 221, maxWidth: 285) }
             VStack(spacing: 0) {
-                toolbar
+                GeometryReader { bounds in
+                    toolbar(compact: bounds.size.width < 560)
+                        .frame(width: bounds.size.width)
+                }.frame(height: headerHeight)
                 Divider()
                 transcript
                 VStack(spacing: 8) {
@@ -1125,7 +1128,7 @@ struct Workbench: View {
             .frame(width: headerControl, height: headerControl).contentShape(Rectangle())
     }
 
-    private var toolbar: some View {
+    private func toolbar(compact: Bool) -> some View {
         HStack(spacing: 6) {
             Button { if state.narrow { state.narrowSidebar.toggle() } else { state.sidebar.toggle() } } label: { headerIcon("sidebar.left") }
                 .buttonStyle(.borderless).help("Toggle sessions")
@@ -1143,11 +1146,11 @@ struct Workbench: View {
                 Text(state.active?.title ?? "New session").font(.headline).lineLimit(1)
                 if !root.isEmpty {
                     Menu { projectActions } label: { Text(project).font(.caption).lineLimit(1) }
-                        .menuStyle(.borderlessButton).fixedSize().disabled(state.busy).help("Project actions")
+                        .menuStyle(.borderlessButton).lineLimit(1).frame(maxWidth: 200, alignment: .leading).disabled(state.busy).help("Project actions")
                 }
             }
-            Spacer()
-            monitor
+            Spacer(minLength: 4)
+            monitor(compact: compact).layoutPriority(1)
             Button { state.details.toggle() } label: { headerIcon("list.bullet") }
                 .buttonStyle(.plain).help("Session details")
                 .popover(isPresented:$state.details,arrowEdge:.bottom) { details }
@@ -1155,10 +1158,10 @@ struct Workbench: View {
                 Button { browser.shown = true } label: { headerIcon("sidebar.right") }
                     .buttonStyle(.plain).help("Open side pane")
             }
-        }.padding(.horizontal, 10).frame(height: headerHeight)
+        }.padding(.horizontal, 16).frame(height: headerHeight)
     }
 
-    private var monitor: some View {
+    private func monitor(compact: Bool) -> some View {
         Button {
             state.pinMonitor.toggle()
             state.showMonitor = state.pinMonitor
@@ -1167,10 +1170,10 @@ struct Workbench: View {
                 Image(systemName: "waveform.path").foregroundStyle(tint)
                 Text(state.busy ? state.sample?.stage ?? "Working" : "Idle")
                     .font(.caption.weight(.medium)).lineLimit(1)
-                if let rate = state.sample?.tps, state.busy {
+                if !compact, let rate = state.sample?.tps, state.busy {
                     Text("\(Int(rate)) tok/s").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 }
-            }.padding(.horizontal, 10).frame(height: headerControl)
+            }.padding(.horizontal, 10).frame(maxWidth: compact ? 108 : 200).fixedSize(horizontal: true, vertical: false).frame(height: headerControl)
                 .background(tint.opacity(0.10), in: Capsule())
         }
         .buttonStyle(.plain)
