@@ -25,6 +25,7 @@ struct EditRequest: Encodable, Sendable {
     var session_id: String? = nil
     var pending_tool: String? = nil
     var steerable: Bool? = nil
+    var permissions: String? = nil
 }
 
 struct SourceReference: Codable, Sendable, Hashable {
@@ -59,6 +60,10 @@ struct EditResult: Codable, Sendable {
     var candidate: String?
     var source_hash: String?
     var source_path: String?
+    var outputs: [String]?
+    var preview_url: String?
+    var need_project: Bool?
+    var created: [String]?
     var sources: [SourceReference]?
     var agents: [AgentFinding]?
     var links: [WebLink]?
@@ -268,6 +273,18 @@ struct EditTurn: Codable, Identifiable {
     var outcome: String?
 }
 
+enum FileEvent: String, Codable, CaseIterable {
+    case created = "New", modified = "Changed", viewed = "Opened", exported = "Exported", saved = "Saved", missing = "Missing"
+    var color: Color {
+        switch self {
+        case .created: return .green
+        case .modified: return .blue
+        case .missing: return .orange
+        default: return .secondary
+        }
+    }
+}
+
 struct EditSession: Codable, Identifiable {
     var id = UUID()
     var root: String
@@ -278,7 +295,32 @@ struct EditSession: Codable, Identifiable {
     var archived: Bool?
     var references: [UUID]?
     var outputs: [String]?
+    var fileEvents: [String:FileEvent]?
     var turns: [EditTurn] = []
+
+    func matches(_ query:String) -> Bool {
+        let folder = root.isEmpty ? "" : URL(fileURLWithPath:root).lastPathComponent
+        if title.localizedStandardContains(query) || folder.localizedStandardContains(query) { return true }
+        func contains(_ turn:EditTurn) -> Bool {
+            turn.prompt.localizedStandardContains(query) || turn.result?.answer?.localizedStandardContains(query) == true
+        }
+        return turns.contains(where:contains) || sideTurns?.contains(where:contains) == true
+    }
+
+    mutating func restoreFileEvents() {
+        guard fileEvents == nil, let outputs, !outputs.isEmpty else { return }
+        fileEvents = [:]
+        let folder = URL(fileURLWithPath:root).standardizedFileURL.path
+        for turn in turns {
+            guard let result = turn.result, result.route == "Project agent" else { continue }
+            for relative in result.outputs ?? [] {
+                let path = URL(fileURLWithPath:folder).appendingPathComponent(relative).path
+                guard outputs.contains(path) else { continue }
+                if result.answer?.hasPrefix("Created") == true { fileEvents?[path] = .created }
+                else if fileEvents?[path] == nil && result.answer?.hasPrefix("Opened") == true { fileEvents?[path] = .viewed }
+            }
+        }
+    }
     var sideTurns: [EditTurn]?
     var hasMessages: Bool { !turns.isEmpty || sideTurns?.isEmpty == false }
 
@@ -392,6 +434,9 @@ final class WorkbenchState: ObservableObject {
     }
 
     @Published var sidebar = true
+    @Published var searchingSessions = false
+    @Published var sessionQuery = ""
+    @Published var matches: [UUID] = []
     @Published var details = false
     @Published var settingsOpen = false
     @Published var storageError = ""
@@ -430,7 +475,7 @@ final class WorkbenchState: ObservableObject {
     func restore(root: String) {
         if let data = try? Data(contentsOf: history),
            let saved = try? JSONDecoder().decode([EditSession].self, from: data) {
-            sessions = saved
+            sessions = saved.map { var item = $0; item.restoreFileEvents(); return item }
             if let first = saved.first(where: { $0.archived != true && $0.root == root }) { select(first) }
             else { start(root: root) }
         } else {
@@ -483,7 +528,7 @@ final class WorkbenchState: ObservableObject {
         collapsed.remove(item.root)
         session = item.id
         result = item.turns.last?.result
-        reviewPath = item.turns.last?.path ?? ""
+        reviewPath = result?.source_path ?? item.turns.last?.path ?? ""
         gitStatus = nil
         handoffStatus = nil
         relative = saved?.file ?? item.turns.last?.path ?? ""
@@ -576,9 +621,12 @@ final class WorkbenchState: ObservableObject {
         persist()
     }
 
-    func recordOutput(_ file: URL) {
+    func recordOutput(_ file: URL, event: FileEvent) {
         guard let i = sessions.firstIndex(where: { $0.id == session }) else { return }
         let path = file.standardizedFileURL.resolvingSymlinksInPath().path
+        var events = sessions[i].fileEvents ?? [:]
+        if events[path] == nil || (event != .viewed && events[path] != .created) { events[path] = event }
+        sessions[i].fileEvents = events
         sessions[i].outputs = [path] + (sessions[i].outputs ?? []).filter { $0 != path }
         inspector = true
         persist()
@@ -690,7 +738,7 @@ struct Workbench: View {
                 if state.busy, state.question == nil, let data = try? Data(contentsOf: state.telemetry),
                    let sample = try? JSONDecoder().decode(InferenceSample.self, from: data) {
                     state.sample = sample
-                    state.record(sample.stage)
+                    if sample.stage != "Working" { state.record(sample.stage) }
                 }
                 try? await Task.sleep(for: .milliseconds(220))
             }
@@ -743,43 +791,88 @@ struct Workbench: View {
         }
     }
 
+    @FocusState private var searchFocused: Bool
+
+    private var sidebarPlus: some View {
+        Image(systemName:"plus").font(.system(size:13,weight:.medium))
+            .frame(width:26,height:26).contentShape(Rectangle())
+    }
+
+    private func closeSearch() {
+        state.searchingSessions = false
+        state.sessionQuery = ""
+        state.matches = []
+    }
+
+    private var sessionSearch: some View {
+        HStack(spacing:6) {
+            Image(systemName:"magnifyingglass").foregroundStyle(.secondary)
+            TextField("Search sessions",text:$state.sessionQuery)
+                .textFieldStyle(.plain).focused($searchFocused)
+                .onAppear { searchFocused = true }
+                .onExitCommand { closeSearch() }
+                .onSubmit {
+                    if !state.busy, let first = state.matches.first, let item = state.sessions.first(where: { $0.id == first }) {
+                        state.select(item)
+                        root = item.root
+                        closeSearch()
+                    }
+                }
+            Button(action:closeSearch) { Image(systemName:"xmark.circle.fill").foregroundStyle(.secondary) }
+                .buttonStyle(.plain).accessibilityLabel("Close search")
+        }.padding(9).background(surface,in:RoundedRectangle(cornerRadius:8))
+        .onChange(of:state.sessionQuery) { _,_ in state.matches = [] }
+        .task(id:state.sessionQuery) {
+            let query = state.sessionQuery.trimmingCharacters(in:.whitespacesAndNewlines)
+            guard !query.isEmpty else { return }
+            try? await Task.sleep(for:.milliseconds(130))
+            guard !Task.isCancelled else { return }
+            let sessions = state.sessions
+            let ids = await Task.detached(priority:.userInitiated) {
+                sessions.filter { $0.matches(query) }.map(\.id)
+            }.value
+            if !Task.isCancelled { state.matches = ids }
+        }
+    }
+
+    private var sessionResults: some View {
+        let ids = Set(state.matches)
+        let found = state.sessions.filter { ids.contains($0.id) }
+        return LazyVStack(alignment:.leading,spacing:8) {
+            Text(found.isEmpty ? "No matching sessions" : "Sessions · \(found.count)").foregroundStyle(.secondary).padding(.leading,8)
+            ForEach(found) { item in
+                VStack(alignment:.leading,spacing:1) {
+                    sessionRow(item)
+                    let folder = item.root.isEmpty ? "Recents" : URL(fileURLWithPath:item.root).lastPathComponent
+                    Text((item.archived == true ? "Archived · " : "") + folder)
+                        .lineLimit(1).font(.caption).foregroundStyle(.secondary).padding(.leading,8)
+                }
+            }
+        }
+    }
+
     private var sidebar: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Button {
-                root = ""; state.start(root: "")
-            } label: {
-                Label("New session", systemImage: "plus.square")
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(9)
-                    .background(surface.opacity(0.78), in: RoundedRectangle(cornerRadius: 8))
-            }.buttonStyle(.plain).keyboardShortcut("n", modifiers: [.command,.shift])
-                .disabled(state.busy)
+        VStack(alignment:.leading,spacing:16) {
+            if state.searchingSessions {
+                sessionSearch
+            } else {
+                HStack(spacing:4) {
+                    Button { root = ""; state.start(root:"") } label: {
+                        Label("New session",systemImage:"plus.square")
+                            .frame(maxWidth:.infinity,alignment:.leading).padding(9)
+                            .background(surface.opacity(0.78),in:RoundedRectangle(cornerRadius:8))
+                    }.buttonStyle(.plain).keyboardShortcut("n",modifiers:[.command,.shift]).disabled(state.busy)
+                    Button { state.searchingSessions = true } label: {
+                        Image(systemName:"magnifyingglass").frame(width:26,height:26).contentShape(Rectangle())
+                    }.buttonStyle(.plain).foregroundStyle(.secondary).help("Search sessions (⇧⌘F)")
+                        .accessibilityLabel("Search sessions").keyboardShortcut("f",modifiers:[.command,.shift])
+                }
+            }
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 3) {
-                    let pins = state.visibleSessions.filter { $0.pinned == true }
-                    if !pins.isEmpty {
-                        sectionButton("Pinned", $state.pinsOpen)
-                        if state.pinsOpen { ForEach(pins) { sessionRow($0) } }
-                    }
-                    HStack {
-                        sectionButton("Projects", $state.projectsOpen)
-                        Spacer()
-                        Button { pickFolder { switchProject($0.path); state.projectsOpen = true } } label: {
-                            Image(systemName:"plus")
-                        }.buttonStyle(.plain).accessibilityLabel("Open a project folder").help("Open a project folder").disabled(state.busy)
-                    }.padding(.trailing,10)
-                    if state.projectsOpen { projectGroups }
-                    let recent = state.visibleSessions.filter { $0.root.isEmpty && $0.pinned != true }
-                    if !recent.isEmpty {
-                        Text("Recents").foregroundStyle(.secondary).padding(9)
-                        ForEach(recent) { sessionRow($0) }
-                    }
-                    let archived = state.sessions.filter { $0.archived == true }
-                    if !archived.isEmpty {
-                        DisclosureGroup("Archive (\(archived.count))", isExpanded: $state.showArchive) {
-                            ForEach(archived) { sessionRow($0) }
-                        }.padding(.horizontal, 8).padding(.top, 9)
-                    }
+                if state.searchingSessions && !state.sessionQuery.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty {
+                    sessionResults
+                } else {
+                    sessionGroups
                 }
             }
             if let message = state.worktreeStatus {
@@ -793,6 +886,35 @@ struct Workbench: View {
                 Spacer()
             }
         }.padding(13).background(rail)
+    }
+
+    private var sessionGroups: some View {
+        LazyVStack(alignment: .leading, spacing: 3) {
+            let pins = state.visibleSessions.filter { $0.pinned == true }
+            if !pins.isEmpty {
+                sectionButton("Pinned", $state.pinsOpen)
+                if state.pinsOpen { ForEach(pins) { sessionRow($0) } }
+            }
+            HStack {
+                sectionButton("Projects", $state.projectsOpen)
+                Spacer()
+                Button { pickFolder { switchProject($0.path); state.projectsOpen = true } } label: {
+                    sidebarPlus
+                }.buttonStyle(.plain).accessibilityLabel("Open a project folder").help("Open a project folder").disabled(state.busy)
+            }
+            if state.projectsOpen { projectGroups }
+            let recent = state.visibleSessions.filter { $0.root.isEmpty && $0.pinned != true }
+            if !recent.isEmpty {
+                Text("Recents").foregroundStyle(.secondary).padding(9)
+                ForEach(recent) { sessionRow($0) }
+            }
+            let archived = state.sessions.filter { $0.archived == true }
+            if !archived.isEmpty {
+                DisclosureGroup("Archive (\(archived.count))", isExpanded: $state.showArchive) {
+                    ForEach(archived) { sessionRow($0) }
+                }.padding(.horizontal, 8).padding(.top, 9)
+            }
+        }
     }
 
     private var storageSettings: some View {
@@ -904,8 +1026,8 @@ struct Workbench: View {
                         root = path
                         state.collapsed.remove(path)
                         state.start(root: path)
-                    } label: { Image(systemName: "plus") }.help("New session in this project")
-                }.buttonStyle(.plain).font(.callout.weight(.medium)).padding(7).disabled(state.busy)
+                    } label: { sidebarPlus }.help("New session in this project")
+                }.buttonStyle(.plain).font(.callout.weight(.medium)).padding(.leading,7).padding(.vertical,2).disabled(state.busy)
                 if !state.collapsed.contains(path) {
                     ForEach((groups[path] ?? []).filter { $0.pinned != true }) { sessionRow($0).padding(.leading, 11) }
                 }
@@ -917,6 +1039,7 @@ struct Workbench: View {
         Button {
             state.select(item)
             root = item.root
+            if state.searchingSessions { closeSearch() }
         } label: {
             Text(item.title)
                 .lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
@@ -1093,7 +1216,23 @@ struct Workbench: View {
                         } else if result.route == "Local workspace tool" || result.route?.hasPrefix("Tool LoRA") == true || result.route?.contains("Bash") == true {
                             CodePanel(language: String(turn.prompt.prefix(42)), code: answer, root: root, complete: false)
                         } else {
-                            TranscriptText(text: answer, root: root, canSave: approvals != "Preview only" && !state.busy, saved: state.recordOutput)
+                            TranscriptText(text: answer, root: root, canSave: approvals != "Preview only" && !state.busy, saved: { state.recordOutput($0,event:.created) })
+                        }
+                        if result.need_project == true {
+                            Button("Choose folder and continue") {
+                                pickFolder { folder in
+                                    switchProject(folder.path)
+                                    submitChat(turn.prompt,edit:false)
+                                }
+                            }.disabled(state.busy)
+                        }
+                        ForEach(result.outputs ?? [], id: \.self) { path in
+                            Button {
+                                let file = URL(fileURLWithPath:root).appendingPathComponent(path)
+                                if ProjectFiles.inside(file,root:root) {
+                                    NSWorkspace.shared.activateFileViewerSelecting([file])
+                                }
+                            } label: { Label(path,systemImage:"doc.text") }.buttonStyle(.link)
                         }
                         if let sources = result.sources, !sources.isEmpty {
                             VStack(alignment: .leading, spacing: 5) {
@@ -1119,7 +1258,8 @@ struct Workbench: View {
                             if let route = result.route { Label(route.replacingOccurrences(of: "Studio", with: "Tackhammer").replacingOccurrences(of: "ImpulseAI", with: "Tackhammer"), systemImage: "cpu").font(.caption).foregroundStyle(.secondary) }
                         }
                     }
-                } else if let patch = result.patch {
+                }
+                if let patch = result.patch {
                     let lines = patch.split(separator: "\n")
                     let added = lines.filter { $0.hasPrefix("+") && !$0.hasPrefix("+++") }.count
                     let removed = lines.filter { $0.hasPrefix("-") && !$0.hasPrefix("---") }.count
@@ -1127,7 +1267,7 @@ struct Workbench: View {
                         Image(systemName: "doc.text.magnifyingglass").foregroundStyle(tint)
                             .frame(width: 34, height: 34).background(tint.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
                         VStack(alignment: .leading, spacing: 5) {
-                            Text(turn.path).font(.callout.weight(.semibold)).lineLimit(1)
+                            Text(result.source_path ?? turn.path).font(.callout.weight(.semibold)).lineLimit(1)
                             HStack(spacing: 7) {
                                 Text("+\(added)").foregroundStyle(tint)
                                 Text("−\(removed)").foregroundStyle(.red)
@@ -1137,7 +1277,7 @@ struct Workbench: View {
                         Spacer()
                         Button("Review patch") {
                             state.result = result
-                            state.reviewPath = turn.path
+                            state.reviewPath = result.source_path ?? turn.path
                             state.gitStatus = nil
                             state.vmStatus = nil
                             state.inspector = true
@@ -1250,13 +1390,28 @@ struct Workbench: View {
         }.font(.callout).foregroundStyle(.secondary)
     }
 
+    private func installProfile() {
+        guard !state.busy, approvals != "Preview only" else { return }
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = true
+        panel.message = "Choose a skill folder, SKILL.md or an agent TOML file. Only instructions are imported for all projects."
+        panel.prompt = "Install"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        let turn = EditTurn(prompt:"Install " + url.lastPathComponent,path:"")
+        state.add(turn)
+        perform(EditRequest(root:"",relative:"",instruction:url.path,mode:"",needle:"",replacement:"",
+                            operation:"install_profile",permissions:approvals)) { state.complete(turn.id,with:$0) }
+    }
+
     private var addMenu: some View {
         ScrollView {
             VStack(alignment:.leading,spacing:1) {
                 Text("Add").foregroundStyle(.secondary).padding(7)
                 addItem("Files and folders","paperclip","⌘U") { attachItem() }
                 if approvals != "Preview only" {
-                    addItem("Search the web","magnifyingglass","Review before sending") { state.instruction = "/web " }
+                    addItem("Install a skill or agent…","square.and.arrow.down","Use across projects") { installProfile() }
+                    addItem("Search the web","magnifyingglass",approvals == "Auto" ? "Send to Bing" : "Review before sending") { state.instruction = "/web " }
                     addItem("Open a website","globe","Beside this chat") { showBrowser() }
                     if browser.hasPage {
                         addItem("Ask about this page","cursorarrow") { showBrowser(); state.instruction = "/browser " }
@@ -1264,10 +1419,15 @@ struct Workbench: View {
                     addItem("Connect tools", "puzzlepiece.extension", "MCP servers") { state.instruction = "/mcp " }
                     addItem("Terminal","terminal","Run a command offline") { openTerminal() }
                 }
+                addItem("Skills","wand.and.stars") { submitChat("/skills",edit:false) }
+                addItem("Agents","person.2") { submitChat("/agents",edit:false) }
+                addItem("Build tools","wrench.and.screwdriver","Check VM setup") { submitChat("/tools",edit:false) }
                 if root.isEmpty {
                     addItem("Open a project","folder","Use files and Git") { pickFolder { switchProject($0.path) } }
                 } else {
                     Text("Project").foregroundStyle(.secondary).padding(7)
+                    addItem("Build project","hammer","In the offline VM") { submitChat("/build",edit:false) }
+                    addItem("Run tests","checkmark.circle","In the offline VM") { submitChat("/test",edit:false) }
                     addItem("Edit code or a notebook","doc.text") { state.fileSheet = true }
                     addItem("Preview media","photo") { pickMedia() }
                     addItem("List files","folder") { gitCommand("/files") }
@@ -1412,14 +1572,15 @@ struct Workbench: View {
         }.buttonStyle(.plain).disabled(state.busy).help("Permissions")
             .popover(isPresented:$state.approvalOpen,arrowEdge:.bottom) {
                 VStack(alignment:.leading,spacing:3) {
-                    Text("Permissions").font(.caption.weight(.medium)).foregroundStyle(.secondary).padding(8)
-                    approvalRow("Ask first","hand.raised","Ask before checking a proposed edit.")
-                    approvalRow("Allow offline checks","checkmark.shield","Check edits automatically in the offline VM.")
-                    approvalRow("Preview only","eye","Review edits without applying them or running tools online.")
+                    Text("How should Tackhammer approve actions?").font(.callout).foregroundStyle(.secondary).padding(8)
+                    approvalRow("Ask first","hand.raised","Review each plan, shell command and web search.")
+                    approvalRow("Auto","checkmark.shield","Run VM commands, download build tools, create starter files and send explicit web searches to Bing.")
+                    approvalRow("Allow offline checks","lock.shield","Run offline checks. Ask before downloads, shell commands or new files.")
+                    approvalRow("Preview only","eye","See plans and diffs without running them.")
                     Divider().padding(.horizontal,8)
-                    Text("Shell commands and web searches always need approval.")
+                    Text("Existing files always need your review before changes are applied.")
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true).padding(8)
-                }.padding(8).frame(width:332)
+                }.padding(8).frame(width:410)
                 .onDisappear { state.hoveredApproval = nil }
             }
     }
@@ -1433,7 +1594,7 @@ struct Workbench: View {
             HStack(alignment:.top,spacing:10) {
                 Image(systemName:icon).frame(width:18,height:18).foregroundStyle(current ? tint : Color.secondary)
                 VStack(alignment:.leading,spacing:3) {
-                    Text(name).fontWeight(current ? .semibold : .regular)
+                    Text(name == "Auto" ? "Approve for me" : name).fontWeight(current ? .semibold : .regular)
                     Text(detail).foregroundStyle(.secondary).font(.callout).fixedSize(horizontal:false,vertical:true)
                 }
                 Spacer(minLength:0)
@@ -1631,6 +1792,7 @@ struct Workbench: View {
     private func requestTerminal() {
         let command = state.terminalDraft.trimmingCharacters(in:.whitespacesAndNewlines)
         guard !command.isEmpty, !state.busy, approvals != "Preview only", !runtime.isEmpty else { return }
+        if approvals == "Auto" { runTerminal(command); return }
         state.terminalApproval = true
         state.bashCommand = command
         state.confirmBash = true
@@ -1798,38 +1960,64 @@ struct Workbench: View {
         } else { browser.status = "Choose a project to search files or enter a URL with https://." }
     }
 
+    private func outputList(_ session:EditSession) -> some View {
+        let paths = session.outputs ?? []
+        let events = paths.map { path -> FileEvent in
+            guard FileManager.default.fileExists(atPath:path),
+                  URL(fileURLWithPath:path).resolvingSymlinksInPath().path == path else { return .missing }
+            return session.fileEvents?[path] ?? .saved
+        }
+        let summary = FileEvent.allCases.compactMap { event -> String? in
+            let count = events.filter { $0 == event }.count
+            return count == 0 ? nil : "\(count) " + event.rawValue.lowercased()
+        }.joined(separator:"  ·  ")
+        return VStack(alignment:.leading,spacing:10) {
+            Text("Session files · \(paths.count)").font(.headline)
+            Text(summary).font(.callout).foregroundStyle(.secondary)
+            ScrollView {
+                LazyVStack(alignment:.leading,spacing:8) {
+                    ForEach(Array(paths.enumerated()),id:\.element) { index,path in
+                        let file = URL(fileURLWithPath:path)
+                        let event = events[index]
+                        HStack(spacing:8) {
+                            VStack(alignment:.leading,spacing:2) {
+                                if event == .missing { Text(file.lastPathComponent).lineLimit(1).foregroundStyle(.secondary) }
+                                else { ProjectPreview(url:file).id(file).lineLimit(1).truncationMode(.middle) }
+                                let parent = file.deletingLastPathComponent().path
+                                if parent != session.root && parent.hasPrefix(session.root + "/") {
+                                    Text(String(parent.dropFirst(session.root.count+1))).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                                }
+                            }
+                            Spacer(minLength:0)
+                            Text(event.rawValue).font(.caption.weight(.medium)).fixedSize()
+                                .foregroundStyle(event.color).padding(.horizontal,7).padding(.vertical,3)
+                                .background(event.color.opacity(0.12),in:Capsule())
+                            Button { NSWorkspace.shared.activateFileViewerSelecting([file]) } label: {
+                                Image(systemName:"folder").frame(width:24,height:26).contentShape(Rectangle())
+                            }.buttonStyle(.plain).foregroundStyle(.secondary).help("Reveal in Finder").disabled(event == .missing)
+                        }.help(path)
+                    }
+                }
+            }.frame(maxHeight:min(220,CGFloat(paths.count)*44))
+        }
+    }
+
     private var inspector: some View {
         VStack(alignment: .leading, spacing: 13) {
-            HStack {
-                Text(state.reviewPath).lineLimit(1).truncationMode(.middle)
-                Spacer()
-                Button("Export", systemImage: "square.and.arrow.up", action: export)
-                    .disabled(state.result?.patch == nil || state.busy)
-            }
-            Divider()
-            if let outputs = state.active?.outputs, !outputs.isEmpty {
-                Text("Files · \(outputs.count)").font(.subheadline.weight(.semibold))
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 10) {
-                        ForEach(outputs, id: \.self) { path in
-                            let file = URL(fileURLWithPath: path)
-                            let exists = FileManager.default.fileExists(atPath: path) && file.resolvingSymlinksInPath().path == path
-                            HStack {
-                                if exists {
-                                    ProjectPreview(url: file).id(file)
-                                    Spacer()
-                                    Button {
-                                        NSWorkspace.shared.activateFileViewerSelecting([file])
-                                    } label: { Image(systemName: "folder") }.help("Reveal in Finder")
-                                } else {
-                                    Label(file.lastPathComponent + " · Missing", systemImage: "doc.badge.ellipsis")
-                                        .foregroundStyle(.secondary)
-                                }
-                            }.help(path)
-                        }
+            if state.result?.patch != nil {
+                HStack {
+                    VStack(alignment:.leading,spacing:3) {
+                        Text(state.gitStatus?.hasPrefix("Applied ") == true ? "Applied" : "Proposed edit").font(.caption).foregroundStyle(.secondary)
+                        Text(state.reviewPath).lineLimit(1).truncationMode(.middle)
                     }
-                }.frame(maxHeight: min(160, CGFloat(outputs.count) * 34))
+                    Spacer()
+                    Button("Export", systemImage:"square.and.arrow.up",action:export).disabled(state.busy)
+                }
                 Divider()
+            }
+            if let session = state.active, session.outputs?.isEmpty == false {
+                outputList(session)
+                if state.result?.patch != nil { Divider() }
             }
             if let result = state.result, let patch = result.patch {
                 Button("Apply reviewed patch", systemImage: "checkmark.circle") { state.confirmApply = true }
@@ -1862,8 +2050,8 @@ struct Workbench: View {
                         }
                     }.font(.system(.caption, design: .monospaced)).textSelection(.enabled)
                 }.background(surface, in: RoundedRectangle(cornerRadius: 8))
-            } else {
-                Text("Review a proposed patch to see its diff here.").foregroundStyle(.secondary)
+            } else if state.active?.outputs?.isEmpty != false {
+                Text("New files and proposed edits will appear here.").foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
         }.padding(16).background(surface)
@@ -2016,6 +2204,7 @@ struct Workbench: View {
             let cmd = String(draft.dropFirst(5)).trimmingCharacters(in: .whitespacesAndNewlines)
             guard approvals != "Preview only" else { state.error = "Bash is disabled in Preview only."; return }
             guard !cmd.isEmpty else { state.error = "Enter a command after /bash."; return }
+            if approvals == "Auto" { runBash(cmd); return }
             state.terminalApproval = false
             state.bashCommand = cmd
             state.confirmBash = true
@@ -2041,7 +2230,8 @@ struct Workbench: View {
                                   operation: edit ? nil : "chat", history: edit ? nil : history,
                                   agents: edit ? nil : agentCount, handoffs: state.contextForMentions(in: message),
                                   session_id: state.session.uuidString,
-                                  pending_tool: pending, steerable: edit ? nil : !message.trimmingCharacters(in:.whitespacesAndNewlines).hasPrefix("/"))
+                                  pending_tool: pending, steerable: edit ? nil : !message.trimmingCharacters(in:.whitespacesAndNewlines).hasPrefix("/"),
+                                  permissions: edit ? nil : approvals)
         let prompt = request.mode == "Literal" ? "Replace “\(request.needle)” with “\(request.replacement)”" : request.instruction
         let turn = EditTurn(prompt: prompt, path: request.relative)
         state.add(turn)
@@ -2080,9 +2270,20 @@ struct Workbench: View {
             } else {
                 state.complete(turn.id, with: response)
             }
-            state.reviewPath = turn.path
+            state.reviewPath = response.source_path ?? turn.path
             state.gitStatus = nil
-            if approvals == "Allow offline checks" && response.candidate != nil {
+            for path in response.outputs ?? [] {
+                let file = URL(fileURLWithPath:request.root).appendingPathComponent(path)
+                if ProjectFiles.inside(file,root:request.root) { state.recordOutput(file,event:response.created?.contains(path) == true ? .created : .viewed) }
+            }
+            if approvals != "Preview only", let address = response.preview_url,
+               let url = URL(string:address), url.scheme == "http", url.host == "127.0.0.1" {
+                showBrowser()
+                browser.address = address
+                browser.go()
+            }
+            if response.patch != nil && response.answer != nil { state.inspector = true }
+            if (approvals == "Allow offline checks" || approvals == "Auto") && response.candidate != nil && request.operation == nil {
                 checkGuest()
             }
         }
@@ -2150,7 +2351,7 @@ struct Workbench: View {
         perform(request) { response in
             state.gitStatus = response.error ?? response.answer
             if response.error == nil, response.route == "Git apply" {
-                state.recordOutput(URL(fileURLWithPath: request.root).appendingPathComponent(request.relative))
+                state.recordOutput(URL(fileURLWithPath: request.root).appendingPathComponent(request.relative),event:.modified)
             }
         }
     }
@@ -2206,7 +2407,7 @@ struct Workbench: View {
         let panel = NSSavePanel()
         panel.nameFieldStringValue = "edit.patch"
         if panel.runModal() == .OK, let url = panel.url {
-            do { try patch.write(to: url, atomically: true, encoding: .utf8); state.recordOutput(url) }
+            do { try patch.write(to: url, atomically: true, encoding: .utf8); state.recordOutput(url,event:.exported) }
             catch { state.error = error.localizedDescription }
         }
     }

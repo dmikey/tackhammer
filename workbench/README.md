@@ -6,11 +6,21 @@ To propose a software edit, choose a workspace and attach one source file using 
 
 Hover over the waveform in the toolbar for the current inference stage, model, token count, decode rate and MLX allocations. Click it to keep the popover open. These readings track inference activity and MLX memory. Sessions are saved locally in Application Support.
 
+## Project actions
+
+Use the magnifying glass beside New session (⇧⌘F) to search titles, project names, prompts and answers including archived and side chats. Enter opens the first match. Escape clears the search.
+
+Choose a folder under Projects. Ask “Create a Rust project”, “Build this project” or “Run tests”. Follow the plan and exit code in Activity. Use `/tools` for cache status. Rust supports `/build`, `/check` and `/test`. Python builds check syntax. JavaScript supports syntax checks and Node tests. Ruby supports test scripts. First use downloads an Alpine toolchain to Application Support. The VM installs cached packages into its disposable filesystem and checks a copy of up to 5,000 files or 32 MB. Supply project dependencies offline. Compiled binaries stay in the VM. A small Rust source with a compiler diagnostic can get one repair attempt and a recheck before review.
+
+“Create a webpage that serves index.html” creates a starter if absent. The static preview serves only a snapshot of index.html on loopback for ten minutes, with scripts disabled. Use `/serve` to refresh and `/stop-preview` to stop. The Changes pane labels session activity including New, Changed and Opened. Use `/status` for current Git status.
+
+Use + → Install a skill or agent to import a SKILL.md with name and description front matter or a TOML file with name, description and developer_instructions. Only instructions are imported. List them with `/skills` or `/agents`, and mention `$skill` or `@agent`. Project-specific definitions belong in `.tackhammer/skills/<name>/SKILL.md` and `.tackhammer/agents/<name>.toml`. Attached edits include bounded AGENTS.md guidance from the project to the source folder. Use `/instructions` to inspect root guidance.
+
 ## Editing and approvals
 
-Automatic selects the Impulse-trained route on short record edits in the measured task family and uses Qwen3 4B for general requests. Literal replacement is deterministic and requires a unique match. Model requests use the mini-SWE-agent 2.4.6 loop with a structured single-file action and up to two attempts. The workspace is never passed to an unrestricted shell runner. The UI worker holds one model at a time and exits after 90 idle seconds. With the app closed, its input pipe closes and the worker exits.
+Automatic selects the Impulse-trained route on short record edits in the measured task family and uses Qwen3 4B for general requests. Literal replacement is deterministic and requires a unique match. Model requests use the mini-SWE-agent 2.4.6 loop with a structured single-file action and up to two attempts. The workspace is never passed to an unrestricted shell runner. The UI worker holds one model at a time and releases the model after 90 idle seconds and can stay alive for a local preview. With the app closed, its input pipe closes and the worker exits.
 
-Ask first prompts before the optional offline check. Allow offline checks runs it automatically after a successful preview. Preview only disables guest checks and worktree creation. Worktree creation still requires choosing a destination. All modes keep source edits in a patch until the user handles that patch. The macOS process runs with user privileges. Workspace containment here is enforced by the editor backend.
+Ask first prompts before the optional offline check. Allow offline checks runs it automatically after a successful preview. Preview only disables guest checks and worktree creation. Worktree creation still requires choosing a destination. Approve for me (Auto) allows VM commands, toolchain downloads, new starter files, local previews and direct Bing queries. Existing-file patches require review in every mode. The macOS process runs with user privileges. Workspace containment here is enforced by the editor backend.
 
 The Apple Virtualization guest has one virtual CPU, 384 MiB RAM, no network interface, no disks and no shared folders. It receives the patched candidate in a temporary initramfs. The guest verifies the content digest and checks shell syntax for .sh files. Python syntax is checked on the host with AST parsing. The guest does not yet run project unit tests. The guest kernel and root filesystem are validated against pinned SHA-256 digests. Their current provisioning files are in guest/.
 
@@ -38,7 +48,7 @@ For workspace chats, choose up to three agents in the composer. Implementation, 
 
 ## Network, Bash and MCP
 
-Use /web or + → Search the web. Tackhammer requests approval for the exact query, then sends only that query to Bing's public search endpoint. Results are clickable. Use /bash for an explicit Bash command. Tackhammer runs Bash after approval in an isolated Apple VM with no workspace mounts, network, or persistent storage. Bash output and runtime are capped. It is useful for isolated commands. The selected repository and its build dependencies are not provisioned into that guest.
+Use /web or + → Search the web. Outside Auto, Tackhammer requests approval for the exact query. It sends only that query to Bing's public search endpoint. Results are clickable. Use /bash for an explicit Bash command. Tackhammer runs Bash after approval or in Auto in an isolated Apple VM with no workspace mounts, network, or persistent storage. Bash output and runtime are capped. It is useful for isolated commands. The selected repository and its build dependencies are not provisioned into that guest.
 
 The read-only MCP server uses stdio and exposes workspace_search, workspace_read, workspace_files, git_status, git_diff, and git_log. Configure the client to run the project .venv/bin/python with workbench/mcp_server.py and --workspace followed by the absolute repository path. Tackhammer does not currently discover or connect to arbitrary third-party MCP servers.
 

@@ -6,14 +6,15 @@ struct GuestRunner {
     @MainActor static func main() async {
         do {
             let arguments = Array(CommandLine.arguments.dropFirst())
-            guard arguments.count == 3 else { throw CocoaError(.fileReadInvalidFileName) }
+            let build = arguments.count == 4 && arguments.last == "--build"
+            guard arguments.count == 3 || build else { throw CocoaError(.fileReadInvalidFileName) }
             let boot = VZLinuxBootLoader(kernelURL: URL(fileURLWithPath: arguments[0]))
             boot.initialRamdiskURL = URL(fileURLWithPath: arguments[1])
             boot.commandLine = "console=hvc0 rdinit=/init quiet panic=1"
             let configuration = VZVirtualMachineConfiguration()
             configuration.bootLoader = boot
-            configuration.cpuCount = 1
-            configuration.memorySize = 384 * 1024 * 1024
+            configuration.cpuCount = build ? 2 : 1
+            configuration.memorySize = (build ? 2048 : 384) * 1024 * 1024
             let serial = VZVirtioConsoleDeviceSerialPortConfiguration()
             let log = URL(fileURLWithPath: arguments[2])
             let attachment = try VZFileSerialPortAttachment(url: log, append: false)
@@ -22,7 +23,7 @@ struct GuestRunner {
             try configuration.validate()
             let machine = VZVirtualMachine(configuration: configuration)
             try await machine.start()
-            for _ in 0..<150 {
+            for _ in 0..<(build ? 900 : 150) {
                 try await Task.sleep(for: .milliseconds(200))
                 let text = (try? String(contentsOf: log, encoding: .utf8)) ?? ""
                 if text.contains("IMPULSE_GUEST_OK") || text.contains("IMPULSE_GUEST_FAILED") {

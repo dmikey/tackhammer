@@ -42,8 +42,8 @@ BASH_FILES={
  'libncursesw-6.6_p20261114-r0.apk':'33a6a5597ced274e2db7de049b19a186444e166b405037646bf69e2280caa170',
 }
 
-def archive(candidate, shell, destination, *, bash=False, extra=None, boot=None):
-    with tarfile.open(GUEST/'rootfs.tar.gz') as root, gzip.open(destination,'wb',compresslevel=1) as out:
+def archive(candidate, shell, destination, *, bash=False, extra=None, boot=None, compression=1):
+    with tarfile.open(GUEST/'rootfs.tar.gz') as root, gzip.open(destination,'wb',compresslevel=compression) as out:
         offset=0
         count=0
         def pad():

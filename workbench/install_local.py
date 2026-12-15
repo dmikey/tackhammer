@@ -69,6 +69,8 @@ def install(app):
                 for file in folder.glob(pattern):
                     if not file.name.startswith('browser-test'):
                         copy(file,stage/file.relative_to(ROOT))
+        for name in ('attached.py','train_repairs.py','mutations.py'):
+            copy(ROOT/'workbench/swe'/name,stage/'workbench/swe'/name)
         for directory in [ROOT/'exact-edit',*(ROOT/'workbench').glob('lora-*')]:
             for filename in ('adapter_config.json','adapters.safetensors'):
                 file=directory/'adapter'/filename

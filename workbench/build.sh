@@ -38,6 +38,8 @@ if [[ ! -d "$app/Contents/Resources/Runtime" ]]; then
     .venv/bin/python workbench/install_local.py "$portable"
     mv "$portable/Contents/Resources/"{Licenses.txt,Runtime} "$app/Contents/Resources/"
 else
+    mkdir -p "$app/Contents/Resources/Runtime/workbench/swe"
+    cp workbench/swe/attached.py workbench/swe/train_repairs.py workbench/swe/mutations.py "$app/Contents/Resources/Runtime/workbench/swe/"
     cp workbench/*.py "$app/Contents/Resources/Runtime/workbench/"
     cp ./*.py ./*.json ./*-cost.jsonl "$app/Contents/Resources/Runtime/"
 fi

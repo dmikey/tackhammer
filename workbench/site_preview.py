@@ -1,0 +1,55 @@
+"""One expiring loopback preview. Serve only an immutable snapshot, never a folder."""
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import http.client
+import secrets
+import threading
+
+_current = None
+
+
+def stop():
+    global _current
+    if _current:
+        server, timer = _current
+        _current = None
+        timer.cancel()
+        server.shutdown()
+        server.server_close()
+
+
+def serve(data):
+    global _current
+    stop()
+    path = '/'+secrets.token_hex(16)+'/index.html'
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self,*args): pass
+        def do_GET(self):
+            if self.path!=path or self.headers.get('Host')!=f'127.0.0.1:{self.server.server_port}':
+                self.send_error(404)
+                return
+            self.send_response(200)
+            self.send_header('Content-Type','text/html; charset=utf-8')
+            self.send_header('Content-Length',str(len(data)))
+            self.send_header('Cache-Control','no-store')
+            self.send_header('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox")
+            self.end_headers()
+            self.wfile.write(data)
+    server = ThreadingHTTPServer(('127.0.0.1',0),Handler)
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    timer = threading.Timer(600,lambda: stop() if _current and _current[0] is server else None)
+    timer.daemon = True
+    _current = server,timer
+    timer.start()
+    conn = http.client.HTTPConnection('127.0.0.1',server.server_port,timeout=4)
+    try:
+        conn.request('GET',path)
+        response = conn.getresponse()
+        if response.status!=200 or response.read()!=data:
+            raise ValueError('The preview did not match index.html.')
+    except Exception:
+        stop()
+        raise
+    finally:
+        conn.close()
+    return f'http://127.0.0.1:{server.server_port}'+path
