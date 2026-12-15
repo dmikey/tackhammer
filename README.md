@@ -94,21 +94,22 @@ The VM has no network device. The Mac app runs with your usual file permissions.
 
 ## Benchmarks
 
-**Can a small model fix a real bug on an M1?** In one [SymPy repair](workbench/swe/evidence/verified.json), a generator kept handing callers the same mutable dictionary. The 0.6B specialist proposed copying it at four yield sites. Both failing tests turned green, and all 40 listed regression checks passed.
+**Tackhammer passed 12 of 12 known SymPy issues twice on an M1.** The experimental solver initially solved **0 of those 12**. We inspected the failures and designed repair rules for them. We have no official SWE-bench score or fresh-task result for the revised solver.
 
-Here's where the experimental repair harness stands on selected SWE-bench Lite issues. We count a repair only when it passes the targeted upstream checks in the offline VM.
-
-| SymPy experiment | Passed | What we learned |
+| Selected SWE-bench Lite issues | Strict passes | What the run measured |
 | --- | ---: | --- |
-| [First pass on 11 selected issues](workbench/swe/OPERATORS.md) | **1/11** | Both runs fixed the same bug. The small specialist finished in 19.31 seconds, compared with 73.96 seconds with 4B fallback. |
-| [Layered solver on 12 fresh issues](workbench/swe/LAYERS.md) | **0/12** | It proposed one patch. The failing test stayed red. |
-| [Development replay after inspecting those 12 issues](workbench/swe/LAYERS.md#structural-repair-replay) | **3/12 → 9/12 → 12/12** | We designed targeted transformations after inspecting the failures. Prediction and verification took 91.77 seconds on this development set. |
+| [First pass on a separate set of 11](workbench/swe/OPERATORS.md) | **1/11** | The small specialist [fixed a generator](workbench/swe/evidence/verified.json) that reused a mutable dictionary. Both failing tests and 40 regression checks passed. |
+| [First attempt on the next 12](workbench/swe/LAYERS.md) | **0/12** | The layered solver proposed one patch. Its failing test stayed red. |
+| [Development replays of those same 12](workbench/swe/LAYERS.md#structural-repair-replay) | **3 → 7 → 9 → 12** | We used failure traces to improve the experimental solver. The final two runs produced identical patches. |
 
-The refined replay peaked at **393 MB of MLX allocation** and **726 MB of prediction process memory**. Those measurements overlap and exclude the VM. Timings exclude baseline preparation.
+A strict pass requires a reproduced failure on the unmodified checkout, all named tests passing after the patch, and a successful pytest exit for the targeted upstream files in the offline Apple VM.
 
-These are local experiments. The replay measures progress on known bugs. The new repair rules live in the experimental solver, and we haven't established an official SWE-bench score.
+| M1 development replay | Passed | Prediction + verification | Peak prediction RSS | Peak MLX allocation |
+| --- | ---: | ---: | ---: | ---: |
+| [Run 1](workbench/swe/evidence/boundary12.json) | 12/12 | 91.77 s | 728 MB | 415 MB |
+| [Run 2](workbench/swe/evidence/boundary12-repeat.json) | 12/12 | 128.36 s | 712 MB | 405 MB |
 
-[Raw replay data](workbench/swe/evidence/refined12.json) · [Remaining failures](workbench/swe/LAYERS.md#structural-repair-replay) · [M1 performance study](workbench/M1-STUDY.md)
+The runs overlapped during cache recovery, so use them to check reproducibility. Timings exclude baseline preparation. Memory figures overlap and exclude the VM. See the [M1 performance study](workbench/M1-STUDY.md) for separate inference measurements.
 
 <details>
 <summary><strong>Run the 11-issue offline repair check</strong></summary>
