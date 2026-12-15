@@ -125,6 +125,7 @@ def resident(small, *, adapter=None):
                  'line':HOME/'workbench'/'lora-line'/'adapter',
                  'repair':HOME/'workbench'/'lora-repair'/'adapter',
                  'chat':HOME/'workbench'/'lora-chat'/'adapter',
+                 'web':HOME/'workbench'/'lora-web'/'adapter',
                  'code':HOME/'workbench'/'lora-code-v2'/'adapter',
                  'tools':HOME/'workbench'/'lora-tools-v2'/'adapter'}
         if adapter=='tools':
@@ -142,6 +143,10 @@ def local_model(original,instruction,relative,mode,*,root=None,handoffs=None):
         guidance = context(root,instruction,relative)[0]
         if guidance:
             instruction += '\nProject guidance (text only):\n'+guidance
+    if (mode=='0.6B adapter' or (mode=='Automatic' and active_checkpoint is not False)) and not handoffs and '\nPrevious attempt failed validation:' not in instruction:
+        from web_specialist import propose as web_edit
+        focused=web_edit(original,instruction,relative,resident)
+        if focused: return focused
     if mode=='Automatic':
         if not handoffs and relative.endswith('.py'):
             from routing import constant_edit

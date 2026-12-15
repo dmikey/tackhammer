@@ -172,12 +172,12 @@ struct ExtensionSettings: View {
             .overlay(RoundedRectangle(cornerRadius:12).strokeBorder(Color.primary.opacity(0.08)))
             DisclosureGroup(isExpanded:$form.showWeights) {
                 VStack(spacing:8) {
-                    ForEach(["exact-edit","chat","code","code-v2","intent","line","repair","tools","tools-v2"],id:\.self) { name in
+                    ForEach(["exact-edit","chat","code","code-v2","intent","line","repair","tools","tools-v2","web"],id:\.self) { name in
                         let folder = name == "exact-edit" ? name : "workbench/lora-" + name
                         let path = runtime.appendingPathComponent(folder + "/adapter/adapters.safetensors")
                         if let bytes = try? path.resourceValues(forKeys:[.fileSizeKey]).fileSize {
                             HStack {
-                                Text(name)
+                                Text(name == "web" ? "Web · React, CSS & Node" : name)
                                 Spacer()
                                 Text(ByteCountFormatter.string(fromByteCount:Int64(bytes),countStyle:.file)).monospacedDigit()
                             }

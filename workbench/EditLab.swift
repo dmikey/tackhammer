@@ -1045,7 +1045,7 @@ struct Workbench: View {
                 runtimeRow("Qwen3 · 0.6B", "bolt.horizontal", ["model-fast/model.safetensors"])
                 runtimeRow("Qwen3 · 4B", "brain", ["model/model.safetensors"])
                 runtimeRow("Semantic search", "magnifyingglass", ["workbench/embedding/model.safetensors"])
-                let adapters = ["exact-edit"] + ["chat","code","code-v2","intent","line","repair","tools","tools-v2"].map { "workbench/lora-" + $0 }
+                let adapters = ["exact-edit"] + ["chat","code","code-v2","intent","line","repair","tools","tools-v2","web"].map { "workbench/lora-" + $0 }
                 runtimeRow("LoRA specialists", "square.stack.3d.up", adapters.map { $0 + "/adapter/adapters.safetensors" }, count: true)
                 runtimeRow("Python 3.12 and MLX", "terminal", [".venv/bin/python", ".venv/lib/python3.12/site-packages/mlx/lib/mlx.metallib"], check: true)
                 runtimeRow("Linux VM", "desktopcomputer", ["workbench/guest/Image","workbench/guest/rootfs.tar.gz"], check: true)

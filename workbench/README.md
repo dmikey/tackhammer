@@ -85,3 +85,7 @@ See [M1 study](M1-STUDY.md) for local comparisons and limitations.
 ## Python repair previews
 
 With automatic routing (Low), attach a small Python file and name the function in your request. For example, “stream() reuses mutable state”. When the request and model agree on a supported copy or ordering change, the repair adapter proposes a scoped patch. Ambiguous or unsupported edits go through the existing workflow. The narrow route is skipped when the 4B model is already warm to avoid unnecessary swaps. Check the diff before applying it. The separate [SWE-bench experiment](swe/OPERATORS.md) tests a broader set of repairs.
+
+### Web specialist
+
+Attach a source file, then ask for a focused edit such as “Set the button variant to outline”, “Use an updater function for this toggle”, or “Keep this query fresh for 30 seconds”. Review the patch before applying it. Low and Medium can use the [web LoRA](lora-web/README.md). Medium keeps a resident 4B model warm when already loaded. High uses 4B. See Settings → Specialists → Bundled LoRA adapters for the installed size.
