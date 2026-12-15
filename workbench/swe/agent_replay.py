@@ -12,15 +12,21 @@ from next_trial import digest
 def ranked(root, issue):
     from focus import rank, prior
     import locate
+    from repair_context import operator_sites, notation_sites
+    sites = operator_sites(root,issue) or notation_sites(root,issue)
+    if len(sites)==1:
+        return sites[0]
     locations = rank(root, issue, None)
     if not locations:
         return None
     tree = json.loads(Path('router.json').read_text())
     paths = {root/p for (p,_,_),_ in locations[:8]}
     blocks = locate.candidates(root,issue,paths)
+    # Score the same Impulse features once per block, including nested functions.
+    scores = [(file,i,locate.score(tree,f)) for (file,i,_),f in blocks.items()]
     def relevance(item):
         (p,a,b), features = item
-        confidence = max((locate.score(tree,f) for (file,i,_),f in blocks.items()
+        confidence = max((confidence for file,i,confidence in scores
                           if p==file and a<=i<=b), default=0)
         return prior(features) + 15*confidence + 40*features['title_name']
     (path, start, end), _ = max(locations,key=relevance)
@@ -69,10 +75,11 @@ def propose(root, issue, action, tree, *, small=False):
     policy = LocalPolicy(small=small)
     policy.peers = (root/path).parent
     result, meta = repair(path, source, issue, start, patch,policy=policy,suggestion=suggestion,parallel=parallel)
-    return result or '', dict(engine='mini-SWE-agent '+policy.label if meta['inference'] else 'mini-SWE-agent '+tool, location=[path,start,end], **meta)
+    label = policy.label if meta['inference'] else meta.get('strategy') or tool
+    return result or '', dict(engine='mini-SWE-agent '+label,location=[path,start,end],**meta)
 
 
-def main(stage, name, *, small=False):
+def main(stage, name, *, small=False, workers=1):
     from functools import partial
     files = ['agent_replay.py','trial.py','focus.py','locate.py','router.json','next_suite.py','cohort.py',
              'harness.py','evidence_edits.py','../guest_check.py','../swe_agent.py','../repair_context.py','../engine.py','../mini_bridge.py',
@@ -88,10 +95,10 @@ def main(stage, name, *, small=False):
     elif stage == 'check':
         if stamp.read_text() != digest(predictions):
             raise ValueError('Predictions changed')
-        trial.check(name,db=tasks(),manifest=manifest,baseline='next-base.jsonl')
+        trial.check(name,db=tasks(),manifest=manifest,baseline='next-base.jsonl',workers=workers)
     else:
         raise ValueError(stage)
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:3], small='--small' in sys.argv[3:])
+    main(*sys.argv[1:3], small='--small' in sys.argv[3:], workers=2 if '--parallel' in sys.argv[3:] else 1)

@@ -66,6 +66,8 @@ def generate(model,tok,q,mode,limit,emit=None,policy=None,*,prefix_stream=None,p
                 break
             out.append(t)
             if stop_line and '\n' in tok.decode([t]):
+                if stop_line=='action' and tok.decode(out).lstrip().startswith(('EDIT ', '```')):
+                    continue
                 stop=True
                 break
         if emit: emit(out)

@@ -45,9 +45,17 @@ def edit(request, progress, ask, provider, context):
             if not matches and create and len(paths)==1:
                 return new_file(root,name,text,request,progress,ask,provider)
             targets.extend(matches)
+    site = None
     if not paths:
         progress('Ranking project symbols and code')
-        targets = list(dict.fromkeys(hit['path'] for hit in context(request)))
+        if verb in ('fix','repair'):
+            from repair_context import operator_sites, notation_sites
+            paths_in_project = (root/p for p in workspace.source_paths(root) if p.endswith('.py'))
+            sites = operator_sites(root,text,paths_in_project) or notation_sites(root,text)
+            if len(sites)==1:
+                site = sites[0]
+                progress('Found implementation in '+site[0])
+        targets = [site[0]] if site else list(dict.fromkeys(hit['path'] for hit in context(request)))
     if not targets:
         return note('I couldn’t identify an editable source. Name the file to create or change, or attach it with +.')
     if len(targets)>1:
@@ -57,7 +65,8 @@ def edit(request, progress, ask, provider, context):
         if selected not in targets[:5]: return note('Edit skipped.')
     else:
         selected = targets[0]
-    source = workspace.read(root,selected,16000)
+    focused_python = selected.endswith('.py') and verb in ('fix','repair')
+    source = workspace.read(root,selected,128000 if focused_python else 16000)
     instruction = text[action.start('verb'):].rstrip('?.')
     if len(paths)==1:
         instruction = re.sub(r'\s+(?:in|inside|within)\s+[`"]?'+re.escape(paths[0])+r'[`"]?$','',instruction,flags=re.I)
@@ -75,7 +84,7 @@ def edit(request, progress, ask, provider, context):
                     progress('Found inherited class layout in '+selected)
             except (OSError,SyntaxError):
                 progress('Could not inspect inherited class layout')
-        return focused_edit(root,selected,source,instruction,request,progress,ask,suggestion=suggestion)
+        return focused_edit(root,selected,source,instruction,request,progress,ask,suggestion=suggestion,site=site)
     from mini_bridge import run
     result = run(dict(root=str(root),relative=selected,mode=request.get('mode','Automatic'),instruction=instruction),
                  lambda *args:provider(*args,root=str(root),handoffs=request.get('handoffs')))
@@ -142,7 +151,7 @@ def offline_test(root, selected, request, progress, ask):
     return verify
 
 
-def focused_edit(root, selected, source, instruction, request, progress, ask, *, suggestion=None):
+def focused_edit(root, selected, source, instruction, request, progress, ask, *, suggestion=None, site=None):
     import engine
     import profiles
     from swe_agent import LocalPolicy, repair
@@ -185,12 +194,12 @@ def focused_edit(root, selected, source, instruction, request, progress, ask, *,
             if policy.metrics:
                 return candidate, policy.metrics[-1], 'mini-SWE-agent · '+policy.label
             return candidate, dict(peak=0,tps=0,ttft_ms=0), 'mini-SWE-agent · source edit'
-        result = engine.change(root, selected, instruction, '0.6B local' if policy.small else '4B local', model_call=propose)
+        result = engine.change(root, selected, instruction, '0.6B local' if policy.small else '4B local', model_call=propose, focused=True)
         if verify:
             result['validation'] += ' + offline VM · '+verify(candidate)
         return result
 
-    first = parallel[0] if parallel else max(1,focus-6)
+    first = parallel[0] if parallel else site[1] if site and site[0]==selected else max(1,focus-6)
     result, meta = repair(selected, source, task, first, check, progress, policy,
                           suggestion=suggestion, parallel=parallel)
     if result is None:

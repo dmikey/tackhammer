@@ -47,7 +47,7 @@ def predict(name, *, db=None, manifest=None, agent=None):
                 wall_s=time.perf_counter()-start,mlx_GB=mx.get_peak_memory()/1e9,
                 rss_GB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e9,**meta)),file=log,flush=True)
 
-def check(name, *, db=None, manifest=None, baseline='frozen-base.jsonl'):
+def check(name, *, db=None, manifest=None, baseline='frozen-base.jsonl', workers=1):
     freeze=json.load(open(name+'-freeze.json'))
     if name=='pilot':
         assert all(hashlib.sha256((HERE/p).read_bytes()).hexdigest()==h for p,h in freeze['hashes'].items())
@@ -57,21 +57,37 @@ def check(name, *, db=None, manifest=None, baseline='frozen-base.jsonl'):
     assert set(preds)==set(freeze["cases"]) and freeze['cases']==list(db)
     base={r['id']:r for r in map(json.loads,open(baseline))}
     assert base.keys()==db.keys()
-    with open(name+'-checks.jsonl','x') as out:
-        for key,r in db.items():
-            t=time.perf_counter()
-            receipt={}
-            phases={}
-            if preds[key]:
-                with tempfile.TemporaryDirectory() as d:
-                    try:
-                        extract(r,Path(d))
-                        phases['extract_s']=time.perf_counter()-t
-                        receipt=evaluate(r,Path(d),preds[key],timings=phases)
-                    except Exception as e:receipt=dict(error=str(e)[:180])
-            strict=base[key].get('baseline',False)
-            ok=bool(strict and receipt.get('resolved') and receipt.get('status')==0)
-            print(json.dumps(dict(id=key,strict=strict,passed=ok,patch=bool(preds[key]),
-                  check_s=time.perf_counter()-t,wall_s=time.perf_counter()-start,receipt=receipt,phases=phases,verifier_rss_GB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e9)),file=out,flush=True)
+    def verify(item):
+        key,r=item
+        t=time.perf_counter()
+        receipt={}
+        phases={}
+        if preds[key]:
+            with tempfile.TemporaryDirectory() as d:
+                try:
+                    extract(r,Path(d))
+                    phases['extract_s']=time.perf_counter()-t
+                    receipt=evaluate(r,Path(d),preds[key],timings=phases)
+                except Exception as e:receipt=dict(error=str(e)[:180])
+        strict=base[key].get('baseline',False)
+        ok=bool(strict and receipt.get('resolved') and receipt.get('status')==0)
+        return dict(id=key,strict=strict,passed=ok,patch=bool(preds[key]),
+                    check_s=time.perf_counter()-t,receipt=receipt,phases=phases)
+
+    from concurrent.futures import ThreadPoolExecutor
+    if workers not in (1,2):
+        raise ValueError('Use one or two offline guests')
+    if workers==2:
+        from harness import packages, DATA, GUEST, BOOT, _identity, _runtime_image
+        packages()
+        # Prime once before the workers race on a cold lru_cache miss.
+        runtime = DATA/'runtime2.tar'
+        if any(preds.values()):
+            _runtime_image(runtime, (_identity(runtime), _identity(GUEST/'rootfs.tar.gz')), BOOT)
+    with open(name+'-checks.jsonl','x') as out, ThreadPoolExecutor(max_workers=workers) as pool:
+        for row in pool.map(verify, db.items()):
+            row.update(wall_s=time.perf_counter()-start,workers=workers,
+                       verifier_rss_GB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e9)
+            print(json.dumps(row),file=out,flush=True)
 if __name__=='__main__':
     {'predict':predict,'check':check}[sys.argv[1]](sys.argv[2])

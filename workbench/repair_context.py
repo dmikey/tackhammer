@@ -312,3 +312,139 @@ def peer_checks(source, failure, directory):
                 choices.add(f'if any({name}.{attr} is {flag} for {name} in {collection}):')
     if 1<=len(choices)<=6 and line not in choices:
         return failure-1,line,sorted(choices)
+
+
+def operator_sites(root, issue, paths=None):
+    """Find visitor methods by the operation in a reported expression and module hints."""
+    import ast
+    title = issue.splitlines()[0][:512] if issue else ''
+    modules = set(re.findall(r'\b[a-zA-Z_]\w*(?:\.\w+)+\b',issue))
+    if not modules or len(modules)>64:
+        return []
+    ops = set()
+    for chunk in re.findall(r'[\w.]+(?:[+*/%&|^-][\w.()+*/%&|^-]+)',title):
+        try:
+            expr = ast.parse(chunk,mode='eval').body
+        except SyntaxError:
+            continue
+        if isinstance(expr,ast.BinOp):
+            ops.add(type(expr.op).__name__.lower())
+    if not ops:
+        return []
+    matches = []
+    for p in (sorted(root.rglob('*.py')) if paths is None else paths):
+        rel = p.relative_to(root)
+        if any(x.startswith(('.', 'test')) or x in ('examples','doc','venv','build','node_modules','vendor','dist','fixtures') for x in rel.parts):
+            continue
+        module = '.'+str(rel.with_suffix('')).replace('/','.')+'.'
+        if not any('.'+hint+'.' in module for hint in modules):
+            continue
+        if p.resolve()!=p or not p.is_file() or p.stat().st_size>1500000:
+            continue
+        try:
+            tree = ast.parse(p.read_text())
+        except (OSError, SyntaxError, UnicodeError):
+            continue
+        for fn in ast.walk(tree):
+            if isinstance(fn,ast.FunctionDef) and fn.name.lower().split('_')[-1] in ops:
+                matches.append((str(rel),fn.lineno,fn.end_lineno))
+    return matches
+
+
+def notation_sites(root,issue):
+    """Link a command in a quoted expression to a project conversion routine."""
+    import ast
+    commands = set(re.findall(r'\\([A-Za-z]{3,})\b',issue))
+    modules = re.findall(r'(?m)^\s*(?:>>> )?from ([\w.]+) import ',issue)
+    if len(commands)!=1 or not modules:
+        return []
+    command = commands.pop()
+    matches = set()
+    for module in modules[:12]:
+        if any(part in ('vendor','fixtures','node_modules','dist','build') for part in module.split('.')):
+            continue
+        if not all(part.isidentifier() and not part.startswith('test') for part in module.split('.')):
+            continue
+        folder = root.joinpath(*module.split('.'))
+        if len(module)>240 or folder.resolve()!=folder or not folder.is_dir() or folder==root:
+            continue
+        for path in sorted(folder.glob('*.py'))[:64]:
+            if path.name.startswith(('.', 'test')) or path.is_symlink() or path.stat().st_size>500000:
+                continue
+            try:
+                tree = ast.parse(path.read_text())
+            except (OSError,SyntaxError,UnicodeError):
+                continue
+            for f in tree.body:
+                if isinstance(f,ast.FunctionDef) and f.name.endswith('_'+command):
+                    matches.add((str(path.relative_to(root)),f.lineno,f.end_lineno))
+    return sorted(matches)
+
+
+def separating_test(examples, counterexamples):
+    """Synthesize a unique str predicate from positive and negative examples."""
+    if not examples or not counterexamples:
+        return
+    tests = [name for name in dir(str) if name.startswith('is') and callable(getattr(str,name))
+             and all(getattr(str,name)(s) for s in examples)
+             and not any(getattr(str,name)(s) for s in counterexamples)]
+    if len(tests)==1:
+        return tests[0]
+
+
+def tokenizer_guard(source, issue):
+    """Preserve unmatched inputs using a tokenizer's existing passthrough branch."""
+    import ast
+    if not re.search(r'\b(?:pars\w*|token\w*|lex\w*)\b',issue,re.I):
+        return
+    samples = re.findall(r"""['"]([^'"\n]{1,64})['"]""",issue)
+    witnesses = [s for s in samples if s.isidentifier() and not s.isascii()]
+    if not witnesses:
+        return
+    tree = ast.parse(source)
+    edits = []
+    for cls in tree.body:
+        if not isinstance(cls,ast.ClassDef):
+            continue
+        # Only infer coverage of a simple literal grammar. Never run regexes
+        # from a project or execute the failing example.
+        grammars = {a.targets[0].id for a in cls.body if isinstance(a,ast.Assign)
+                    and isinstance(a.targets[0],ast.Name) and isinstance(a.value,ast.Constant)
+                    and isinstance(a.value.value,str)
+                    and re.fullmatch(r'\[(?:a-zA-Z|A-Za-z)_?\]\[(?:a-zA-Z|A-Za-z)(?:0-9|\\d)_?\]\*',a.value.value)}
+        if not grammars:
+            continue
+        providers = set()
+        for fn in cls.body:
+            if isinstance(fn,ast.FunctionDef) and any(isinstance(n,ast.Attribute) and n.attr in grammars
+                    for n in ast.walk(fn)) and any(isinstance(n,ast.Attribute) and n.attr=='compile'
+                    for n in ast.walk(fn)):
+                providers.add(fn.name)
+        for fn in cls.body:
+            if not isinstance(fn,ast.FunctionDef):
+                continue
+            patterns = {a.targets[0].id for a in fn.body if isinstance(a,ast.Assign)
+                        and isinstance(a.targets[0],ast.Name) and isinstance(a.value,ast.Call)
+                        and isinstance(a.value.func,ast.Attribute) and a.value.func.attr in providers}
+            for node in ast.walk(fn):
+                if not isinstance(node,ast.IfExp) or node.lineno!=node.end_lineno:
+                    continue
+                test,call,other = node.test,node.body,node.orelse
+                if not (isinstance(call,ast.Call) and isinstance(call.func,ast.Attribute)
+                        and call.func.attr=='findall' and isinstance(call.func.value,ast.Name)
+                        and call.func.value.id in patterns and len(call.args)==1 and isinstance(call.args[0],ast.Name)):
+                    continue
+                x = call.args[0].id
+                if ast.unparse(test)!=f'isinstance({x}, str)' or ast.unparse(other)!=f'[{x}]':
+                    continue
+                # Require all printable ASCII input, including punctuation and
+                # separators, to keep its current behavior.
+                method = separating_test([chr(n) for n in range(32,127)],witnesses)
+                if method:
+                    edits.append((test,f'{x}.{method}()'))
+    if len(edits)==1:
+        test, extra = edits[0]
+        rows = source.splitlines(True)
+        row = rows[test.lineno-1].encode()
+        rows[test.lineno-1] = (row[:test.end_col_offset]+b' and '+extra.encode()+row[test.end_col_offset:]).decode()
+        return ''.join(rows)

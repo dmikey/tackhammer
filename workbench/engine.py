@@ -18,7 +18,7 @@ HOME = Path(__file__).resolve().parent.parent
 if str(HOME) not in sys.path:
     sys.path.insert(0,str(HOME))
 
-def change(root, relative, instruction, mode, needle='', replacement='', model_call=None):
+def change(root, relative, instruction, mode, needle='', replacement='', model_call=None, *, focused=False):
     from notebooks import read_cell,replace_cell,split_path
     root = Path(root).resolve(strict=True)
     selection=relative
@@ -32,7 +32,8 @@ def change(root, relative, instruction, mode, needle='', replacement='', model_c
         raise ValueError('Select a regular file inside the project.')
     if path != root / relative:
         raise ValueError('Use the direct file path.')
-    limit=128000 if cell is not None or path.suffix=='.ipynb' else 16000
+    large_python = path.suffix=='.py' and (focused or mode=='Reviewed')
+    limit=128000 if large_python or cell is not None or path.suffix=='.ipynb' else 16000
     if path.stat().st_size > limit:
         raise ValueError(f'Select a file under {limit//1000} KB.')
     if path.suffix=='.ipynb' and cell is None and mode!='Reviewed':
@@ -110,7 +111,7 @@ def resident(small, *, adapter=None):
         active_bank=None
         prompt_prefix.prefix.clear()
         mx.clear_cache()
-        mx.set_cache_limit(128*1024**2)
+        mx.set_cache_limit((32 if small else 128)*1024**2)
         model,tok=load(str(HOME/('model-fast' if small else 'model')))
         active_bank=AdapterBank(model)
         if small:
@@ -439,7 +440,7 @@ def apply_reviewed(request):
     from workspace import read
     root=Path(request['root']).resolve(strict=True)
     relative=request['relative']
-    original=read(root,relative,128000 if relative.endswith('.ipynb') else 16000).encode('utf-8')
+    original=read(root,relative,128000 if relative.endswith(('.ipynb','.py')) else 16000).encode('utf-8')
     if hashlib.sha256(original).hexdigest()!=request.get('source_hash'):
         raise ValueError('The source changed since preview. Generate a new patch.')
     candidate=request['instruction']

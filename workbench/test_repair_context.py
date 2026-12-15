@@ -136,3 +136,58 @@ class ContextTests(unittest.TestCase):
                                         'Fix wrong multiplication', {'mode':'0.6B local'}))
             self.assertFalse(use_focused('example.py','def total(x): return x * x',
                                          'Rewrite everything', {'mode':'0.6B local'}))
+
+    def test_module_and_operation_filter(self):
+        from repair_context import operator_sites, notation_sites
+        folder = self.root/'lib'/'formatters'
+        folder.mkdir(parents=True)
+        code = 'def render_Add(x): return x\ndef convert_emph(y): return y\n'
+        (folder/'html.py').write_text(code)
+        (folder/'test_copy.py').write_text(code)
+        self.assertEqual(operator_sites(self.root,'Fix a+b\nlib.formatters'),[('lib/formatters/html.py',1,1)])
+        self.assertFalse(operator_sites(self.root,'Fix a-b\nlib.formatters'))
+        self.assertEqual(notation_sites(self.root,'from lib.formatters import render\n\\emph{x}'),
+                         [('lib/formatters/html.py',2,2)])
+        self.assertFalse(notation_sites(self.root,'from ..lib.formatters import render\n\\emph{x}'))
+
+    def test_infer_guard_only_with_existing_passthrough(self):
+        from repair_context import tokenizer_guard, separating_test
+        code = """import re
+class Scanner:
+    word = r'[a-zA-Z][a-zA-Z0-9]*'
+    def compile_tokens(self):
+        return re.compile(self.word)
+    def scan(self, chunk):
+        pattern = self.compile_tokens()
+        return pattern.findall(chunk) if isinstance(chunk, str) else [chunk]
+"""
+        task = "Parser drops '東京'"
+        self.assertIsNone(separating_test(['x'], ['1']))
+        self.assertIsNone(tokenizer_guard(code.replace('[chunk]', '[]'),task))
+        self.assertIsNone(tokenizer_guard(code,"Parsing 'abc'"))
+        namespace = {}
+        exec(tokenizer_guard(code,task),namespace)
+        scan = namespace['Scanner']().scan
+        self.assertEqual(scan('東京'),['東京'])
+        self.assertEqual(scan('foo bar2'),['foo','bar2'])
+        self.assertEqual(scan(4),[4])
+
+    def test_focused_large_file_review(self):
+        import engine
+        file = self.root/'large.py'
+        source = '# padding\n'*3000+'amount = 3\n'
+        file.write_text(source)
+        def edit(text,*_):
+            return text.replace('amount = 3','amount = 4'),dict(tps=0,peak=0,ttft_ms=0),'test'
+        with self.assertRaises(ValueError):
+            engine.change(self.root,file.name,'','Automatic',model_call=edit)
+        result = engine.change(self.root,file.name,'','Automatic',model_call=edit,focused=True)
+        self.assertEqual(file.read_text(),source)
+        request = dict(root=str(self.root),relative=file.name,source_hash=result['source_hash'],
+                       instruction=result['candidate'],reviewed_patch=result['patch'])
+        file.write_text(source+'# changed\n')
+        with self.assertRaisesRegex(ValueError,'changed'):
+            engine.apply_reviewed(request)
+        file.write_text(source)
+        engine.apply_reviewed(request)
+        self.assertEqual(file.read_text(),result['candidate'])

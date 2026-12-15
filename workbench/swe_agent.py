@@ -79,7 +79,7 @@ class LocalPolicy:
         row = generate(model, tok, messages, 'stream', 1 if predicate else 8 if masked else 128, prompt_ids=ids,
                        emit=decode_monitor(self.label, mx),
                        prefix_stream=engine.prompt_prefix if self.reuse else None,
-                       prefix_revision='mini-swe', stop_line=single)
+                       prefix_revision='mini-swe', stop_line=single or ('action' if self.short_first else False))
         self.metrics.append(dict(generated=len(row['ids']), **{
             k: row[k] for k in ('prompt','ttft_ms','tps','seconds','peak','prefix_reused')}))
         text = engine.decoded(tok.decode(row['ids'])).strip()
@@ -259,6 +259,7 @@ def repair(path, source, task, first, check, progress=lambda _:None, policy=None
     import engine
     policy = policy or LocalPolicy()
     env = Workspace(path, source, check, progress)
+    strategy = None
     trace = trace_line(path,source,task)
     if trace:
         first = max(1,trace-7)
@@ -272,6 +273,15 @@ def repair(path, source, task, first, check, progress=lambda _:None, policy=None
                     proposal = replacement_action(source,scoped)
         except SyntaxError:
             pass
+    if not proposal and not suggestion and path.endswith('.py') and getattr(policy,'short_first',False):
+        from repair_context import tokenizer_guard
+        try:
+            suggestion = tokenizer_guard(source,task)
+        except SyntaxError:
+            pass
+        if suggestion:
+            strategy = 'inferred input guard'
+            progress('Checking tokenizer coverage against the reported input')
     if not proposal and suggestion:
         proposal = replacement_action(source,suggestion)
     if proposal:
@@ -299,7 +309,7 @@ def repair(path, source, task, first, check, progress=lambda _:None, policy=None
             policy.predicate = peer_checks(source,trace,policy.peers) if policy.peers else None
         request = brief(task) if getattr(policy,'short_first',False) else task[:1200]
         outcome = agent.run(f'{request}\n{path} ({len(env.lines)} lines)\n{view}')
-        meta = dict(status=outcome['exit_status'], actions=env.calls, attempts=agent.n_calls,
+        meta = dict(strategy=strategy,status=outcome['exit_status'], actions=env.calls, attempts=agent.n_calls,
                     seconds=time.monotonic()-start, inference=getattr(policy,'metrics',[]),
                     failure=env.failure if env.result is None else '')
         return env.result, meta

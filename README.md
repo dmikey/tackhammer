@@ -101,7 +101,7 @@ Shell and build VMs have internet and local network access by default. Project c
 
 ## Benchmarks
 
-**The local mini-SWE-agent loop passed 6 of 12 known SymPy issues on the M1 with Qwen3 0.6B.** These development cases informed the repair heuristics. None of these runs is an official SWE-bench score. The older 12/12 used a separate hand-written operator solver.
+**The local mini-SWE-agent loop passed 7 of 12 known SymPy issues on the M1 with Qwen3 0.6B.** These development cases informed the repair heuristics. None of these runs is an official SWE-bench score. The older 12/12 used a separate hand-written operator solver.
 
 | Development run | Strict passes | Total time | Peak MLX | Peak predictor RSS |
 | --- | ---: | ---: | ---: | ---: |
@@ -109,12 +109,18 @@ Shell and build VMs have internet and local network access by default. Project c
 | [Previous 4B](workbench/swe/evidence/mini-agent-impulse-m1.json) | 4/12 | 77.67 s | 2.42 GB | 2.67 GB |
 | [Experimental 4B](workbench/swe/evidence/mini-agent-small-m1.json) | 4/12 | 90.84 s | 2.44 GB | 1.13 GB |
 | [Small model and revised repair tools](workbench/swe/evidence/mini-agent-small-m1.json) | 6/12 | 59.01 s | 0.45 GB | 0.72 GB |
+| [Parallel verification experiment](workbench/swe/evidence/mini-agent-coverage-m1.json) | 6/12 | 46.24 s | 0.43 GB | 0.74 GB |
+| [Current small model with parallel verification](workbench/swe/evidence/mini-agent-coverage-m1.json) | 7/12 | 38.80 s | 0.45 GB | 0.72 GB |
 
-The small run spent 25.55 seconds predicting and 33.46 seconds verifying. The six passes included two with issue-provided edits, two from project structure, and two model selections from constrained choices. One issue edit needed a narrower guard and one model selection had just one candidate. Five other tasks produced no patch and one failed verification. The model and repair tools both changed, so these timings cannot isolate decoder speed. Memory figures exclude guest VMs. Automatic chat keeps a warm 4B model and can use 0.6B for constrained decisions on a cold start. It uses 4B for open-ended model edits in this loop.
+The latest run spent 18.66 seconds predicting and 20.15 seconds verifying. Seven patches passed their full targeted test files. The other five tasks produced no patch. Two passes used edits supplied in the issue, two reused project structure, two involved constrained model choices and one inferred an input guard for a tokenizer. The changes were developed on this cohort. Independent generalization remains unmeasured.
+
+Compared with the 59.01-second run, the predictor generated 94 tokens instead of 394. Shorter actions, retrieval and verification concurrency all changed. These timings do not isolate decoder throughput. Peak MLX allocation went from 449 MB to 445 MB. Predictor RSS was about 0.72 GB in both runs. The last two comparisons used up to two offline guests with 384 MiB each. Guest memory is excluded from both predictor metrics. Serial verification remains the default for lower memory use.
+
+Automatic chat keeps a warm 4B model and can use 0.6B for constrained decisions on a cold start. It uses 4B for open-ended model edits in this loop. Focused Python edits can read files up to 128,000 bytes and send a numbered excerpt to the model. Applying a patch still requires the reviewed diff and a matching source hash.
 
 The predictor receives issue text and a checkout. It uses benchmark-specific repository retrieval and Impulse ranking with the [mini-SWE-agent repair loop](workbench/swe_agent.py) shared by chat edits. Predictions are frozen before targeted upstream tests run in offline VMs. Evaluation tests are withheld during repair. Chat can run available project tests on a proposed edit inside an offline VM.
 
-With the 12-case cache and installed runtime available, run `python3 workbench/swe/replay_bundled.py --agent --small`. Remove `--small` for the 4B loop. Omit both flags for the separate operator baseline.
+With the 12-case cache and installed runtime available, run `python3 workbench/swe/replay_bundled.py --agent --small --parallel`. Remove `--parallel` to run one guest at a time. Remove `--small` for the 4B loop. Omit all flags for the separate operator baseline.
 
 **M1 prompt reuse.** On four related Qwen3 4B prompts of about 1,000 tokens, all greedy outputs matched with and without reuse. The three repeat prompts reused 768 tokens each. Median prefill fell from 4.50 to 1.17 seconds. The retained prefix used 60.2 MB under a 64 MiB cap. This small paired test measures prefill only. Reproduce with `PYTHONPATH=. .venv/bin/python experiments/metal_next_bench_prefix.py --sizes 42 --cache-mib 64`.
 

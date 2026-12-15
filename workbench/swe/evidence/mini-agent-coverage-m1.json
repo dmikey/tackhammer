@@ -1,0 +1,1515 @@
+[
+  {
+    "scope": "Inspected SymPy development replay. Targeted upstream files only.",
+    "passed": 6,
+    "proposed": 8,
+    "seconds": 46.242349292035215,
+    "prediction_rss_GB": 0.737624064,
+    "mlx_GB": 0.434651276,
+    "repairs_per_second": 0.1297511932646,
+    "repairs_per_second_per_prediction_GB": 0.17590423034869968,
+    "predictions_sha256": "db929cfd98ca95dd8260bc0751d949c1ea47e9b2a798748c95db0e0ebce0a9d9",
+    "manifest": {
+      "hashes": {
+        "agent_replay.py": "87dc9ba1ccee4173d2ac908b414babfaca1bcf0aaa5b48192a2e4f36a52b0690",
+        "trial.py": "59c5bfc83efd8f91afe17fdcddf682926548adca7660535fb3cfc35e1449119f",
+        "focus.py": "d3d17f11a70d03d11526c7d8a612892ec061985702e1c81ba67c13637d5c9491",
+        "locate.py": "3924f1add1ff62c0e43ff13e8d2fa57a530800d819794f06c1f87d1debf21262",
+        "router.json": "ca9c9c18344318550de95785c951ca169c1a928d5f8335110419cfc8ea9edfd7",
+        "next_suite.py": "fe493a72b965b8ab12e39ac6aa821fb36cd0e07e3ba23f3b55c49319eee29325",
+        "cohort.py": "073efa657044d725fae03b01d9f119e042f498922e3e2d87f9a9b97d530801a6",
+        "harness.py": "12c284800628002a5701b8a51d118f9325501538bfebf92b249f6c7ab8882cdf",
+        "evidence_edits.py": "bacff3695add08c7abdbfeaddc2fad2a91cec56ddfd58aa89dbcb9f1a5568216",
+        "../guest_check.py": "0fc812b7685031e6dcd0c3c976a31a91ef0bfe2eeb82ce69939e25488ec5b15e",
+        "../swe_agent.py": "b45fb6a0e1ff89222557e18074b334bd4f2492c8c8d29dcd2ce29c1db8581454",
+        "../repair_context.py": "ea5e4c148bd79337b0ee147e19c10898331039cfcfa9a5370abd16d9bee9fa7c",
+        "../engine.py": "3331022c527cdd6cf95c4c286d385f25d7a79fd85e778b99f70cf58feb267839",
+        "../mini_bridge.py": "5e4d6dba9614132ea27c79e736ce8964c1682421c1de3a3a5b51e1f8f56e88e5",
+        "../../run.py": "bfd88e000af4cee74f98aba52012a3345317d600331d2db2513792fc70644849",
+        "../../inference/metal_next_prefix.py": "c85977cb4e032042d5f9fd0689cb3475b08db7e9f16d0d32571a58a698a78170",
+        "../../inference/planner.py": "7943af0efb9561bd9c93d0c1df59ce42f3b65df471ae4c727046829900cc31f6",
+        "../../model-fast/config.json": "15d3ac26c043ae477273ed5802ee0f0b33bb14f18c9d3dd70910c02d906e3f1f"
+      },
+      "cases": [
+        "sympy__sympy-24213",
+        "sympy__sympy-24152",
+        "sympy__sympy-24102",
+        "sympy__sympy-23191",
+        "sympy__sympy-23117",
+        "sympy__sympy-22714",
+        "sympy__sympy-22005",
+        "sympy__sympy-21847",
+        "sympy__sympy-21627",
+        "sympy__sympy-21612",
+        "sympy__sympy-20639",
+        "sympy__sympy-20590"
+      ]
+    },
+    "trace": [
+      {
+        "id": "sympy__sympy-24213",
+        "selection_s": 7.499475032091141e-07,
+        "proposal_s": 0.8230200000107288,
+        "wall_s": 2.9586728329304606,
+        "mlx_GB": 8e-09,
+        "rss_GB": 0.127729664,
+        "engine": "mini-SWE-agent project method",
+        "location": [
+          "sympy/physics/units/unitsystem.py",
+          172,
+          179
+        ],
+        "status": "Submitted",
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "attempts": 1,
+        "seconds": 0.0025202499236911535,
+        "inference": [],
+        "failure": ""
+      },
+      {
+        "id": "sympy__sympy-24152",
+        "selection_s": 4.5797787606716156e-07,
+        "proposal_s": 1.4034999170107767,
+        "wall_s": 4.362219791975804,
+        "mlx_GB": 8e-09,
+        "rss_GB": 0.133726208,
+        "engine": "mini-SWE-agent issue",
+        "location": [
+          "sympy/physics/quantum/tensorproduct.py",
+          111,
+          121
+        ],
+        "status": "Submitted",
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "attempts": 1,
+        "seconds": 0.00211387500166893,
+        "inference": [],
+        "failure": ""
+      },
+      {
+        "id": "sympy__sympy-24102",
+        "selection_s": 1.6705598682165146e-07,
+        "proposal_s": 2.968036749982275,
+        "wall_s": 7.3302913749357685,
+        "mlx_GB": 0.422920332,
+        "rss_GB": 0.737624064,
+        "engine": "mini-SWE-agent Qwen3 0.6B",
+        "location": [
+          "sympy/parsing/mathematica.py",
+          31,
+          84
+        ],
+        "status": "Stalled",
+        "actions": [
+          "READ",
+          "EDIT"
+        ],
+        "attempts": 2,
+        "seconds": 1.350562374922447,
+        "inference": [
+          {
+            "generated": 10,
+            "prompt": 396,
+            "ttft_ms": 350.9387910598889,
+            "tps": 142.41905278210766,
+            "seconds": 0.4141325830714777,
+            "peak": 415498808,
+            "prefix_reused": 0
+          },
+          {
+            "generated": 10,
+            "prompt": 453,
+            "ttft_ms": 81.96199999656528,
+            "tps": 206.55486241783757,
+            "seconds": 0.1255339590134099,
+            "peak": 422920332,
+            "prefix_reused": 384
+          }
+        ],
+        "failure": "No change. Fix the defect."
+      },
+      {
+        "id": "sympy__sympy-23191",
+        "selection_s": 3.33995558321476e-07,
+        "proposal_s": 2.197984208003618,
+        "wall_s": 9.528333207941614,
+        "mlx_GB": 0.434651276,
+        "rss_GB": 0.737624064,
+        "engine": "mini-SWE-agent Qwen3 0.6B",
+        "location": [
+          "sympy/physics/vector/vector.py",
+          14,
+          30
+        ],
+        "status": "Stalled",
+        "actions": [
+          "READ"
+        ],
+        "attempts": 2,
+        "seconds": 0.6613367500249296,
+        "inference": [
+          {
+            "generated": 7,
+            "prompt": 463,
+            "ttft_ms": 435.13720796909183,
+            "tps": 123.22015404759556,
+            "seconds": 0.48383054102305323,
+            "peak": 422920332,
+            "prefix_reused": 0
+          },
+          {
+            "generated": 7,
+            "prompt": 517,
+            "ttft_ms": 129.8047499731183,
+            "tps": 134.7925857330722,
+            "seconds": 0.17431758402381092,
+            "peak": 434651276,
+            "prefix_reused": 384
+          }
+        ],
+        "failure": "READ those lines before editing them."
+      },
+      {
+        "id": "sympy__sympy-23117",
+        "selection_s": 2.0803418010473251e-07,
+        "proposal_s": 1.3381116659147665,
+        "wall_s": 10.866505624959245,
+        "mlx_GB": 0.434651276,
+        "rss_GB": 0.737624064,
+        "engine": "mini-SWE-agent Qwen3 0.6B",
+        "location": [
+          "sympy/tensor/array/ndim_array.py",
+          191,
+          198
+        ],
+        "status": "Stalled",
+        "actions": [
+          "READ"
+        ],
+        "attempts": 2,
+        "seconds": 0.68996054190211,
+        "inference": [
+          {
+            "generated": 4,
+            "prompt": 407,
+            "ttft_ms": 380.7082090061158,
+            "tps": 53.40232154030892,
+            "seconds": 0.4368855420034379,
+            "peak": 434651276,
+            "prefix_reused": 0
+          },
+          {
+            "generated": 10,
+            "prompt": 465,
+            "ttft_ms": 105.42204102966934,
+            "tps": 62.790168220941595,
+            "seconds": 0.24875658296514302,
+            "peak": 434651276,
+            "prefix_reused": 384
+          }
+        ],
+        "failure": "Use EDIT first last followed by a newline and code, or READ N."
+      },
+      {
+        "id": "sympy__sympy-22714",
+        "selection_s": 2.919696271419525e-07,
+        "proposal_s": 0.9397729591000825,
+        "wall_s": 11.806329375016503,
+        "mlx_GB": 0.434651276,
+        "rss_GB": 0.737624064,
+        "engine": "mini-SWE-agent Qwen3 0.6B",
+        "location": [
+          "sympy/geometry/point.py",
+          149,
+          156
+        ],
+        "status": "Submitted",
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "attempts": 1,
+        "seconds": 0.1378121670568362,
+        "inference": [
+          {
+            "generated": 1,
+            "prompt": 85,
+            "ttft_ms": 85.80708294175565,
+            "tps": 0.0,
+            "seconds": 0.08585883292835206,
+            "peak": 434651276,
+            "prefix_reused": 0
+          }
+        ],
+        "failure": ""
+      },
+      {
+        "id": "sympy__sympy-22005",
+        "selection_s": 2.9208604246377945e-07,
+        "proposal_s": 0.6667625830741599,
+        "wall_s": 12.473133832914755,
+        "mlx_GB": 0.434651276,
+        "rss_GB": 0.737624064,
+        "engine": "mini-SWE-agent issue",
+        "location": [
+          "sympy/solvers/polysys.py",
+          1,
+          1
+        ],
+        "status": "Submitted",
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "attempts": 1,
+        "seconds": 0.0019126249244436622,
+        "inference": [],
+        "failure": ""
+      },
+      {
+        "id": "sympy__sympy-21847",
+        "selection_s": 2.50060111284256e-07,
+        "proposal_s": 1.51177645905409,
+        "wall_s": 13.984950291924179,
+        "mlx_GB": 0.434651276,
+        "rss_GB": 0.737624064,
+        "engine": "mini-SWE-agent Qwen3 0.6B",
+        "location": [
+          "sympy/polys/monomials.py",
+          130,
+          153
+        ],
+        "status": "Submitted",
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "attempts": 1,
+        "seconds": 0.1323344159172848,
+        "inference": [
+          {
+            "generated": 3,
+            "prompt": 41,
+            "ttft_ms": 82.07291702274233,
+            "tps": 43.45767426810585,
+            "seconds": 0.1280947079649195,
+            "peak": 434651276,
+            "prefix_reused": 0
+          }
+        ],
+        "failure": ""
+      },
+      {
+        "id": "sympy__sympy-21627",
+        "selection_s": 4.169996827840805e-07,
+        "proposal_s": 2.149433207930997,
+        "wall_s": 16.13444058294408,
+        "mlx_GB": 0.434651276,
+        "rss_GB": 0.737624064,
+        "engine": "mini-SWE-agent Qwen3 0.6B",
+        "location": [
+          "sympy/logic/boolalg.py",
+          250,
+          333
+        ],
+        "status": "Stalled",
+        "actions": [
+          "READ",
+          "EDIT"
+        ],
+        "attempts": 3,
+        "seconds": 0.8144113749731332,
+        "inference": [
+          {
+            "generated": 11,
+            "prompt": 362,
+            "ttft_ms": 302.133833989501,
+            "tps": 136.79274716083296,
+            "seconds": 0.3752371249720454,
+            "peak": 434651276,
+            "prefix_reused": 0
+          },
+          {
+            "generated": 8,
+            "prompt": 420,
+            "ttft_ms": 165.691833011806,
+            "tps": 73.58451663268715,
+            "seconds": 0.26082054106518626,
+            "peak": 434651276,
+            "prefix_reused": 256
+          },
+          {
+            "generated": 6,
+            "prompt": 462,
+            "ttft_ms": 86.80325001478195,
+            "tps": 57.032946546799025,
+            "seconds": 0.17447187495417893,
+            "peak": 434651276,
+            "prefix_reused": 384
+          }
+        ],
+        "failure": "Use EDIT first last followed by a newline and code, or READ N."
+      },
+      {
+        "id": "sympy__sympy-21612",
+        "selection_s": 2.0829029381275177e-06,
+        "proposal_s": 0.5381425420055166,
+        "wall_s": 16.67263704200741,
+        "mlx_GB": 0.434651276,
+        "rss_GB": 0.737624064,
+        "engine": "mini-SWE-agent parallel return",
+        "location": [
+          "sympy/parsing/latex/_parse_latex_antlr.py",
+          345,
+          389
+        ],
+        "status": "Submitted",
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "attempts": 1,
+        "seconds": 0.004801167058758438,
+        "inference": [],
+        "failure": ""
+      },
+      {
+        "id": "sympy__sympy-20639",
+        "selection_s": 1.0420335456728935e-06,
+        "proposal_s": 0.7770584999816492,
+        "wall_s": 17.449739457922988,
+        "mlx_GB": 0.434651276,
+        "rss_GB": 0.737624064,
+        "engine": "mini-SWE-agent peer guard",
+        "location": [
+          "sympy/printing/pretty/pretty.py",
+          1950,
+          1965
+        ],
+        "status": "Submitted",
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "attempts": 1,
+        "seconds": 0.018538083997555077,
+        "inference": [],
+        "failure": ""
+      },
+      {
+        "id": "sympy__sympy-20590",
+        "selection_s": 2.08965502679348e-07,
+        "proposal_s": 1.4601921670837328,
+        "wall_s": 18.90997154195793,
+        "mlx_GB": 0.434651276,
+        "rss_GB": 0.737624064,
+        "engine": "mini-SWE-agent base class",
+        "location": [
+          "sympy/core/_print_helpers.py",
+          1,
+          60
+        ],
+        "status": "Submitted",
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "attempts": 1,
+        "seconds": 0.0007474999874830246,
+        "inference": [],
+        "failure": ""
+      }
+    ],
+    "checks": [
+      {
+        "id": "sympy__sympy-24213",
+        "strict": true,
+        "passed": true,
+        "patch": true,
+        "check_s": 7.006424459046684,
+        "receipt": {
+          "nonpassing": [],
+          "status": 0,
+          "n": 34,
+          "fail": [
+            "passed"
+          ],
+          "regression": 0,
+          "p": 31,
+          "missing": [],
+          "baseline": false,
+          "resolved": true
+        },
+        "phases": {
+          "extract_s": 0.6370912920683622,
+          "pack_s": 0.746905833017081,
+          "runtime_s": 0.6569263329729438,
+          "runtime_cached": false,
+          "overlay_s": 0.28347550006583333,
+          "vm_s": 4.398737624986097
+        },
+        "wall_s": 7.095132583053783,
+        "workers": 2,
+        "verifier_rss_GB": 0.14196736
+      },
+      {
+        "id": "sympy__sympy-24152",
+        "strict": true,
+        "passed": true,
+        "patch": true,
+        "check_s": 6.893880125018768,
+        "receipt": {
+          "nonpassing": [],
+          "status": 0,
+          "n": 8,
+          "fail": [
+            "passed"
+          ],
+          "regression": 0,
+          "p": 6,
+          "missing": [],
+          "baseline": false,
+          "resolved": true
+        },
+        "phases": {
+          "extract_s": 0.6311512920074165,
+          "pack_s": 0.7490286249667406,
+          "runtime_s": 0.635315875057131,
+          "runtime_cached": false,
+          "overlay_s": 0.27361787494737655,
+          "vm_s": 4.344555167015642
+        },
+        "wall_s": 7.095246958080679,
+        "workers": 2,
+        "verifier_rss_GB": 0.14196736
+      },
+      {
+        "id": "sympy__sympy-24102",
+        "strict": true,
+        "passed": false,
+        "patch": false,
+        "check_s": 1.9170111045241356e-06,
+        "receipt": {},
+        "phases": {},
+        "wall_s": 7.095301583060063,
+        "workers": 2,
+        "verifier_rss_GB": 0.14196736
+      },
+      {
+        "id": "sympy__sympy-23191",
+        "strict": true,
+        "passed": false,
+        "patch": false,
+        "check_s": 7.08969309926033e-07,
+        "receipt": {},
+        "phases": {},
+        "wall_s": 7.095339999999851,
+        "workers": 2,
+        "verifier_rss_GB": 0.14196736
+      },
+      {
+        "id": "sympy__sympy-23117",
+        "strict": true,
+        "passed": false,
+        "patch": false,
+        "check_s": 4.5797787606716156e-07,
+        "receipt": {},
+        "phases": {},
+        "wall_s": 7.095476958085783,
+        "workers": 2,
+        "verifier_rss_GB": 0.14196736
+      },
+      {
+        "id": "sympy__sympy-22714",
+        "strict": true,
+        "passed": true,
+        "patch": true,
+        "check_s": 8.16524883301463,
+        "receipt": {
+          "nonpassing": [],
+          "status": 0,
+          "n": 13,
+          "fail": [
+            "passed"
+          ],
+          "regression": 0,
+          "p": 11,
+          "missing": [],
+          "baseline": false,
+          "resolved": true
+        },
+        "phases": {
+          "extract_s": 0.6368069580057636,
+          "pack_s": 0.7264488340588287,
+          "runtime_s": 0.048501749988645315,
+          "runtime_cached": true,
+          "overlay_s": 0.2956527079222724,
+          "vm_s": 6.065712167066522
+        },
+        "wall_s": 15.14823366701603,
+        "workers": 2,
+        "verifier_rss_GB": 0.14196736
+      },
+      {
+        "id": "sympy__sympy-22005",
+        "strict": true,
+        "passed": true,
+        "patch": true,
+        "check_s": 7.327254290925339,
+        "receipt": {
+          "nonpassing": [],
+          "status": 0,
+          "n": 4,
+          "fail": [
+            "passed"
+          ],
+          "regression": 0,
+          "p": 2,
+          "missing": [],
+          "baseline": false,
+          "resolved": true
+        },
+        "phases": {
+          "extract_s": 0.6374646249460056,
+          "pack_s": 0.7567668330157176,
+          "runtime_s": 0.02741933404468,
+          "runtime_cached": true,
+          "overlay_s": 0.2561852909857407,
+          "vm_s": 5.405948334024288
+        },
+        "wall_s": 15.14831345807761,
+        "workers": 2,
+        "verifier_rss_GB": 0.14196736
+      },
+      {
+        "id": "sympy__sympy-21847",
+        "strict": true,
+        "passed": true,
+        "patch": true,
+        "check_s": 6.879034791956656,
+        "receipt": {
+          "nonpassing": [],
+          "status": 0,
+          "n": 11,
+          "fail": [
+            "passed"
+          ],
+          "regression": 0,
+          "p": 9,
+          "missing": [],
+          "baseline": false,
+          "resolved": true
+        },
+        "phases": {
+          "extract_s": 0.7355606249766424,
+          "pack_s": 1.0305137080140412,
+          "runtime_s": 0.017955582938157022,
+          "runtime_cached": true,
+          "overlay_s": 0.4333890840644017,
+          "vm_s": 4.412183665903285
+        },
+        "wall_s": 21.301517375046387,
+        "workers": 2,
+        "verifier_rss_GB": 0.14196736
+      },
+      {
+        "id": "sympy__sympy-21627",
+        "strict": true,
+        "passed": false,
+        "patch": false,
+        "check_s": 1.4579854905605316e-06,
+        "receipt": {},
+        "phases": {},
+        "wall_s": 21.30161870806478,
+        "workers": 2,
+        "verifier_rss_GB": 0.14196736
+      },
+      {
+        "id": "sympy__sympy-21612",
+        "strict": true,
+        "passed": false,
+        "patch": true,
+        "check_s": 7.1732460410567,
+        "receipt": {
+          "nonpassing": [],
+          "status": 1,
+          "n": 100,
+          "fail": [
+            "failed"
+          ],
+          "regression": 0,
+          "p": 98,
+          "missing": [],
+          "baseline": true,
+          "resolved": false
+        },
+        "phases": {
+          "extract_s": 0.9533963750582188,
+          "pack_s": 0.9173038749722764,
+          "runtime_s": 0.021248250035569072,
+          "runtime_cached": true,
+          "overlay_s": 0.4889148329384625,
+          "vm_s": 4.54882024996914
+        },
+        "wall_s": 22.32131654198747,
+        "workers": 2,
+        "verifier_rss_GB": 0.14196736
+      },
+      {
+        "id": "sympy__sympy-20639",
+        "strict": true,
+        "passed": false,
+        "patch": true,
+        "check_s": 6.03080470894929,
+        "receipt": {
+          "nonpassing": [
+            [
+              "test_pretty_sqrt",
+              "failed"
+            ]
+          ],
+          "status": 1,
+          "n": 142,
+          "fail": [
+            "passed",
+            "failed"
+          ],
+          "regression": 1,
+          "p": 139,
+          "missing": [],
+          "baseline": false,
+          "resolved": false
+        },
+        "phases": {
+          "extract_s": 0.354636124917306,
+          "pack_s": 0.500019166036509,
+          "runtime_s": 0.00920337496791035,
+          "runtime_cached": true,
+          "overlay_s": 0.23496129200793803,
+          "vm_s": 4.753886749967933
+        },
+        "wall_s": 27.332292875042185,
+        "workers": 2,
+        "verifier_rss_GB": 0.14196736
+      },
+      {
+        "id": "sympy__sympy-20590",
+        "strict": true,
+        "passed": true,
+        "patch": true,
+        "check_s": 4.483163417084143,
+        "receipt": {
+          "nonpassing": [],
+          "status": 0,
+          "n": 23,
+          "fail": [
+            "passed"
+          ],
+          "regression": 0,
+          "p": 21,
+          "missing": [],
+          "baseline": false,
+          "resolved": true
+        },
+        "phases": {
+          "extract_s": 0.39798766700550914,
+          "pack_s": 0.42124916706234217,
+          "runtime_s": 0.008418957935646176,
+          "runtime_cached": true,
+          "overlay_s": 0.2300095830578357,
+          "vm_s": 3.2577525839442387
+        },
+        "wall_s": 27.332377750077285,
+        "workers": 2,
+        "verifier_rss_GB": 0.14196736
+      }
+    ],
+    "description": "Discarded peer condition and shortcut rewrite",
+    "prediction_s": 18.90997154195793,
+    "verification_s": 27.332377750077285,
+    "generated": 77,
+    "guest_limit_mib_each": 384
+  },
+  {
+    "scope": "Inspected SymPy development replay. Targeted upstream files only.",
+    "passed": 7,
+    "proposed": 7,
+    "seconds": 38.8048299170332,
+    "prediction_rss_GB": 0.716587008,
+    "mlx_GB": 0.445218956,
+    "repairs_per_second": 0.18038991576477395,
+    "repairs_per_second_per_prediction_GB": 0.251734839943922,
+    "predictions_sha256": "805853a3d304d5d0ddca2f6423f96be83743fa49c8c6e9f5fc010ef2cd060153",
+    "manifest": {
+      "hashes": {
+        "agent_replay.py": "482e38ada3f83aba5f330fa92554c4ca8e17a852d3adff5db51f6a217d3587ec",
+        "trial.py": "ff6ef370abfab7972dbbc48cf654b026d8ef5ff13da420a6f25d77aa7d2ee65a",
+        "focus.py": "d3d17f11a70d03d11526c7d8a612892ec061985702e1c81ba67c13637d5c9491",
+        "locate.py": "3924f1add1ff62c0e43ff13e8d2fa57a530800d819794f06c1f87d1debf21262",
+        "router.json": "ca9c9c18344318550de95785c951ca169c1a928d5f8335110419cfc8ea9edfd7",
+        "next_suite.py": "fe493a72b965b8ab12e39ac6aa821fb36cd0e07e3ba23f3b55c49319eee29325",
+        "cohort.py": "073efa657044d725fae03b01d9f119e042f498922e3e2d87f9a9b97d530801a6",
+        "harness.py": "12c284800628002a5701b8a51d118f9325501538bfebf92b249f6c7ab8882cdf",
+        "evidence_edits.py": "bacff3695add08c7abdbfeaddc2fad2a91cec56ddfd58aa89dbcb9f1a5568216",
+        "../guest_check.py": "0fc812b7685031e6dcd0c3c976a31a91ef0bfe2eeb82ce69939e25488ec5b15e",
+        "../swe_agent.py": "e50ba8af834d239c5fe29906c3b727d27638c1cbdb0da379baf103d7bdf947ee",
+        "../repair_context.py": "910f806b8baa19cbb990ac448c7e9b6facef1124feaf9a907bcc804c6bb01376",
+        "../engine.py": "ecf5eabe87b89034387ecadd585eb2ecae0f0ee8522fc2480a02720503accd97",
+        "../mini_bridge.py": "5e4d6dba9614132ea27c79e736ce8964c1682421c1de3a3a5b51e1f8f56e88e5",
+        "../../run.py": "bfd88e000af4cee74f98aba52012a3345317d600331d2db2513792fc70644849",
+        "../../inference/metal_next_prefix.py": "c85977cb4e032042d5f9fd0689cb3475b08db7e9f16d0d32571a58a698a78170",
+        "../../inference/planner.py": "7943af0efb9561bd9c93d0c1df59ce42f3b65df471ae4c727046829900cc31f6",
+        "../../model-fast/config.json": "15d3ac26c043ae477273ed5802ee0f0b33bb14f18c9d3dd70910c02d906e3f1f"
+      },
+      "cases": [
+        "sympy__sympy-24213",
+        "sympy__sympy-24152",
+        "sympy__sympy-24102",
+        "sympy__sympy-23191",
+        "sympy__sympy-23117",
+        "sympy__sympy-22714",
+        "sympy__sympy-22005",
+        "sympy__sympy-21847",
+        "sympy__sympy-21627",
+        "sympy__sympy-21612",
+        "sympy__sympy-20639",
+        "sympy__sympy-20590"
+      ]
+    },
+    "trace": [
+      {
+        "id": "sympy__sympy-24213",
+        "selection_s": 5.419133231043816e-07,
+        "proposal_s": 0.8189422918949276,
+        "wall_s": 2.8839874590048566,
+        "mlx_GB": 8e-09,
+        "rss_GB": 0.127156224,
+        "engine": "mini-SWE-agent project method",
+        "location": [
+          "sympy/physics/units/unitsystem.py",
+          172,
+          179
+        ],
+        "strategy": null,
+        "status": "Submitted",
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "attempts": 1,
+        "seconds": 0.002496583038009703,
+        "inference": [],
+        "failure": ""
+      },
+      {
+        "id": "sympy__sympy-24152",
+        "selection_s": 5.00003807246685e-07,
+        "proposal_s": 1.940698791993782,
+        "wall_s": 4.824745291960426,
+        "mlx_GB": 8e-09,
+        "rss_GB": 0.133627904,
+        "engine": "mini-SWE-agent issue",
+        "location": [
+          "sympy/physics/quantum/tensorproduct.py",
+          111,
+          121
+        ],
+        "strategy": null,
+        "status": "Submitted",
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "attempts": 1,
+        "seconds": 0.002318458049558103,
+        "inference": [],
+        "failure": ""
+      },
+      {
+        "id": "sympy__sympy-24102",
+        "selection_s": 3.7497375160455704e-07,
+        "proposal_s": 1.3602938749827445,
+        "wall_s": 6.185083791962825,
+        "mlx_GB": 8e-09,
+        "rss_GB": 0.134660096,
+        "engine": "mini-SWE-agent inferred input guard",
+        "location": [
+          "sympy/parsing/mathematica.py",
+          31,
+          84
+        ],
+        "strategy": "inferred input guard",
+        "status": "Submitted",
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "attempts": 1,
+        "seconds": 0.005223790998570621,
+        "inference": [],
+        "failure": ""
+      },
+      {
+        "id": "sympy__sympy-23191",
+        "selection_s": 2.0803418010473251e-07,
+        "proposal_s": 2.7818455420201644,
+        "wall_s": 8.966966166975908,
+        "mlx_GB": 0.434618508,
+        "rss_GB": 0.716587008,
+        "engine": "mini-SWE-agent Qwen3 0.6B",
+        "location": [
+          "sympy/physics/vector/vector.py",
+          14,
+          30
+        ],
+        "strategy": null,
+        "status": "Stalled",
+        "actions": [
+          "READ"
+        ],
+        "attempts": 2,
+        "seconds": 1.4232542919926345,
+        "inference": [
+          {
+            "generated": 7,
+            "prompt": 463,
+            "ttft_ms": 416.8499589432031,
+            "tps": 122.82434562835763,
+            "seconds": 0.46570020902436227,
+            "peak": 423231628,
+            "prefix_reused": 0
+          },
+          {
+            "generated": 7,
+            "prompt": 517,
+            "ttft_ms": 128.8962080143392,
+            "tps": 134.0285453121612,
+            "seconds": 0.1736627910286188,
+            "peak": 434618508,
+            "prefix_reused": 384
+          }
+        ],
+        "failure": "READ those lines before editing them."
+      },
+      {
+        "id": "sympy__sympy-23117",
+        "selection_s": 2.0803418010473251e-07,
+        "proposal_s": 1.2027312919963151,
+        "wall_s": 10.169743124977686,
+        "mlx_GB": 0.434618508,
+        "rss_GB": 0.716587008,
+        "engine": "mini-SWE-agent Qwen3 0.6B",
+        "location": [
+          "sympy/tensor/array/ndim_array.py",
+          191,
+          198
+        ],
+        "strategy": null,
+        "status": "Stalled",
+        "actions": [
+          "READ"
+        ],
+        "attempts": 2,
+        "seconds": 0.6041167499497533,
+        "inference": [
+          {
+            "generated": 4,
+            "prompt": 407,
+            "ttft_ms": 351.2694160453975,
+            "tps": 70.6145422591178,
+            "seconds": 0.393753582960926,
+            "peak": 434618508,
+            "prefix_reused": 0
+          },
+          {
+            "generated": 10,
+            "prompt": 465,
+            "ttft_ms": 85.64699999988079,
+            "tps": 74.06165425893636,
+            "seconds": 0.20716737501788884,
+            "peak": 434618508,
+            "prefix_reused": 384
+          }
+        ],
+        "failure": "Use EDIT first last followed by a newline and code, or READ N."
+      },
+      {
+        "id": "sympy__sympy-22714",
+        "selection_s": 2.9103830456733704e-07,
+        "proposal_s": 0.661144542042166,
+        "wall_s": 10.830937542021275,
+        "mlx_GB": 0.434618508,
+        "rss_GB": 0.716587008,
+        "engine": "mini-SWE-agent Qwen3 0.6B",
+        "location": [
+          "sympy/geometry/point.py",
+          149,
+          156
+        ],
+        "strategy": null,
+        "status": "Submitted",
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "attempts": 1,
+        "seconds": 0.12086195801384747,
+        "inference": [
+          {
+            "generated": 1,
+            "prompt": 85,
+            "ttft_ms": 78.26029206626117,
+            "tps": 0.0,
+            "seconds": 0.07830970804207027,
+            "peak": 434618508,
+            "prefix_reused": 0
+          }
+        ],
+        "failure": ""
+      },
+      {
+        "id": "sympy__sympy-22005",
+        "selection_s": 2.4994369596242905e-07,
+        "proposal_s": 0.5687172500183806,
+        "wall_s": 11.399695749976672,
+        "mlx_GB": 0.434618508,
+        "rss_GB": 0.716587008,
+        "engine": "mini-SWE-agent issue",
+        "location": [
+          "sympy/solvers/polysys.py",
+          1,
+          1
+        ],
+        "strategy": null,
+        "status": "Submitted",
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "attempts": 1,
+        "seconds": 0.0018149580573663116,
+        "inference": [],
+        "failure": ""
+      },
+      {
+        "id": "sympy__sympy-21847",
+        "selection_s": 2.50060111284256e-07,
+        "proposal_s": 1.365342832985334,
+        "wall_s": 12.765076374984346,
+        "mlx_GB": 0.434618508,
+        "rss_GB": 0.716587008,
+        "engine": "mini-SWE-agent Qwen3 0.6B",
+        "location": [
+          "sympy/polys/monomials.py",
+          130,
+          153
+        ],
+        "strategy": null,
+        "status": "Submitted",
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "attempts": 1,
+        "seconds": 0.11126883409451693,
+        "inference": [
+          {
+            "generated": 3,
+            "prompt": 41,
+            "ttft_ms": 74.24758304841816,
+            "tps": 61.257071003365624,
+            "seconds": 0.10689687507692724,
+            "peak": 434618508,
+            "prefix_reused": 0
+          }
+        ],
+        "failure": ""
+      },
+      {
+        "id": "sympy__sympy-21627",
+        "selection_s": 2.919696271419525e-07,
+        "proposal_s": 1.9827032499015331,
+        "wall_s": 14.747830541920848,
+        "mlx_GB": 0.434618508,
+        "rss_GB": 0.716587008,
+        "engine": "mini-SWE-agent Qwen3 0.6B",
+        "location": [
+          "sympy/logic/boolalg.py",
+          250,
+          333
+        ],
+        "strategy": null,
+        "status": "Stalled",
+        "actions": [
+          "READ",
+          "EDIT"
+        ],
+        "attempts": 3,
+        "seconds": 0.7529520419193432,
+        "inference": [
+          {
+            "generated": 11,
+            "prompt": 362,
+            "ttft_ms": 289.6347079658881,
+            "tps": 146.55208726642365,
+            "seconds": 0.3578698330093175,
+            "peak": 434618508,
+            "prefix_reused": 0
+          },
+          {
+            "generated": 8,
+            "prompt": 420,
+            "ttft_ms": 163.95233303774148,
+            "tps": 81.02203515384365,
+            "seconds": 0.250348582980223,
+            "peak": 434618508,
+            "prefix_reused": 256
+          },
+          {
+            "generated": 6,
+            "prompt": 462,
+            "ttft_ms": 80.4219578858465,
+            "tps": 83.70016036488201,
+            "seconds": 0.14015899994410574,
+            "peak": 434618508,
+            "prefix_reused": 384
+          }
+        ],
+        "failure": "Use EDIT first last followed by a newline and code, or READ N."
+      },
+      {
+        "id": "sympy__sympy-21612",
+        "selection_s": 2.4994369596242905e-07,
+        "proposal_s": 1.5679790830472484,
+        "wall_s": 16.31585924990941,
+        "mlx_GB": 0.445218956,
+        "rss_GB": 0.716587008,
+        "engine": "mini-SWE-agent Qwen3 0.6B",
+        "location": [
+          "sympy/parsing/latex/_parse_latex_antlr.py",
+          345,
+          389
+        ],
+        "strategy": null,
+        "status": "Stalled",
+        "actions": [
+          "READ",
+          "EDIT"
+        ],
+        "attempts": 4,
+        "seconds": 1.0979691669344902,
+        "inference": [
+          {
+            "generated": 4,
+            "prompt": 490,
+            "ttft_ms": 394.03529197443277,
+            "tps": 53.20678062217089,
+            "seconds": 0.45041908300481737,
+            "peak": 434618508,
+            "prefix_reused": 0
+          },
+          {
+            "generated": 10,
+            "prompt": 548,
+            "ttft_ms": 178.26983297709376,
+            "tps": 133.97991040257926,
+            "seconds": 0.24544408300425857,
+            "peak": 439828620,
+            "prefix_reused": 384
+          },
+          {
+            "generated": 7,
+            "prompt": 584,
+            "ttft_ms": 86.87233400996774,
+            "tps": 90.67541896730098,
+            "seconds": 0.15304241701960564,
+            "peak": 444858508,
+            "prefix_reused": 512
+          },
+          {
+            "generated": 7,
+            "prompt": 588,
+            "ttft_ms": 193.7054160516709,
+            "tps": 122.25135906226943,
+            "seconds": 0.24278462503571063,
+            "peak": 445218956,
+            "prefix_reused": 384
+          }
+        ],
+        "failure": "Use EDIT first last followed by a newline and code, or READ N."
+      },
+      {
+        "id": "sympy__sympy-20639",
+        "selection_s": 1.6705598682165146e-07,
+        "proposal_s": 1.0976969160838053,
+        "wall_s": 17.413607958937064,
+        "mlx_GB": 0.445218956,
+        "rss_GB": 0.716587008,
+        "engine": "mini-SWE-agent Qwen3 0.6B",
+        "location": [
+          "sympy/printing/pretty/pretty.py",
+          1950,
+          1965
+        ],
+        "strategy": null,
+        "status": "Stalled",
+        "actions": [
+          "READ"
+        ],
+        "attempts": 2,
+        "seconds": 0.4852080420823768,
+        "inference": [
+          {
+            "generated": 5,
+            "prompt": 393,
+            "ttft_ms": 314.8157079704106,
+            "tps": 59.73332765155423,
+            "seconds": 0.3817800000542775,
+            "peak": 445218956,
+            "prefix_reused": 0
+          },
+          {
+            "generated": 4,
+            "prompt": 452,
+            "ttft_ms": 80.95666603185236,
+            "tps": 156.95027600162857,
+            "seconds": 0.10007100005168468,
+            "peak": 445218956,
+            "prefix_reused": 384
+          }
+        ],
+        "failure": "Use EDIT first last followed by a newline and code, or READ N."
+      },
+      {
+        "id": "sympy__sympy-20590",
+        "selection_s": 2.0908191800117493e-07,
+        "proposal_s": 1.2426374999340624,
+        "wall_s": 18.6562939590076,
+        "mlx_GB": 0.445218956,
+        "rss_GB": 0.716587008,
+        "engine": "mini-SWE-agent base class",
+        "location": [
+          "sympy/core/_print_helpers.py",
+          1,
+          60
+        ],
+        "strategy": null,
+        "status": "Submitted",
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "attempts": 1,
+        "seconds": 0.000655125011689961,
+        "inference": [],
+        "failure": ""
+      }
+    ],
+    "checks": [
+      {
+        "id": "sympy__sympy-24213",
+        "strict": true,
+        "passed": true,
+        "patch": true,
+        "check_s": 5.2772365839919075,
+        "receipt": {
+          "nonpassing": [],
+          "status": 0,
+          "n": 34,
+          "fail": [
+            "passed"
+          ],
+          "regression": 0,
+          "p": 31,
+          "missing": [],
+          "baseline": false,
+          "resolved": true
+        },
+        "phases": {
+          "extract_s": 0.4552318339701742,
+          "pack_s": 0.6541251249145716,
+          "runtime_s": 0.11609883408527821,
+          "runtime_cached": true,
+          "overlay_s": 0.26360737497452646,
+          "vm_s": 3.560611749999225
+        },
+        "wall_s": 5.855246415943839,
+        "workers": 2,
+        "verifier_rss_GB": 0.150421504
+      },
+      {
+        "id": "sympy__sympy-24152",
+        "strict": true,
+        "passed": true,
+        "patch": true,
+        "check_s": 5.275675500044599,
+        "receipt": {
+          "nonpassing": [],
+          "status": 0,
+          "n": 8,
+          "fail": [
+            "passed"
+          ],
+          "regression": 0,
+          "p": 6,
+          "missing": [],
+          "baseline": false,
+          "resolved": true
+        },
+        "phases": {
+          "extract_s": 0.44632154202554375,
+          "pack_s": 0.6580639999592677,
+          "runtime_s": 0.06762450002133846,
+          "runtime_cached": true,
+          "overlay_s": 0.26408808294218034,
+          "vm_s": 3.6120130420895293
+        },
+        "wall_s": 5.855349457939155,
+        "workers": 2,
+        "verifier_rss_GB": 0.150421504
+      },
+      {
+        "id": "sympy__sympy-24102",
+        "strict": true,
+        "passed": true,
+        "patch": true,
+        "check_s": 5.012211958994158,
+        "receipt": {
+          "nonpassing": [],
+          "status": 0,
+          "n": 3,
+          "fail": [
+            "passed",
+            "passed"
+          ],
+          "regression": 0,
+          "p": 0,
+          "missing": [],
+          "baseline": false,
+          "resolved": true
+        },
+        "phases": {
+          "extract_s": 0.4726952090859413,
+          "pack_s": 0.5836722500389442,
+          "runtime_s": 0.08260658290237188,
+          "runtime_cached": true,
+          "overlay_s": 0.24359370802994817,
+          "vm_s": 3.4419454589951783
+        },
+        "wall_s": 10.866063499939628,
+        "workers": 2,
+        "verifier_rss_GB": 0.153567232
+      },
+      {
+        "id": "sympy__sympy-23191",
+        "strict": true,
+        "passed": false,
+        "patch": false,
+        "check_s": 9.159557521343231e-07,
+        "receipt": {},
+        "phases": {},
+        "wall_s": 10.866141707985662,
+        "workers": 2,
+        "verifier_rss_GB": 0.153567232
+      },
+      {
+        "id": "sympy__sympy-23117",
+        "strict": true,
+        "passed": false,
+        "patch": false,
+        "check_s": 6.670597940683365e-07,
+        "receipt": {},
+        "phases": {},
+        "wall_s": 10.866166332969442,
+        "workers": 2,
+        "verifier_rss_GB": 0.153567232
+      },
+      {
+        "id": "sympy__sympy-22714",
+        "strict": true,
+        "passed": true,
+        "patch": true,
+        "check_s": 5.886834042030387,
+        "receipt": {
+          "nonpassing": [],
+          "status": 0,
+          "n": 13,
+          "fail": [
+            "passed"
+          ],
+          "regression": 0,
+          "p": 11,
+          "missing": [],
+          "baseline": false,
+          "resolved": true
+        },
+        "phases": {
+          "extract_s": 0.45417579205241054,
+          "pack_s": 0.593847083975561,
+          "runtime_s": 0.044814207940362394,
+          "runtime_cached": true,
+          "overlay_s": 0.23504995799157768,
+          "vm_s": 4.2990399590926245
+        },
+        "wall_s": 11.742126374971122,
+        "workers": 2,
+        "verifier_rss_GB": 0.15466496
+      },
+      {
+        "id": "sympy__sympy-22005",
+        "strict": true,
+        "passed": true,
+        "patch": true,
+        "check_s": 5.111242167069577,
+        "receipt": {
+          "nonpassing": [],
+          "status": 0,
+          "n": 4,
+          "fail": [
+            "passed"
+          ],
+          "regression": 0,
+          "p": 2,
+          "missing": [],
+          "baseline": false,
+          "resolved": true
+        },
+        "phases": {
+          "extract_s": 0.3613248340552673,
+          "pack_s": 0.4197201660135761,
+          "runtime_s": 0.013435833971016109,
+          "runtime_cached": true,
+          "overlay_s": 0.24584700004197657,
+          "vm_s": 3.9011527079856023
+        },
+        "wall_s": 15.977354499977082,
+        "workers": 2,
+        "verifier_rss_GB": 0.156205056
+      },
+      {
+        "id": "sympy__sympy-21847",
+        "strict": true,
+        "passed": true,
+        "patch": true,
+        "check_s": 4.428918958990835,
+        "receipt": {
+          "nonpassing": [],
+          "status": 0,
+          "n": 11,
+          "fail": [
+            "passed"
+          ],
+          "regression": 0,
+          "p": 9,
+          "missing": [],
+          "baseline": false,
+          "resolved": true
+        },
+        "phases": {
+          "extract_s": 0.35761879198253155,
+          "pack_s": 0.367534916033037,
+          "runtime_s": 0.014959958964027464,
+          "runtime_cached": true,
+          "overlay_s": 0.22913895803503692,
+          "vm_s": 3.247638166998513
+        },
+        "wall_s": 16.171035083010793,
+        "workers": 2,
+        "verifier_rss_GB": 0.156729344
+      },
+      {
+        "id": "sympy__sympy-21627",
+        "strict": true,
+        "passed": false,
+        "patch": false,
+        "check_s": 9.159557521343231e-07,
+        "receipt": {},
+        "phases": {},
+        "wall_s": 16.171086332993582,
+        "workers": 2,
+        "verifier_rss_GB": 0.156729344
+      },
+      {
+        "id": "sympy__sympy-21612",
+        "strict": true,
+        "passed": false,
+        "patch": false,
+        "check_s": 4.5902561396360397e-07,
+        "receipt": {},
+        "phases": {},
+        "wall_s": 16.171105124987662,
+        "workers": 2,
+        "verifier_rss_GB": 0.156729344
+      },
+      {
+        "id": "sympy__sympy-20639",
+        "strict": true,
+        "passed": false,
+        "patch": false,
+        "check_s": 2.4994369596242905e-07,
+        "receipt": {},
+        "phases": {},
+        "wall_s": 16.171136916032992,
+        "workers": 2,
+        "verifier_rss_GB": 0.156729344
+      },
+      {
+        "id": "sympy__sympy-20590",
+        "strict": true,
+        "passed": true,
+        "patch": true,
+        "check_s": 4.17120658303611,
+        "receipt": {
+          "nonpassing": [],
+          "status": 0,
+          "n": 23,
+          "fail": [
+            "passed"
+          ],
+          "regression": 0,
+          "p": 21,
+          "missing": [],
+          "baseline": false,
+          "resolved": true
+        },
+        "phases": {
+          "extract_s": 0.32206633302848786,
+          "pack_s": 0.38614945800509304,
+          "runtime_s": 0.03177570889238268,
+          "runtime_cached": true,
+          "overlay_s": 0.20749575004447252,
+          "vm_s": 3.03525933297351
+        },
+        "wall_s": 20.148535958025604,
+        "workers": 2,
+        "verifier_rss_GB": 0.157433856
+      }
+    ],
+    "description": "Operator and notation retrieval, inferred tokenizer coverage, shorter actions, reduced allocator cache",
+    "prediction_s": 18.6562939590076,
+    "verification_s": 20.148535958025604,
+    "generated": 94,
+    "guest_limit_mib_each": 384
+  }
+]
