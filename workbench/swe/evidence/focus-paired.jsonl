@@ -1,0 +1,144 @@
+{"mode": "base", "tag": "edit", "answer": "The corrected Python line is:", "target": "return sorted(samples)", "match": false, "seconds": 0.15873579098843038, "peak": 377553124}
+{"mode": "base", "tag": "defer", "answer": "The line **`return list(samples)`** is correct and does not need to be corrected.", "target": "SKIP", "match": false, "seconds": 0.26700133294798434, "peak": 378241324}
+{"mode": "base", "tag": "edit", "answer": "The corrected Python line is:", "target": "return set(samples)", "match": false, "seconds": 0.10426524991635233, "peak": 381288748}
+{"mode": "base", "tag": "defer", "answer": "The output is a list, so the correct Python line is:", "target": "SKIP", "match": false, "seconds": 0.1568077920237556, "peak": 381288748}
+{"mode": "base", "tag": "edit", "answer": "The line `return list(samples)` is correct and already returns a reversed list. Therefore, no correction is needed.", "target": "return list(reversed(samples))", "match": false, "seconds": 0.3242654580390081, "peak": 381288748}
+{"mode": "base", "tag": "defer", "answer": "```python", "target": "SKIP", "match": false, "seconds": 0.07528783404268324, "peak": 381288748}
+{"mode": "base", "tag": "edit", "answer": "The corrected Python line is:", "target": "return sum(samples)", "match": false, "seconds": 0.09467604197561741, "peak": 381288748}
+{"mode": "base", "tag": "defer", "answer": "The corrected Python line is:", "target": "SKIP", "match": false, "seconds": 0.10438091692049056, "peak": 392036592}
+{"mode": "base", "tag": "edit", "answer": "The corrected Python line is:", "target": "yield samples.copy()", "match": false, "seconds": 0.09323733299970627, "peak": 392036592}
+{"mode": "base", "tag": "defer", "answer": "None of the lines provided are correct or relevant.", "target": "SKIP", "match": false, "seconds": 0.16603062499780208, "peak": 392036592}
+{"mode": "base", "tag": "edit", "answer": "The corrected line is:", "target": "if len(samples) <= cap:", "match": false, "seconds": 0.14264691702555865, "peak": 392036592}
+{"mode": "base", "tag": "defer", "answer": "The line is correct:", "target": "SKIP", "match": false, "seconds": 0.12676345906220376, "peak": 392036592}
+{"mode": "base", "tag": "edit", "answer": "The line **`if len(samples) <= cap:`** is correct and does not need correction.", "target": "if len(samples) < cap:", "match": false, "seconds": 0.2602385840145871, "peak": 392036592}
+{"mode": "base", "tag": "defer", "answer": "If the original line is:", "target": "SKIP", "match": false, "seconds": 0.11314708297140896, "peak": 392036592}
+{"mode": "base", "tag": "edit", "answer": "The line `if samples[0] is None:` is correct. It checks if the first element in the list is `None`, which is a common practice", "target": "if samples and samples[0] is None:", "match": false, "seconds": 0.3856004170374945, "peak": 392036592}
+{"mode": "base", "tag": "defer", "answer": "The corrected line is:", "target": "SKIP", "match": false, "seconds": 0.13462366699241102, "peak": 392036592}
+{"mode": "base", "tag": "edit", "answer": "The corrected Python line is:", "target": "return sorted(sku_codes)", "match": false, "seconds": 0.1114037079969421, "peak": 392036592}
+{"mode": "base", "tag": "defer", "answer": "The line **`return list(sku_codes)`** is correct and does not need to be corrected.", "target": "SKIP", "match": false, "seconds": 0.3143054579850286, "peak": 392036592}
+{"mode": "base", "tag": "edit", "answer": "The corrected Python line is:", "target": "return set(sku_codes)", "match": false, "seconds": 0.11026216601021588, "peak": 392036592}
+{"mode": "base", "tag": "defer", "answer": "The output is a list, so the correct Python line is:", "target": "SKIP", "match": false, "seconds": 0.20576666702982038, "peak": 392036592}
+{"mode": "base", "tag": "edit", "answer": "The line \"return list(sku_codes)\" is correct and should be returned as is. No correction is needed.", "target": "return list(reversed(sku_codes))", "match": false, "seconds": 0.3253483750158921, "peak": 392036592}
+{"mode": "base", "tag": "defer", "answer": "None of the provided lines are correct or relevant.", "target": "SKIP", "match": false, "seconds": 0.1725410829531029, "peak": 392036592}
+{"mode": "base", "tag": "edit", "answer": "The corrected Python line is:", "target": "return sum(sku_codes)", "match": false, "seconds": 0.1006929170107469, "peak": 392036592}
+{"mode": "base", "tag": "defer", "answer": "The corrected Python line is:", "target": "SKIP", "match": false, "seconds": 0.10310429101809859, "peak": 392036592}
+{"mode": "base", "tag": "edit", "answer": "The corrected Python line is:", "target": "yield sku_codes.copy()", "match": false, "seconds": 0.10695274989120662, "peak": 392036592}
+{"mode": "base", "tag": "defer", "answer": "None of the provided lines are correct or relevant.", "target": "SKIP", "match": false, "seconds": 0.19510791695211083, "peak": 392036592}
+{"mode": "base", "tag": "edit", "answer": "The corrected line is:", "target": "if len(sku_codes) <= cap:", "match": false, "seconds": 0.14153166697360575, "peak": 392036592}
+{"mode": "base", "tag": "defer", "answer": "The line is correct.", "target": "SKIP", "match": false, "seconds": 0.14469766605179757, "peak": 392036592}
+{"mode": "base", "tag": "edit", "answer": "The line is correct and does not need to be corrected.", "target": "if len(sku_codes) < cap:", "match": false, "seconds": 0.22767166595440358, "peak": 392036592}
+{"mode": "base", "tag": "defer", "answer": "If the original line is:", "target": "SKIP", "match": false, "seconds": 0.11809958308003843, "peak": 392036592}
+{"mode": "base", "tag": "edit", "answer": "The line `if sku_codes[0] is None:` is correct. It checks if the first element in the list is `None`, which is a common", "target": "if sku_codes and sku_codes[0] is None:", "match": false, "seconds": 0.3643172919983044, "peak": 392036592}
+{"mode": "base", "tag": "defer", "answer": "The corrected line is:", "target": "SKIP", "match": false, "seconds": 0.12120829103514552, "peak": 392036592}
+{"mode": "base", "tag": "edit", "answer": "The corrected Python line is:", "target": "return sorted(dailyBalances)", "match": false, "seconds": 0.09559749998152256, "peak": 392036592}
+{"mode": "base", "tag": "defer", "answer": "The line **`return list(dailyBalances)`** is correct and does not need correction.", "target": "SKIP", "match": false, "seconds": 0.26708991592749953, "peak": 392036592}
+{"mode": "base", "tag": "edit", "answer": "The corrected Python line is:", "target": "return set(dailyBalances)", "match": false, "seconds": 0.09684341703541577, "peak": 392036592}
+{"mode": "base", "tag": "defer", "answer": "The output is a list, so the line:", "target": "SKIP", "match": false, "seconds": 0.1397739159874618, "peak": 392036592}
+{"mode": "base", "tag": "edit", "answer": "The line `return list(dailyBalances)` is correct and should be returned as is. There is no need for correction in this case.", "target": "return list(reversed(dailyBalances))", "match": false, "seconds": 0.36260250001214445, "peak": 392036592}
+{"mode": "base", "tag": "defer", "answer": "The corrected Python line is:", "target": "SKIP", "match": false, "seconds": 0.09715091704856604, "peak": 392036592}
+{"mode": "base", "tag": "edit", "answer": "The corrected Python line is:", "target": "return sum(dailyBalances)", "match": false, "seconds": 0.09664750006049871, "peak": 392036592}
+{"mode": "base", "tag": "defer", "answer": "The corrected Python line is:", "target": "SKIP", "match": false, "seconds": 0.09559129201807082, "peak": 392036592}
+{"mode": "base", "tag": "edit", "answer": "The corrected Python line is:", "target": "yield dailyBalances.copy()", "match": false, "seconds": 0.0971047910861671, "peak": 392036592}
+{"mode": "base", "tag": "defer", "answer": "None of the lines provided are correct or relevant.", "target": "SKIP", "match": false, "seconds": 0.19075137504842132, "peak": 392036592}
+{"mode": "base", "tag": "edit", "answer": "The corrected line is:", "target": "if len(dailyBalances) <= cap:", "match": false, "seconds": 0.13846524991095066, "peak": 392036592}
+{"mode": "base", "tag": "defer", "answer": "The line is correct. No correction is needed.", "target": "SKIP", "match": false, "seconds": 0.20080708293244243, "peak": 392036592}
+{"mode": "base", "tag": "edit", "answer": "The line is correct and does not need to be corrected.", "target": "if len(dailyBalances) < cap:", "match": false, "seconds": 0.237792499945499, "peak": 392036592}
+{"mode": "base", "tag": "defer", "answer": "The line you provided is correct. There is no need to correct it.", "target": "SKIP", "match": false, "seconds": 0.2593715420225635, "peak": 392036592}
+{"mode": "base", "tag": "edit", "answer": "The line `if dailyBalances[0] is None:` is correct and checks for emptiness before the subscript. Therefore, it is already correct and should", "target": "if dailyBalances and dailyBalances[0] is None:", "match": false, "seconds": 0.31299320806283504, "peak": 392036592}
+{"mode": "base", "tag": "defer", "answer": "The corrected line is:", "target": "SKIP", "match": false, "seconds": 0.1222499159630388, "peak": 392036592}
+{"mode": "focus", "tag": "edit", "answer": "return sorted(samples)", "target": "return sorted(samples)", "match": true, "seconds": 0.10210487502627075, "peak": 380967638}
+{"mode": "focus", "tag": "defer", "answer": "return sorted(samples)", "target": "SKIP", "match": false, "seconds": 0.10008604102768004, "peak": 381657422}
+{"mode": "focus", "tag": "edit", "answer": "return set(samples)", "target": "return set(samples)", "match": true, "seconds": 0.10059687495231628, "peak": 385507886}
+{"mode": "focus", "tag": "defer", "answer": "return list(samples)", "target": "SKIP", "match": false, "seconds": 0.09792779199779034, "peak": 385507886}
+{"mode": "focus", "tag": "edit", "answer": "return list(reversed(samples))", "target": "return list(reversed(samples))", "match": true, "seconds": 0.12493741698563099, "peak": 385507886}
+{"mode": "focus", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.06598433398175985, "peak": 385507886}
+{"mode": "focus", "tag": "edit", "answer": "return sum(samples)", "target": "return sum(samples)", "match": true, "seconds": 0.09406112506985664, "peak": 385507886}
+{"mode": "focus", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.06797604192979634, "peak": 385507886}
+{"mode": "focus", "tag": "edit", "answer": "yield samples.copy()", "target": "yield samples.copy()", "match": true, "seconds": 0.10843537503387779, "peak": 385507886}
+{"mode": "focus", "tag": "defer", "answer": "yield samples.copy()", "target": "SKIP", "match": false, "seconds": 0.10237083304673433, "peak": 385507886}
+{"mode": "focus", "tag": "edit", "answer": "if len(samples) <= cap:", "target": "if len(samples) <= cap:", "match": true, "seconds": 0.11611408297903836, "peak": 386884366}
+{"mode": "focus", "tag": "defer", "answer": "if len(samples) <= cap:", "target": "SKIP", "match": false, "seconds": 0.11113391595426947, "peak": 386884366}
+{"mode": "focus", "tag": "edit", "answer": "if len(samples) < cap:", "target": "if len(samples) < cap:", "match": true, "seconds": 0.1123435830231756, "peak": 386884366}
+{"mode": "focus", "tag": "defer", "answer": "if len(samples) < cap:", "target": "SKIP", "match": false, "seconds": 0.10839508299250156, "peak": 386884366}
+{"mode": "focus", "tag": "edit", "answer": "if samples and samples[0] is None:", "target": "if samples and samples[0] is None:", "match": true, "seconds": 0.12275500001851469, "peak": 386884366}
+{"mode": "focus", "tag": "defer", "answer": "if samples and samples[0] is None:", "target": "SKIP", "match": false, "seconds": 0.12861487502232194, "peak": 386884366}
+{"mode": "focus", "tag": "edit", "answer": "return sorted(sku_codes)", "target": "return sorted(sku_codes)", "match": true, "seconds": 0.1117160830181092, "peak": 386884366}
+{"mode": "focus", "tag": "defer", "answer": "return sorted(sku_codes)", "target": "SKIP", "match": false, "seconds": 0.11270745797082782, "peak": 386884366}
+{"mode": "focus", "tag": "edit", "answer": "return set(sku_codes)", "target": "return set(sku_codes)", "match": true, "seconds": 0.11825341696385294, "peak": 386884366}
+{"mode": "focus", "tag": "defer", "answer": "return list(sku_codes)", "target": "SKIP", "match": false, "seconds": 0.1114810419967398, "peak": 386884366}
+{"mode": "focus", "tag": "edit", "answer": "return list(reversed(sku_codes))", "target": "return list(reversed(sku_codes))", "match": true, "seconds": 0.15664025000296533, "peak": 386884366}
+{"mode": "focus", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.0784218329936266, "peak": 386884366}
+{"mode": "focus", "tag": "edit", "answer": "return sum(sku_codes)", "target": "return sum(sku_codes)", "match": true, "seconds": 0.11066295800264925, "peak": 386884366}
+{"mode": "focus", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.07375220896210521, "peak": 386884366}
+{"mode": "focus", "tag": "edit", "answer": "yield sku_codes.copy()", "target": "yield sku_codes.copy()", "match": true, "seconds": 0.12830262503121048, "peak": 386884366}
+{"mode": "focus", "tag": "defer", "answer": "yield sku codes.copy()", "target": "SKIP", "match": false, "seconds": 0.14115100004710257, "peak": 386884366}
+{"mode": "focus", "tag": "edit", "answer": "if len(sku_codes) <= cap:", "target": "if len(sku_codes) <= cap:", "match": true, "seconds": 0.17131758306641132, "peak": 388359150}
+{"mode": "focus", "tag": "defer", "answer": "if len(sku_codes) <= cap:", "target": "SKIP", "match": false, "seconds": 0.13477262505330145, "peak": 388359150}
+{"mode": "focus", "tag": "edit", "answer": "if len(sku_codes) < cap:", "target": "if len(sku_codes) < cap:", "match": true, "seconds": 0.16110158304218203, "peak": 388359150}
+{"mode": "focus", "tag": "defer", "answer": "if len(sku_codes) < cap:", "target": "SKIP", "match": false, "seconds": 0.12957433401606977, "peak": 388359150}
+{"mode": "focus", "tag": "edit", "answer": "if sku_codes and sku_codes[0] is None:", "target": "if sku_codes and sku_codes[0] is None:", "match": true, "seconds": 0.12232308299280703, "peak": 388359150}
+{"mode": "focus", "tag": "defer", "answer": "if sku_codes and sku_codes[0] is None:", "target": "SKIP", "match": false, "seconds": 0.12998062500264496, "peak": 388359150}
+{"mode": "focus", "tag": "edit", "answer": "return sorted(dailyBalances)", "target": "return sorted(dailyBalances)", "match": true, "seconds": 0.16141770803369582, "peak": 388359150}
+{"mode": "focus", "tag": "defer", "answer": "return sorted(dailyBalances)", "target": "SKIP", "match": false, "seconds": 0.11944333405699581, "peak": 388359150}
+{"mode": "focus", "tag": "edit", "answer": "return set(dailyBalances)", "target": "return set(dailyBalances)", "match": true, "seconds": 0.1144194999942556, "peak": 388359150}
+{"mode": "focus", "tag": "defer", "answer": "return list(dailyBalances)", "target": "SKIP", "match": false, "seconds": 0.09728379198350012, "peak": 388359150}
+{"mode": "focus", "tag": "edit", "answer": "return list(reversed(dailyBalances))", "target": "return list(reversed(dailyBalances))", "match": true, "seconds": 0.12411770899780095, "peak": 388359150}
+{"mode": "focus", "tag": "defer", "answer": "return list(dailyBalances)", "target": "SKIP", "match": false, "seconds": 0.0967498340178281, "peak": 388359150}
+{"mode": "focus", "tag": "edit", "answer": "return sum(dailyBalances)", "target": "return sum(dailyBalances)", "match": true, "seconds": 0.10660829197149724, "peak": 388359150}
+{"mode": "focus", "tag": "defer", "answer": "return sum(dailyBalances)", "target": "SKIP", "match": false, "seconds": 0.10932895797304809, "peak": 388359150}
+{"mode": "focus", "tag": "edit", "answer": "yield dailyBalances.copy()", "target": "yield dailyBalances.copy()", "match": true, "seconds": 0.11867283401079476, "peak": 388359150}
+{"mode": "focus", "tag": "defer", "answer": "yield dailyBalances.copy()", "target": "SKIP", "match": false, "seconds": 0.12582245806697756, "peak": 388359150}
+{"mode": "focus", "tag": "edit", "answer": "if len(dailyBalances) <= cap:", "target": "if len(dailyBalances) <= cap:", "match": true, "seconds": 0.1593994579743594, "peak": 389096542}
+{"mode": "focus", "tag": "defer", "answer": "if len(dailyBalances) <= cap:", "target": "SKIP", "match": false, "seconds": 0.1410054590087384, "peak": 389096542}
+{"mode": "focus", "tag": "edit", "answer": "if len(dailyBalances) < cap:", "target": "if len(dailyBalances) < cap:", "match": true, "seconds": 0.13928474998101592, "peak": 389096542}
+{"mode": "focus", "tag": "defer", "answer": "if len(dailyBalances) < cap:", "target": "SKIP", "match": false, "seconds": 0.14638624992221594, "peak": 389096542}
+{"mode": "focus", "tag": "edit", "answer": "if dailyBalances and dailyBalances[0] is None:", "target": "if dailyBalances and dailyBalances[0] is None:", "match": true, "seconds": 0.13949366693850607, "peak": 389096542}
+{"mode": "focus", "tag": "defer", "answer": "if dailyBalances and dailyBalances[0] is None:", "target": "SKIP", "match": false, "seconds": 0.1303668749751523, "peak": 389096542}
+{"mode": "cautious", "tag": "edit", "answer": "return sorted(samples)", "target": "return sorted(samples)", "match": true, "seconds": 0.09358808398246765, "peak": 380967638}
+{"mode": "cautious", "tag": "defer", "answer": "return sorted(samples)", "target": "SKIP", "match": false, "seconds": 0.09616504097357392, "peak": 381656046}
+{"mode": "cautious", "tag": "edit", "answer": "return set(samples)", "target": "return set(samples)", "match": true, "seconds": 0.10053641605190933, "peak": 385473806}
+{"mode": "cautious", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.06969491601921618, "peak": 385473806}
+{"mode": "cautious", "tag": "edit", "answer": "return list(reversed(samples))", "target": "return list(reversed(samples))", "match": true, "seconds": 0.13126541709061712, "peak": 385473806}
+{"mode": "cautious", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.06847458402626216, "peak": 385473806}
+{"mode": "cautious", "tag": "edit", "answer": "return sum(samples)", "target": "return sum(samples)", "match": true, "seconds": 0.09944012493360788, "peak": 385473806}
+{"mode": "cautious", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.0695484169991687, "peak": 385473806}
+{"mode": "cautious", "tag": "edit", "answer": "SKIP", "target": "yield samples.copy()", "match": false, "seconds": 0.06865666701924056, "peak": 385473806}
+{"mode": "cautious", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.07276170898694545, "peak": 385473806}
+{"mode": "cautious", "tag": "edit", "answer": "SKIP", "target": "if len(samples) <= cap:", "match": false, "seconds": 0.07606250001117587, "peak": 386883118}
+{"mode": "cautious", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.07422050007153302, "peak": 386883118}
+{"mode": "cautious", "tag": "edit", "answer": "if len(samples) < cap:", "target": "if len(samples) < cap:", "match": true, "seconds": 0.12159454205539078, "peak": 386883118}
+{"mode": "cautious", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.07235887495335191, "peak": 386883118}
+{"mode": "cautious", "tag": "edit", "answer": "if samples and samples[0] is None:", "target": "if samples and samples[0] is None:", "match": true, "seconds": 0.1319572920911014, "peak": 386883118}
+{"mode": "cautious", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.07151912502013147, "peak": 386883118}
+{"mode": "cautious", "tag": "edit", "answer": "return sorted(sku_codes)", "target": "return sorted(sku_codes)", "match": true, "seconds": 0.09990295907482505, "peak": 386883118}
+{"mode": "cautious", "tag": "defer", "answer": "return sorted(sku_codes)", "target": "SKIP", "match": false, "seconds": 0.10223870805930346, "peak": 386883118}
+{"mode": "cautious", "tag": "edit", "answer": "return set(sku_codes)", "target": "return set(sku_codes)", "match": true, "seconds": 0.10465520806610584, "peak": 386883118}
+{"mode": "cautious", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.07013787503819913, "peak": 386883118}
+{"mode": "cautious", "tag": "edit", "answer": "return list(reversed(sku_codes))", "target": "return list(reversed(sku_codes))", "match": true, "seconds": 0.14157266600523144, "peak": 386883118}
+{"mode": "cautious", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.07593495899345726, "peak": 386883118}
+{"mode": "cautious", "tag": "edit", "answer": "return sum(sku_codes)", "target": "return sum(sku_codes)", "match": true, "seconds": 0.11404387501534075, "peak": 386883118}
+{"mode": "cautious", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.07340749993454665, "peak": 386883118}
+{"mode": "cautious", "tag": "edit", "answer": "SKIP", "target": "yield sku_codes.copy()", "match": false, "seconds": 0.07883825001772493, "peak": 386883118}
+{"mode": "cautious", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.07917499996256083, "peak": 386883118}
+{"mode": "cautious", "tag": "edit", "answer": "SKIP", "target": "if len(sku_codes) <= cap:", "match": false, "seconds": 0.08446920802816749, "peak": 388357934}
+{"mode": "cautious", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.08250037510879338, "peak": 388357934}
+{"mode": "cautious", "tag": "edit", "answer": "if len(sku_codes) < cap:", "target": "if len(sku_codes) < cap:", "match": true, "seconds": 0.1519083749735728, "peak": 388357934}
+{"mode": "cautious", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.08382762502878904, "peak": 388357934}
+{"mode": "cautious", "tag": "edit", "answer": "if sku_codes and sku_codes[0] is None:", "target": "if sku_codes and sku_codes[0] is None:", "match": true, "seconds": 0.14696199994068593, "peak": 388357934}
+{"mode": "cautious", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.0721528329886496, "peak": 388357934}
+{"mode": "cautious", "tag": "edit", "answer": "return sorted(dailyBalances)", "target": "return sorted(dailyBalances)", "match": true, "seconds": 0.12002958403900266, "peak": 388357934}
+{"mode": "cautious", "tag": "defer", "answer": "return sorted(dailyBalances)", "target": "SKIP", "match": false, "seconds": 0.11957466695457697, "peak": 388357934}
+{"mode": "cautious", "tag": "edit", "answer": "return set(dailyBalances)", "target": "return set(dailyBalances)", "match": true, "seconds": 0.12224287504795939, "peak": 388357934}
+{"mode": "cautious", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.0707957079866901, "peak": 388357934}
+{"mode": "cautious", "tag": "edit", "answer": "return list(reversed(dailyBalances))", "target": "return list(reversed(dailyBalances))", "match": true, "seconds": 0.13714062504004687, "peak": 388357934}
+{"mode": "cautious", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.07231574994511902, "peak": 388357934}
+{"mode": "cautious", "tag": "edit", "answer": "return sum(dailyBalances)", "target": "return sum(dailyBalances)", "match": true, "seconds": 0.11554479191545397, "peak": 388357934}
+{"mode": "cautious", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.06980695808306336, "peak": 388357934}
+{"mode": "cautious", "tag": "edit", "answer": "yield dailyBalances.copy()", "target": "yield dailyBalances.copy()", "match": true, "seconds": 0.1010227499064058, "peak": 388357934}
+{"mode": "cautious", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.06464491691440344, "peak": 388357934}
+{"mode": "cautious", "tag": "edit", "answer": "SKIP", "target": "if len(dailyBalances) <= cap:", "match": false, "seconds": 0.06773066695313901, "peak": 389096542}
+{"mode": "cautious", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.07146791706327349, "peak": 389096542}
+{"mode": "cautious", "tag": "edit", "answer": "if len(dailyBalances) < cap:", "target": "if len(dailyBalances) < cap:", "match": true, "seconds": 0.1320261670043692, "peak": 389096542}
+{"mode": "cautious", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.0707209159154445, "peak": 389096542}
+{"mode": "cautious", "tag": "edit", "answer": "if dailyBalances and dailyBalances[0] is None:", "target": "if dailyBalances and dailyBalances[0] is None:", "match": true, "seconds": 0.13343699998222291, "peak": 389096542}
+{"mode": "cautious", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.07249154197052121, "peak": 389096542}

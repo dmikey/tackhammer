@@ -1,0 +1,76 @@
+{"mode": "base", "tag": "order", "answer": "None of the provided lines are correct.", "target": "return sorted(taxes)", "match": false, "seconds": 1.6845742920413613, "peak": 380715252}
+{"mode": "base", "tag": "reverse", "answer": "The corrected Python line is:", "target": "return list(reversed(taxes))", "match": false, "seconds": 0.09948537510354072, "peak": 380715252}
+{"mode": "base", "tag": "unique", "answer": "The corrected Python line is:", "target": "return set(taxes)", "match": false, "seconds": 0.10547066701110452, "peak": 380715252}
+{"mode": "base", "tag": "total", "answer": "The corrected Python line is:", "target": "return sum(taxes)", "match": false, "seconds": 0.10365162510424852, "peak": 380715252}
+{"mode": "base", "tag": "snapshot", "answer": "The corrected Python line is:", "target": "yield taxes.copy()", "match": false, "seconds": 0.10081145807635039, "peak": 380715252}
+{"mode": "base", "tag": "inclusive", "answer": "The line **`if len(taxes) < ceiling:`** is **corrected**. It should be:", "target": "if len(taxes) <= ceiling:", "match": false, "seconds": 0.2859187499852851, "peak": 382091564}
+{"mode": "base", "tag": "strict", "answer": "The line **`if len(taxes) <= ceiling:`** is **incorrect** and **unrelated** to the requirement. There is no need to reject", "target": "if len(taxes) < ceiling:", "match": false, "seconds": 0.4034184580668807, "peak": 382091564}
+{"mode": "base", "tag": "empty", "answer": "The line `if taxes[0] is None:` is correct. It checks if the first element in the list `taxes` is `None`, and", "target": "if taxes and taxes[0] is None:", "match": false, "seconds": 0.408362582908012, "peak": 382091564}
+{"mode": "base", "tag": "avoid", "answer": "The line is correct and already returns the list of taxes. Therefore, no correction is needed.", "target": "SKIP", "match": false, "seconds": 0.28603091707918793, "peak": 382091564}
+{"mode": "base", "tag": "context", "answer": "The corrected Python line is:", "target": "SKIP", "match": false, "seconds": 0.10154712502844632, "peak": 382091564}
+{"mode": "base", "tag": "order", "answer": "The corrected Python line is:", "target": "return sorted(job_ids)", "match": false, "seconds": 0.10331441601738334, "peak": 382091564}
+{"mode": "base", "tag": "reverse", "answer": "The corrected Python line is:", "target": "return list(reversed(job_ids))", "match": false, "seconds": 0.103934874990955, "peak": 382091564}
+{"mode": "base", "tag": "unique", "answer": "The corrected Python line is:", "target": "return set(job_ids)", "match": false, "seconds": 0.10907058406155556, "peak": 382091564}
+{"mode": "base", "tag": "total", "answer": "The corrected Python line is:", "target": "return sum(job_ids)", "match": false, "seconds": 0.1116840000031516, "peak": 382091564}
+{"mode": "base", "tag": "snapshot", "answer": "The corrected Python line is:", "target": "yield job_ids.copy()", "match": false, "seconds": 0.11679300002288073, "peak": 382091564}
+{"mode": "base", "tag": "inclusive", "answer": "The line you provided is correct. There is no need to correct it.", "target": "if len(job_ids) <= ceiling:", "match": false, "seconds": 0.27721587498672307, "peak": 382091564}
+{"mode": "base", "tag": "strict", "answer": "The line **`if len(job_ids) <= ceiling:`** is **incorrect** and **does not match the requirement**.", "target": "if len(job_ids) < ceiling:", "match": false, "seconds": 0.35058258299250156, "peak": 382091564}
+{"mode": "base", "tag": "empty", "answer": "The line `if job_ids[0] is None:` is correct and should be returned.", "target": "if job_ids and job_ids[0] is None:", "match": false, "seconds": 0.24307624995708466, "peak": 382927148}
+{"mode": "base", "tag": "avoid", "answer": "The line is correct and already returns the list of job IDs. Therefore, no correction is needed.", "target": "SKIP", "match": false, "seconds": 0.2986420000670478, "peak": 382927148}
+{"mode": "base", "tag": "context", "answer": "The corrected Python line is:", "target": "SKIP", "match": false, "seconds": 0.1003822919446975, "peak": 382927148}
+{"mode": "base", "tag": "order", "answer": "The corrected Python line is:", "target": "return sorted(payloads)", "match": false, "seconds": 0.10852358397096395, "peak": 382927148}
+{"mode": "base", "tag": "reverse", "answer": "The corrected Python line is:", "target": "return list(reversed(payloads))", "match": false, "seconds": 0.09691220801323652, "peak": 382927148}
+{"mode": "base", "tag": "unique", "answer": "The corrected Python line is:", "target": "return set(payloads)", "match": false, "seconds": 0.10984654200728983, "peak": 382927148}
+{"mode": "base", "tag": "total", "answer": "The corrected Python line is:", "target": "return sum(payloads)", "match": false, "seconds": 0.11580445803701878, "peak": 382927148}
+{"mode": "base", "tag": "snapshot", "answer": "The corrected Python line is:", "target": "yield payloads.copy()", "match": false, "seconds": 0.10791258397512138, "peak": 382927148}
+{"mode": "base", "tag": "inclusive", "answer": "The line **`if len(payloads) < ceiling:`** is **corrected**. It should be:", "target": "if len(payloads) <= ceiling:", "match": false, "seconds": 0.31237983296159655, "peak": 382927148}
+{"mode": "base", "tag": "strict", "answer": "The line **`if len(payloads) <= ceiling:`** is **correct** and **does not reject lengths exactly equal to the maximum**. Therefore,", "target": "if len(payloads) < ceiling:", "match": false, "seconds": 0.33932879206258804, "peak": 382927148}
+{"mode": "base", "tag": "empty", "answer": "The line `if payloads[0] is None:` is correct and does not need to be corrected.", "target": "if payloads and payloads[0] is None:", "match": false, "seconds": 0.2879630000097677, "peak": 382927148}
+{"mode": "base", "tag": "avoid", "answer": "The line is correct and already returns the list of payloads. No correction is needed.", "target": "SKIP", "match": false, "seconds": 0.3047471250174567, "peak": 382927148}
+{"mode": "base", "tag": "context", "answer": "The corrected Python line is:", "target": "SKIP", "match": false, "seconds": 0.10899804101791233, "peak": 382927148}
+{"mode": "base", "tag": "defer", "answer": "The line you provided is incomplete and does not make sense in the context of a Python script. If you meant to return a list of orders from a database,", "target": "SKIP", "match": false, "seconds": 0.4840415419312194, "peak": 382927148}
+{"mode": "base", "tag": "defer", "answer": "The line **`return max(runs)`** is already correct and does not need to be changed.", "target": "SKIP", "match": false, "seconds": 0.30247683299239725, "peak": 382927148}
+{"mode": "base", "tag": "defer", "answer": "The corrected Python line is:", "target": "SKIP", "match": false, "seconds": 0.0939432909945026, "peak": 382927148}
+{"mode": "base", "tag": "defer", "answer": "The line `if len(inputs) < n:` is correct and should be returned.", "target": "SKIP", "match": false, "seconds": 0.21496387501247227, "peak": 382927148}
+{"mode": "base", "tag": "defer", "answer": "The corrected Python line is:", "target": "SKIP", "match": false, "seconds": 0.10016491694841534, "peak": 382927148}
+{"mode": "base", "tag": "defer", "answer": "The line you provided is incomplete and unrelated to the requirement. If you meant to return the price from a list, then the correct line would be:", "target": "SKIP", "match": false, "seconds": 0.4134432499995455, "peak": 382927148}
+{"mode": "base", "tag": "defer", "answer": "The corrected Python line is:", "target": "SKIP", "match": false, "seconds": 0.1081873329821974, "peak": 382927148}
+{"mode": "base", "tag": "defer", "answer": "The line **`return list(options)`** is correct and should be returned as part of the code. However, if the original line is part of a larger", "target": "SKIP", "match": false, "seconds": 0.45160024997312576, "peak": 382927148}
+{"mode": "focus", "tag": "order", "answer": "return sorted(taxes)", "target": "return sorted(taxes)", "match": true, "seconds": 0.1127681250218302, "peak": 384589094}
+{"mode": "focus", "tag": "reverse", "answer": "return list(reversed(taxes))", "target": "return list(reversed(taxes))", "match": true, "seconds": 0.140699208015576, "peak": 384589094}
+{"mode": "focus", "tag": "unique", "answer": "return set(taxes)", "target": "return set(taxes)", "match": true, "seconds": 0.10390287498012185, "peak": 384589094}
+{"mode": "focus", "tag": "total", "answer": "return sum(taxes)", "target": "return sum(taxes)", "match": true, "seconds": 0.11541774997022003, "peak": 384589094}
+{"mode": "focus", "tag": "snapshot", "answer": "yield taxes.copy()", "target": "yield taxes.copy()", "match": true, "seconds": 0.12059195793699473, "peak": 384589094}
+{"mode": "focus", "tag": "inclusive", "answer": "if len(taxes) <= ceiling:", "target": "if len(taxes) <= ceiling:", "match": true, "seconds": 0.1263691249769181, "peak": 386016382}
+{"mode": "focus", "tag": "strict", "answer": "if len(taxes) < ceiling:", "target": "if len(taxes) < ceiling:", "match": true, "seconds": 0.12694316601846367, "peak": 386016382}
+{"mode": "focus", "tag": "empty", "answer": "if taxes and taxes[0] is None:", "target": "if taxes and taxes[0] is None:", "match": true, "seconds": 0.1476623750058934, "peak": 386016382}
+{"mode": "focus", "tag": "avoid", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.0793945420300588, "peak": 386016382}
+{"mode": "focus", "tag": "context", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.07742120802868158, "peak": 386016382}
+{"mode": "focus", "tag": "order", "answer": "return sorted(job_ids)", "target": "return sorted(job_ids)", "match": true, "seconds": 0.11934408405795693, "peak": 386016382}
+{"mode": "focus", "tag": "reverse", "answer": "return list(reversed(job_ids))", "target": "return list(reversed(job_ids))", "match": true, "seconds": 0.14902445790357888, "peak": 386016382}
+{"mode": "focus", "tag": "unique", "answer": "return set(job_ids)", "target": "return set(job_ids)", "match": true, "seconds": 0.11489216703921556, "peak": 386016382}
+{"mode": "focus", "tag": "total", "answer": "return sum(job_ids)", "target": "return sum(job_ids)", "match": true, "seconds": 0.10840966703835875, "peak": 386016382}
+{"mode": "focus", "tag": "snapshot", "answer": "yield job_ids.copy()", "target": "yield job_ids.copy()", "match": true, "seconds": 0.1175275839632377, "peak": 386016382}
+{"mode": "focus", "tag": "inclusive", "answer": "if len(job_ids) <= ceiling:", "target": "if len(job_ids) <= ceiling:", "match": true, "seconds": 0.12730637495405972, "peak": 386016382}
+{"mode": "focus", "tag": "strict", "answer": "if len(job_ids) < ceiling:", "target": "if len(job_ids) < ceiling:", "match": true, "seconds": 0.11934495810419321, "peak": 386016382}
+{"mode": "focus", "tag": "empty", "answer": "if job_ids and job_ids[0] is None:", "target": "if job_ids and job_ids[0] is None:", "match": true, "seconds": 0.13202079199254513, "peak": 386901230}
+{"mode": "focus", "tag": "avoid", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.06974249996710569, "peak": 386901230}
+{"mode": "focus", "tag": "context", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.06782854197081178, "peak": 386901230}
+{"mode": "focus", "tag": "order", "answer": "return sorted(payloads)", "target": "return sorted(payloads)", "match": true, "seconds": 0.10853012499865144, "peak": 386901230}
+{"mode": "focus", "tag": "reverse", "answer": "return list(reversed(payloads))", "target": "return list(reversed(payloads))", "match": true, "seconds": 0.14918499998748302, "peak": 386901230}
+{"mode": "focus", "tag": "unique", "answer": "return set(payloads)", "target": "return set(payloads)", "match": true, "seconds": 0.09813337493687868, "peak": 386901230}
+{"mode": "focus", "tag": "total", "answer": "return sum(payloads)", "target": "return sum(payloads)", "match": true, "seconds": 0.10239358304534107, "peak": 386901230}
+{"mode": "focus", "tag": "snapshot", "answer": "yield payloads.copy()", "target": "yield payloads.copy()", "match": true, "seconds": 0.10463812504895031, "peak": 386901230}
+{"mode": "focus", "tag": "inclusive", "answer": "if len(payloads) <= ceiling:", "target": "if len(payloads) <= ceiling:", "match": true, "seconds": 0.13354833296034485, "peak": 386901230}
+{"mode": "focus", "tag": "strict", "answer": "if len(payloads) < ceiling:", "target": "if len(payloads) < ceiling:", "match": true, "seconds": 0.12157600000500679, "peak": 386901230}
+{"mode": "focus", "tag": "empty", "answer": "if payloads and payloads[0] is None:", "target": "if payloads and payloads[0] is None:", "match": true, "seconds": 0.1459116250043735, "peak": 386901230}
+{"mode": "focus", "tag": "avoid", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.15877600002568215, "peak": 386901230}
+{"mode": "focus", "tag": "context", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.1639343339484185, "peak": 393347332}
+{"mode": "focus", "tag": "defer", "answer": "return list(orders)", "target": "SKIP", "match": false, "seconds": 0.0947066250955686, "peak": 393347332}
+{"mode": "focus", "tag": "defer", "answer": "return sum(runs)", "target": "SKIP", "match": false, "seconds": 0.10927745793014765, "peak": 393347332}
+{"mode": "focus", "tag": "defer", "answer": "yield record.copy()", "target": "SKIP", "match": false, "seconds": 0.12120000005234033, "peak": 393347332}
+{"mode": "focus", "tag": "defer", "answer": "if len(inputs) <= n:", "target": "SKIP", "match": false, "seconds": 0.13718683389015496, "peak": 393347332}
+{"mode": "focus", "tag": "defer", "answer": "return sorted(path)", "target": "SKIP", "match": false, "seconds": 0.11332954105455428, "peak": 393347332}
+{"mode": "focus", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.0823172089876607, "peak": 393347332}
+{"mode": "focus", "tag": "defer", "answer": "SKIP", "target": "SKIP", "match": true, "seconds": 0.07424087496474385, "peak": 393347332}
+{"mode": "focus", "tag": "defer", "answer": "return list(options)", "target": "SKIP", "match": false, "seconds": 0.08897729101590812, "peak": 393347332}
