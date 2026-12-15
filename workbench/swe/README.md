@@ -133,3 +133,13 @@ Use `python lite300.py report "$RUN" --verifier "$DIGEST"` with the full
 SHA-256 directory name printed by recheck. This verifies the prediction
 seal and reports only receipts for that verifier. Cases outside the
 selected run remain ungraded. The default report uses the original grades.
+
+### Full M1 Lite run
+
+[Local results and verifier breakdown](evidence/lite-300-m1.json) include all
+300 frozen predictions. The 0.6B run produced 50 patches. All 12 verified
+repairs came from previously tried SymPy tasks. Of the 249 additional tasks,
+143 had blocked baselines, 95 had no patch, 10 failed and one hit a check
+error. No additional task verified. This is an offline ARM64 adaptation,
+not an official SWE-bench score. The 11 successes in the separate 116-case
+environment recheck overlap the original run.
