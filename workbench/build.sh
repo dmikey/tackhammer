@@ -40,6 +40,13 @@ if [[ ! -d "$app/Contents/Resources/Runtime" ]]; then
 else
     mkdir -p "$app/Contents/Resources/Runtime/workbench/swe"
     cp workbench/swe/attached.py workbench/swe/train_repairs.py workbench/swe/mutations.py "$app/Contents/Resources/Runtime/workbench/swe/"
+    cp -R workbench/web-runtime "$app/Contents/Resources/Runtime/workbench/"
+    for kind in web tools; do
+        adapter="workbench/lora-4b-$kind/adapter"
+        mkdir -p "$app/Contents/Resources/Runtime/$adapter"
+        cp "$adapter"/{adapter_config.json,adapters.safetensors} "$app/Contents/Resources/Runtime/$adapter/"
+    done
+    .venv/bin/python workbench/notices.py "$app"
     cp workbench/*.py "$app/Contents/Resources/Runtime/workbench/"
     mkdir -p "$app/Contents/Resources/Runtime/inference"
     cp inference/*.py inference/*.json inference/*-cost.jsonl "$app/Contents/Resources/Runtime/inference/"

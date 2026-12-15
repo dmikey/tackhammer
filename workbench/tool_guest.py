@@ -103,7 +103,7 @@ def setup(language, progress):
 COMMANDS = {
     'rust': {'build':'cargo build --offline -j 1','test':'cargo test --offline -j 1','check':'cargo check --offline -j 1'},
     'python': {'build':'python3 -m compileall -q .','test':'python3 -m pytest -q','check':'python3 -m compileall -q .'},
-    'javascript': {'test':'node --test','check':"find . -name '*.js' -exec sh -c 'for f do node --check \"$f\" || exit 1; done' sh {} +"},
+    'javascript': {'starter':'node --check vendor.js && node --check app.js','test':'node --test','check':"find . -name '*.js' -exec sh -c 'for f do node --check \"$f\" || exit 1; done' sh {} +"},
     'ruby': {'test':"""ruby -Ilib -e 'Dir["{test,spec}/**/*_test.rb"].sort.each { |f| require_relative f }'"""},
 }
 

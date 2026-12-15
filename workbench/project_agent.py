@@ -22,6 +22,11 @@ def intent(text):
     if re.search(r"\b(?:not|never|don.t|without|explain|instructions|tutorial|instead|pretend|simulate|hypothetical)\b",text):
         return
     text = re.sub(r'^(?:(?:can|could|would|will) (?:you|we) )?(?:please )?', '',text)
+    text = re.sub(r"^(?:i (?:want|need) you to |let['’]s |go ahead and )", "", text)
+    if re.match(r'^(?:create|build|make|scaffold|generate|start|set up)\b', text) and re.search(r'\b(?:tanstack|react)\b', text) and re.search(r'\b(?:app|application|project|webpage|site|website|starter|demo)\b', text):
+        return 'new-web'
+    if re.fullmatch(r'(?:run )?(?:the )?(?:build|compile|build and test|test|check)(?: (?:the |this |my |our )?(?:app|code|project|repo|workspace|package))?(?: (?:for me|now|please))?',text):
+        return 'test' if 'test' in text and 'build' not in text else 'check' if 'check' in text else 'build'
     if re.fullmatch(r'/(?:build|check|test)(?: (?:rust|python|ruby|javascript))?',text):
         return text[1:].split()[0]
     if re.fullmatch(r'(?:run )?cargo (build|check|test)(?: --(?:offline|release))*', text):
@@ -143,19 +148,73 @@ def run(request, progress, ask, repair, release_model):
         import site_preview
         site_preview.stop()
         return result('Local preview stopped.')
-    if not root or not root.is_dir():
+    scratch = not root and task in ('page','new-web','new-rust') and re.fullmatch(
+        r'[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}', request.get('session_id') or '')
+    if scratch:
+        root = Path.home()/'Library/Application Support/Tackhammer/Sandboxes'/request['session_id']
+        if root.resolve()!=root or root.exists() and not root.is_dir():
+            return result('Cannot use this session folder.')
+    if not root or (not scratch and not root.is_dir()):
         return result('Choose a project folder to continue this task.',need_project=True)
     progress('Inspecting project files and instructions')
     notes, names, role = profiles.context(root,prompt)
     if names:progress('Guidance · '+', '.join(names))
     def approve(plan, needs_access):
+        if not confirm(plan, needs_access):return False
+        if scratch:
+            root.mkdir(mode=0o700,parents=True,exist_ok=True)
+            if root.resolve()!=root:raise ValueError('Session folder changed.')
+            progress('Using a private folder for this session')
+            if not (root/'.git').exists():
+                import subprocess
+                subprocess.run(['/usr/bin/git','init','--template=','-q'],cwd=root,check=True,timeout=10)
+        return True
+    def confirm(plan, needs_access):
         progress('Plan · '+plan)
         if auto or (policy=='Allow offline checks' and not needs_access):return True
         return (policy=='Ask first' or policy=='Allow offline checks') and request.get('_interactive') and ask(
-            f'{root.name}\n{plan}\nThis covers verification and isolated retries while compiler errors improve.',
+            f'{"Private session folder" if scratch else root.name}\n{plan}\nThis covers verification and isolated retries while compiler errors improve.',
             ['Run plan','Cancel'],source='Project agent',free=False)=='Run plan'
     def skipped(plan):
         return result(('Preview only' if policy=='Preview only' else 'Plan skipped')+' · '+plan)
+    if task == 'new-web':
+        import web_starter
+        files = web_starter.starter(prompt)
+        if any((root/name).exists() or (root/name).is_symlink() for name in files):
+            return result('Choose an empty folder for the new web app. Existing files were left intact.',need_project=True)
+        missing = not tool_guest.manifest('javascript').is_file()
+        preview = network and bool(re.search(r'\b(browser|show|open|preview|serve|launch)\b',prompt,re.I))
+        plan = ('Create a React app with TanStack Query and bundled dependencies. ' +
+                ('Cache Node from Alpine. ' if missing and network else '') +
+                ('Check JavaScript in the offline VM. ' if network or not missing else 'Node checks unavailable offline. ') +
+                ('Open a verified local preview.' if preview else 'Save the project for review.'))
+        if not approve(plan,True): return skipped(plan)
+        if missing and network: tool_guest.setup('javascript',progress)
+        checked = tool_guest.manifest('javascript').is_file()
+        if checked:
+            release_model()
+            status, log = tool_guest.run('javascript','starter',snapshot(files),progress,network=False)
+            if status: return result('Node rejected the starter. Nothing saved.\n'+log[-800:])
+            progress('Node syntax checks passed')
+        create(root,files)
+        progress('Created '+', '.join(files))
+        answer = 'Created a React and TanStack Query app. '+('Node syntax checks passed.' if checked else 'Node is not cached. Syntax checks skipped.')
+        url = None
+        if preview:
+            try:
+                url = web_starter.preview(files)
+                progress('Verified preview contents over loopback')
+                answer += ' The local preview runs for 10 minutes.'
+            except Exception as exc:
+                answer += ' Preview failed. '+str(exc)
+        if (root/'.git').exists():
+            from workspace import git
+            try:
+                status = git(root,'status','--short','--',*files,limit=800)
+                progress('Checked Git status')
+                if status: answer += '\n\n```text\n'+status+'```'
+            except (ValueError,OSError): progress('Git status unavailable')
+        return result(answer,outputs=list(files),created=list(files),preview_url=url)
     if task in ('page','serve'):
         import site_preview
         file = root/'index.html'
@@ -219,6 +278,8 @@ def run(request, progress, ask, repair, release_model):
         if any((root/path).exists() or (root/path).is_symlink() for path in new) or (root/'src').is_symlink():
             return result('Starter files already exist. Nothing was overwritten.')
         task='test'
+    if language == 'javascript' and task == 'build' and all((root/name).is_file() for name in ('vendor.js','app.js')):
+        task = 'starter'
     if task not in tool_guest.COMMANDS[language]:
         return result(f'{language.title()} supports '+', '.join(tool_guest.COMMANDS[language])+'. No build was run.')
     release_mode = '--release' in prompt or 'release mode' in prompt or bool(re.search(r'(?m)^\s*`?cargo '+task+r' --release\b',notes))

@@ -62,7 +62,7 @@ def install(app):
         stage=bundle/'Contents/Resources/Runtime'
         portable_python(stage)
         tree(ROOT/'.mcp-sdk',stage/'MCP')
-        for directory in ('model','model-fast','workbench/guest','workbench/embedding'):
+        for directory in ('model','model-fast','workbench/guest','workbench/embedding','workbench/web-runtime'):
             tree(ROOT/directory,stage/directory)
         for folder in (ROOT,ROOT/'inference',ROOT/'workbench',ROOT/'exact-edit'):
             for pattern in ('*.py','*.json','*-cost.jsonl'):

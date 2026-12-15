@@ -22,6 +22,34 @@ struct NavigationSmoke {
         let wiki = WorkbenchState(history:path)
         wiki.restore(root:"")
         precondition(wiki.active?.pages?.count == 2)
+        guard case .page(let firstID) = first, case .page(let secondID) = second else { fatalError() }
+        wiki.openTab(first)
+        wiki.deletePage(firstID)
+        precondition(wiki.tab == .launcher && !wiki.tabs.contains(first))
+        let pageHistory = WorkbenchState(history:path)
+        pageHistory.restore(root:"")
+        precondition(pageHistory.active?.pages?.map(\.id) == [secondID])
+        wiki.deletePage(secondID)
+        precondition(wiki.active?.pages?.isEmpty == true)
+        wiki.openSide()
+        let sideA = wiki.tab
+        wiki.sessions[0].sideTurns = [EditTurn(prompt:"first",path:"",result:EditResult(answer:"reply"))]
+        wiki.sideDraft = "draft A"
+        wiki.openSide()
+        let sideB = wiki.tab
+        precondition(sideA != sideB && wiki.sideDraft.isEmpty && wiki.active?.sideTurns?.isEmpty == true)
+        wiki.sideDraft = "draft B"
+        wiki.openTab(sideA)
+        precondition(wiki.sideDraft == "draft A" && wiki.active?.sideTurns?.first?.prompt == "first")
+        wiki.openTab(sideB)
+        precondition(wiki.sideDraft == "draft B")
+        let saved = WorkbenchState(history:path)
+        saved.restore(root:"")
+        saved.openTab(sideA)
+        precondition(saved.active?.sideTurns?.first?.prompt == "first")
+        let lines = DiffLine.parse("@@ -3,2 +5,2 @@\n same\n-old\n+new")
+        precondition(lines[2].old == 4 && lines[2].new == nil && lines[3].old == nil && lines[3].new == 6)
+        precondition(abs(Workbench.estimatedCost(input:1000,output:1000)-0.016) < 0.000001)
         let tree = ProjectIndex(files:["README","src/a.swift","src/lib/b.swift"])
         precondition(tree.rows(expanded:[],filter:"") == ["README","src/"])
         precondition(tree.rows(expanded:["src/"],filter:"") == ["README","src/","src/a.swift","src/lib/"])
@@ -29,6 +57,19 @@ struct NavigationSmoke {
         let a = EditSession(root:"/project-a", customTitle:"A")
         let b = EditSession(root:"/project-b", customTitle:"B")
         let c = EditSession(root:"/project-c", customTitle:"C")
+        let projects = WorkbenchState(history:path)
+        let pinned = EditSession(root:a.root,customTitle:"Pin",pinned:true)
+        let archivedItem = EditSession(root:a.root,customTitle:"Archive",archived:true)
+        projects.sessions = [a,b,pinned,archivedItem]
+        projects.select(a)
+        projects.instruction = "unsent"
+        projects.removeProject(a.root)
+        precondition(projects.active?.root == "" && projects.instruction == "unsent")
+        let afterRemoval = WorkbenchState(history:path)
+        afterRemoval.restore(root:"")
+        precondition(afterRemoval.sessions.count == 4 && afterRemoval.sessions[1].root == b.root)
+        precondition(afterRemoval.sessions.filter { $0.root.isEmpty }.count == 3)
+        precondition(afterRemoval.sessions[2].pinned == true && afterRemoval.sessions[3].archived == true)
         state.sessions = [a,b,c]
         state.pinsOpen = false
         state.pin(b)

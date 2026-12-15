@@ -17,10 +17,16 @@ def stop():
         server.server_close()
 
 
-def serve(data):
+def serve(data, *, scripts=()):
     global _current
     stop()
     path = '/'+secrets.token_hex(16)+'/index.html'
+
+    policy = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox"
+    if scripts:
+        import base64, hashlib
+        hashes = [base64.b64encode(hashlib.sha256(script).digest()).decode() for script in scripts]
+        policy += " allow-scripts; script-src " + ' '.join("'sha256-"+digest+"'" for digest in hashes)
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args): pass
@@ -32,7 +38,7 @@ def serve(data):
             self.send_header('Content-Type','text/html; charset=utf-8')
             self.send_header('Content-Length',str(len(data)))
             self.send_header('Cache-Control','no-store')
-            self.send_header('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox")
+            self.send_header('Content-Security-Policy',policy)
             self.end_headers()
             self.wfile.write(data)
     server = ThreadingHTTPServer(('127.0.0.1',0),Handler)

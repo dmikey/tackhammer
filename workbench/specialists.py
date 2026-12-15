@@ -1,5 +1,6 @@
 """Bounded, read-only parallel roles run serially on one resident model."""
 from pathlib import Path
+from specialist_output import decoded
 import re
 
 ROLES=(
@@ -40,7 +41,13 @@ def investigate(root,prompt,roles,model,tok,name,progress):
                   dict(role='user',content=f'{task}\nUser task\n{prompt[:1200]}\nSource excerpts\n{excerpts}')]
         try:
             row=generate(model,tok,question,'stream',72)
-            findings.append(dict(role=title,status='Done',summary=tok.decode(row['ids']).strip()[:460]))
+            summary=decoded(tok.decode(row['ids']))
+            # A small model can turn a fixed amount into a percentage. Fall
+            # back to source evidence when a figure is missing from the input.
+            figures = r'(?<!\w)\d+(?:\.\d+)?%?'
+            if not summary or set(re.findall(figures,summary)) - set(re.findall(figures,excerpts)):
+                summary=excerpts
+            findings.append(dict(role=title,status='Done',summary=summary[:460]))
         except (ValueError,RuntimeError) as error:
             findings.append(dict(role=title,status='Unavailable',summary=str(error)[:140]))
         progress(f"Subagent · {title} · {findings[-1]['status']}")

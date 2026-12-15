@@ -50,9 +50,11 @@ Side chat has its own Low, Medium or High effort setting, initially Medium. Use 
 
 Use a session's ellipsis or context menu to rename, pin, archive, restore, or delete it. New sessions do not remove archived sessions or trim saved turns. Deletion asks for confirmation. Type an existing session's unique title in an ordinary message, or use @ followed by the quoted title. Archived and ambiguous titles are skipped. Click the filled pin to return a session to its project or Recents. Tackhammer links that session and supplies a bounded excerpt for that request. Both sessions must belong to the same workspace. This is local coordination on this Mac. It does not synchronize to other computers.
 
-Tackhammer automatically selects up to three read-only specialists for project questions with matching sources. Implementation, Tests, and Review read separate ranked source excerpts and send short findings to the main answer. Agents run sequentially on the resident model. This avoids multiple concurrent weight sets. Open the details popup to see their progress and findings. Simple chat skips research. During a reply, press the square Stop button or ⌘. to interrupt. Enter queues a follow-up. Stop pauses queued messages until you resume them.
+Tackhammer automatically selects up to three read-only specialists for project questions with matching sources. Implementation, Tests, and Review read separate ranked source excerpts and send short findings to the main answer. Agents run sequentially on Qwen3 0.6B with the chat LoRA, even on High. The main answer uses the selected routing policy after research finishes. This avoids multiple concurrent weight sets. Open the details popup to see their progress and findings. Simple chat skips research. During a reply, press the square Stop button or ⌘. to interrupt. Enter queues a follow-up. Stop pauses queued messages until you resume them.
 
 ## Network, Bash and MCP
+
+Current weather questions with a named city use Open-Meteo. In Ask first, review the location before the geocoding request. Auto can send the city directly. The weather request uses the matched coordinates. Results include local time, conditions and attribution. Offline blocks both requests. Direct questions about current releases, prices or news can offer a Bing query for review.
 
 Use /web or + → Search the web. Outside Auto, Tackhammer requests approval for the exact query. It sends only that query to Bing's public search endpoint. Results are clickable. Use /bash for an explicit Bash command. Tackhammer runs Bash after approval or in Auto in an isolated Apple VM with no workspace mounts or persistent storage. The Offline switch controls its network adapter. Bash output and runtime are capped. It is useful for isolated commands. The selected repository and its build dependencies are not provisioned into that guest.
 
@@ -84,8 +86,20 @@ See [M1 study](M1-STUDY.md) for local comparisons and limitations.
 
 ## Python repair previews
 
-With automatic routing (Low), attach a small Python file and name the function in your request. For example, “stream() reuses mutable state”. When the request and model agree on a supported copy or ordering change, the repair adapter proposes a scoped patch. Ambiguous or unsupported edits go through the existing workflow. The narrow route is skipped when the 4B model is already warm to avoid unnecessary swaps. Check the diff before applying it. The separate [SWE-bench experiment](swe/OPERATORS.md) tests a broader set of repairs.
+With automatic routing (Medium), attach a small Python file and name the function in your request. For example, “stream() reuses mutable state”. When the request and model agree on a supported copy or ordering change, the repair adapter proposes a scoped patch. Ambiguous or unsupported edits go through the existing workflow. The narrow route is skipped when the 4B model is already warm to avoid unnecessary swaps. Check the diff before applying it. The separate [SWE-bench experiment](swe/OPERATORS.md) tests a broader set of repairs.
 
 ### Web specialist
 
 Attach a source file, then ask for a focused edit such as “Set the button variant to outline”, “Use an updater function for this toggle”, or “Keep this query fresh for 30 seconds”. Review the patch before applying it. Low and Medium can use the [web LoRA](lora-web/README.md). Medium keeps a resident 4B model warm when already loaded. High uses 4B. See Settings → Specialists → Bundled LoRA adapters for the installed size.
+
+High and a warm 4B on Medium can use the 4B web adapter. For ambiguous `/assist` requests the corresponding tool adapter chooses a label. Predictions can directly invoke only read-only workspace lookups. General 4B chat uses the unmodified checkpoint.
+
+Run `python workbench/specialist_smoke.py` from the repository root with the local models installed to trace the three research calls and the final 4B answer. Run `python workbench/large_bench.py` to compare unadapted and adapted outputs. On the M1, tool labels matched 16/18 and 18/18 respectively. Focused line edits matched 12/12 for both. These small synthetic checks exclude fallback edits and do not measure SWE-bench performance.
+
+### Managing the workspace
+
+- Right-click a project and choose **Remove Project…** to detach its sessions. Files stay on disk. Chats move to Recents and keep their pinned or archived status.
+- Choose **… → Delete Page…** in the Pages list or the page editor to delete a saved page. Closing a tab keeps the page.
+- Use **+ → Side chat** to start another thread. Each has its own history, draft and context setting. One generation runs at a time.
+- Without a project, a new React, Rust or HTML starter gets a Git folder under `~/Library/Application Support/Tackhammer/Sandboxes` after approval. The local Linux VM runs checks on a copy. The terminal has a separate session.
+- The monitor estimates avoided API charges using tracked local input and output tokens. The fixed comparison averages [Gemini 3.1 Pro Preview](https://ai.google.dev/gemini-api/docs/pricing) and [Claude Sonnet 4.6](https://platform.claude.com/docs/en/about-claude/pricing) at $2.50 per million input tokens and $13.50 per million output tokens. It excludes electricity, caching and provider-specific tokenization.

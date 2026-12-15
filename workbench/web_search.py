@@ -38,3 +38,56 @@ def search(query):
         snippets.append(f"{title}\n{description}" if description else title)
     return dict(answer='\n\n'.join(snippets) or 'The search provider returned no results.',
                 links=references,route='Web search · Bing')
+
+
+def _weather_json(origin, params):
+    import json
+    url = origin + '?' + urllib.parse.urlencode(params)
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+    with opener.open(urllib.request.Request(url, headers={'User-Agent':'Tackhammer/1'}), timeout=9) as response:
+        data = response.read(196609)
+    if len(data) > 196608:
+        raise ValueError('Weather response exceeded the size limit.')
+    return json.loads(data)
+
+
+def weather(location):
+    """Resolve an approved place, then fetch only its current conditions."""
+    if not re.fullmatch(r"[\w .,'’()-]{1,100}", location):
+        raise ValueError('Enter a city and state or country.')
+    states = dict(zip(
+        'AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC'.split(),
+        'Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|District of Columbia'.split('|')))
+    city, _, region = location.partition(',')
+    if not region:
+        for name in sorted([*states, *states.values()], key=len, reverse=True):
+            if city.lower().endswith(' '+name.lower()):
+                city, region = city[:-len(name)].strip(), name
+                break
+    region = states.get(region.strip().upper(), region.strip()).casefold()
+    places = _weather_json('https://geocoding-api.open-meteo.com/v1/search',
+                           {'name':city.strip(), 'count':30, 'language':'en'}).get('results', [])
+    matches = [p for p in places if p['name'].casefold() == city.strip().casefold() and
+               (not region or region in [p.get(k,'').casefold() for k in ('admin1','country','country_code')])]
+    if not matches:
+        return dict(answer='No matching city found. Try the city followed by a comma and its state or country.', route='Open-Meteo')
+    place = matches[0]
+    us = place.get('country_code') == 'US'
+    data = _weather_json('https://api.open-meteo.com/v1/forecast', {
+        'latitude':place['latitude'], 'longitude':place['longitude'], 'timezone':'auto',
+        'current':'temperature_2m,apparent_temperature,wind_speed_10m,weather_code',
+        'temperature_unit':'fahrenheit' if us else 'celsius', 'wind_speed_unit':'mph' if us else 'kmh'})
+    now = data['current']
+    code = now['weather_code']
+    sky = {0:'Clear', 1:'Mostly clear', 2:'Partly cloudy', 3:'Overcast', 45:'Fog', 48:'Freezing fog'}.get(code)
+    if not sky:
+        sky = next((name for start,end,name in [(51,57,'Drizzle'),(61,67,'Rain'),(71,77,'Snow'),
+                    (80,82,'Rain showers'),(85,86,'Snow showers'),(95,99,'Thunderstorms')] if start <= code <= end), '')
+    title = ', '.join(filter(None, [place['name'],place.get('admin1'),place.get('country_code')]))
+    unit = '°F' if us else '°C'
+    answer = (f"**{title}** · {now['time'].replace('T',' ')} local time\n\n"
+              f"{sky} {now['temperature_2m']:.0f}{unit}, feels like {now['apparent_temperature']:.0f}{unit}. "
+              f"Wind {now['wind_speed_10m']:.0f} {'mph' if us else 'km/h'}.")
+    return dict(answer=answer, route='Current weather · Open-Meteo',
+                links=[dict(title='Weather data by Open-Meteo', url='https://open-meteo.com/'),
+                       dict(title='Location data by GeoNames', url='https://www.geonames.org/')])

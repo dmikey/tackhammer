@@ -1,5 +1,6 @@
 """Small web edits. Generate a replacement line, then check the whole line."""
 from pathlib import Path
+from specialist_output import decoded
 import json
 import re
 
@@ -144,25 +145,26 @@ def scope(source, goal, relative):
         return hits[0]
 
 
-def propose(source, goal, relative, loader):
+def propose(source, goal, relative, loader, *, small=True):
     spec=scope(source,goal,relative)
-    adapter=Path(__file__).parent/'lora-web/adapter'
+    size='0.6B' if small else '4B'
+    adapter=Path(__file__).parent/('lora-web' if small else 'lora-4b-web')/'adapter'
     if not spec or not all((adapter/name).is_file() for name in ('adapter_config.json','adapters.safetensors')):
         return
     stack,line,start,target=spec
     from run import generate,mx
     from telemetry import publish
-    publish(stage='Checking '+stack+' edit',model='Qwen3 0.6B · web LoRA')
+    publish(stage='Checking '+stack+' edit',model='Qwen3 '+size+' · web LoRA')
     try:
-        model,tok=loader(True,adapter='web')
+        model,tok=loader(small,adapter='web')
     except (OSError,ValueError,RuntimeError,KeyError):
         # A missing or incompatible optional specialist must not block editing.
         return
     mx.reset_peak_memory()
     row=generate(model,tok,prompt(stack,line,normalize(goal)),'stream',64)
-    prediction=tok.decode(row['ids']).strip()
+    prediction=decoded(tok.decode(row['ids']))
     if prediction==target and len(row['ids'])<64:
-        return source[:start]+prediction+source[start+len(line):],row,'0.6B web LoRA · '+stack
+        return source[:start]+prediction+source[start+len(line):],row,size+' web LoRA · '+stack
     # For an unambiguous request, use only the explicit, typed substitution.
     # Never expand a rejected one-line edit into a whole-file rewrite.
     return source[:start]+target+source[start+len(line):],row,'Exact web edit · '+stack

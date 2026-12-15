@@ -31,6 +31,7 @@ MPL 2.0 · https://mozilla.org/MPL/2.0/
 ''']
     def add(name,text):
         parts.append('\n'+name+'\n'+'─'*55+'\n'+text.strip())
+    add('React and TanStack Query',(ROOT/'workbench/web-runtime/LICENSES.txt').read_text())
     for file in ['LICENSE','POTION-LICENSE','model/README.md','model-fast/README.md']:
         add(file,(ROOT/file).read_text())
     for name in ['python@3.12/LICENSE','openssl@3/LICENSE.txt','mpdecimal/COPYRIGHT.txt','xz/COPYING.0BSD','xz/COPYING.GPLv2','xz/COPYING.GPLv3']:

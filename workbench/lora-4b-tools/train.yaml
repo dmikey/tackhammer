@@ -1,0 +1,22 @@
+model: model
+data: workbench/lora-tools-v2
+train: true
+fine_tune_type: lora
+num_layers: 4
+lora_parameters:
+  rank: 8
+  scale: 16.0
+  dropout: 0.0
+  keys: [self_attn.q_proj, self_attn.v_proj, mlp.up_proj]
+batch_size: 2
+iters: 80
+learning_rate: 0.00012
+max_seq_length: 160
+mask_prompt: true
+grad_checkpoint: true
+steps_per_report: 10
+steps_per_eval: 40
+val_batches: 5
+save_every: 80
+seed: 42
+adapter_path: workbench/lora-4b-tools/adapter

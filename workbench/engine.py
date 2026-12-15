@@ -12,6 +12,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from specialist_output import decoded
 
 HOME = Path(__file__).resolve().parent.parent
 if str(HOME) not in sys.path:
@@ -111,13 +112,19 @@ def resident(small, *, adapter=None):
         mx.clear_cache()
         mx.set_cache_limit(128*1024**2)
         model,tok=load(str(HOME/('model-fast' if small else 'model')))
-        active_bank=AdapterBank(model) if small else None
+        active_bank=AdapterBank(model)
         if small:
             from inference.metal_attention import enable
             enable(model,True)
         active_checkpoint=small
         active_adapter=None
         active_runtime=(model,tok)
+    if not small and adapter != active_adapter:
+        if adapter not in (None,'web','tools'):
+            raise ValueError('No compatible 4B specialist')
+        prompt_prefix.prefix.clear()
+        active_bank.select(HOME/'workbench'/('lora-4b-'+adapter)/'adapter' if adapter else None)
+        active_adapter=adapter
     if small and adapter!=active_adapter:
         prompt_prefix.prefix.clear()
         choices={'edit':HOME/'exact-edit'/'adapter',
@@ -143,9 +150,10 @@ def local_model(original,instruction,relative,mode,*,root=None,handoffs=None):
         guidance = context(root,instruction,relative)[0]
         if guidance:
             instruction += '\nProject guidance (text only):\n'+guidance
-    if (mode=='0.6B adapter' or (mode=='Automatic' and active_checkpoint is not False)) and not handoffs and '\nPrevious attempt failed validation:' not in instruction:
+    if mode in ('Automatic','0.6B adapter','4B local') and not handoffs and '\nPrevious attempt failed validation:' not in instruction:
         from web_specialist import propose as web_edit
-        focused=web_edit(original,instruction,relative,resident)
+        small_web = mode=='0.6B adapter' or (mode=='Automatic' and active_checkpoint is not False)
+        focused=web_edit(original,instruction,relative,resident,small=small_web)
         if focused: return focused
     if mode=='Automatic':
         if not handoffs and relative.endswith('.py'):
@@ -225,7 +233,7 @@ def chat_context(request):
         return []
 
 
-def tool_assist(root,question):
+def tool_assist(root,question,mode='Automatic'):
     from workspace import tools
     if not root or not question.strip():
         raise ValueError('Use /assist with a question in a Git workspace.')
@@ -235,11 +243,16 @@ def tool_assist(root,question):
     if action is None:
         label='Tool LoRA'
         from run import generate
-        model,tok=resident(True,adapter='tools')
+        large = mode=='4B local' or (mode=='Automatic' and active_checkpoint is False)
+        if large and (HOME/'workbench/lora-4b-tools/adapter/adapters.safetensors').is_file():
+            model,tok=resident(False,adapter='tools')
+            label='4B tool LoRA'
+        else:
+            model,tok=resident(True,adapter='tools')
         choices='status, diff, log, search, read, files, web, bash, chat'
         row=generate(model,tok,'Select one action. Reply with the action name only. Actions: '+choices+'.\n'+question,
                      'stream',12)
-        action=tok.decode(row['ids']).strip().lower()
+        action=decoded(tok.decode(row['ids'])).lower()
     # Model predictions cannot dispatch web, shell or write actions.
     if action in ('status','diff','log','files','search'):
         query=' '+question if action=='search' else ''
@@ -260,7 +273,7 @@ def local_chat(request):
     from project_prompts import expand
     prompt=request['instruction']
     if prompt.startswith('/assist '):
-        return tool_assist(request.get('root'),prompt[8:])
+        return tool_assist(request.get('root'),prompt[8:],request.get('mode'))
     requested=prompt.strip()
     reserved={'/status','/diff','/log','/read','/search','/files','/findfile'}
     expanded=expand(request.get('root'),prompt) if requested.split(' ',1)[0] not in reserved else None
@@ -296,8 +309,6 @@ def local_chat(request):
     from inference.collect import encode
     from run import generate,mx
     started=time.perf_counter()
-    publish(stage='Loading model',model=name)
-    model,tok=resident(small,adapter='chat' if chat_adapter else None)
     from tool_discovery import inventory
     available=inventory(bool(request.get('root')))
     if request.get('network_allowed') is False:
@@ -317,10 +328,12 @@ def local_chat(request):
         roles=tuple(r for r in roles_for(request['instruction']) if r[0] not in request.get('excluded_roles',[]))
         if roles:
             try:
-                findings=investigate(request['root'],prompt,roles,model,tok,name,
-                                     lambda label:activity(request,label))
-            except (OSError,ValueError,subprocess.SubprocessError):
+                findings=investigate(request['root'],prompt,roles,*resident(True,adapter='chat'),
+                                     'Qwen3 0.6B · chat LoRA',lambda label:activity(request,label))
+            except (OSError,ValueError,RuntimeError,subprocess.SubprocessError):
                 activity(request,'Specialist research unavailable')
+    publish(stage='Loading model',model=name)
+    model,tok=resident(small,adapter='chat' if chat_adapter else None)
     from profiles import context
     project_instructions,names,_=context(request.get('root'),prompt)
     if names: activity(request,'Guidance · '+', '.join(names))
@@ -515,12 +528,34 @@ def handle(request):
         from telemetry import publish
         operation=request.pop('operation','preview')
         network = request.get('network_allowed') is True and request.get('permissions') in ('Ask first','Auto')
-        if operation in ('browser','web') and not network:
+        if operation in ('browser','web','weather') and not network:
             raise ValueError('Internet access is off.')
         if operation not in ('chat','side','revise'):
             request.pop('network_allowed',None)
         stages={'preview':'Preparing edit','verify':'Checking in offline VM','worktree':'Creating worktree','bash':'Executing in online VM' if network else 'Executing in offline VM','web':'Searching approved web query'}
         publish(stage=stages.get(operation,'Working'))
+        if operation == 'weather':
+            if request.get('online_approved') is not True:
+                raise ValueError('Approve the weather lookup in Tackhammer first.')
+            from web_search import weather
+            publish(stage='Checking current conditions with Open-Meteo')
+            return weather(request['instruction'])
+        if operation in ('chat','side') and request.get('mode') != 'Literal':
+            from tool_discovery import live_lookup
+            lookup = live_lookup(request['instruction'].strip())
+            if lookup:
+                kind, query = lookup
+                is_weather = kind == 'weather'
+                activity(request,'Check current conditions' if is_weather else 'Find current web sources')
+                if not network:
+                    return dict(answer='Internet access is off. I cannot check live information offline.',route='Tackhammer')
+                if is_weather and request.get('permissions') == 'Auto':
+                    from web_search import weather
+                    activity(request,'Checking current conditions with Open-Meteo')
+                    return weather(query)
+                return dict(answer='Review the location before sending it to Open-Meteo.' if is_weather else
+                            'Review the query before sending it to Bing.', route='Tackhammer',
+                            weather=is_weather, web_query=query)
         if operation in ('side','revise'):
             request['_interactive']=True
             return local_chat(request)
@@ -564,6 +599,9 @@ def handle(request):
                         return dict(answer='Review the search query before sending it.',route='Tackhammer',web_query=text)
                     return workspace_answer(request,'/search '+text)
                 return answer
+            from engineering import edit
+            answer = edit(request, lambda label: activity(request,label), ask, local_model, chat_context)
+            if answer is not None: return answer
         request.pop('pending_tool',None)
         if operation=='chat':
             request.pop('_fixture_hits',None)

@@ -23,6 +23,8 @@ Open a repo, ask where a bug lives, and follow the answer straight to the source
 
 Tackhammer runs Qwen on your Mac through MLX. The native SwiftUI app puts chat, Git changes, a terminal, and a browser side by side. **Powered by ImpulseAI**, its local routing policies help decide when a small specialist can handle the work and when to call in the bigger model.
 
+The current source build runs Implementation, Tests and Review sequentially on one shared Qwen3 0.6B chat LoRA. It then switches to the main answer model when needed. Qwen3 4B has separate adapters for focused web edits and tool selection. [See how routing works](workbench/README.md#web-specialist).
+
 ## Try it on a real project
 
 | What you want to do | Where to start |
