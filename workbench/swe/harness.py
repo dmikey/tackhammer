@@ -67,6 +67,8 @@ BOOT=b"""#!/bin/sh
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME=/tmp PYTHONPATH=/repo:/repo/src:/deps PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
 mount -t proc proc /proc
 mount -t devtmpfs devtmpfs /dev
+mkdir -p /dev/shm
+mount -t tmpfs -o size=32m,mode=1777 tmpfs /dev/shm
 tar xf /runtime.tar
 rm /runtime.tar
 mkdir /repo
@@ -88,7 +90,7 @@ CHECK=b"""
 import pytest,sys,json,base64,zlib,os
 # Old dependencies imported ABCs directly before Python 3.10.
 import collections,collections.abc
-for name in ('Mapping','MutableMapping','Callable','Sequence','Iterable','Iterator','MutableSet','MutableSequence','Set'):
+for name in collections.abc.__all__:
     if not hasattr(collections,name):setattr(collections,name,getattr(collections.abc,name))
 os.chdir('/repo')
 results={}
@@ -127,6 +129,11 @@ def compact_runtime(runtime, prefix, *, project=None):
         boot=boot.replace(b'/repo:/repo/src:/deps',b'/repo:/repo/src:/repo/lib:/extra:/deps')
         if project == 'flask':
             boot=boot.replace(b'python3 /check.py',b'/usr/bin/python3.11 /check.py')
+        if project == 'matplotlib':
+            boot=boot.replace(b'timeout 22',b"""export CFLAGS="-O0 -g0 -I/usr/include/freetype2" CXXFLAGS="-O0 -g0" MPLSETUPCFG=/tmp/mpl.cfg
+printf '[libs]\\nsystem_freetype=true\\nsystem_qhull=true\\n' >"$MPLSETUPCFG"
+timeout 120 python3 setup.py build_ext --inplace -j 2 >/build.log 2>&1 || { tail -c 1500 /build.log; echo IMPULSE_GUEST_OK; poweroff -f; exit 1; }
+timeout 22""")
         if project == 'scikit-learn':
             boot=boot.replace(b'timeout 22',b"""export SKLEARN_SITE_JOBLIB=1 CFLAGS="-O0 -g0" CXXFLAGS="-O0 -g0" SETUPTOOLS_USE_DISTUTILS=stdlib
 timeout 110 python3 setup.py build_ext --inplace -j 2 >/build.log 2>&1 || { tail -c 1700 /build.log; echo IMPULSE_GUEST_OK; poweroff -f; exit 1; }
@@ -300,6 +307,16 @@ def evaluate(row,root,patch='',*,timings=None,prefix=None,compact=False):
     from guest_profiles import profiles
     project=row['repo'].split('/')[-1]
     script=CHECK
+    if project=='sphinx':
+        for name in ('setup.py','setup.cfg','pyproject.toml'):
+            file=root/name
+            if file.is_file() and re.search(r'docutils\s*>=\s*0\.(?:18|19|20)\b',file.read_text(errors='replace')):
+                project='sphinx-modern'
+                break
+    if project=='matplotlib':
+        version=root/'lib/matplotlib/_version.py'
+        if not version.exists():
+            version.write_text('version = '+repr(row['version'])+'\n')
     if project=='django':
         script=script.replace(b'os.chdir',b'''import runtests
 labels=[p.removeprefix("tests/")[:-3].replace("/",".") for p in json.load(open("/targets"))]
@@ -330,6 +347,9 @@ class Record:
 with open(''')
     if project=='pytest':
         script=script.replace(b'pytest.main([',b'pytest.main(["-p","pytester",')
+        # The isolated runner bypasses tox.ini. Restore the fixture search path.
+        if (root/'testing/example_scripts').is_dir():
+            script=script.replace(b'pytest.main([',b'pytest.main(["-o","pytester_example_dir=testing/example_scripts",')
         version=root/'src/_pytest/_version.py'
         if version.parent.exists() and not version.exists():
             version.write_text('version = '+repr(row['version'])+'\n')

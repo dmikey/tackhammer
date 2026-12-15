@@ -41,3 +41,18 @@ class LiteTests(unittest.TestCase):
         db.pop(ids[0])
         with self.assertRaises(ValueError):
             ordered(db)
+
+    def test_recheck_directory_requires_exact_manifest(self):
+        from lite300 import recheck_directory
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            manifest = {'harness.py':'version'}
+            digest = hashlib.sha256(encode(manifest)).hexdigest()
+            directory = root/'rechecks'/digest
+            freeze(directory/'verifier.json',manifest)
+            self.assertEqual(recheck_directory(root,digest),directory)
+            with self.assertRaises(ValueError):
+                recheck_directory(root,'../grades')
+            (directory/'verifier.json').write_text('{}')
+            with self.assertRaises(ValueError):
+                recheck_directory(root,digest)

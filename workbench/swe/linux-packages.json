@@ -553,5 +553,110 @@
     "https://dl-cdn.alpinelinux.org/alpine/v3.18/main/aarch64/zlib-1.2.13-r1.apk",
     "zlib-1.2.13-r1.apk",
     "4e8cbd2d87633f9b1d469b8f8f0edb3a0371b99f7cae7adeb86cecea52fe3466"
+  ],
+  "importlib-metadata==4.13.0": [
+    "https://files.pythonhosted.org/packages/d0/98/c277899f5aa21f6e6946e1c83f2af650cbfee982763ffb91db07ff7d3a13/importlib_metadata-4.13.0-py3-none-any.whl",
+    "importlib_metadata-4.13.0-py3-none-any.whl",
+    "8a8a81bcf996e74fee46f0d16bd3eaa382a7eb20fd82445c3ad11f4090334116"
+  ],
+  "zipp==3.15.0": [
+    "https://files.pythonhosted.org/packages/5b/fa/c9e82bbe1af6266adf08afb563905eb87cab83fde00a0a08963510621047/zipp-3.15.0-py3-none-any.whl",
+    "zipp-3.15.0-py3-none-any.whl",
+    "48904fc76a60e542af151aded95726c1a5c34ed43ab4134b597665c86d7ad556"
+  ],
+  "git": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.17/main/aarch64/git-2.39.5-r0.apk",
+    "git-2.39.5-r0.apk",
+    "b82eb960f5722e2e2f8bd8510d3b1b412b99f451b85f7e2b29274f51a898616d"
+  ],
+  "nghttp2-libs": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.17/main/aarch64/nghttp2-libs-1.51.0-r2.apk",
+    "nghttp2-libs-1.51.0-r2.apk",
+    "94cfaca7b17d1e86ae9aaa1b697543633bbf9af2614e61517e35e330d226d340"
+  ],
+  "libexpat": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.17/main/aarch64/libexpat-2.6.4-r0.apk",
+    "libexpat-2.6.4-r0.apk",
+    "95baa5725071e797ce23780617a5a56711730c572cf155122ecf8c322d063d6c"
+  ],
+  "libcurl": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.17/main/aarch64/libcurl-8.9.0-r0.apk",
+    "libcurl-8.9.0-r0.apk",
+    "32efcd3f9fc61a20c0650199783516dc36bb4781e35ca197f53883f23a07484c"
+  ],
+  "pcre2": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.17/main/aarch64/pcre2-10.42-r0.apk",
+    "pcre2-10.42-r0.apk",
+    "ceb5a34ee53ff301b3fc3e0ed0bce9769d4d3585b5155b111a862ca73614f87e"
+  ],
+  "libssl3": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.17/main/aarch64/libssl3-3.0.19-r0.apk",
+    "libssl3-3.0.19-r0.apk",
+    "b5c9f34e953768c4411c1c64d928bc4b0bb0221401405dbab6ee461fc88b7c7d"
+  ],
+  "libcrypto3": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.17/main/aarch64/libcrypto3-3.0.19-r0.apk",
+    "libcrypto3-3.0.19-r0.apk",
+    "8d007d3885d6ac7cf1e5ec34e57a14cf30dd6c582768870cdac861c937297d6e"
+  ],
+  "build-libbz2": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.17/main/aarch64/libbz2-1.0.8-r4.apk",
+    "libbz2-1.0.8-r4.apk",
+    "c52cf6552bc26d4d15452da66734c32f20eef197fe3cdc99b632baf066f29881"
+  ],
+  "build-zlib-dev": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.17/main/aarch64/zlib-dev-1.2.13-r0.apk",
+    "zlib-dev-1.2.13-r0.apk",
+    "ee51f7d3e0cef296d6c18c7cb058b2917a191af614e723c6e52856af7fc912fe"
+  ],
+  "build-linux-headers": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.17/main/aarch64/linux-headers-5.19.5-r0.apk",
+    "linux-headers-5.19.5-r0.apk",
+    "e6d7888f7f2941871577ada9c933eb9c8ed113f9ccea72af50e9f6dbb4fdbfee"
+  ],
+  "build-freetype-dev": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.17/main/aarch64/freetype-dev-2.12.1-r0.apk",
+    "freetype-dev-2.12.1-r0.apk",
+    "a43c62817f1bb793267bed39c0681dbc9e6bbfd6a6d187d76cc6f97698574a5e"
+  ],
+  "build-pkgconf": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.17/main/aarch64/pkgconf-1.9.4-r0.apk",
+    "pkgconf-1.9.4-r0.apk",
+    "83a9593bc768a797f3466f708fa632366afe311aa96943aa04f5d580045f8314"
+  ],
+  "build-libpng-dev": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.17/main/aarch64/libpng-dev-1.6.44-r0.apk",
+    "libpng-dev-1.6.44-r0.apk",
+    "ac53a6258575d05b1155b69e38eb4de5f5deda24aefd984f95fc6e24ba879e02"
+  ],
+  "build-qhull-dev": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.17/community/aarch64/qhull-dev-2020.2-r2.apk",
+    "qhull-dev-2020.2-r2.apk",
+    "55e3fd19df35c2df8967d4246867138d57e3713fc5d5264f1b577c224da1ed52"
+  ],
+  "pybind11==2.10.4": [
+    "https://files.pythonhosted.org/packages/52/ed/68e989fdac8f352cb6d506fac111ba1e1b74c0ef3660fadeeeeb765bc03c/pybind11-2.10.4-py3-none-any.whl",
+    "pybind11-2.10.4-py3-none-any.whl",
+    "ec9be0c45061c829648d7e8c98a7d041768b768c934acd15196e0f1943d9a818"
+  ],
+  "setuptools-scm==7.1.0": [
+    "https://files.pythonhosted.org/packages/1d/66/8f42c941be949ef2b22fe905d850c794e7c170a526023612aad5f3a121ad/setuptools_scm-7.1.0-py3-none-any.whl",
+    "setuptools_scm-7.1.0-py3-none-any.whl",
+    "73988b6d848709e2af142aa48c986ea29592bbcfca5375678064708205253d8e"
+  ],
+  "tomli==2.0.1": [
+    "https://files.pythonhosted.org/packages/97/75/10a9ebee3fd790d20926a90a2547f0bf78f371b2f13aa822c759680ca7b9/tomli-2.0.1-py3-none-any.whl",
+    "tomli-2.0.1-py3-none-any.whl",
+    "939de3e7a6161af0c887ef91b7d41a53e7c5a1ca976325f429cb46ea9bc30ecc"
+  ],
+  "docutils==0.20.1": [
+    "https://files.pythonhosted.org/packages/26/87/f238c0670b94533ac0353a4e2a1a771a0cc73277b88bff23d3ae35a256c1/docutils-0.20.1-py3-none-any.whl",
+    "docutils-0.20.1-py3-none-any.whl",
+    "96f387a2c5562db4476f09f13bbab2192e764cac08ebbf3a34a95d9b1e4a59d6"
+  ],
+  "setuptools-scm-git-archive==1.4.1": [
+    "https://files.pythonhosted.org/packages/38/b3/529d516b25ec768b8ebc2df35785a50c90e481c80e2c0d6ce68c81d60afa/setuptools_scm_git_archive-1.4.1-py2.py3-none-any.whl",
+    "setuptools_scm_git_archive-1.4.1-py2.py3-none-any.whl",
+    "4a0b90286f469df220769a66ed1e910a11f524c61f3caa2cd4fad95750ac3b4f"
   ]
 }

@@ -78,6 +78,15 @@ def load_prediction(path, key, run):
     return value
 
 
+def recheck_directory(out, digest):
+    if not re.fullmatch('[0-9a-f]{64}', digest):
+        raise ValueError('Supply the full SHA-256 verifier digest')
+    directory = out/'rechecks'/digest
+    if sha(directory/'verifier.json') != digest:
+        raise ValueError('Recheck verifier manifest changed')
+    return directory
+
+
 def run_suite(args):
     out = args.folder.resolve()
     harness.DATA = unseen.DATA = cohort.DATA = out/'data'
@@ -89,7 +98,7 @@ def run_suite(args):
                 print(key, flush=True)
         return
     lock = out/'manifest.json'
-    if args.stage in ('fetch', 'predict', 'check'):
+    if args.stage in ('predict', 'check'):
         known = set(harness.TEST) | set(cohort.cohort()) | set(tasks())
         for name in ('unseen-12', 'replication-12'):
             known.update(read(Path('evidence')/(name+'.json')))
@@ -108,6 +117,10 @@ def run_suite(args):
     run = sha(lock)
     predictions = out/'predictions'
     grades = out/'grades'
+    if args.verifier:
+        if args.stage != 'report':
+            raise ValueError('--verifier is for reporting a separate recheck')
+        grades = recheck_directory(out, args.verifier)
     if args.stage == 'predict':
         import agent_replay, engine
         from run import mx
@@ -135,6 +148,7 @@ def run_suite(args):
     repos = defaultdict(Counter)
     progress = Counter(total=len(ids))
     peak = 0
+    elapsed = dict(prediction_case_s=0., verification_case_s=0.)
     if args.stage == 'report':
         if manifest['dataset'] != hashlib.sha256(encode(db)).hexdigest():
             raise ValueError('Dataset changed')
@@ -173,6 +187,7 @@ def run_suite(args):
         pred = load_prediction(path, key, run)
         if args.stage == 'report' and sealed is not None and sha(path) != sealed[key]:
             raise ValueError(f'Changed prediction: {key}')
+        elapsed['prediction_case_s'] += pred['seconds']
         progress['predicted'] += 1
         progress['patches'] += int(bool(pred['patch']))
         progress['multi_file_attempts'] += int(bool(pred.get('trace', {}).get('files')))
@@ -193,12 +208,14 @@ def run_suite(args):
             record = read(grade)
             if record['prediction'] != sha(path) or record['id'] != key:
                 raise ValueError(key)
+            elapsed['verification_case_s'] += record['seconds']
             status = outcome(record['base'], pred, record['receipt'])
         counts[group][status] += 1
         repos[row['repo']][status] += 1
         if args.limit and done >= args.limit:
             return
-    print(json.dumps(dict(progress=progress, peak_mlx_bytes=peak,
+    print(json.dumps(dict(progress=progress, peak_mlx_bytes=peak, elapsed=elapsed,
+                          run=run, verifier=grades.name if grades.parent.name=='rechecks' else 'original',
                           groups=counts, repositories=repos), indent=2))
 
 
@@ -207,6 +224,7 @@ if __name__ == '__main__':
     cli.add_argument('stage', choices=('fetch','predict','check','recheck','report'))
     cli.add_argument('folder', type=Path)
     cli.add_argument('--small', action='store_true')
+    cli.add_argument('--verifier', help='Report only this recheck digest, with other cases ungraded')
     cli.add_argument('--repo', help='Restrict recheck to one repository')
     cli.add_argument('--limit', type=int)
     run_suite(cli.parse_args())

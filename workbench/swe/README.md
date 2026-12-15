@@ -128,3 +128,8 @@ network restriction. Omit the repo filter to recheck the entire set.
 This verifies the data and prediction hashes, then saves receipts under
 a separate verifier digest in rechecks. The original report stays intact.
 Do not combine the best individual outcomes across verifier versions.
+
+Use `python lite300.py report "$RUN" --verifier "$DIGEST"` with the full
+SHA-256 directory name printed by recheck. This verifies the prediction
+seal and reports only receipts for that verifier. Cases outside the
+selected run remain ungraded. The default report uses the original grades.
