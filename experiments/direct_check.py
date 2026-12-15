@@ -1,9 +1,9 @@
 import json
-from collect import load,mx
+from inference.collect import load,mx
 from run import generate
-from metal_attention import enable
-from adapter_bank import AdapterBank
-from metal_next_prefix import ReuseStream
+from inference.metal_attention import enable
+from inference.adapter_bank import AdapterBank
+from inference.metal_next_prefix import ReuseStream
 model,tok=load('model-fast')
 bank=AdapterBank(model)
 for adapter in [None,'exact-edit/adapter','workbench/lora-chat/adapter','workbench/lora-tools-v2/adapter']:

@@ -14,7 +14,7 @@ new=[
 ('In the VM execute date','bash'),('Run whoami via a shell','bash'),
 ('Explain what git diff does','chat'),('Do you understand me?','chat')]
 model,tok=load('model-fast')
-from metal_attention import enable
+from inference.metal_attention import enable
 enable(model,True)
 mx.set_cache_limit(128*1024**2)
 bank=AdapterBank(model)

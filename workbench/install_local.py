@@ -64,7 +64,7 @@ def install(app):
         tree(ROOT/'.mcp-sdk',stage/'MCP')
         for directory in ('model','model-fast','workbench/guest','workbench/embedding'):
             tree(ROOT/directory,stage/directory)
-        for folder in (ROOT,ROOT/'workbench',ROOT/'exact-edit'):
+        for folder in (ROOT,ROOT/'inference',ROOT/'workbench',ROOT/'exact-edit'):
             for pattern in ('*.py','*.json','*-cost.jsonl'):
                 for file in folder.glob(pattern):
                     if not file.name.startswith('browser-test'):

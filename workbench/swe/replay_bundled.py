@@ -59,7 +59,7 @@ def replay(app):
         folder = work/'swe'
         folder.mkdir(parents=True)
         (root/'Tackhammer.app').symlink_to(app)
-        for item in [*runtime.glob('*.py'), runtime/'model-fast', runtime/'model']:
+        for item in [*runtime.glob('*.py'), runtime/'inference', runtime/'model-fast', runtime/'model']:
             (root/item.name).symlink_to(item)
         for item in (runtime/'workbench').iterdir():
             if item.name != 'swe':

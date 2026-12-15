@@ -2,7 +2,7 @@
 import json,math
 from pathlib import Path
 from functools import lru_cache
-from lookup import Lookup,FEATURES
+from inference.lookup import Lookup,FEATURES
 
 ROOT=Path(__file__).resolve().parent
 NAMES=['small',*FEATURES,'draft']

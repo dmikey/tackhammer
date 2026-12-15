@@ -6,6 +6,10 @@ To propose a software edit, choose a workspace and attach one source file using 
 
 Hover over the waveform in the toolbar for the current inference stage, model, token count, decode rate and MLX allocations. Click it to keep the popover open. These readings track inference activity and MLX memory. Sessions are saved locally in Application Support.
 
+## Settings
+
+Open the gear at the bottom of the sidebar. **General** shows runtime components and chooses a worktree location. **Skills** imports and enables or disables instruction files. **Specialists** controls which research roles are available and shows bundled adapter sizes. **Plugins** saves [MCP connections](MCP.md).
+
 ## Project actions
 
 Use the magnifying glass beside New session (⇧⌘F) to search titles, project names, prompts and answers including archived and side chats. Enter opens the first match. Escape clears the search.
@@ -20,7 +24,7 @@ Use + → Install a skill or agent to import a SKILL.md with name and descriptio
 
 Automatic selects the Impulse-trained route on short record edits in the measured task family and uses Qwen3 4B for general requests. Literal replacement is deterministic and requires a unique match. Model requests use the mini-SWE-agent 2.4.6 loop with a structured single-file action and up to two attempts. The workspace is never passed to an unrestricted shell runner. The UI worker holds one model at a time and releases the model after 90 idle seconds and can stay alive for a local preview. With the app closed, its input pipe closes and the worker exits.
 
-Ask first prompts before the optional offline check. Allow offline checks runs it automatically after a successful preview. Preview only disables guest checks and worktree creation. Worktree creation still requires choosing a destination. Approve for me (Auto) allows VM commands, toolchain downloads, new starter files, local previews and direct Bing queries. Existing-file patches require review in every mode. The macOS process runs with user privileges. Workspace containment here is enforced by the editor backend.
+Ask first prompts before the optional offline check. Auto-check locally runs VM checks automatically. You can still approve web searches, downloads and shell commands. Preview only disables guest checks and worktree creation. Worktree creation still requires choosing a destination. Approve for me (Auto) allows VM commands, toolchain downloads, new starter files, local previews and direct Bing queries. Existing-file patches require review in every mode. The macOS process runs with user privileges. Workspace containment here is enforced by the editor backend.
 
 The Apple Virtualization guest has one virtual CPU, 384 MiB RAM, no network interface, no disks and no shared folders. It receives the patched candidate in a temporary initramfs. The guest verifies the content digest and checks shell syntax for .sh files. Python syntax is checked on the host with AST parsing. The guest does not yet run project unit tests. The guest kernel and root filesystem are validated against pinned SHA-256 digests. Their current provisioning files are in guest/.
 
@@ -44,15 +48,15 @@ The M1 chat router uses a small local policy trained via Impulse on paired measu
 
 Use a session's ellipsis or context menu to rename, pin, archive, restore, or delete it. New sessions do not remove archived sessions or trim saved turns. Deletion asks for confirmation. Type an existing session's unique title in an ordinary message, or use @ followed by the quoted title. The @ menu can insert a title. Tackhammer links that session and supplies a bounded excerpt for that request. Both sessions must belong to the same workspace. This is local coordination on this Mac. It does not synchronize to other computers.
 
-For workspace chats, choose up to three agents in the composer. Implementation, Tests, and Review read separate ranked source excerpts and send short findings to the main answer. Agents run sequentially on the resident model. This avoids multiple concurrent weight sets. The inspector shows their findings and the toolbar shows progress. The default is zero agents.
+Tackhammer automatically selects up to three read-only specialists for project questions with matching sources. Implementation, Tests, and Review read separate ranked source excerpts and send short findings to the main answer. Agents run sequentially on the resident model. This avoids multiple concurrent weight sets. Open the details popup to see their progress and findings. Simple chat skips research. During a reply, press the square Stop button or ⌘. to interrupt. Enter queues a follow-up. Stop pauses queued messages until you resume them.
 
 ## Network, Bash and MCP
 
 Use /web or + → Search the web. Outside Auto, Tackhammer requests approval for the exact query. It sends only that query to Bing's public search endpoint. Results are clickable. Use /bash for an explicit Bash command. Tackhammer runs Bash after approval or in Auto in an isolated Apple VM with no workspace mounts, network, or persistent storage. Bash output and runtime are capped. It is useful for isolated commands. The selected repository and its build dependencies are not provisioned into that guest.
 
-The read-only MCP server uses stdio and exposes workspace_search, workspace_read, workspace_files, git_status, git_diff, and git_log. Configure the client to run the project .venv/bin/python with workbench/mcp_server.py and --workspace followed by the absolute repository path. Tackhammer does not currently discover or connect to arbitrary third-party MCP servers.
+The read-only MCP server uses stdio and exposes workspace_search, workspace_read, workspace_files, git_status, git_diff, and git_log. Configure the client to run the project .venv/bin/python with workbench/mcp_server.py and --workspace followed by the absolute repository path. See [MCP setup](MCP.md) for external servers.
 
-Tackhammer can read workspace conventions from .impulse/instructions.md or a root AGENTS.md. Store imported Markdown command prompts under .impulse/commands/<name>.md. Optional YAML front matter is skipped and $ARGUMENTS is substituted as text. Shell interpolation and installation hooks are not run. Use /studio to see current settings, /studio agents 0 through 3 to set the research count, and /studio engine auto, small or large to change the default. Settings persist locally. The thumbs mark outcomes in local history without automatically uploading or training on chats.
+Tackhammer can read workspace conventions from .impulse/instructions.md or a root AGENTS.md. Store imported Markdown command prompts under .impulse/commands/<name>.md. Optional YAML front matter is skipped and $ARGUMENTS is substituted as text. Shell interpolation and installation hooks are not run. Use /studio to see current settings, and /studio engine auto, small or large to change the default. Settings persist locally. The thumbs mark outcomes in local history without automatically uploading or training on chats.
 
 ## Python and notebooks
 

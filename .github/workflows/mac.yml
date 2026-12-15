@@ -29,16 +29,14 @@ jobs:
         working-directory: workbench
         run: |
           test "$(uname -m)" = arm64
-          swiftc -parse-as-library EditLab.swift Transcript.swift Browser.swift -o "$RUNNER_TEMP/Tackhammer"
+          swiftc -parse-as-library EditLab.swift Transcript.swift Browser.swift Extensions.swift -o "$RUNNER_TEMP/Tackhammer"
           swiftc -parse-as-library VM.swift -o "$RUNNER_TEMP/ImpulseGuest"
-      - name: Test transcript and navigation
-        working-directory: workbench
+      - name: Run offline inference tests and policy replay
         run: |
-          swiftc -parse-as-library Transcript.swift TranscriptSmoke.swift -o "$RUNNER_TEMP/transcript"
-          "$RUNNER_TEMP/transcript"
-          sed '/^@main$/d' EditLab.swift > "$RUNNER_TEMP/EditLab.swift"
-          swiftc -parse-as-library "$RUNNER_TEMP/EditLab.swift" Transcript.swift Browser.swift NavigationSmoke.swift -o "$RUNNER_TEMP/nav"
-          "$RUNNER_TEMP/nav"
+          python3 -B -m unittest discover -s tests
+          python3 -B -m experiments.verify_v2
+      - name: Test transcript and navigation
+        run: make test-swift
 
   portable:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
@@ -64,12 +62,14 @@ jobs:
           .venv/bin/python setup_models.py
       - name: Build and test the bundled interpreter
         run: |
+          make test-python
           ./workbench/build.sh
           info=Tackhammer.app/Contents/Info.plist
           plutil -insert CFBundleShortVersionString -string "$VERSION" "$info"
           plutil -insert CFBundleVersion -string "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" "$info"
           rt=Tackhammer.app/Contents/Resources/Runtime
           "$rt/.venv/bin/python" -IB -c 'import numpy, mlx.core, mlx_lm'
+          (cd "$rt" && .venv/bin/python -B -c 'import run, inference.planner; import sys; sys.path.insert(0, "workbench"); import engine, project_agent, swe.attached')
           test -s "$rt/model/config.json" && test -s "$rt/model-fast/config.json" || exit 1
           ditto -c -k --keepParent Tackhammer.app "$RUNNER_TEMP/unsigned.zip"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

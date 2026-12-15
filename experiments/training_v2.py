@@ -1,8 +1,8 @@
 import csv,json
-from lookup import Lookup,FEATURES
+from inference.lookup import Lookup,FEATURES
 
 def fast_traces():
-    from collect import load,mx,TRAIN,encode,make_prompt_cache
+    from inference.collect import load,mx,TRAIN,encode,make_prompt_cache
     model,tok=load('model-fast')
     with open('fast-traces.jsonl','w') as f:
         for prompt in TRAIN:
@@ -18,7 +18,7 @@ def fast_traces():
             print(json.dumps([ids,out]),file=f,flush=True)
 
 def build():
-    with open('lengths.csv','w') as f:
+    with open('experiments/data/lengths.csv','w') as f:
         writer=csv.writer(f)
         writer.writerow(['prompt_group','small',*FEATURES,'draft','accepted'])
         for small,path in enumerate(['traces.jsonl','fast-traces.jsonl']):

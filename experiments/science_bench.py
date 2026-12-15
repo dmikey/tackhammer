@@ -1,9 +1,10 @@
 """Standalone process. Only patch benchmark-local cache classes and prefill schedule."""
 import sys,random,time,json,statistics
-import run,packed
-from collect import mx,load
-from prompts import TEST
-from metal_next_prefix import ReuseStream
+import run
+from inference import packed
+from inference.collect import mx,load
+from inference.prompts import TEST
+from inference.metal_next_prefix import ReuseStream
 
 def cases():
     for k in ['code','edit','copy']:

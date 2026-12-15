@@ -19,13 +19,13 @@ struct EditRequest: Encodable, Sendable {
     var main_history: [ChatPair]? = nil
     var source_hash: String? = nil
     var reviewed_patch: String? = nil
-    var agents: Int? = nil
     var handoffs: [String]? = nil
     var online_approved: Bool? = nil
     var session_id: String? = nil
     var pending_tool: String? = nil
     var steerable: Bool? = nil
     var permissions: String? = nil
+    var excluded_roles: [String]? = nil
 }
 
 struct SourceReference: Codable, Sendable, Hashable {
@@ -89,7 +89,22 @@ actor Worker {
     private var buffer = Data()
     private var directory: URL?
 
-    func run(_ request: EditRequest, runtime: URL, telemetry: URL, browser: Browser?, interaction: @escaping @MainActor @Sendable (StudioQuestion) async -> String?, progress: @escaping @MainActor @Sendable (String) -> Void) async throws -> EditResult {
+    private var current: UUID?
+
+    func stop(_ id:UUID) {
+        guard current == id, let running = process else { return }
+        current = nil
+        process = nil
+        if running.isRunning { running.interrupt() }
+        Task.detached {
+            try? await Task.sleep(for:.milliseconds(800))
+            if running.isRunning { running.terminate() }
+        }
+    }
+
+    func run(_ request: EditRequest, id:UUID, runtime: URL, telemetry: URL, browser: Browser?, interaction: @escaping @MainActor @Sendable (StudioQuestion) async -> String?, progress: @escaping @MainActor @Sendable (String) -> Void) async throws -> EditResult {
+        current = id
+        defer { current = nil }
         if process?.isRunning != true || directory != runtime {
             if process?.isRunning == true { process?.terminate() }
             let process = Process()
@@ -122,7 +137,9 @@ actor Worker {
         try input?.write(contentsOf: encoded)
         while true {
             while !buffer.contains(10) {
-                guard let chunk = output?.availableData, !chunk.isEmpty else { throw CocoaError(.executableLoad) }
+                guard let reader = output else { throw CocoaError(.executableLoad) }
+                let chunk = await Task.detached { reader.availableData }.value
+                guard current == id, !chunk.isEmpty else { throw CocoaError(.executableLoad) }
                 buffer.append(chunk)
             }
             let end = buffer.firstIndex(of: 10)!
@@ -130,6 +147,7 @@ actor Worker {
             buffer.removeSubrange(...end)
             if let question = try? JSONDecoder().decode(StudioQuestion.self, from: reply) {
                 let answer = await interaction(question)
+                guard current == id else { throw CancellationError() }
                 var data = try JSONEncoder().encode(["reply": answer])
                 data.append(10)
                 try input?.write(contentsOf: data)
@@ -369,6 +387,10 @@ final class WorkbenchState: ObservableObject {
     @Published var queued: [FollowUp] = []
     @Published var steering: String?
     @Published var generating = false
+    @Published var cancellableTurn: UUID?
+    @Published var stopping = false
+    @Published var liveAgents: [AgentFinding] = []
+    @Published var pausedQueues: Set<UUID> = []
     var interrupt: URL { telemetry.appendingPathExtension("steer") }
     @Published var busy = false
     @Published var result: EditResult?
@@ -439,6 +461,7 @@ final class WorkbenchState: ObservableObject {
     @Published var matches: [UUID] = []
     @Published var details = false
     @Published var settingsOpen = false
+    @Published var settingsSection = "General"
     @Published var storageError = ""
     @Published var effortOpen = false
     @Published var hoverTool: String?
@@ -649,8 +672,8 @@ final class WorkbenchState: ObservableObject {
 
 @MainActor
 struct Workbench: View {
-    @AppStorage("researchAgents") private var agentCount = 0
     @AppStorage("preferredEngine") private var preferredEngine = "Automatic"
+    @AppStorage("excludedRoles") private var excludedRoles = ""
     @AppStorage("approvals") private var approvals = "Ask first"
     @AppStorage("workspace") private var root = ""
     @AppStorage("worktreeFolder") private var worktreeFolder = ""
@@ -920,8 +943,27 @@ struct Workbench: View {
     private var storageSettings: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Settings").font(.title2.bold())
-            Text("Storage for all projects and sessions").foregroundStyle(.secondary)
-            Divider()
+            Picker("Settings",selection:$state.settingsSection) {
+                ForEach(["General","Skills","Specialists","Plugins"],id:\.self) { name in Text(name).tag(name) }
+            }.pickerStyle(.segmented).labelsHidden()
+            if state.settingsSection == "General" { generalSettings }
+            else {
+                ExtensionSettings(section:state.settingsSection,canUseTools:approvals != "Preview only",runtime:bundledRuntime,
+                    install:{
+                        state.settingsOpen = false
+                        DispatchQueue.main.async { installProfile() }
+                    },connect:{ command in
+                        state.settingsOpen = false
+                        submitMCP(command)
+                    },excluded:$excludedRoles)
+            }
+            Spacer(minLength:0)
+            Button("Done") { state.settingsOpen = false }.keyboardShortcut(.defaultAction).frame(maxWidth:.infinity,alignment:.trailing)
+        }.padding(22).frame(width:510,height:500).onExitCommand { state.settingsOpen = false }
+    }
+
+    private var generalSettings: some View {
+        VStack(alignment:.leading,spacing:13) {
             storageRow("Worktrees", "folder", worktreeFolder, "Ask each time") {
                 pickFolder(forWorktree: true) { folder in
                     guard FileManager.default.isWritableFile(atPath: folder.path) else {
@@ -949,8 +991,7 @@ struct Workbench: View {
                 runtimeRow("Offline Linux VM", "desktopcomputer", ["workbench/guest/Image","workbench/guest/rootfs.tar.gz"], check: true)
             }
             if !state.storageError.isEmpty { Text(state.storageError).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
-            HStack { Spacer(); Button("Done") { state.settingsOpen = false }.keyboardShortcut(.defaultAction) }
-        }.padding(24).frame(width: 490)
+        }
     }
 
     private func storageRow(_ name: String, _ icon: String, _ path: String, _ placeholder: String,
@@ -1234,19 +1275,6 @@ struct Workbench: View {
                                 }
                             } label: { Label(path,systemImage:"doc.text") }.buttonStyle(.link)
                         }
-                        if let sources = result.sources, !sources.isEmpty {
-                            VStack(alignment: .leading, spacing: 5) {
-                                Text("Workspace context").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                                ForEach(sources,id: \.self) { source in
-                                    Button {
-                                        state.relative = source.path
-                                    } label: {
-                                        Label("\(source.path):\(source.start)–\(source.end)", systemImage: "doc.text")
-                                    }.buttonStyle(.link).font(.caption).help("Attach this source file")
-                                        .disabled(state.busy || state.mode == "Literal")
-                                }
-                            }
-                        }
                         if let links = result.links {
                             ForEach(links, id: \.self) { link in
                                 if let url = URL(string: link.url), ["http","https"].contains(url.scheme ?? "") {
@@ -1416,7 +1444,7 @@ struct Workbench: View {
                     if browser.hasPage {
                         addItem("Ask about this page","cursorarrow") { showBrowser(); state.instruction = "/browser " }
                     }
-                    addItem("Connect tools", "puzzlepiece.extension", "MCP servers") { state.instruction = "/mcp " }
+                    addItem("Plugins", "puzzlepiece.extension", "Manage MCP servers") { state.settingsSection = "Plugins"; state.settingsOpen = true }
                     addItem("Terminal","terminal","Run a command offline") { openTerminal() }
                 }
                 addItem("Skills","wand.and.stars") { submitChat("/skills",edit:false) }
@@ -1496,26 +1524,18 @@ struct Workbench: View {
                     .popover(isPresented:$state.showAdd,arrowEdge:.bottom) { addMenu }
                 approvalPicker
                 Spacer()
-                if !hasFile && !root.isEmpty {
-                    Menu {
-                        Picker("Research agents", selection: $agentCount) {
-                            ForEach(0...3, id: \.self) { count in
-                                Text(count == 0 ? "No agents" : "\(count) research agents").tag(count)
-                            }
-                        }.pickerStyle(.inline)
-                    } label: {
-                        Label(agentCount > 0 ? "\(agentCount) agents" : "Agents",
-                              systemImage: "person.2").font(.caption)
-                    }.menuStyle(.borderlessButton).fixedSize().disabled(state.busy)
-                }
                 effortPicker
-                Button(action: run) {
-                    Image(systemName: state.busy ? "text.append" : "arrow.up").font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(.white).frame(width: 32, height: 32)
-                        .background(ready ? tint : Color.gray.opacity(0.44), in: Circle())
-                }.buttonStyle(.plain).disabled(!ready)
-                    .keyboardShortcut(.return, modifiers: .command)
-                    .help(state.busy ? "Queue for the next turn · Enter" : hasFile ? "Submit edit for patch preview · Enter" : "Send message · Enter")
+                if state.cancellableTurn != nil && !state.sideBusy {
+                    stopButton
+                } else {
+                    Button(action: run) {
+                        Image(systemName: state.busy ? "text.append" : "arrow.up").font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(.white).frame(width: 32, height: 32)
+                            .background(ready ? tint : Color.gray.opacity(0.44), in: Circle())
+                    }.buttonStyle(.plain).disabled(!ready)
+                        .keyboardShortcut(.return, modifiers: .command)
+                        .help(state.busy ? "Queue for the next turn · Enter" : hasFile ? "Submit edit for patch preview · Enter" : "Send message · Enter")
+                }
             }
         }.padding(13).frame(maxWidth: 720)
             .background(surface, in: RoundedRectangle(cornerRadius: 16))
@@ -1561,12 +1581,17 @@ struct Workbench: View {
             }
     }
 
+    private func permissionTitle(_ key:String) -> String {
+        // Keep the persisted value compatible with earlier builds.
+        key == "Allow offline checks" ? "Auto-check locally" : key
+    }
+
     private var approvalPicker: some View {
         let symbol = approvals == "Preview only" ? "eye" : approvals == "Ask first" ? "shield" : "checkmark.shield"
         return Button { state.approvalOpen.toggle() } label: {
             HStack(spacing: 5) {
                 Image(systemName: symbol)
-                Text(approvals).lineLimit(1)
+                Text(permissionTitle(approvals)).lineLimit(1)
                 Image(systemName: "chevron.down").font(.caption2)
             }.font(.callout).foregroundStyle(tint).contentShape(Rectangle())
         }.buttonStyle(.plain).disabled(state.busy).help("Permissions")
@@ -1575,10 +1600,10 @@ struct Workbench: View {
                     Text("How should Tackhammer approve actions?").font(.callout).foregroundStyle(.secondary).padding(8)
                     approvalRow("Ask first","hand.raised","Review each plan, shell command and web search.")
                     approvalRow("Auto","checkmark.shield","Run VM commands, download build tools, create starter files and send explicit web searches to Bing.")
-                    approvalRow("Allow offline checks","lock.shield","Run offline checks. Ask before downloads, shell commands or new files.")
+                    approvalRow("Allow offline checks","lock.shield","Run builds and tests automatically in the offline VM. Ask before web searches, downloads, shell commands or new files.")
                     approvalRow("Preview only","eye","See plans and diffs without running them.")
                     Divider().padding(.horizontal,8)
-                    Text("Existing files always need your review before changes are applied.")
+                    Text("The VM has no internet access in any mode. Review changes to existing files before applying them.")
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true).padding(8)
                 }.padding(8).frame(width:410)
                 .onDisappear { state.hoveredApproval = nil }
@@ -1594,7 +1619,7 @@ struct Workbench: View {
             HStack(alignment:.top,spacing:10) {
                 Image(systemName:icon).frame(width:18,height:18).foregroundStyle(current ? tint : Color.secondary)
                 VStack(alignment:.leading,spacing:3) {
-                    Text(name == "Auto" ? "Approve for me" : name).fontWeight(current ? .semibold : .regular)
+                    Text(name == "Auto" ? "Approve for me" : permissionTitle(name)).fontWeight(current ? .semibold : .regular)
                     Text(detail).foregroundStyle(.secondary).font(.callout).fixedSize(horizontal:false,vertical:true)
                 }
                 Spacer(minLength:0)
@@ -1629,9 +1654,16 @@ struct Workbench: View {
                 Divider()
             }
             if let status = state.handoffStatus { Text(status).font(.caption).foregroundStyle(.secondary) }
-            let notes = state.result?.agents ?? []
+            let notes = state.busy ? state.liveAgents : (state.active?.turns.last?.result?.agents ?? [])
             if !notes.isEmpty {
-                Text("Subagents · \(notes.count)").font(.subheadline.weight(.semibold))
+                Text("Subagents").foregroundStyle(.secondary)
+                HStack(spacing:5) {
+                    ForEach(notes) { note in
+                        Image(systemName:note.role == "Tests" ? "checkmark.seal.fill" : note.role == "Review" ? "eye.fill" : "hammer.fill")
+                            .foregroundStyle(note.role == "Tests" ? Color.teal : note.role == "Review" ? Color.orange : Color.purple)
+                    }
+                    Text(agentSummary(notes)).foregroundStyle(.secondary)
+                }
                 ForEach(notes) { note in
                     DisclosureGroup {
                         Text(note.summary.isEmpty ? note.status : note.summary)
@@ -1865,9 +1897,11 @@ struct Workbench: View {
                     }
                     ComposerEditor(text:$state.sideDraft, send:sendSide)
                 }.frame(height:50)
+                if state.sideBusy { stopButton } else {
                 Button(action:sendSide) { Image(systemName:"arrow.up.circle.fill").font(.system(size:26)) }
                     .buttonStyle(.plain).foregroundStyle(tint).accessibilityLabel("Send to side chat")
                     .disabled(state.busy || runtime.isEmpty || state.sideDraft.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty)
+                }
             }.padding(12).background(canvas,in:RoundedRectangle(cornerRadius:16))
                 .overlay(RoundedRectangle(cornerRadius:16).strokeBorder(.primary.opacity(0.10))).padding(14)
         }
@@ -2116,6 +2150,31 @@ struct Workbench: View {
         if panel.runModal() == .OK, let url = panel.url { apply(url) }
     }
 
+    private func agentSummary(_ notes:[AgentFinding]) -> String {
+        let done = notes.filter { $0.status == "Done" }.count
+        if notes.contains(where: { $0.status == "Running" }) { return "\(done) done · 1 running" }
+        return done == notes.count ? "\(done) done" : "\(done) done · \(notes.count - done) skipped"
+    }
+
+    private var stopButton: some View {
+        Button(action:stopTurn) {
+            Image(systemName:"stop.fill").font(.system(size:13))
+                .foregroundStyle(canvas).frame(width:32,height:32).background(Color.primary,in:Circle())
+        }.buttonStyle(.plain).disabled(state.stopping)
+            .keyboardShortcut(".",modifiers:.command)
+            .accessibilityLabel("Stop response").help("Stop response · ⌘.   Enter queues a follow-up")
+    }
+
+    private func stopTurn() {
+        guard let id = state.cancellableTurn, !state.stopping else { return }
+        state.stopping = true
+        if !pendingMessages.isEmpty { state.pausedQueues.insert(state.session) }
+        state.steering = nil
+        if state.question != nil { state.reply(nil) }
+        state.record("Stopping")
+        Task { await Worker.shared.stop(id) }
+    }
+
     private var pendingMessages: [WorkbenchState.FollowUp] {
         state.queued.filter { $0.session == state.session }
     }
@@ -2123,6 +2182,9 @@ struct Workbench: View {
     private var queuePanel: some View {
         ScrollView {
             VStack(spacing: 4) {
+                if state.pausedQueues.contains(state.session) && !state.busy {
+                    Button("Resume queue") { state.pausedQueues.remove(state.session); drainQueue() }
+                }
                 ForEach(pendingMessages) { item in
                     HStack(spacing: 10) {
                         Image(systemName:"text.append").foregroundStyle(.secondary)
@@ -2152,7 +2214,7 @@ struct Workbench: View {
     }
 
     private func drainQueue() {
-        guard !state.busy, !state.confirmWeb, !state.confirmBash, state.question == nil,
+        guard !state.pausedQueues.contains(state.session), !state.busy, !state.confirmWeb, !state.confirmBash, state.question == nil,
               let i = state.queued.firstIndex(where: { $0.session == state.session }) else { return }
         let message = state.queued.remove(at:i)
         submitChat(message.text, edit:false)
@@ -2161,6 +2223,7 @@ struct Workbench: View {
     func run() {
         guard ready else { return }
         if state.busy {
+            if pendingMessages.isEmpty { state.pausedQueues.remove(state.session) }
             state.queued.append(.init(session:state.session,text:state.instruction))
             state.instruction = ""
             return
@@ -2188,12 +2251,8 @@ struct Workbench: View {
         }
         if draft == "/mcp" || draft.hasPrefix("/mcp ") {
             guard approvals != "Preview only" else { state.error = "MCP is disabled in Preview only."; return }
-            let turn = EditTurn(prompt: "/mcp " + String(draft.split(separator:" ").dropFirst(2).first ?? "help"),path:"")
-            state.add(turn)
             state.instruction = ""
-            perform(EditRequest(root:root,relative:"",instruction:draft,mode:"",needle:"",replacement:"",operation:"mcp")) {
-                state.complete(turn.id,with:$0)
-            }
+            submitMCP(draft)
             return
         }
         if draft == "/studio" || draft.hasPrefix("/studio ") {
@@ -2216,6 +2275,15 @@ struct Workbench: View {
         submitChat(message, edit:edit)
     }
 
+    private func submitMCP(_ draft:String) {
+        guard !state.busy, approvals != "Preview only" else { return }
+        let turn = EditTurn(prompt: "/mcp " + String(draft.split(separator:" ").dropFirst(2).first ?? "help"),path:"")
+        state.add(turn)
+        perform(EditRequest(root:root,relative:"",instruction:draft,mode:"",needle:"",replacement:"",operation:"mcp")) {
+            state.complete(turn.id,with:$0)
+        }
+    }
+
     private func submitChat(_ message: String, edit: Bool) {
         let history: [ChatPair] = (state.active?.turns ?? []).suffix(32).compactMap { turn in
             guard let answer = turn.result?.answer else { return nil }
@@ -2228,10 +2296,11 @@ struct Workbench: View {
                                   instruction: message, mode: edit && state.mode.hasPrefix("0.6B") ? "0.6B adapter" : state.mode,
                                   needle: state.needle, replacement: state.replacement,
                                   operation: edit ? nil : "chat", history: edit ? nil : history,
-                                  agents: edit ? nil : agentCount, handoffs: state.contextForMentions(in: message),
+                                  handoffs: state.contextForMentions(in: message),
                                   session_id: state.session.uuidString,
                                   pending_tool: pending, steerable: edit ? nil : !message.trimmingCharacters(in:.whitespacesAndNewlines).hasPrefix("/"),
-                                  permissions: edit ? nil : approvals)
+                                  permissions: edit ? nil : approvals,
+                                  excluded_roles: edit ? nil : excludedRoles.split(separator:",").map(String.init))
         let prompt = request.mode == "Literal" ? "Replace “\(request.needle)” with “\(request.replacement)”" : request.instruction
         let turn = EditTurn(prompt: prompt, path: request.relative)
         state.add(turn)
@@ -2251,7 +2320,6 @@ struct Workbench: View {
                 var revised = request
                 revised.operation = "revise"
                 revised.instruction += "\n\nFollow-up from the user: " + correction
-                revised.agents = 0
                 if let i = state.sessions.firstIndex(where: { $0.id == state.session }),
                    let j = state.sessions[i].turns.firstIndex(where: { $0.id == turn.id }) {
                     state.sessions[i].turns[j].prompt = revised.instruction
@@ -2292,16 +2360,13 @@ struct Workbench: View {
     private func configureStudio(_ input: String) {
         let args = input.split(separator: " ")
         let message: String
-        if args.count == 3 && args[1] == "agents", let count = Int(args[2]), (0...3).contains(count) {
-            agentCount = count
-            message = "Research agents set to \(count)."
-        } else if args.count == 3 && args[1] == "engine",
+        if args.count == 3 && args[1] == "engine",
                   let mode = ["auto":"Automatic","small":"0.6B local","large":"4B local"][String(args[2])] {
             state.mode = mode
             preferredEngine = mode
             message = "Engine set to \(mode)."
         } else {
-            message = "Tackhammer settings\nEngine · \(state.mode)\nResearch agents · \(agentCount)\nApprovals · \(approvals)\n\nUse /studio agents 0–3 or /studio engine auto, small, or large."
+            message = "Tackhammer settings\nEngine · \(state.mode)\nResearch agents · Automatic\nApprovals · \(permissionTitle(approvals))\n\nUse /studio engine auto, small, or large."
         }
         let turn = EditTurn(prompt: input, path: "")
         state.add(turn)
@@ -2358,6 +2423,10 @@ struct Workbench: View {
 
     func perform(_ request: EditRequest, receive: @escaping (EditResult) -> Void) {
         try? FileManager.default.removeItem(at:state.interrupt)
+        let id = UUID()
+        state.cancellableTurn = ["chat","side","revise","preview"].contains(request.operation ?? "preview") ? id : nil
+        state.stopping = false
+        state.liveAgents = []
         state.busy = true
         try? FileManager.default.removeItem(at: state.telemetry)
         state.events = [request.operation == "mcp" ? "Preparing MCP request" : "Starting · " + (request.operation ?? "edit")]
@@ -2366,8 +2435,23 @@ struct Workbench: View {
         Task {
             var response: EditResult
             let worker = request.operation == "mcp" ? Worker.mcp : Worker.shared
-            do { response = try await worker.run(request, runtime: runtimeURL, telemetry: state.telemetry, browser: request.operation == "browser" ? browser : nil,
-                interaction: { prompt in await state.ask(prompt) }, progress: { state.record($0) }) }
+            do {
+                if state.stopping { throw CancellationError() }
+                response = try await worker.run(request, id:id, runtime: runtimeURL, telemetry: state.telemetry, browser: request.operation == "browser" ? browser : nil,
+                interaction: { prompt in
+                    if state.stopping { return nil }
+                    return await state.ask(prompt)
+                }, progress: { label in
+                    state.record(label)
+                    if label.hasPrefix("Subagent · ") {
+                        let parts = label.components(separatedBy:" · ")
+                        if parts.count == 3 {
+                            state.liveAgents.removeAll { $0.role == parts[1] }
+                            state.liveAgents.append(AgentFinding(role:parts[1],status:parts[2],summary:""))
+                        }
+                    }
+                })
+            }
             catch { response = EditResult(error: error.localizedDescription) }
             if let data = try? Data(contentsOf: state.telemetry),
                let sample = try? JSONDecoder().decode(InferenceSample.self, from: data) {
@@ -2376,6 +2460,13 @@ struct Workbench: View {
             }
             if let stage = state.sample?.stage, stage != "Starting" { state.record(stage) }
             if let paths = response.sources { for hit in paths { state.record("Read " + hit.path) } }
+            if state.stopping && response.outputs == nil {
+                let partial = state.sample?.partial ?? ""
+                response = EditResult(answer:partial.isEmpty ? "Stopped." : partial + "\n\n_Stopped._",route:"Stopped")
+                if !pendingMessages.isEmpty { state.pausedQueues.insert(state.session) }
+            }
+            state.cancellableTurn = nil
+            state.stopping = false
             state.record(response.error == nil ? (response.route ?? "Completed") : "Failed")
             response.activity = state.events
             state.busy = false

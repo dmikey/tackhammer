@@ -84,7 +84,7 @@ if __name__=='__main__':
                 print(json.dumps(dict(heads=heads,n=n,kernel=name,us=statistics.median(times[2:]),error=delta)),flush=True)
 
 from mlx_lm.models.qwen3 import Attention
-from packed import Packed
+from inference.packed import Packed
 
 class DirectAttention(Attention):
     """Retain upstream attention for prefill, draft verification, masks and other layouts."""

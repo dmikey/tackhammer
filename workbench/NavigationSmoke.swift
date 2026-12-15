@@ -38,6 +38,28 @@ struct NavigationSmoke {
         restored.restore(root:"")
         precondition(restored.session == id && restored.active?.sideTurns?.first?.result?.answer == "done")
         precondition(restored.active?.turns.isEmpty == true)
+        precondition(restored.active?.matches("FOLLOW UP") == true)
+        precondition(restored.active?.matches("done") == true)
+        precondition(a.matches("project-A"))
+        var legacy = a
+        legacy.outputs = ["/project-a/index.html"]
+        var receipt = EditResult(answer:"Created index.html",route:"Project agent")
+        receipt.outputs = ["index.html"]
+        legacy.turns = [EditTurn(prompt:"Create a page",path:"",result:receipt)]
+        legacy.restoreFileEvents()
+        precondition(legacy.fileEvents?["/project-a/index.html"] == .created)
+        var remote = ServerBookmark(name:"Test",address:"https://example.org/mcp",local:false,arguments:[])
+        let listing = try remote.command()
+        precondition(listing == "/mcp https://example.org/mcp tools")
+        let call = try remote.command(tool:"lookup",input:"{}")
+        precondition(call == "/mcp https://example.org/mcp call lookup {}")
+        remote.address = "https://example.org/mcp?token=secret"
+        precondition((try? remote.command()) == nil)
+        remote.address = "http://example.org/mcp"
+        precondition((try? remote.command()) == nil)
+        let local = ServerBookmark(name:"Loopback",address:"/usr/bin/true",local:true,arguments:["one two"])
+        let localCall = try local.command()
+        precondition(localCall.contains("one two") && localCall.hasPrefix("/mcp stdio tools "))
         print("Session history, branch, archive, delete, drafts and independent side persistence passed.")
     }
 }

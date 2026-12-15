@@ -1,6 +1,6 @@
 """Measure actual cost surfaces. Each call rolls back to the same context."""
 import json, time, statistics, random, gc
-from collect import load,mx,trim_prompt_cache
+from inference.collect import load,mx,trim_prompt_cache
 from mlx_lm.models.cache import KVCache,QuantizedKVCache
 
 def cache_for(model,bits,step=64):
@@ -42,7 +42,7 @@ if __name__=='__main__':
     for path in ['model-fast','model']:
         model,tok=load(path)
         print(path,model.model.norm.weight.dtype,flush=True)
-        with open(path+'-cost.jsonl','w') as f:
+        with open('inference/'+path+'-cost.jsonl','w') as f:
             configs=[(fp,b,n) for n in [40,304] for fp in [0,1] for b in [16,8,4]]
             random.Random(42).shuffle(configs)
             for args in configs:

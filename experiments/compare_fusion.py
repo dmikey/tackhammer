@@ -1,7 +1,7 @@
 import statistics,time
-from collect import load,encode,mx,make_prompt_cache,trim_prompt_cache
-from fused import fuse
-from prompts import TRAIN
+from inference.collect import load,encode,mx,make_prompt_cache,trim_prompt_cache
+from inference.fused import fuse
+from inference.prompts import TRAIN
 model,tok=load('model')
 ids=encode(tok,TRAIN[1])
 x=mx.array([ids])

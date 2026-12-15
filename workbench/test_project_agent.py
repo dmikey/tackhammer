@@ -88,3 +88,9 @@ class ProjectActions(unittest.TestCase):
             search.assert_not_called()
             self.chat('/web rust docs')
             search.assert_called_once_with('rust docs')
+
+    def test_specialist_selection(self):
+        from specialists import roles_for
+        for text,count in [('hello',0),('review this code',1),('trace this implementation and its tests',2),
+                           ('explain the implementation, tests and risks',3),('audit without agents',0)]:
+            self.assertEqual(len(roles_for(text)),count)

@@ -1,5 +1,5 @@
 import csv, statistics
-with open('timings.csv') as f:
+with open('experiments/data/timings.csv') as f:
     rows = list(csv.DictReader(f))
 times = {}
 for width in (1,2,4):

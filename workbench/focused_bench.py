@@ -3,7 +3,7 @@ import json,sys,tempfile,time
 from workspace import SourceIndex
 from engine import HOME
 from run import generate,load,mx
-from science_bench import cases
+from experiments.science_bench import cases
 model,tok=load(sys.argv[1])
 generate(model,tok,'Hello','stream',5)
 with tempfile.TemporaryDirectory() as d:

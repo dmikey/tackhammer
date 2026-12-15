@@ -7,7 +7,7 @@ from time import perf_counter
 
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT.parent))
-from adapter_bank import AdapterBank
+from inference.adapter_bank import AdapterBank
 from run import generate,load
 
 TOOLS=(

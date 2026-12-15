@@ -23,3 +23,18 @@ workbench/embedding/
 workbench/browser-test.json
 
 .mcp-sdk/
+
+# Developer tooling and release artifacts
+.swiftpm/
+.build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.pytest_cache/
+.ruff_cache/
+*.dSYM/
+Tackhammer*.zip*
+
+# Recreated by workbench/swe/specialist_data.py
+/workbench/lora-intent/
+/workbench/lora-line/

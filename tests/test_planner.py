@@ -1,6 +1,6 @@
 import json,unittest
-from planner import Plan,ROOT,NAMES,expected,tables
-from lookup import Lookup
+from inference.planner import Plan,ROOT,NAMES,expected,tables
+from inference.lookup import Lookup
 
 class TestPlanner(unittest.TestCase):
     def test_table_and_schema(self):
@@ -26,10 +26,9 @@ class TestPlanner(unittest.TestCase):
                     if mode=='boost': self.assertEqual(k,remaining)
 
     def test_replay(self):
-        for small,name in enumerate(('traces.jsonl','fast-traces.jsonl')):
+        for small,name in enumerate(('traces.json','fast-traces.json')):
             sizes=set()
-            for line in (ROOT/name).read_text().splitlines():
-                ids,output=json.loads(line)
+            for ids,output in json.loads((ROOT.parent/"tests"/name).read_text()):
                 plan=Plan(small,ids,'joint')
                 lookup=Lookup(ids)
                 for t in output:

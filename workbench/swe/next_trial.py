@@ -10,7 +10,7 @@ def digest(p):
 def run(stage,name,dev,layered):
     db=cohort() if dev else tasks()
     adapter_files=['../lora-'+x+'/adapter/adapters.safetensors' for x in ('intent','line')]
-    files=['next_suite.py','next_trial.py','ablate.py','../../run.py','../../adapter_bank.py']
+    files=['next_suite.py','next_trial.py','ablate.py','../../run.py','../../inference/adapter_bank.py']
     if layered:files+=['layers.py','specialist_data.py','router.json']+adapter_files
     original=trial.fingerprint
     def fingerprint():

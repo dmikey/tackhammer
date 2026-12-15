@@ -1,5 +1,5 @@
 import unittest
-from lookup import Lookup
+from inference.lookup import Lookup
 class LookupTests(unittest.TestCase):
     def test_suffix(self):
         s=Lookup([10,11,12,13,14])
@@ -24,7 +24,7 @@ class LookupTests(unittest.TestCase):
 
 class PolicyTests(unittest.TestCase):
     def test_leaves(self):
-        from policy import predict
+        from inference.policy import predict
         cases=[
           ([1,7,11,1,1,0,0,6],0.1154517391304345),
           ([3,7,11,3,3,0,0,6],0.8780897435897449),

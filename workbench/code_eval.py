@@ -1,9 +1,9 @@
 import json,statistics,time
 from engine import HOME
 from run import generate,load,mx
-from adapter_bank import AdapterBank
+from inference.adapter_bank import AdapterBank
 from code_specialist import prompt,LANGS
-from metal_attention import enable
+from inference.metal_attention import enable
 sets=[('Accept ages 21 and over.','>=','>'),('Reject values of 21 or more.','<','<='),('21 should be the highest valid age.','<=','<'),('Only accept values greater than 21.','>','>=')]
 cases=[]
 for lang,fmt in zip(LANGS.values(),['if age %s 21:','return age %s 21;','const ok = age %s 21;','if age %s 21','require(age %s 21, "age");','if age %s 21 {']):

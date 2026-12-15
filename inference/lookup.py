@@ -38,8 +38,8 @@ class Lookup:
 
 if __name__=='__main__':
     import csv,json
-    costs={int(k):v for k,v in json.load(open('costs.json')).items()}
-    with open('scheduler.csv','w') as f:
+    costs={int(k):v for k,v in json.load(open('experiments/data/costs.json')).items()}
+    with open('experiments/data/scheduler.csv','w') as f:
         writer=csv.writer(f)
         writer.writerow(['group_id',*FEATURES,'gain'])
         for group,line in enumerate(open('traces.jsonl')):

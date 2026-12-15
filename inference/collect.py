@@ -2,7 +2,7 @@ import json, time, statistics
 from mlx_lm import load
 from mlx_lm.models.cache import make_prompt_cache, trim_prompt_cache
 import mlx.core as mx
-from prompts import TRAIN
+from inference.prompts import TRAIN
 
 def encode(tok, question):
     messages=question if isinstance(question,list) else [dict(role='user',content=question)]
@@ -24,7 +24,7 @@ if __name__=='__main__':
             trim_prompt_cache(cache,width)
         costs[width]=statistics.median(times[3:])*1000
         print(width,costs[width])
-    json.dump(costs,open('costs.json','w'))
+    json.dump(costs,open('experiments/data/costs.json','w'))
     with open('traces.jsonl','w') as f:
         for i,q in enumerate(TRAIN):
             cache=make_prompt_cache(model)

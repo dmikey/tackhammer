@@ -26,7 +26,7 @@ struct BrowserSmoke {
         let runtime = URL(fileURLWithPath:FileManager.default.currentDirectoryPath).deletingLastPathComponent()
         func ask(_ prompt:String) async throws -> String {
             let request = EditRequest(root:"",relative:"",instruction:prompt,mode:"Automatic",needle:"",replacement:"",operation:"browser")
-            let answer = try await Worker.shared.run(request,runtime:runtime,telemetry:runtime.appendingPathComponent("workbench/browser-test.json"),browser:browser)
+            let answer = try await Worker.shared.run(request,id:UUID(),runtime:runtime,telemetry:runtime.appendingPathComponent("workbench/browser-test.json"),browser:browser,interaction:{ _ in nil },progress:{ _ in })
             print(answer.answer ?? answer.error ?? "Empty")
             print("Status",browser.status,browser.address)
             return answer.answer ?? answer.error ?? ""

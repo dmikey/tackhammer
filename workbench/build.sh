@@ -19,7 +19,7 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
-swiftc -parse-as-library -O -module-cache-path /private/tmp/editlab-swift-modules workbench/EditLab.swift workbench/Transcript.swift workbench/Browser.swift -o "$app/Contents/MacOS/Tackhammer"
+swiftc -parse-as-library -O -module-cache-path /private/tmp/editlab-swift-modules workbench/EditLab.swift workbench/Transcript.swift workbench/Browser.swift workbench/Extensions.swift -o "$app/Contents/MacOS/Tackhammer"
 mkdir -p "$app/Contents/Resources"
 icon_work="$(mktemp -d)"
 trap 'rm -rf "$icon_work"' EXIT
@@ -41,5 +41,7 @@ else
     mkdir -p "$app/Contents/Resources/Runtime/workbench/swe"
     cp workbench/swe/attached.py workbench/swe/train_repairs.py workbench/swe/mutations.py "$app/Contents/Resources/Runtime/workbench/swe/"
     cp workbench/*.py "$app/Contents/Resources/Runtime/workbench/"
-    cp ./*.py ./*.json ./*-cost.jsonl "$app/Contents/Resources/Runtime/"
+    mkdir -p "$app/Contents/Resources/Runtime/inference"
+    cp inference/*.py inference/*.json inference/*-cost.jsonl "$app/Contents/Resources/Runtime/inference/"
+    cp ./*.py "$app/Contents/Resources/Runtime/"
 fi

@@ -93,7 +93,7 @@ active_adapter=None
 active_bank=None
 small_streak=0
 
-from metal_next_prefix import ReuseStream
+from inference.metal_next_prefix import ReuseStream
 prompt_prefix=ReuseStream(64*1024**2)
 
 def resident(small, *, adapter=None):
@@ -103,7 +103,7 @@ def resident(small, *, adapter=None):
         if not (directory/file).is_file():
             raise FileNotFoundError(f'Missing local model file {directory.name}/{file}. Restore the Tackhammer weights with setup_models.py before going offline.')
     from run import load,mx
-    from adapter_bank import AdapterBank
+    from inference.adapter_bank import AdapterBank
     if active_runtime is None or active_checkpoint!=small:
         active_runtime=None
         active_bank=None
@@ -113,7 +113,7 @@ def resident(small, *, adapter=None):
         model,tok=load(str(HOME/('model-fast' if small else 'model')))
         active_bank=AdapterBank(model) if small else None
         if small:
-            from metal_attention import enable
+            from inference.metal_attention import enable
             enable(model,True)
         active_checkpoint=small
         active_adapter=None
@@ -136,7 +136,7 @@ def resident(small, *, adapter=None):
 
 def local_model(original,instruction,relative,mode,*,root=None,handoffs=None):
     from run import generate,mx
-    from collect import encode
+    from inference.collect import encode
     if root:
         from profiles import context
         guidance = context(root,instruction,relative)[0]
@@ -282,7 +282,7 @@ def local_chat(request):
         return dict(answer=f'This request is routed to {name}, running locally on this Mac.',route='Tackhammer')
     if re.fullmatch(r'\s*((?:hello|hey|hi)[ !,.]*)?(does this (?:really )?work|can you (read|see) this|can i see if you can read this|what can you do)\s*[?.!]*\s*',prompt,re.I):
         return dict(answer='I received your message. In a Git workspace I can search source and cite file lines. Ask me for Git status, a diff, or a source file. Attach a file to request a reviewable patch.',route='Tackhammer')
-    from collect import encode
+    from inference.collect import encode
     from run import generate,mx
     started=time.perf_counter()
     publish(stage='Loading model',model=name)
@@ -298,15 +298,16 @@ def local_chat(request):
     allow_choice=request.get('_interactive') and re.search(r'\b(?:ask me|let me (?:choose|pick)|give me (?:choices|options))\b',prompt,re.I)
     if allow_choice:
         system+=' For a decision, write ASK_USER on its own line, then a specific question and one concrete option per line. Never request secrets.'
-    count=request.get('agents',0)
-    count=max(0,min(3,count)) if isinstance(count,int) else 0
     findings=[]
-    if count and request.get('root'):
-        from specialists import investigate
-        try:
-            findings=investigate(request['root'],prompt,count,model,tok,name)
-        except (OSError,ValueError,subprocess.SubprocessError):
-            pass
+    if request.get('root') and hits and 'main_history' not in request:
+        from specialists import investigate,roles_for
+        roles=tuple(r for r in roles_for(request['instruction']) if r[0] not in request.get('excluded_roles',[]))
+        if roles:
+            try:
+                findings=investigate(request['root'],prompt,roles,model,tok,name,
+                                     lambda label:activity(request,label))
+            except (OSError,ValueError,subprocess.SubprocessError):
+                activity(request,'Specialist research unavailable')
     from profiles import context
     project_instructions,names,_=context(request.get('root'),prompt)
     if names: activity(request,'Guidance · '+', '.join(names))

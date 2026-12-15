@@ -6,11 +6,11 @@ import statistics
 import time
 from pathlib import Path
 
-from collect import encode, load, mx
-from metal_next_prefix import ReuseStream
-from planner import Plan
+from inference.collect import encode, load, mx
+from inference.metal_next_prefix import ReuseStream
+from inference.planner import Plan
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def cases(size=12):

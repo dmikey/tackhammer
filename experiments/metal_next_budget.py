@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent
 
 
 def costs(name):
-    records = map(json.loads, (ROOT / name).read_text().splitlines())
+    records = map(json.loads, (ROOT.parent / "inference" / name).read_text().splitlines())
     return {
         (row["fp"], row["n"]): {int(width): value for width, value in row["cost"].items()}
         for row in records
@@ -22,7 +22,7 @@ def costs(name):
 
 def main():
     target, draft = costs("model-cost.jsonl"), costs("model-fast-cost.jsonl")
-    with (ROOT / "metal_next_draft_thresholds.csv").open("w", newline="") as file:
+    with (ROOT / "data" / "metal_next_draft_thresholds.csv").open("w", newline="") as file:
         keys = (
             "floating_format", "context_tokens", "draft_width", "target_serial_ms",
             "draft_serial_ms", "verify_ms", "mean_accept_break_even",

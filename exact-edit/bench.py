@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT.parent))
 from run import generate,load,mx
-from adapter_bank import AdapterBank
+from inference.adapter_bank import AdapterBank
 
 def main():
     parser=argparse.ArgumentParser()

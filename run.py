@@ -1,10 +1,10 @@
 import argparse,json,time
-from collect import encode,mx,load,make_prompt_cache,trim_prompt_cache
-from lookup import Lookup
-from prompts import TEST
-from fused import fuse
-from planner import Plan
-from calibrate import precision,cache_for
+from inference.collect import encode,mx,load,make_prompt_cache,trim_prompt_cache
+from inference.lookup import Lookup
+from inference.prompts import TEST
+from inference.fused import fuse
+from inference.planner import Plan
+from inference.calibrate import precision,cache_for
 
 def bounded_prefill(model,tokens,cache,interval=6,*,pipelined=False):
     # Avoid keeping the full prefill graph live at once.
@@ -38,11 +38,11 @@ def generate(model,tok,q,mode,limit,emit=None,policy=None,*,prefix_stream=None,p
             h=bounded_prefill(model,tokens,cache,3 if mode=="stream" else 6) if plan else model.model(tokens,cache=cache)
             if pos+chunk<len(ids): mx.eval(h)
             if mode=='stream' and pos==0:
-                from packed import Packed
+                from inference.packed import Packed
                 cache=[Packed(c) for c in cache]
                 mx.eval([c.data for c in cache])
         if mode=='packed':
-            from packed import Packed
+            from inference.packed import Packed
             cache=[Packed(c) for c in cache]
             mx.eval([c.data for c in cache])
         elif plan and plan.bits<16 and mode!='stream':
@@ -120,7 +120,7 @@ def main():
         parser.error('Use positive tokens and rounds. Modes are joint, boost, compact, lean, packed, stream, fixed-FP-KV-DRAFT, serial, rule, adaptive, margin or 1 through 7.')
     policy=None
     if 'adaptive' in modes or 'margin' in modes:
-        from policy import predict
+        from inference.policy import predict
         policy=predict
     model,tok=load('model-fast' if a.fast else 'model')
     if a.fuse:
@@ -129,7 +129,7 @@ def main():
     bank=None
     if a.adapter:
         if a.fuse: parser.error('Adapter assembly requires the original projection names')
-        from adapter_bank import AdapterBank
+        from inference.adapter_bank import AdapterBank
         bank=AdapterBank(model)
         bank.select(a.adapter)
     messages=[]
@@ -143,7 +143,7 @@ def main():
                     print('Restart without --fuse to switch adapters.')
                     continue
                 if bank is None:
-                    from adapter_bank import AdapterBank
+                    from inference.adapter_bank import AdapterBank
                     bank=AdapterBank(model)
                 try:
                     size=bank.select(None if line=='/base' else line.split(maxsplit=1)[1])

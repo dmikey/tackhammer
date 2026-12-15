@@ -66,9 +66,9 @@ class ReuseStream:
 
     def prefill(self, model, ids, plan, *, revision):
         # Import here so the cache invariants can be tested on a non-GPU Python runner.
-        from calibrate import cache_for, precision
-        from collect import mx
-        from packed import Packed
+        from inference.calibrate import cache_for, precision
+        from inference.collect import mx
+        from inference.packed import Packed
         from run import bounded_prefill
 
         if plan.mode != "stream" or plan.bits != 8:

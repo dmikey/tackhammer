@@ -2,11 +2,11 @@
 from tempfile import TemporaryDirectory
 from pathlib import Path
 import json
-from adapter_bank import AdapterBank,mx
-from collect import load,encode
+from inference.adapter_bank import AdapterBank,mx
+from inference.collect import load,encode
 from run import generate
-from calibrate import precision
-from packed import Packed
+from inference.calibrate import precision
+from inference.packed import Packed
 from mlx_lm.models.cache import KVCache
 
 model,tok=load('model-fast')

@@ -4,7 +4,7 @@ The decoder can switch a single MLX-format LoRA at a time without reloading the 
 
 Use adapters for the exact base checkpoint. The loader verifies layer names and tensor dimensions, which cannot establish checkpoint identity. The expected files are adapter_config.json with lora_parameters.rank and lora_parameters.scale, and adapters.safetensors containing pairs of lora_a and lora_b for quantized linear projections inside model.layers. Full fine-tunes, embeddings, DoRA, simultaneous adapter mixing and the experimental --fuse option are unsupported here. The scale convention is MLX's. The decoder converts matrices to the projection's scale dtype.
 
-The smoke test `.venv/bin/python check_assembly.py` creates temporary rank-8 matrices on the last eight query and value projections. It checks a real logit change, rejects an invalid replacement, checks a zero update, restores the base, and checks compressed cache rollback. This tests switching, not task learning.
+The smoke test `.venv/bin/python -m experiments.check_assembly` creates temporary rank-8 matrices on the last eight query and value projections. It checks a real logit change, rejects an invalid replacement, checks a zero update, restores the base, and checks compressed cache rollback. This tests switching, not task learning.
 
 ## First specialist experiment
 

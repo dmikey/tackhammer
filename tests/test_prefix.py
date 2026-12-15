@@ -1,6 +1,6 @@
 """CPU-only guards for the compressed prefix prototype."""
 import unittest
-from metal_next_prefix import PrefixCache, reuse_boundary
+from inference.metal_next_prefix import PrefixCache, reuse_boundary
 
 
 class Layer:

@@ -1,5 +1,5 @@
 """New prompt set. Compare the guard against the original launcher and fixed settings."""
-import bench_v2
+from experiments import bench_v2
 bench_v2.CASES={
  'chat':'Explain why bread rises in a warm kitchen and what happens when it bakes.',
  'code':'Implement a Python function that removes duplicate strings while preserving the first occurrence. Include tests.',

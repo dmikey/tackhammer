@@ -1,7 +1,7 @@
 """Read-only interpreter for Impulse schema metadata, without executable model loads."""
 from pathlib import Path
 import json,math,struct
-from lookup import FEATURES
+from inference.lookup import FEATURES
 
 schema=json.loads(Path(__file__).with_name('impulse-schema.json').read_text())['value']
 if schema['features']!=FEATURES or schema['policy']['type']!='regression_tree':

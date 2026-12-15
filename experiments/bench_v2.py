@@ -1,8 +1,8 @@
 import argparse,json,statistics,time
 from run import generate,load,mx
-from prompts import TEST
-from policy import predict
-from calibrate import precision
+from inference.prompts import TEST
+from inference.policy import predict
+from inference.calibrate import precision
 
 CASES={**TEST,'retrieve':'Read the entries below. Reply only with the four digit value for item 32.\n'+'\n'.join(f'item {i} has value {1000+i*71}' for i in range(52))}
 def main():

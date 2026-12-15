@@ -1,9 +1,9 @@
 import json,sys
-import metal_attention as direct
-from collect import mx,load
+from inference import metal_attention as direct
+from inference.collect import mx,load
 from run import generate
-from metal_next_prefix import ReuseStream
-from prompts import TEST
+from inference.metal_next_prefix import ReuseStream
+from inference.prompts import TEST
 model,tok=load(sys.argv[1])
 calls=0
 kernel=direct.attend

@@ -1,6 +1,6 @@
 from engine import handle
 import engine
-from metal_attention import DirectAttention
+from inference.metal_attention import DirectAttention
 from tempfile import TemporaryDirectory
 from pathlib import Path
 with TemporaryDirectory() as folder:

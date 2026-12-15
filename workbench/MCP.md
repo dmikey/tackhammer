@@ -1,6 +1,10 @@
 # MCP in Tackhammer
 
-Use **+ → Connect tools** in a chat. You can enter these requests directly.
+Open **Settings → Plugins** or **+ → Plugins**. Name the connection and choose Streamable HTTP for a server address or Local executable for a trusted server already installed on the Mac. Enter each local argument on its own line. Choose **Add server**, then **Tools** to review the connection request and discover tools. **Call…** takes a tool name and JSON arguments. Saving a connection does not run the server. The minus button forgets the bookmark. Remote removal also clears the worker’s session credentials.
+
+Tackhammer saves connection details in plain text. Do not include secrets. Use browser sign-in when offered. The app does not download arbitrary plugin executables.
+
+You can also enter these requests in chat.
 
 | Request | Result |
 | --- | --- |
