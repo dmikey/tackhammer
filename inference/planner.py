@@ -45,27 +45,40 @@ class Plan:
             return
         # Score likely verification costs using up to 48 samples of prompt repetition.
         state=Lookup([])
-        samples=[]
+        bits_choices = (8,) if mode in ('compact','lean','packed','stream') else (8,16)
+        configs = [(f,b) for f in (0,1) for b in bits_choices]
+        costs = [self.costs(f,b,len(ids)+32) for f,b in configs]
+        totals = [0.0]*len(configs)
+        count = 0
         stride=max(1,math.ceil(len(ids)/48))
         start=0
         for end in range(1,len(ids)+1,stride):
             state.extend(ids[start:end])
             start=end
             draft,x=state.propose()
-            samples.append(list(self.options(x,len(draft))))
+            # Consume each prediction once. Avoid retaining feature lists
+            # and candidate tuples across the whole prefill.
+            count += 1
+            if not draft:
+                for i,cost in enumerate(costs):
+                    totals[i] += cost[0]
+                continue
+            options = tuple(self.options(x,len(draft)))
+            for i,cost in enumerate(costs):
+                best = cost[0]
+                for k,tokens in options:
+                    ms = cost[k]/tokens
+                    if ms < best:
+                        best = ms
+                totals[i] += best
         # Planning deliberately scores with boundary zero. Decoding needs
         # the complete index and the actual prompt/output boundary.
         state.extend(ids[start:])
         state.boundary=len(ids)
         self.prompt_index=state
-        def score(config):
-            fp,bits=config
-            costs=self.costs(fp,bits,len(ids)+32)
-            ms=sum(min(costs[k]/tokens for k,tokens in opts) for opts in samples)/len(samples)
-            # Trade at most ~4% time for smaller caches, or require 8-bit in compact mode.
-            return ms*(1+0.06*bits/16)
-        choices=[(f,b) for f in (0,1) for b in (8,16) if mode not in ('compact','lean','packed','stream') or b==8]
-        self.fp,self.bits=min(choices,key=score)
+        scores = [total/count*(1+0.06*bits/16)
+                  for total,(_,bits) in zip(totals,configs)]
+        self.fp,self.bits = configs[scores.index(min(scores))]
 
     def costs(self,fp,bits,n):
         return tables(self.small)[fp,bits,40 if n<172 else 304]

@@ -1,0 +1,196 @@
+"""Resumable local Lite experiment. Run from swe with the packaged Python."""
+import argparse
+from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
+from pathlib import Path
+import re
+import tempfile
+import time
+
+import cohort
+import harness
+import unseen
+from next_suite import tasks
+from regrade import check
+
+
+def sha(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def encode(value):
+    return json.dumps(value, sort_keys=True, allow_nan=False).encode()
+
+
+def freeze(path, value):
+    payload = encode(value)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
+        f.write(payload)
+    tmp = Path(f.name)
+    try:
+        path.hardlink_to(tmp)
+    except FileExistsError:
+        if path.read_bytes() != payload:
+            raise ValueError(f'Frozen evidence changed: {path}')
+    finally:
+        tmp.unlink()
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def ordered(db):
+    groups = defaultdict(list)
+    for key, row in sorted(db.items()):
+        if (not re.fullmatch(r'[\w.-]+__[\w.-]+-\d+', key)
+                or not re.fullmatch(r'[\w.-]+/[\w.-]+', row['repo'])
+                or not re.fullmatch('[a-f0-9]{40}', row['base_commit'])):
+            raise ValueError(key)
+        groups[row['repo']].append(key)
+    if len(db) != 300 or len(groups) != 12:
+        raise ValueError('Expected all 300 Lite cases from 12 repositories')
+    return [keys[i] for i in range(max(map(len, groups.values())))
+            for keys in groups.values() if i < len(keys)]
+
+
+def outcome(base, pred, receipt):
+    if not base.get('baseline'):
+        return 'blocked'
+    if 'error' in pred:
+        return 'prediction_error'
+    if not pred['patch']:
+        return 'no_patch'
+    if receipt.get('resolved') and receipt.get('status') == 0:
+        return 'verified'
+    return 'check_error' if 'error' in receipt else 'failed'
+
+
+def load_prediction(path, key, run):
+    record = read(path)
+    value = record["value"]
+    if value['id'] != key or value['run'] != run or hashlib.sha256(encode(value)).hexdigest() != record['digest']:
+        raise ValueError(f'Invalid prediction: {key}')
+    return value
+
+
+def run_suite(args):
+    out = args.folder.resolve()
+    harness.DATA = unseen.DATA = cohort.DATA = out/'data'
+    db = unseen.rows()
+    ids = ordered(db)
+    if args.stage == 'fetch':
+        with ThreadPoolExecutor(3) as pool:
+            for key in pool.map(cohort.download, ((k, db[k]) for k in ids)):
+                print(key, flush=True)
+        return
+    lock = out/'manifest.json'
+    if args.stage != 'report':
+        known = set(harness.TEST) | set(cohort.cohort()) | set(tasks())
+        for name in ('unseen-12', 'replication-12'):
+            known.update(read(Path('evidence')/(name+'.json')))
+        model = Path('../../model-fast' if args.small else '../../model')
+        code = [p for root in (Path('.'), Path('..')) for p in root.glob('*.py') if not p.name.startswith('test')]
+        code += [p for p in Path('../../inference').glob('*.py') if not p.name.startswith('baseline')] + [Path('../../run.py'), Path('router.json'),
+                Path('linux-packages.json'), harness.DATA/'runtime2.tar']
+        code += list(model.glob('*.safetensors')) + list(model.glob('*.json'))
+        freeze(lock, dict(ids=ids, known=sorted(known.intersection(ids)), small=args.small,
+               dataset=hashlib.sha256(encode(db)).hexdigest(),
+               files={str(p):sha(p) for p in code},
+               archives={k:sha(harness.DATA/(k+'.tgz')) for k in ids}))
+    manifest = read(lock)
+    if manifest['ids'] != ids:
+        raise ValueError('Changed membership')
+    run = sha(lock)
+    predictions = out/'predictions'
+    grades = out/'grades'
+    if args.stage == 'predict':
+        import agent_replay, engine
+        from run import mx
+    if args.stage == 'check':
+        sealed = {}
+        for key in ids:
+            path = predictions/(key+'.json')
+            load_prediction(path, key, run)
+            sealed[key] = sha(path)
+        freeze(out/'sealed.json', sealed)
+    counts = defaultdict(Counter)
+    repos = defaultdict(Counter)
+    progress = Counter(total=len(ids))
+    peak = 0
+    if args.stage == 'report':
+        if manifest['dataset'] != hashlib.sha256(encode(db)).hexdigest():
+            raise ValueError('Dataset changed')
+        sealed = read(out/'sealed.json') if (out/'sealed.json').exists() else None
+        if sealed is not None and set(sealed) != set(ids):
+            raise ValueError('Incomplete seal')
+    done = 0
+    for key in ids:
+        path = predictions/(key+'.json')
+        grade = grades/path.name
+        row = db[key]
+        group = 'previous' if key in manifest['known'] else 'additional'
+        start = time.monotonic()
+        if args.stage == 'predict' and not path.exists():
+            clean = {k:row[k] for k in ('instance_id','base_commit','repo','problem_statement')}
+            result = dict(id=key, run=run, patch='')
+            try:
+                with tempfile.TemporaryDirectory() as tmp:
+                    harness.extract(clean, Path(tmp))
+                    result['patch'], result['trace'] = agent_replay.propose(
+                        Path(tmp), clean['problem_statement'], 'mini-SWE-agent', None, small=args.small)
+            except Exception as exc:
+                result['error'] = repr(exc)[:300]
+            result.update(seconds=time.monotonic()-start, mlx_peak_bytes=mx.get_peak_memory())
+            freeze(path, dict(value=result, digest=hashlib.sha256(encode(result)).hexdigest()))
+            print(key, result.get('error') or result.get('trace', {}).get('status'), flush=True)
+            done += 1
+        if not path.exists():
+            if grade.exists() or (args.stage == 'report' and sealed is not None):
+                raise ValueError(f'Missing prediction: {key}')
+            counts[group]['pending'] += 1
+            repos[row['repo']]['pending'] += 1
+            continue
+        pred = load_prediction(path, key, run)
+        if args.stage == 'report' and sealed is not None and sha(path) != sealed[key]:
+            raise ValueError(f'Changed prediction: {key}')
+        progress['predicted'] += 1
+        progress['patches'] += int(bool(pred['patch']))
+        progress['multi_file_attempts'] += int(bool(pred.get('trace', {}).get('files')))
+        peak = max(peak, pred['mlx_peak_bytes'])
+        if args.stage == 'check' and not grade.exists():
+            base = check(row, '')
+            receipt = check(row, pred['patch']) if base.get('baseline') and pred['patch'] else {}
+            status = outcome(base, pred, receipt)
+            freeze(grade, dict(id=key, prediction=sealed[key], base=base, receipt=receipt,
+                               seconds=time.monotonic()-start))
+            print(key, status, flush=True)
+            done += 1
+        status = 'ungraded'
+        if grade.exists():
+            if args.stage == 'report' and sealed is None:
+                raise ValueError('Grades without prediction seal')
+            progress['graded'] += 1
+            record = read(grade)
+            if record['prediction'] != sha(path) or record['id'] != key:
+                raise ValueError(key)
+            status = outcome(record['base'], pred, record['receipt'])
+        counts[group][status] += 1
+        repos[row['repo']][status] += 1
+        if args.limit and done >= args.limit:
+            return
+    print(json.dumps(dict(progress=progress, peak_mlx_bytes=peak,
+                          groups=counts, repositories=repos), indent=2))
+
+
+if __name__ == '__main__':
+    cli = argparse.ArgumentParser()
+    cli.add_argument('stage', choices=('fetch','predict','check','report'))
+    cli.add_argument('folder', type=Path)
+    cli.add_argument('--small', action='store_true')
+    cli.add_argument('--limit', type=int)
+    run_suite(cli.parse_args())

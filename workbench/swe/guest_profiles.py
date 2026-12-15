@@ -10,9 +10,10 @@ plots = 'pillow==10.3.0 kiwisolver==1.4.5 contourpy==1.2.1 cycler==0.12.1 fontto
 profiles = {
  'flask':web+' python-dotenv==1.0.0',
  'django':'asgiref==3.7.2 sqlparse==0.4.4',
- 'pytest':'toml==0.10.2 py==1.11.0 pluggy==0.13.1 wcwidth==0.2.13',
- 'sphinx':web.replace('jinja2==3.1.2','jinja2==3.0.3')+' docutils==0.16 alabaster==0.7.13 babel==2.12.1 imagesize==1.4.1 snowballstemmer==2.2.0 requests==2.28.2 charset-normalizer==3.1.0 pygments==2.16.1 sphinxcontrib-applehelp==1.0.4 sphinxcontrib-devhelp==1.0.2 sphinxcontrib-htmlhelp==2.0.1 sphinxcontrib-jsmath==1.0.1 sphinxcontrib-qthelp==1.0.3 sphinxcontrib-serializinghtml==1.1.5',
- 'pylint':'astroid==2.13.5 lazy-object-proxy==1.10.0 wrapt==1.16.0 tomlkit==0.12.3 isort==5.12.0 platformdirs==3.11.0 mccabe==0.7.0 dill==0.3.7 typing-extensions==4.8.0',
+ 'sympy':'py==1.11.0',
+ 'pytest':'atomicwrites==1.4.0 toml==0.10.2 py==1.11.0 pluggy==0.13.1 wcwidth==0.2.13',
+ 'sphinx':'html5lib==1.1 six==1.16.0 webencodings==0.5.1 '+web.replace('jinja2==3.1.2','jinja2==3.0.3')+' docutils==0.16 alabaster==0.7.13 babel==2.12.1 imagesize==1.4.1 snowballstemmer==2.2.0 requests==2.28.2 charset-normalizer==3.1.0 pygments==2.16.1 sphinxcontrib-applehelp==1.0.4 sphinxcontrib-devhelp==1.0.2 sphinxcontrib-htmlhelp==2.0.1 sphinxcontrib-jsmath==1.0.1 sphinxcontrib-qthelp==1.0.3 sphinxcontrib-serializinghtml==1.1.5',
+ 'pylint':'toml==0.10.2 astroid==2.13.5 lazy-object-proxy==1.10.0 wrapt==1.16.0 tomlkit==0.12.3 isort==5.12.0 platformdirs==3.11.0 mccabe==0.7.0 dill==0.3.7 typing-extensions==4.8.0',
  'xarray':science+' dask==2021.3.0 toolz==0.12.0 partd==1.4.1 locket==1.0.0 fsspec==2023.1.0 cloudpickle==2.2.1 pyyaml==6.0.2',
  'seaborn':science+' '+plots,
  'matplotlib':science+' '+plots,
@@ -26,7 +27,7 @@ common = 'py3-numpy libgcc libstdc++ libgfortran libgomp openblas'
 graphics = common+' py3-pandas py3-matplotlib freetype libpng brotli-libs qhull'
 legacy = 'legacy-python3 legacy-libffi legacy-gdbm legacy-libssl1.1 legacy-libcrypto1.1'
 compiler = ' gcc g++ binutils musl-dev python-headers python3-dev cython py3-numpy-dev py3-setuptools gmp isl25 mpc1 mpfr4 libatomic libstdc++-dev'
-native = {'requests':'py3-brotli brotli-libs libgcc libstdc++','pytest':legacy,'sphinx':legacy,'seaborn':graphics,'matplotlib':graphics,'scikit-learn':common+' py3-scipy'+compiler,
+native = {'flask':'modern-python3 modern-libcrypto3 modern-libssl3 modern-libexpat modern-libffi modern-mpdecimal modern-gdbm modern-sqlite-libs modern-xz-libs modern-libbz2 modern-zlib','requests':'py3-brotli brotli-libs libgcc libstdc++','pytest':legacy,'sphinx':legacy,'seaborn':graphics,'matplotlib':graphics,'scikit-learn':common+' py3-scipy'+compiler,
           'astropy':common,'xarray':common+' py3-pandas'}
 LOCK = Path(__file__).with_name('linux-packages.json')
 

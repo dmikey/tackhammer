@@ -171,3 +171,12 @@ class ImpulseLookupTests(unittest.TestCase):
                              if h[i-n:i]==h[-n:])
                 self.assertEqual(draft,h[end:end+7])
                 self.assertEqual(features[:4],[size,len(draft),len(h)-end,len(matches)])
+
+
+class ActionDecodingTests(unittest.TestCase):
+    def test_action_headers_wait_for_payload(self):
+        from run import multiline_action
+        for header in ('STAGE 2 3', ' EDIT 1 1', '```python'):
+            self.assertTrue(multiline_action(header+'\n'))
+        for action in ('READ 4', 'FIND ready', '4|return True'):
+            self.assertFalse(multiline_action(action+'\n'))

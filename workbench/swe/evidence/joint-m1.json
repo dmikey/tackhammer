@@ -1,0 +1,406 @@
+{
+  "scope": "Local offline VM adaptation of Lite, not official scoring. Previously evaluated cohorts.",
+  "engine": "mini-SWE-agent Qwen3 4B",
+  "cross": {
+    "prediction_wall_s": 51.34920625004452,
+    "peak_mlx_bytes": 2397438396,
+    "verified": 1,
+    "baselines": 7,
+    "verification_s": 244.91504254180472,
+    "manifest": {
+      "verifier": {
+        "harness.py": "c73507c3ed4bd123d2c916ee92ae8ea9932b477dccbedd5e06edff0409917b64",
+        "guest_profiles.py": "2f2c1182578aac6e5e1842c70eb1696cbc72de7d7f498440a7292cbdcc940ce3",
+        "linux-packages.json": "58f112e4d1f0645de1b65754d32baa581efe92c883b84253cf5b59588fff0b04",
+        "regrade.py": "e2dc6aa0c87c12ed3f2adac250cd59b1130f98521ad4114f9d0d8e3edb898091",
+        "unseen.py": "5e7214ef54de776f9644c105763d5aebb3eaccbcc983d645f002a65247f1ec1f",
+        "../guest_check.py": "0fc812b7685031e6dcd0c3c976a31a91ef0bfe2eeb82ce69939e25488ec5b15e"
+      },
+      "predictions": {
+        "joint5": "dfe4d2b1a96b2eb8465ac2c6f3d60060e22ee2966e0f9a566dc1f26aa96bde25"
+      }
+    },
+    "cases": [
+      {
+        "id": "pydata__xarray-3364",
+        "status": "Stalled",
+        "baseline": true,
+        "verified": false,
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "failure": "expected an indented block after function definition on line 136 (<unknown>, line 137)",
+        "files": [],
+        "elapsed_s": 4.355946374940686
+      },
+      {
+        "id": "psf__requests-2674",
+        "status": "Submitted",
+        "baseline": false,
+        "verified": false,
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "failure": "",
+        "files": [],
+        "elapsed_s": 28.24598379107192
+      },
+      {
+        "id": "django__django-11848",
+        "status": "Submitted",
+        "baseline": false,
+        "verified": false,
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "failure": "",
+        "files": [],
+        "elapsed_s": 11.327396749984473
+      },
+      {
+        "id": "sphinx-doc__sphinx-8435",
+        "status": "Submitted",
+        "baseline": true,
+        "verified": false,
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "failure": "",
+        "files": [],
+        "elapsed_s": 11.138686666963622
+      },
+      {
+        "id": "sympy__sympy-18621",
+        "status": "Stalled",
+        "baseline": true,
+        "verified": false,
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK",
+          "EDIT",
+          "CHECK"
+        ],
+        "failure": "expected an indented block after 'if' statement on line 244 (<unknown>, line 245)",
+        "files": [],
+        "elapsed_s": 4.3182864169357345
+      },
+      {
+        "id": "pytest-dev__pytest-7220",
+        "status": "Stalled",
+        "baseline": true,
+        "verified": false,
+        "actions": [
+          "READ"
+        ],
+        "failure": "No change. Fix the defect.",
+        "files": [],
+        "elapsed_s": 2.7989997080294415
+      },
+      {
+        "id": "scikit-learn__scikit-learn-13584",
+        "status": "Submitted",
+        "baseline": true,
+        "verified": false,
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "failure": "",
+        "files": [],
+        "elapsed_s": 143.4587795829866
+      },
+      {
+        "id": "pylint-dev__pylint-7993",
+        "status": "Stalled",
+        "baseline": true,
+        "verified": false,
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "failure": "'(' was never closed (<unknown>, line 34)",
+        "files": [],
+        "elapsed_s": 4.857558541931212
+      },
+      {
+        "id": "matplotlib__matplotlib-25311",
+        "status": "Stalled",
+        "baseline": false,
+        "verified": false,
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "failure": "expected an indented block after 'if' statement on line 1128 (<unknown>, line 1130)",
+        "files": [],
+        "elapsed_s": 9.111184541950934
+      },
+      {
+        "id": "astropy__astropy-6938",
+        "status": "Stalled",
+        "baseline": false,
+        "verified": false,
+        "actions": [
+          "READ",
+          "READ"
+        ],
+        "failure": "READ those lines before editing them.",
+        "files": [],
+        "elapsed_s": 6.728573041968048
+      },
+      {
+        "id": "mwaskom__seaborn-3010",
+        "status": "Submitted",
+        "baseline": true,
+        "verified": true,
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "failure": "",
+        "files": [],
+        "elapsed_s": 14.49867279198952
+      },
+      {
+        "id": "pallets__flask-5063",
+        "status": "Stalled",
+        "baseline": false,
+        "verified": false,
+        "actions": [
+          "READ"
+        ],
+        "failure": "No change. Fix the defect.",
+        "files": [],
+        "elapsed_s": 4.074974333052523
+      }
+    ]
+  },
+  "replication": {
+    "prediction_wall_s": 59.34044220903888,
+    "peak_mlx_bytes": 2396504360,
+    "verified": 0,
+    "baselines": 9,
+    "verification_s": 175.32003783481196,
+    "manifest": {
+      "verifier": {
+        "harness.py": "c73507c3ed4bd123d2c916ee92ae8ea9932b477dccbedd5e06edff0409917b64",
+        "guest_profiles.py": "2f2c1182578aac6e5e1842c70eb1696cbc72de7d7f498440a7292cbdcc940ce3",
+        "linux-packages.json": "58f112e4d1f0645de1b65754d32baa581efe92c883b84253cf5b59588fff0b04",
+        "regrade.py": "e2dc6aa0c87c12ed3f2adac250cd59b1130f98521ad4114f9d0d8e3edb898091",
+        "unseen.py": "5e7214ef54de776f9644c105763d5aebb3eaccbcc983d645f002a65247f1ec1f",
+        "../guest_check.py": "0fc812b7685031e6dcd0c3c976a31a91ef0bfe2eeb82ce69939e25488ec5b15e"
+      },
+      "predictions": {
+        "joint5": "194012e655167c62d38e3f578c007d0b4ad3189b0ba2e295c1cb50afd11659de"
+      }
+    },
+    "cases": [
+      {
+        "id": "sympy__sympy-16503",
+        "status": "Stalled",
+        "baseline": true,
+        "verified": false,
+        "actions": [
+          "READ"
+        ],
+        "failure": "Use EDIT first last followed by a newline and code, or READ N.",
+        "files": [],
+        "elapsed_s": 7.618281333940104
+      },
+      {
+        "id": "scikit-learn__scikit-learn-10297",
+        "status": "Stalled",
+        "baseline": true,
+        "verified": false,
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "failure": "unmatched ')' (<unknown>, line 1336)",
+        "files": [],
+        "elapsed_s": 47.352179499925114
+      },
+      {
+        "id": "sphinx-doc__sphinx-8474",
+        "status": "Stalled",
+        "baseline": true,
+        "verified": false,
+        "actions": [
+          "READ"
+        ],
+        "failure": "No change. Fix the defect.",
+        "files": [],
+        "elapsed_s": 20.99620125000365
+      },
+      {
+        "id": "astropy__astropy-14995",
+        "status": "Stalled",
+        "baseline": false,
+        "verified": false,
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "failure": "No change. Fix the defect.",
+        "files": [],
+        "elapsed_s": 4.085498208994977
+      },
+      {
+        "id": "django__django-12700",
+        "status": "Stalled",
+        "baseline": true,
+        "verified": false,
+        "actions": [
+          "READ"
+        ],
+        "failure": "No change. Fix the defect.",
+        "files": [],
+        "elapsed_s": 12.2775406249566
+      },
+      {
+        "id": "matplotlib__matplotlib-26011",
+        "status": "Submitted",
+        "baseline": false,
+        "verified": false,
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "failure": "",
+        "files": [],
+        "elapsed_s": 12.239162500016391
+      },
+      {
+        "id": "pytest-dev__pytest-5692",
+        "status": "Stalled",
+        "baseline": true,
+        "verified": false,
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "failure": "'[' was never closed (<unknown>, line 35)",
+        "files": [],
+        "elapsed_s": 4.808413458056748
+      },
+      {
+        "id": "psf__requests-1963",
+        "status": "Submitted",
+        "baseline": false,
+        "verified": false,
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "failure": "",
+        "files": [],
+        "elapsed_s": 16.768406457966194
+      },
+      {
+        "id": "pydata__xarray-5131",
+        "status": "Stalled",
+        "baseline": true,
+        "verified": false,
+        "actions": [
+          "READ"
+        ],
+        "failure": "No change. Fix the defect.",
+        "files": [],
+        "elapsed_s": 5.602172833983786
+      },
+      {
+        "id": "pallets__flask-4992",
+        "status": "Submitted",
+        "baseline": true,
+        "verified": false,
+        "actions": [
+          "READ",
+          "EDIT",
+          "CHECK"
+        ],
+        "failure": "",
+        "files": [],
+        "elapsed_s": 6.269739666953683
+      },
+      {
+        "id": "pylint-dev__pylint-5859",
+        "status": "Stalled",
+        "baseline": true,
+        "verified": false,
+        "actions": [
+          "READ"
+        ],
+        "failure": "READ those lines before editing them.",
+        "files": [],
+        "elapsed_s": 3.838516667019576
+      },
+      {
+        "id": "mwaskom__seaborn-2848",
+        "status": "Stalled",
+        "baseline": true,
+        "verified": false,
+        "actions": [
+          "READ"
+        ],
+        "failure": "No change. Fix the defect.",
+        "files": [],
+        "elapsed_s": 33.46392533299513
+      }
+    ]
+  },
+  "previous_prediction_wall_s": {
+    "cross4": 33.2414257,
+    "wide4": 54.4285353,
+    "independent4": 63.896153
+  },
+  "timing": "Use final cumulative wall_s once per invocation. Previous summed cumulative times overstate runtime.",
+  "planner": {
+    "samples": 72,
+    "repetitions": 11,
+    "median_ms": [
+      35.08,
+      33.44
+    ],
+    "tracemalloc_peak_bytes": [
+      314356,
+      310996
+    ]
+  },
+  "development": {
+    "model": "0.6B",
+    "replays": [
+      {
+        "compact": false,
+        "passed": 12,
+        "digest": "81cf63e8f6dbf9288ab252efca4c43e966708804fa7a1fa0d98346fe33643923",
+        "prediction_s": 20.31717966706492,
+        "check_s": 66.45527966693044
+      },
+      {
+        "compact": true,
+        "passed": 12,
+        "digest": "81cf63e8f6dbf9288ab252efca4c43e966708804fa7a1fa0d98346fe33643923",
+        "prediction_s": 19.585306584020145,
+        "check_s": 37.104905375046656
+      }
+    ]
+  }
+}

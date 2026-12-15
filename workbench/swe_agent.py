@@ -80,7 +80,7 @@ class LocalPolicy:
         row = generate(model, tok, messages, 'stream', 1 if predicate else 8 if masked else 128, prompt_ids=ids,
                        emit=decode_monitor(self.label, mx),
                        prefix_stream=engine.prompt_prefix if self.reuse and not (predicate or masked) else None,
-                       prefix_revision='mini-swe', stop_line=single or ('action' if self.short_first else False))
+                       prefix_revision='mini-swe', stop_line='action' if self.short_first else False)
         self.metrics.append(dict(generated=len(row['ids']), **{
             k: row[k] for k in ('prompt','ttft_ms','tps','seconds','peak','prefix_reused')}))
         text = engine.decoded(tok.decode(row['ids'])).strip()

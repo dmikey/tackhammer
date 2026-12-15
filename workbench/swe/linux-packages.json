@@ -478,5 +478,80 @@
     "https://dl-cdn.alpinelinux.org/alpine/v3.17/main/aarch64/python3-3.10.15-r0.apk",
     "python3-3.10.15-r0.apk",
     "bdace38da3c5956af722c14fc47f796a4c1fe0389d4fcc7cd5cc400e4274c4eb"
+  ],
+  "html5lib==1.1": [
+    "https://files.pythonhosted.org/packages/6c/dd/a834df6482147d48e225a49515aabc28974ad5a4ca3215c18a882565b028/html5lib-1.1-py2.py3-none-any.whl",
+    "html5lib-1.1-py2.py3-none-any.whl",
+    "0d78f8fde1c230e99fe37986a60526d7049ed4bf8a9fadbad5f00e22e58e041d"
+  ],
+  "webencodings==0.5.1": [
+    "https://files.pythonhosted.org/packages/f4/24/2a3e3df732393fed8b3ebf2ec078f05546de641fe1b667ee316ec1dcf3b7/webencodings-0.5.1-py2.py3-none-any.whl",
+    "webencodings-0.5.1-py2.py3-none-any.whl",
+    "a0af1213f3c2226497a97e2b3aa01a7e4bee4f403f95be16fc9acd2947514a78"
+  ],
+  "atomicwrites==1.4.0": [
+    "https://files.pythonhosted.org/packages/2c/a0/da5f49008ec6e9a658dbf5d7310a4debd397bce0b4db03cf8a410066bb87/atomicwrites-1.4.0-py2.py3-none-any.whl",
+    "atomicwrites-1.4.0-py2.py3-none-any.whl",
+    "6d1784dea7c0c8d4a5172b6c620f40b6e4cbfdf96d783691f2e1302a7b88e197"
+  ],
+  "modern-gdbm": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.18/main/aarch64/gdbm-1.23-r1.apk",
+    "gdbm-1.23-r1.apk",
+    "d4f81d33812bf37db93433e0f97eb4d9c8bb8568a46ded97ff25f810c35a3c92"
+  ],
+  "modern-libbz2": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.18/main/aarch64/libbz2-1.0.8-r5.apk",
+    "libbz2-1.0.8-r5.apk",
+    "76674b200330aa13d1aa9f0d1084e04fa173b51a05f75c376001557b200d92b2"
+  ],
+  "modern-libcrypto3": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.18/main/aarch64/libcrypto3-3.1.8-r0.apk",
+    "libcrypto3-3.1.8-r0.apk",
+    "877615578c6da0dd8c35f70b432c97945ff892af4df9172a698bb7ae4e57485f"
+  ],
+  "modern-libexpat": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.18/main/aarch64/libexpat-2.7.0-r0.apk",
+    "libexpat-2.7.0-r0.apk",
+    "68d0395e5c481c72c3d0a63d22b858f7617e801f9bb09b5749810982326b4048"
+  ],
+  "modern-libffi": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.18/main/aarch64/libffi-3.4.4-r2.apk",
+    "libffi-3.4.4-r2.apk",
+    "87d1e17785b654351efa2aca7ee27c61453237690802cdc90b21f1feaa323793"
+  ],
+  "modern-libssl3": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.18/main/aarch64/libssl3-3.1.8-r0.apk",
+    "libssl3-3.1.8-r0.apk",
+    "5901f5d6f033a70c99b2748ed150805f852447e51d89526e2ee4369d67efffb0"
+  ],
+  "modern-mpdecimal": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.18/main/aarch64/mpdecimal-2.5.1-r2.apk",
+    "mpdecimal-2.5.1-r2.apk",
+    "a49a909ac0b86ca749d175d9cb259d1734c9dff4055e9272e7ecf3053cb15b93"
+  ],
+  "modern-musl": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.18/main/aarch64/musl-1.2.4-r3.apk",
+    "musl-1.2.4-r3.apk",
+    "d9674ebd60a55330fcca142a02e7e3e5a9ee889d65dc929311f53f735c5c8ac5"
+  ],
+  "modern-python3": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.18/main/aarch64/python3-3.11.12-r1.apk",
+    "python3-3.11.12-r1.apk",
+    "5c64e82fba8092f325e04cbc2b9a0d1848a4751bc08835540b4918b3c535e710"
+  ],
+  "modern-sqlite-libs": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.18/main/aarch64/sqlite-libs-3.41.2-r4.apk",
+    "sqlite-libs-3.41.2-r4.apk",
+    "67e9557f0fc75166b22c3cc4c55072e14e94b0858b4026747ad9a14b0c04ea35"
+  ],
+  "modern-xz-libs": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.18/main/aarch64/xz-libs-5.4.3-r1.apk",
+    "xz-libs-5.4.3-r1.apk",
+    "c599eeba662a117e86b9188716a9b7b71e5591fe4fd4b521518271c4f5f422bf"
+  ],
+  "modern-zlib": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.18/main/aarch64/zlib-1.2.13-r1.apk",
+    "zlib-1.2.13-r1.apk",
+    "4e8cbd2d87633f9b1d469b8f8f0edb3a0371b99f7cae7adeb86cecea52fe3466"
   ]
 }

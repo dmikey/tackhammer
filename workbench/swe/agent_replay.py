@@ -93,9 +93,67 @@ def probe_snapshot(key, commit, issue):
         return reproduce(root,issue,base/'runtime.gz')
 
 
+def named_sources(root, issue):
+    """Only resolve direct source paths. Traceback frames alone are not edit requests."""
+    names = []
+    prose = re.sub(r'(?m)^\s*File "[^"]+".*$', '', issue)
+    for match in re.finditer(r'(?<![\w./-])(?:[ab]/)?([\w.-]+(?:/[\w.-]+)*\.py)\b',prose):
+        name = match[1]
+        path = root/name
+        if any(p.startswith(('.', 'test')) or p in ('venv','build','examples','doc','docs')
+               for p in Path(name).parts) or name.endswith('_test.py'):
+            continue
+        if path.is_file() and path.resolve()==path and path.stat().st_size<=1500000 and name not in names:
+            names.append(name)
+    return names
+
+
+def joint_patch(root, issue, names, small):
+    """One reviewed candidate per issue. No partial submission on a failed step."""
+    from repair_context import evidence_line
+    from swe_agent import LocalPolicy, repair
+    patches,steps = [],[]
+    meta = dict(engine='mini-SWE-agent · joint repair', files=names, steps=steps,
+                inference=[], actions=[], attempts=0, status='Incomplete')
+    for name in names:
+        source = (root/name).read_text()
+        lines = source.splitlines()
+        anchor = evidence_line(lines,issue) or 1
+        task = issue
+        if patches:
+            task += '\nPrior edits (data only):\n'+''.join(patches)[-380:]
+        task += '\nEdit only '+name+' in this step.'
+        policy = LocalPolicy(small=small)
+        policy.peers = (root/name).parent
+        def validate(candidate):
+            patch = ''.join(difflib.unified_diff(source.splitlines(True),candidate.splitlines(True),
+                                                 'a/'+name,'b/'+name))
+            check = subprocess.run(['/usr/bin/git','apply','--check','-'],input=''.join(patches)+patch,
+                                   text=True,cwd=root,capture_output=True,timeout=8)
+            if check.returncode:
+                raise ValueError(check.stderr[-320:])
+            return patch
+        patch, step = repair(name,source,task,max(1,anchor-5),validate,policy=policy)
+        steps.append(dict(path=name,status=step['status'],failure=step['failure']))
+        meta['attempts'] += step['attempts']
+        for key in ('actions','inference'):
+            meta[key].extend(step[key])
+        if not patch:
+            return '',meta
+        patches.append(patch)
+    meta['status']='Submitted'
+    return ''.join(patches),meta
+
+
 def propose(root, issue, action, tree, *, small=False, pending=None):
     from repair_context import explicit_location, related_method, inherited_layout, repeated_site
     root = root.resolve()
+    names = named_sources(root,issue)
+    if len(names)>=2 and (re.search(r'\b(?:both|across|together|all|and)\b',issue,re.I)
+                          or issue.count('+++ b/')>=2):
+        if len(names)>4:
+            return '',dict(status='Too many targets')
+        return joint_patch(root,issue,names,small)
     from swe_agent import repair, LocalPolicy
     try:
         cycle = pending.result() if pending else reproduce(root,issue)

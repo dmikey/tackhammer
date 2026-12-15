@@ -71,3 +71,53 @@ python3 replay_bundled.py --agent --replication
 The optional boot cache retains immutable runtime layers only. Each test starts in a new VM. The cache checks runtime, archive writer, package lock entries, boot code and image integrity. Reopening the Seaborn prefix took 0.062 s after a 2.376 s build. This excludes VM startup and test execution.
 
 The development replay took 57.37 s under storage contention versus 36.41 s previously. Synthetic suffix lookup used seed 42, three alphabets of 8, 128 and 10,000 tokens and a repeated tail. All 10,236 decisions matched with unchanged peak Python allocations. Packed KV expansion on Metal used 8 heads, width 128 and 8-bit groups of 64. The measured change affects capacity growth only. These isolated timings do not establish an end-to-end inference gain.
+
+## Full Lite replay on Apple Silicon
+
+The local ARM64 verifier uses the published test patch and test IDs. This is a
+local adaptation. Official SWE-bench scoring requires the upstream harness.
+
+Use the packaged Python 3.12 interpreter from this directory. Supply a fresh
+run directory with the full untruncated Lite test split in data/test*.json
+(dataset viewer rows format) and the prepared data/runtime2.tar. The model
+weights, Impulse routing files and signed ImpulseGuest must be available as
+for the smaller replays. The first two commands use the network to cache
+public dependencies and pinned source archives.
+
+```sh
+export TACKHAMMER_WHEEL_CACHE="$RUN/wheels"
+export TACKHAMMER_VM_CACHE="$RUN/layers"
+python guest_profiles.py
+python lite300.py fetch "$RUN"
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+sandbox-exec -p '(version 1)(allow default)(deny network*)' "$(command -v python)" -Bu lite300.py predict "$RUN" --small
+sandbox-exec -p '(version 1)(allow default)(deny network*)' "$(command -v python)" -Bu lite300.py check "$RUN" --small
+python lite300.py report "$RUN"
+```
+
+Set RUN to an absolute directory before exporting the cache paths. Omit
+`--small` from both stages for 4B. Use one writer per run directory. Resume
+by repeating the same command. `--limit N` bounds new work in a stage.
+A changed model, archive, dataset or hashed source requires a new run directory.
+Retain the original checkout to resume. Verification seals all 300 predictions
+before running clean baselines, then checks nonempty candidates on valid
+baselines. The agent sees only issue text and the pinned source tree.
+A blocked environment, missing patch, failed check or pending case earns no
+credit. The 51 previously selected cases and 249 additional cases are reported
+separately. This split tracks local experiments and cannot establish model
+training provenance.
+
+### M1 development and cross-repository checks
+
+[Recorded results](evidence/joint-m1.json) cover a separate 0.6B development
+replay (12/12) and two 4B cross-repository replays (1/12 and 0/12).
+The cross-repository sets reproduced 7 and 9 clean baselines respectively.
+Both sets have already been inspected. Their timings use the final cumulative
+prediction timestamp. Summing those timestamps in older reports overstated
+the time required. The compact development replay also used three workers,
+so the two development timings do not isolate VM sizing.
+
+Multi-file repair currently requires two to four explicitly named Python
+source files and evidence of a joint request. Each step checks the cumulative
+patch against the untouched checkout. A failed step discards the whole patch.
+A two-file offline smoke test passed. Neither 4B set exercised that path.

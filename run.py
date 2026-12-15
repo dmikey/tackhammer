@@ -19,6 +19,11 @@ def bounded_prefill(model,tokens,cache,interval=6,*,pipelined=False):
 
 usage = [0, 0]
 
+def multiline_action(text):
+    """Range edits and fenced blocks need their payload after the header."""
+    return text.lstrip().startswith(('EDIT ', 'STAGE ', '```'))
+
+
 def generate(model,tok,q,mode,limit,emit=None,policy=None,*,prefix_stream=None,prefix_revision=None,prompt_ids=None,stop_line=False):
     start=time.perf_counter()
     ids=encode(tok,q) if prompt_ids is None else prompt_ids
@@ -66,7 +71,7 @@ def generate(model,tok,q,mode,limit,emit=None,policy=None,*,prefix_stream=None,p
                 break
             out.append(t)
             if stop_line and '\n' in tok.decode([t]):
-                if stop_line=='action' and tok.decode(out).lstrip().startswith(('EDIT ', '```')):
+                if stop_line=='action' and multiline_action(tok.decode(out)):
                     continue
                 stop=True
                 break

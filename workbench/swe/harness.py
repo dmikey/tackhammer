@@ -125,6 +125,8 @@ def compact_runtime(runtime, prefix, *, project=None):
     boot = boot.replace(b'mkdir /repo\ncd /repo\ntar xf /case.tar\nrm /case.tar',b'cd /repo || exit 1')
     if project:
         boot=boot.replace(b'/repo:/repo/src:/deps',b'/repo:/repo/src:/repo/lib:/extra:/deps')
+        if project == 'flask':
+            boot=boot.replace(b'python3 /check.py',b'/usr/bin/python3.11 /check.py')
         if project == 'scikit-learn':
             boot=boot.replace(b'timeout 22',b"""export SKLEARN_SITE_JOBLIB=1 CFLAGS="-O0 -g0" CXXFLAGS="-O0 -g0" SETUPTOOLS_USE_DISTUTILS=stdlib
 timeout 110 python3 setup.py build_ext --inplace -j 2 >/build.log 2>&1 || { tail -c 1700 /build.log; echo IMPULSE_GUEST_OK; poweroff -f; exit 1; }
@@ -277,7 +279,7 @@ def guest(root,targets,*,timings=None,script=CHECK, prefix=None, compact=False, 
             append_files(image,{'case.tar':case,'check.py':script,'targets':json.dumps(targets).encode()})
         launched=time.perf_counter()
         serial=base/'log'
-        result=subprocess.run([helper,GUEST/'Image',image,serial]+(['--build'] if project else ['--verify-compact'] if compact else []),timeout=175 if project else 40,capture_output=True)
+        result=subprocess.run([helper,GUEST/'Image',image,serial]+(['--build'] if project and project != 'sympy' else ['--verify-compact'] if compact else []),timeout=175 if project else 40,capture_output=True)
         if timings is not None:
             timings.update(pack_s=packed-start,runtime_s=ready-packed,runtime_cached=cached,
                            overlay_s=launched-ready,vm_s=time.perf_counter()-launched)
@@ -299,7 +301,30 @@ def evaluate(row,root,patch='',*,timings=None,prefix=None,compact=False):
     project=row['repo'].split('/')[-1]
     script=CHECK
     if project=='django':
-        script=script.replace(b'os.chdir',b'import django; django.setup()\nos.chdir')
+        script=script.replace(b'os.chdir',b'''import runtests
+labels=[p.removeprefix("tests/")[:-3].replace("/",".") for p in json.load(open("/targets"))]
+runtests.setup(0,labels,1,None,None)
+from django.test.utils import setup_test_environment, setup_databases
+setup_test_environment()
+setup_databases(verbosity=0,interactive=False)
+os.chdir''')
+        # Report native unittest descriptions. Multiple tests can share a
+        # description, so require every collected member to return the same
+        # outcome. Missing phases or mixed outcomes cannot satisfy a label.
+        script=script.replace(b'class Record:',b'''import unittest
+descriptions={}
+class Record:
+ def pytest_collection_modifyitems(self,items):
+    for item in items:
+        cls=getattr(item,'cls',None)
+        if cls and issubclass(cls,unittest.TestCase):
+            label=cls(item.name).shortDescription()
+            if label:
+                descriptions.setdefault(label,[]).append(item.nodeid)
+''').replace(b"with open(", b'''for label, members in descriptions.items():
+    outcomes={results.get(node) for node in members}
+    results[("description:"+label)]=outcomes.pop() if len(outcomes)==1 else 'inconsistent'
+with open(''')
     if project=='pytest':
         script=script.replace(b'pytest.main([',b'pytest.main(["-p","pytester",')
         version=root/'src/_pytest/_version.py'
@@ -307,16 +332,22 @@ def evaluate(row,root,patch='',*,timings=None,prefix=None,compact=False):
             version.write_text('version = '+repr(row['version'])+'\n')
     status,results,notes=guest(root,files,script=script,timings=timings,prefix=prefix,compact=compact,
                                project=project if project in profiles else None)
+    collected=len(results)
     if project=='django':
+        descriptions={k[12:]:v for k,v in results.items() if k.startswith('description:')}
+        collected-=len(descriptions)
         def label(node):
             module,cls,method=node.split('::')
             return f"{method} ({module.removeprefix('tests/')[:-3].replace('/','.')}.{cls})"
-        results={label(k):v for k,v in results.items() if k.count('::')==2}
+        results={label(k):v for k,v in results.items() if k.count('::')==2 and not k.startswith('description:')}
+        for key,value in descriptions.items():
+            if key not in results:
+                results[key]=value
     if row['repo']=='sympy/sympy':
         results={k.split('::')[-1]:v for k,v in results.items()}
     f,p=[json.loads(row[k]) for k in ('FAIL_TO_PASS','PASS_TO_PASS')]
     missing=[k for k in f+p if k not in results]
-    return dict(nonpassing=[(k,results.get(k)) for k in p if results.get(k)!='passed'][:5],status=status,n=len(results),fail=[results.get(k) for k in f],regression=sum(results.get(k)!='passed' for k in p),p=len(p),missing=missing[:2],notes=notes,
+    return dict(nonpassing=[(k,results.get(k)) for k in p if results.get(k)!='passed'][:5],status=status,n=collected,fail=[results.get(k) for k in f],regression=sum(results.get(k)!='passed' for k in p),p=len(p),missing=missing[:2],notes=notes,
         baseline=bool(f) and all(results.get(k)=='failed' for k in f) and all(results.get(k)=='passed' for k in p),
         resolved=bool(f) and all(results.get(k)=='passed' for k in f+p))
 if __name__=='__main__':
