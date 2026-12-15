@@ -44,10 +44,21 @@ class Plan:
                 raise ValueError('invalid fixed policy')
             return
         # Score likely verification costs using up to 48 samples of prompt repetition.
-        state=Lookup([])
         bits_choices = (8,) if mode in ('compact','lean','packed','stream') else (8,16)
         configs = [(f,b) for f in (0,1) for b in bits_choices]
         costs = [self.costs(f,b,len(ids)+32) for f,b in configs]
+        # Expected accepted tokens depend on the draft, not on precision.
+        # With equal KV bits a configuration cheaper at every width wins
+        # every sample. Preserve full scoring for ties and mixed costs.
+        if len(bits_choices) == 1:
+            for i, cost in enumerate(costs):
+                other = costs[1-i]
+                if all(cost[k] < other[k] * (1 - 1e-10) for k in (0,1,3,7)):
+                    self.fp,self.bits = configs[i]
+                    self.prompt_index = Lookup(ids)
+                    return
+        state=Lookup([])
+        best_costs = [0.0]*len(costs)
         totals = [0.0]*len(configs)
         count = 0
         stride=max(1,math.ceil(len(ids)/48))
@@ -63,17 +74,22 @@ class Plan:
                 for i,cost in enumerate(costs):
                     totals[i] += cost[0]
                 continue
-            options = tuple(self.options(x,len(draft)))
             for i,cost in enumerate(costs):
-                best = cost[0]
-                for k,tokens in options:
+                best_costs[i]=cost[0]
+            for k in (1,3,7):
+                if k>len(draft):
+                    break
+                tokens=1+expected(self.small,x,k)
+                for i,cost in enumerate(costs):
                     ms = cost[k]/tokens
-                    if ms < best:
-                        best = ms
-                totals[i] += best
+                    if ms < best_costs[i]:
+                        best_costs[i]=ms
+            for i,best in enumerate(best_costs):
+                totals[i]+=best
         # Planning deliberately scores with boundary zero. Decoding needs
         # the complete index and the actual prompt/output boundary.
-        state.extend(ids[start:])
+        if start < len(ids):
+            state.extend(ids[start:])
         state.boundary=len(ids)
         self.prompt_index=state
         scores = [total/count*(1+0.06*bits/16)

@@ -92,6 +92,13 @@ def run_suite(args):
     harness.DATA = unseen.DATA = cohort.DATA = out/'data'
     db = unseen.rows()
     ids = ordered(db)
+    if args.additional:
+        known = set(harness.TEST) | set(cohort.cohort()) | set(tasks())
+        for name in ('unseen-12', 'replication-12'):
+            known.update(read(Path('evidence')/(name+'.json')))
+        ids = [key for key in ids if key not in known]
+        if len(ids)!=249:
+            raise ValueError('Additional cohort changed')
     if args.stage == 'fetch':
         with ThreadPoolExecutor(3) as pool:
             for key in pool.map(cohort.download, ((k, db[k]) for k in ids)):
@@ -117,6 +124,8 @@ def run_suite(args):
     run = sha(lock)
     predictions = out/'predictions'
     grades = out/'grades'
+    if (args.blocked_only or args.patches_only) and args.stage!='recheck':
+        raise ValueError('Selection requires recheck')
     if args.verifier:
         if args.stage != 'report':
             raise ValueError('--verifier is for reporting a separate recheck')
@@ -159,6 +168,12 @@ def run_suite(args):
     for key in ids:
         if args.stage == 'recheck' and args.repo and db[key]['repo'] != args.repo:
             continue
+        if args.stage=='recheck' and args.blocked_only:
+            original = read(out/'grades'/(key+'.json'))
+            if original['id'] != key or original['prediction'] != sealed[key]:
+                raise ValueError('Baseline receipt mismatch')
+            if original['base'].get('baseline'):
+                continue
         path = predictions/(key+'.json')
         grade = grades/path.name
         row = db[key]
@@ -185,6 +200,8 @@ def run_suite(args):
             repos[row['repo']]['pending'] += 1
             continue
         pred = load_prediction(path, key, run)
+        if args.stage=='recheck' and args.patches_only and not pred['patch']:
+            continue
         if args.stage == 'report' and sealed is not None and sha(path) != sealed[key]:
             raise ValueError(f'Changed prediction: {key}')
         elapsed['prediction_case_s'] += pred['seconds']
@@ -223,6 +240,9 @@ if __name__ == '__main__':
     cli = argparse.ArgumentParser()
     cli.add_argument('stage', choices=('fetch','predict','check','recheck','report'))
     cli.add_argument('folder', type=Path)
+    cli.add_argument('--blocked-only',action='store_true')
+    cli.add_argument('--patches-only',action='store_true')
+    cli.add_argument('--additional', action='store_true')
     cli.add_argument('--small', action='store_true')
     cli.add_argument('--verifier', help='Report only this recheck digest, with other cases ungraded')
     cli.add_argument('--repo', help='Restrict recheck to one repository')

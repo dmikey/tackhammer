@@ -8,6 +8,21 @@ from swe_agent import repair
 
 
 class RepairTests(unittest.TestCase):
+    def test_retry_scope_is_owned_by_workspace(self):
+        from swe_agent import Workspace
+        env = Workspace('a.py', 'x = 1\ny = 2\n', self.fail, lambda _:None)
+        env.read(1)
+        env.execute(dict(text='1|x = 1'))
+        self.assertEqual(env.retry_line, (1, 'x = 1'))
+        env.execute(dict(text='READ 1'))
+        self.assertIsNone(env.retry_line)
+        env.execute(dict(text='2|y = ('))
+        self.assertEqual(env.retry_line, (2,'y = 2'))
+        env.execute(dict(text='EDIT 1 2\nx = (\ny = 3'))
+        self.assertIsNone(env.retry_line)
+        env.execute(dict(text='99|z = 4'))
+        self.assertIsNone(env.retry_line)
+
     def test_read_feedback_and_retry(self):
         source = 'x = 1\n'*60
         turns = iter(['READ 60','60|x = (','60|x = 2'])
@@ -180,3 +195,21 @@ class ActionDecodingTests(unittest.TestCase):
             self.assertTrue(multiline_action(header+'\n'))
         for action in ('READ 4', 'FIND ready', '4|return True'):
             self.assertFalse(multiline_action(action+'\n'))
+
+class RepairFeedbackTests(unittest.TestCase):
+    def test_retry_shows_original_and_diagnostic(self):
+        from swe_agent import Workspace
+        env = Workspace('calc.py', 'def calc(n):\n    return n\n', lambda s:s, lambda _:None)
+        env.read(1)
+        visible = env.visible.copy()
+        status, text = env.execute({'text':'2|return n'})
+        self.assertIsNone(status)
+        self.assertIn('2|    return n',text)
+        status, text = env.execute({'text':'2|return ('})
+        self.assertIsNone(status)
+        self.assertIn('Syntax failed at line',text)
+        self.assertIn('Rejected code:',text)
+        self.assertEqual(visible,env.visible)
+        status, _ = env.execute({'text':'2: return n + 1'})
+        self.assertEqual(status,'Submitted')
+        self.assertEqual(env.result,'def calc(n):\n    return n + 1\n')

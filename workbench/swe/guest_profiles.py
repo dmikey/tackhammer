@@ -9,7 +9,7 @@ science = 'tzdata==2024.1'
 plots = 'pillow==10.3.0 kiwisolver==1.4.5 contourpy==1.2.1 cycler==0.12.1 fonttools==4.51.0 pyparsing==3.1.2'
 profiles = {
  'flask':web+' python-dotenv==1.0.0',
- 'django':'asgiref==3.7.2 sqlparse==0.4.4',
+ 'django':science+' asgiref==3.7.2 sqlparse==0.4.4',
  'sympy':'py==1.11.0',
  'pytest':'importlib-metadata==4.13.0 zipp==3.15.0 atomicwrites==1.4.0 toml==0.10.2 py==1.11.0 pluggy==0.13.1 wcwidth==0.2.13',
  'sphinx':'html5lib==1.1 six==1.16.0 webencodings==0.5.1 '+web.replace('jinja2==3.1.2','jinja2==3.0.3')+' docutils==0.16 alabaster==0.7.13 babel==2.12.1 imagesize==1.4.1 snowballstemmer==2.2.0 requests==2.28.2 charset-normalizer==3.1.0 pygments==2.16.1 sphinxcontrib-applehelp==1.0.4 sphinxcontrib-devhelp==1.0.2 sphinxcontrib-htmlhelp==2.0.1 sphinxcontrib-jsmath==1.0.1 sphinxcontrib-qthelp==1.0.3 sphinxcontrib-serializinghtml==1.1.5',
@@ -17,8 +17,8 @@ profiles = {
  'xarray':science+' dask==2021.3.0 toolz==0.12.0 partd==1.4.1 locket==1.0.0 fsspec==2023.1.0 cloudpickle==2.2.1 pyyaml==6.0.2',
  'seaborn':science+' '+plots,
  'matplotlib':science+' '+plots+' setuptools-scm-git-archive==1.4.1 pybind11==2.10.4 setuptools-scm==7.1.0 tomli==2.0.1 typing-extensions==4.8.0',
- 'scikit-learn':'joblib==1.3.2 threadpoolctl==3.4.0',
- 'astropy':'',
+ 'scikit-learn':'cython==0.29.37 joblib==1.3.2 threadpoolctl==3.4.0',
+ 'astropy':'extension-helpers==1.1.1 pyyaml==6.0.2 pyerfa==2.0.1.5 astropy-iers-data==0.2024.5.27.0.30.8',
  'requests':'blinker==1.6.3 httpbin==0.7.0 flask==2.0.3 werkzeug==2.0.3 decorator==5.1.1 six==1.16.0 raven==6.10.0 itsdangerous==2.0.1 click==8.1.7 jinja2==3.0.3 markupsafe==2.1.5'
 }
 
@@ -28,7 +28,7 @@ graphics = common+' py3-pandas py3-matplotlib freetype libpng brotli-libs qhull'
 legacy = 'legacy-python3 legacy-libffi legacy-gdbm legacy-libssl1.1 legacy-libcrypto1.1'
 compiler = ' gcc g++ binutils musl-dev python-headers python3-dev cython py3-numpy-dev py3-setuptools gmp isl25 mpc1 mpfr4 libatomic libstdc++-dev'
 native = {'flask':'modern-python3 modern-libcrypto3 modern-libssl3 modern-libexpat modern-libffi modern-mpdecimal modern-gdbm modern-sqlite-libs modern-xz-libs modern-libbz2 modern-zlib','requests':'py3-brotli brotli-libs libgcc libstdc++','pytest':legacy,'sphinx':legacy+' git libcurl libcrypto3 libssl3 libexpat pcre2 nghttp2-libs brotli-libs','seaborn':graphics,'matplotlib':common+compiler+' freetype libpng brotli-libs qhull build-qhull-dev build-freetype-dev build-libpng-dev build-zlib-dev build-linux-headers build-pkgconf','scikit-learn':common+' py3-scipy'+compiler,
-          'astropy':common,'xarray':common+' py3-pandas'}
+          'astropy':common+compiler,'xarray':common+' py3-pandas'}
 profiles['sphinx-modern'] = profiles['sphinx'].replace('docutils==0.16','docutils==0.20.1').replace('jinja2==3.0.3','jinja2==3.1.2')
 native['sphinx-modern'] = native['sphinx'].removeprefix(legacy).strip()
 LOCK = Path(__file__).with_name('linux-packages.json')
@@ -80,6 +80,11 @@ def layer(project, image):
                 with tarfile.open(package,'r:gz',ignore_zeros=True) as tar:
                     for obj in tar:
                         f=obj.name
+                        if name.startswith('pyerfa-'):
+                            source=f.partition('/')[2]
+                            if obj.isfile() and source.startswith(('erfa/','liberfa/erfa/src/')) and source.endswith(('.c','.h','.py')):
+                                put('extra/'+source,0o100644,tar.extractfile(obj).read())
+                            continue
                         if name.startswith('python3-3.10.') and not f.startswith('usr/include/'):continue
                         if not f.startswith(('usr/lib/','lib/','usr/bin/','usr/include/','usr/libexec/')) or '__pycache__' in f:continue
                         if obj.isfile() or obj.islnk():put(f,0o100000|(tar.getmember(obj.linkname).mode if obj.islnk() else obj.mode),tar.extractfile(obj).read())

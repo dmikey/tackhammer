@@ -143,3 +143,31 @@ repairs came from previously tried SymPy tasks. Of the 249 additional tasks,
 error. No additional task verified. This is an offline ARM64 adaptation,
 not an official SWE-bench score. The 11 successes in the separate 116-case
 environment recheck overlap the original run.
+
+### Rechecking blocked environments and evaluating additional cases
+
+Use a separate run directory for each solver configuration. Preserve the
+original manifest and predictions. With the full dataset and archives
+available in the new run's data directory, run the following under the
+same offline restriction as above.
+
+```sh
+python lite300.py recheck "$RUN" --blocked-only
+python lite300.py predict "$NEW_RUN" --additional
+python follow.py "$NEW_RUN"
+python lite300.py report "$NEW_RUN" --additional --verifier "$DIGEST"
+```
+
+The first command selects blocked baselines from the original grades.
+The other commands cover the 249 cases outside the original 51 development
+and replication cases. The follower can start after prediction writes its
+manifest. It waits up to ten minutes for each prediction, locks its hash
+before testing, and runs the guest only for submitted patches. Resume with
+the same command if interrupted. Use the digest printed by the follower.
+In this report ungraded cases have no candidate once all patches are checked.
+For already sealed runs, recheck also accepts `--patches-only`.
+
+[Recovery results and planner measurements](evidence/lite-recovery-m1.json)
+keep each verifier separate. The compiler-enabled Astropy recheck overlaps
+the blocked set. A recovered baseline only establishes that the test
+environment reproduced the expected failure and passing controls.

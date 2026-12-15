@@ -48,3 +48,17 @@ class TestPlanner(unittest.TestCase):
                     self.assertLessEqual(k,len(draft))
                     sizes.add(k)
             self.assertEqual(sizes,{0,1,3,7})
+
+    def test_dominance_requires_every_width_and_same_cache_bits(self):
+        from unittest.mock import patch
+        ids = [1,2,1,2]*50
+        def costs(self, fp, bits, length):
+            return {k:float(fp+1) for k in (0,1,3,7)}
+        with patch.object(Plan, 'costs', costs), patch.object(Lookup,'propose',side_effect=AssertionError):
+            self.assertEqual(Plan(False, ids, 'stream').fp,0)
+        with patch.object(Plan, 'costs', costs), patch.object(Lookup,'propose',return_value=([],None)) as sample:
+            Plan(False,ids,'joint')
+            self.assertTrue(sample.called)
+        with patch.object(Plan,'costs',return_value=costs(None,0,8,40)), patch.object(Lookup,'propose',return_value=([],None)) as sample:
+            self.assertEqual(Plan(False,ids,'stream').fp,0)
+            self.assertTrue(sample.called)

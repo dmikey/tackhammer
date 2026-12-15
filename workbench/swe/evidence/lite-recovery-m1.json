@@ -1,0 +1,397 @@
+{
+  "method": "Local M1, offline ARM64 guest, targeted tests. All required failures and passing controls must reproduce before patch verification. Independent verifier runs overlap. Never add scores. Ungraded means outside selection for rechecks, no candidate for the 4B run. Additional cases were attempted earlier by 0.6B. Both model size and retry instructions changed. Predictions used the earlier planner. Concurrent VM workloads affect timings. MLX peak excludes guest and host overhead.",
+  "blocked_recheck": {
+    "progress": {
+      "total": 300,
+      "predicted": 300,
+      "patches": 50,
+      "multi_file_attempts": 1,
+      "graded": 152
+    },
+    "peak_mlx_bytes": 477062984,
+    "elapsed": {
+      "prediction_case_s": 653.2761355920229,
+      "verification_case_s": 3122.154723365209
+    },
+    "run": "bd0f1f7e6ba3c43313ffb3033507c37a683a76af9e3ee3651b84b57a2915d14f",
+    "verifier": "a55803c5f05401a712f8f7406d4b2a7c8c420b19a32d21d9ce42e67939d696af",
+    "groups": {
+      "additional": {
+        "blocked": 91,
+        "no_patch": 43,
+        "ungraded": 106,
+        "failed": 8,
+        "check_error": 1
+      },
+      "previous": {
+        "ungraded": 42,
+        "blocked": 7,
+        "no_patch": 1,
+        "failed": 1
+      }
+    },
+    "repositories": {
+      "astropy/astropy": {
+        "blocked": 6
+      },
+      "django/django": {
+        "blocked": 35,
+        "no_patch": 38,
+        "failed": 6,
+        "ungraded": 34,
+        "check_error": 1
+      },
+      "matplotlib/matplotlib": {
+        "no_patch": 3,
+        "blocked": 19,
+        "failed": 1
+      },
+      "mwaskom/seaborn": {
+        "ungraded": 4
+      },
+      "pallets/flask": {
+        "ungraded": 2,
+        "blocked": 1
+      },
+      "psf/requests": {
+        "blocked": 6
+      },
+      "pydata/xarray": {
+        "ungraded": 3,
+        "blocked": 2
+      },
+      "pylint-dev/pylint": {
+        "ungraded": 4,
+        "blocked": 2
+      },
+      "pytest-dev/pytest": {
+        "blocked": 11,
+        "ungraded": 4,
+        "failed": 1,
+        "no_patch": 1
+      },
+      "scikit-learn/scikit-learn": {
+        "ungraded": 12,
+        "blocked": 10,
+        "failed": 1
+      },
+      "sphinx-doc/sphinx": {
+        "ungraded": 11,
+        "blocked": 4,
+        "no_patch": 1
+      },
+      "sympy/sympy": {
+        "blocked": 2,
+        "ungraded": 74,
+        "no_patch": 1
+      }
+    },
+    "seal_sha256": "331f2939f900718b0d1c1c17528558dfa1930e183f98ac011f00b415f717f068",
+    "blocked_by_first_reason": {
+      "error": 9,
+      "regressions": 37,
+      "missing_labels": 35,
+      "mixed_baseline": 17
+    },
+    "verified_ids": []
+  },
+  "additional_candidates": {
+    "progress": {
+      "total": 249,
+      "predicted": 249,
+      "patches": 84,
+      "multi_file_attempts": 1,
+      "graded": 84
+    },
+    "peak_mlx_bytes": 2532159996,
+    "elapsed": {
+      "prediction_case_s": 2084.740249209106,
+      "verification_case_s": 1890.0279547075043
+    },
+    "run": "b1ead8bc2f884ec7c1ea5ef211bf5ec8b88f1e276b19da19a53e850d3b67cf94",
+    "verifier": "b2d234e9fe02f26288f403fa3a1258e720662e9b67144dc0b247a818c7806767",
+    "groups": {
+      "additional": {
+        "failed": 51,
+        "ungraded": 165,
+        "blocked": 28,
+        "verified": 1,
+        "check_error": 4
+      }
+    },
+    "repositories": {
+      "astropy/astropy": {
+        "failed": 2,
+        "ungraded": 2
+      },
+      "django/django": {
+        "ungraded": 61,
+        "blocked": 14,
+        "failed": 33,
+        "check_error": 4
+      },
+      "matplotlib/matplotlib": {
+        "ungraded": 15,
+        "blocked": 5,
+        "failed": 1
+      },
+      "pallets/flask": {
+        "ungraded": 1
+      },
+      "pytest-dev/pytest": {
+        "blocked": 3,
+        "ungraded": 12
+      },
+      "sphinx-doc/sphinx": {
+        "ungraded": 10,
+        "failed": 3,
+        "blocked": 1
+      },
+      "sympy/sympy": {
+        "blocked": 1,
+        "ungraded": 38,
+        "failed": 8,
+        "verified": 1
+      },
+      "psf/requests": {
+        "blocked": 2,
+        "ungraded": 2
+      },
+      "pydata/xarray": {
+        "ungraded": 2,
+        "failed": 1
+      },
+      "pylint-dev/pylint": {
+        "ungraded": 4
+      },
+      "scikit-learn/scikit-learn": {
+        "failed": 3,
+        "ungraded": 16,
+        "blocked": 2
+      },
+      "mwaskom/seaborn": {
+        "ungraded": 2
+      }
+    },
+    "seal_sha256": "ee999497e9d6fc2e96ed94f776e3a8f21f6b58df1574feb213c2f8e4b8271d50",
+    "blocked_by_first_reason": {
+      "missing_labels": 10,
+      "regressions": 10,
+      "mixed_baseline": 6,
+      "error": 2
+    },
+    "verified_ids": [
+      "sympy__sympy-13480"
+    ]
+  },
+  "astropy_compiler_recheck": {
+    "progress": {
+      "total": 300,
+      "predicted": 300,
+      "patches": 50,
+      "multi_file_attempts": 1,
+      "graded": 6
+    },
+    "peak_mlx_bytes": 477062984,
+    "elapsed": {
+      "prediction_case_s": 653.2761355920229,
+      "verification_case_s": 228.58306875091512
+    },
+    "run": "bd0f1f7e6ba3c43313ffb3033507c37a683a76af9e3ee3651b84b57a2915d14f",
+    "verifier": "19d10a38302fce566a77e30e29d3e6c19c4e9a76f3f0f371f84b06c1bfb4af06",
+    "groups": {
+      "additional": {
+        "no_patch": 1,
+        "ungraded": 245,
+        "failed": 1,
+        "blocked": 2
+      },
+      "previous": {
+        "ungraded": 49,
+        "blocked": 1,
+        "no_patch": 1
+      }
+    },
+    "repositories": {
+      "astropy/astropy": {
+        "no_patch": 2,
+        "failed": 1,
+        "blocked": 3
+      },
+      "django/django": {
+        "ungraded": 114
+      },
+      "matplotlib/matplotlib": {
+        "ungraded": 23
+      },
+      "mwaskom/seaborn": {
+        "ungraded": 4
+      },
+      "pallets/flask": {
+        "ungraded": 3
+      },
+      "psf/requests": {
+        "ungraded": 6
+      },
+      "pydata/xarray": {
+        "ungraded": 5
+      },
+      "pylint-dev/pylint": {
+        "ungraded": 6
+      },
+      "pytest-dev/pytest": {
+        "ungraded": 17
+      },
+      "scikit-learn/scikit-learn": {
+        "ungraded": 23
+      },
+      "sphinx-doc/sphinx": {
+        "ungraded": 16
+      },
+      "sympy/sympy": {
+        "ungraded": 77
+      }
+    },
+    "seal_sha256": "331f2939f900718b0d1c1c17528558dfa1930e183f98ac011f00b415f717f068",
+    "blocked_by_first_reason": {
+      "error": 3
+    },
+    "verified_ids": []
+  },
+  "additional_prediction_stats": {
+    "0.6B": {
+      "patches": 30,
+      "total_prediction_s": 572.28153521067,
+      "median_prediction_s": 2.4500385000137612,
+      "peak_mlx_bytes": 477062984,
+      "errors": 0,
+      "inference_calls": 539,
+      "prefix_reused_tokens": 94464,
+      "generated_tokens": 7089
+    },
+    "4B": {
+      "patches": 84,
+      "total_prediction_s": 2084.740249209106,
+      "median_prediction_s": 7.633155374904163,
+      "peak_mlx_bytes": 2532159996,
+      "errors": 0,
+      "inference_calls": 700,
+      "prefix_reused_tokens": 147712,
+      "generated_tokens": 11515
+    }
+  },
+  "planner_method": "Median of 16 interleaved batches, 28 synthetic prompts of 32 to 4096 tokens with four repetition levels, seed 78. Six modes. Decision parity checked separately. Peak Python allocations via tracemalloc. No model decoding.",
+  "planner": {
+    "0.6B": {
+      "decisions": 9984,
+      "before": {
+        "median_ms": 10.57164598023519,
+        "python_peak_bytes": 330276
+      },
+      "after": {
+        "median_ms": 5.589395994320512,
+        "python_peak_bytes": 327008
+      }
+    },
+    "4B": {
+      "decisions": 9984,
+      "before": {
+        "median_ms": 10.917145991697907,
+        "python_peak_bytes": 330228
+      },
+      "after": {
+        "median_ms": 10.898625012487173,
+        "python_peak_bytes": 327908
+      }
+    }
+  },
+  "development": {
+    "method": "12 familiar cases, 0.6B. Before is the 249-run retry policy, after adds diagnostics and optimized planner, release adds focused retry. Timings are single runs under varying concurrent VM load. Only two inference calls. Identical predictions.",
+    "results": {
+      "before": {
+        "verified": 12,
+        "predictions_sha256": "81cf63e8f6dbf9288ab252efca4c43e966708804fa7a1fa0d98346fe33643923",
+        "prediction_s": 19.871462125098333,
+        "peak_mlx_GB": 0.377241984,
+        "inference_calls": 2,
+        "reused_tokens": 0,
+        "generated_tokens": 4
+      },
+      "after": {
+        "verified": 12,
+        "predictions_sha256": "81cf63e8f6dbf9288ab252efca4c43e966708804fa7a1fa0d98346fe33643923",
+        "prediction_s": 17.14968166698236,
+        "peak_mlx_GB": 0.377241984,
+        "inference_calls": 2,
+        "reused_tokens": 0,
+        "generated_tokens": 4
+      },
+      "release": {
+        "verified": 12,
+        "predictions_sha256": "81cf63e8f6dbf9288ab252efca4c43e966708804fa7a1fa0d98346fe33643923",
+        "prediction_s": 14.374696291983128,
+        "peak_mlx_GB": 0.377241984,
+        "inference_calls": 2,
+        "reused_tokens": 0,
+        "generated_tokens": 4
+      }
+    }
+  },
+  "retry_probes": {
+    "method": "Synthetic Python. Force unchanged and invalid syntax on alternate first attempts, then use 0.6B. Exact AST match against the reference expression. No generated code executed. Fresh set created after the prototype run. Model time is summed generation duration.",
+    "results": {
+      "probe": {
+        "after": {
+          "matches": [],
+          "submitted": 0,
+          "model_s": 2.8240130012854934,
+          "reuse": 128,
+          "peak": 402756624,
+          "n": 10
+        },
+        "release": {
+          "matches": [
+            0,
+            2,
+            4,
+            5,
+            7,
+            9
+          ],
+          "submitted": 7,
+          "model_s": 1.8443300001090392,
+          "reuse": 0,
+          "peak": 404849208,
+          "n": 10
+        }
+      },
+      "fresh": {
+        "after": {
+          "matches": [],
+          "submitted": 0,
+          "model_s": 2.6345857923151925,
+          "reuse": 256,
+          "peak": 402467832,
+          "n": 10
+        },
+        "release": {
+          "matches": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            9
+          ],
+          "submitted": 8,
+          "model_s": 2.2958878761855885,
+          "reuse": 0,
+          "peak": 406493324,
+          "n": 10
+        }
+      }
+    }
+  }
+}

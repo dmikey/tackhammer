@@ -129,6 +129,31 @@ def compact_runtime(runtime, prefix, *, project=None):
         boot=boot.replace(b'/repo:/repo/src:/deps',b'/repo:/repo/src:/repo/lib:/extra:/deps')
         if project == 'flask':
             boot=boot.replace(b'python3 /check.py',b'/usr/bin/python3.11 /check.py')
+        if project == 'astropy':
+            boot=boot.replace(b'timeout 22',br'''(
+set -e
+src=/extra/liberfa/erfa/src
+inc=$(python3 -c 'import numpy; print(numpy.get_include())')
+cc() { gcc -O0 -g0 -fPIC -shared -I/usr/include/python3.10 -I"$inc" "$@" -lm; }
+cc -I"$src" -DPACKAGE_VERSION='"2.0.1"' -DPACKAGE_VERSION_MAJOR=2 -DPACKAGE_VERSION_MINOR=0 -DPACKAGE_VERSION_MICRO=1 -DSOFA_VERSION='"20231011"' /extra/erfa/ufunc.c $(find "$src" -name '*.c' ! -name 't_*') -o /extra/erfa/ufunc.so
+if [ -f astropy/time/src/parse_times.c ]; then cc astropy/time/src/parse_times.c -o astropy/time/_parse_times.so; fi
+if [ -f astropy/utils/src/compiler.c ]; then cc astropy/utils/src/compiler.c -o astropy/utils/_compiler.so; fi
+for file in astropy/table/*.pyx astropy/io/fits/_utils.pyx astropy/stats/_stats.pyx astropy/cosmology/scalar_inv_efuncs.pyx; do
+    if [ -f "$file" ]; then
+        python3 -m cython -3 "$file" -o /tmp/module.c
+        cc /tmp/module.c -o "${file%.pyx}.so"
+    fi
+done
+if [ -f astropy/io/ascii/cparser.pyx ]; then
+    python3 -m cython -3 astropy/io/ascii/cparser.pyx
+    cc -Iastropy/io/ascii astropy/io/ascii/cparser.c astropy/io/ascii/src/tokenizer.c -o astropy/io/ascii/cparser.so
+fi
+if [ -f astropy/wcs/setup_package.py ]; then
+    SETUPTOOLS_USE_DISTUTILS=stdlib CFLAGS="-O0 -g0" python3 -c 'import runpy,setuptools; ext=runpy.run_path("astropy/wcs/setup_package.py")["get_extensions"](); setuptools.setup(name="astropy",packages=[],ext_modules=ext,script_args=["build_ext","--inplace","-j","2"])'
+fi
+python3 -c 'import erfa'
+) >/build.log 2>&1 || { tail -c 1600 /build.log; echo IMPULSE_GUEST_OK; poweroff -f; exit 1; }
+timeout 22''')
         if project == 'matplotlib':
             boot=boot.replace(b'timeout 22',b"""export CFLAGS="-O0 -g0 -I/usr/include/freetype2" CXXFLAGS="-O0 -g0" MPLSETUPCFG=/tmp/mpl.cfg
 printf '[libs]\\nsystem_freetype=true\\nsystem_qhull=true\\n' >"$MPLSETUPCFG"
@@ -286,7 +311,7 @@ def guest(root,targets,*,timings=None,script=CHECK, prefix=None, compact=False, 
             append_files(image,{'case.tar':case,'check.py':script,'targets':json.dumps(targets).encode()})
         launched=time.perf_counter()
         serial=base/'log'
-        result=subprocess.run([helper,GUEST/'Image',image,serial]+(['--build'] if project and project != 'sympy' else ['--verify-compact'] if compact else []),timeout=175 if project else 40,capture_output=True)
+        result=subprocess.run([helper,GUEST/'Image',image,serial]+(['--build'] if project else ['--verify-compact'] if compact else []),timeout=175 if project else 40,capture_output=True)
         if timings is not None:
             timings.update(pack_s=packed-start,runtime_s=ready-packed,runtime_cached=cached,
                            overlay_s=launched-ready,vm_s=time.perf_counter()-launched)
@@ -326,7 +351,11 @@ options=dict(verbosity=0,test_labels=labels,parallel=1,start_at=None,start_after
 setup(**{k:options[k] for k in inspect.signature(setup).parameters if k in options})
 from django.test.utils import setup_test_environment, setup_databases
 setup_test_environment()
-setup_databases(verbosity=0,interactive=False)
+db_options={}
+if 'time_keeper' in inspect.signature(setup_databases).parameters:
+    from django.test.utils import TimeKeeper
+    db_options['time_keeper']=TimeKeeper()
+setup_databases(verbosity=0,interactive=False,**db_options)
 os.chdir''')
         # Report native unittest descriptions. Multiple tests can share a
         # description, so require every collected member to return the same

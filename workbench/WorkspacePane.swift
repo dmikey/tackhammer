@@ -576,8 +576,23 @@ struct DiffBody: View {
 
 struct GitChanges: View {
     let root:String
+    let session:EditSession?
+    struct Entry: Identifiable {
+        let path:String
+        let status:String
+        var id:String { path }
+        var color:Color {
+            switch status {
+            case "New": return .green
+            case "Deleted", "Missing": return .orange
+            case "Changed": return .blue
+            default: return .secondary
+            }
+        }
+    }
     final class Model:ObservableObject {
-        @Published var paths = [String]()
+        @Published var entries = [Entry]()
+        @Published var fallback = false
         @Published var filter = ""
         @Published var path = ""
         @Published var scope = "Working tree"
@@ -610,15 +625,33 @@ struct GitChanges: View {
         return String(decoding:data,as:UTF8.self)
     }
 
-    nonisolated static func diff(_ root:String,scope:String,path:String? = nil) throws -> String {
+    nonisolated static func arguments(_ scope:String) -> [String] {
         var args = ["diff","--no-color","--no-ext-diff","--no-textconv","--no-renames","--relative"]
-        if path == nil { args += ["--name-only","-z"] }
         if scope == "Staged" { args.append("--cached") }
         if scope == "Branch" { args.append("@{upstream}...HEAD") }
-        let tracked = try git(root,args+["--",path ?? "."])
-        guard scope == "Working tree", path == nil || tracked.isEmpty else { return tracked }
-        let others = try git(root,["ls-files","--others","--exclude-standard","-z","--",path ?? "."])
-        guard let path else { return tracked + others }
+        return args
+    }
+
+    nonisolated static func entries(_ root:String,scope:String) throws -> [Entry] {
+        let raw = try git(root,arguments(scope)+["--name-status","-z","--","."])
+        let fields = raw.split(separator:"\0").map(String.init)
+        guard fields.count.isMultiple(of:2) else { throw CocoaError(.fileReadCorruptFile) }
+        var rows = [Entry]()
+        for i in stride(from:0,to:fields.count,by:2) {
+            let label = ["A":"New","D":"Deleted","U":"Conflict","T":"Type changed"][fields[i]] ?? "Changed"
+            rows.append(Entry(path:fields[i+1],status:label))
+        }
+        if scope == "Working tree" {
+            let others = try git(root,["ls-files","--others","--exclude-standard","-z","--","."])
+            rows += others.split(separator:"\0").map { Entry(path:String($0),status:"New") }
+        }
+        return rows
+    }
+
+    nonisolated static func diff(_ root:String,scope:String,path:String) throws -> String {
+        let tracked = try git(root,arguments(scope)+["--",path])
+        guard scope == "Working tree", tracked.isEmpty else { return tracked }
+        let others = try git(root,["ls-files","--others","--exclude-standard","-z","--",path])
         guard others == path + "\0" else { return tracked }
         let base = URL(fileURLWithPath:root).standardizedFileURL.resolvingSymlinksInPath()
         let file = base.appendingPathComponent(path)
@@ -634,44 +667,76 @@ struct GitChanges: View {
                     ForEach(["Working tree","Staged","Branch"],id:\.self) { Text($0) }
                 }.labelsHidden().fixedSize().help("Branch compares HEAD with its upstream merge base")
                 Spacer()
-                Text("\(model.paths.count) files").foregroundStyle(.secondary)
+                Text("\(model.entries.count) files").foregroundStyle(.secondary)
                 Button { model.revision = UUID() } label: { Image(systemName:"arrow.clockwise") }.help("Refresh changes")
             }
             if !model.status.isEmpty { Text(model.status).foregroundStyle(.secondary) }
-            if !model.paths.isEmpty {
+            if !model.entries.isEmpty {
                 TextField("Filter files…",text:$model.filter).textFieldStyle(.roundedBorder)
                 ScrollView {
                     LazyVStack(alignment:.leading,spacing:3) {
-                        ForEach(model.paths.filter { model.filter.isEmpty || $0.localizedStandardContains(model.filter) },id:\.self) { path in
-                            Button { model.path = path } label: {
-                                HStack { FileBadge(path:path); Text(path).lineLimit(1).truncationMode(.middle) }.padding(5)
-                                    .frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
-                                    .background(Color.accentColor.opacity(model.path == path ? 0.16 : 0),in:RoundedRectangle(cornerRadius:6))
-                            }.buttonStyle(.plain).help(path)
+                        ForEach(model.entries.filter { model.filter.isEmpty || $0.path.localizedStandardContains(model.filter) }) { entry in
+                            let path = entry.path
+                            let file = model.fallback ? URL(fileURLWithPath:path) : URL(fileURLWithPath:root).appendingPathComponent(path)
+                            let missing = entry.status == "Missing" || entry.status == "Deleted"
+                            HStack(spacing:6) {
+                                Button { model.path = path } label: {
+                                    HStack(spacing:6) {
+                                        FileBadge(path:path)
+                                        Text(model.fallback ? file.lastPathComponent : path).lineLimit(1).truncationMode(.middle)
+                                        Spacer(minLength:0)
+                                        Text(entry.status).font(.caption.weight(.medium)).fixedSize()
+                                            .foregroundStyle(entry.color).padding(.horizontal,7).padding(.vertical,3)
+                                            .background(entry.color.opacity(0.12),in:Capsule())
+                                    }.frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
+                                }.buttonStyle(.plain).help(path)
+                                Button {
+                                    NSWorkspace.shared.activateFileViewerSelecting([missing ? file.deletingLastPathComponent() : file])
+                                } label: {
+                                    Image(systemName:"folder").frame(width:26,height:26).contentShape(Rectangle())
+                                }.buttonStyle(.plain).foregroundStyle(.secondary)
+                                    .help(missing ? "Show parent folder in Finder" : "Reveal in Finder")
+                                    .accessibilityLabel("Show \(file.lastPathComponent) in Finder")
+                            }.padding(.horizontal,6).frame(height:32)
+                                .background(Color.accentColor.opacity(model.path == path ? 0.14 : 0),in:RoundedRectangle(cornerRadius:6))
                         }
                     }
-                }.frame(height:min(140,CGFloat(model.paths.count)*30))
+                }.frame(height:min(160,CGFloat(model.entries.count)*35))
                 Divider()
-                DiffBody(patch:model.patch).id(model.path)
+                if model.fallback {
+                    if model.entries.contains(where: { $0.path == model.path && $0.status != "Missing" }) {
+                        ProjectPreview(url:URL(fileURLWithPath:model.path)).id(model.path)
+                    }
+                } else {
+                    DiffBody(patch:model.patch).id(model.path)
+                }
             }
             Spacer(minLength:0)
         }.frame(maxWidth:.infinity,maxHeight:.infinity)
-        .task(id:[root,model.scope,model.revision.uuidString]) {
+        .task(id:[root,model.scope,model.revision.uuidString] + (session?.outputs ?? [])) {
             let scope = model.scope, folder = root
-            model.paths = []; model.patch = ""; model.status = ""
-            guard !root.isEmpty else { model.status = "Open a Git project to compare files."; return }
-            let names = await Task.detached(priority:.utility) { try? Self.diff(folder,scope:scope) }.value
+            model.entries = []; model.patch = ""; model.status = ""
+            let rows = await Task.detached(priority:.utility) {
+                folder.isEmpty ? nil : try? Self.entries(folder,scope:scope)
+            }.value
             guard !Task.isCancelled else { return }
-            guard let names else {
-                model.status = scope == "Branch" ? "No upstream comparison available." : "Cannot load this Git comparison."
-                return
+            model.fallback = rows == nil && scope == "Working tree"
+            if let rows {
+                model.entries = rows
+                if rows.isEmpty { model.status = "No changes." }
+            } else if model.fallback, let session, let outputs = session.outputs, !outputs.isEmpty {
+                model.entries = outputs.map { path in
+                    let exists = FileManager.default.fileExists(atPath:path) && URL(fileURLWithPath:path).resolvingSymlinksInPath().path == path
+                    return Entry(path:path,status:exists ? (session.fileEvents?[path] ?? .saved).rawValue : "Missing")
+                }
+                model.status = "Git comparison unavailable. Showing session files."
+            } else {
+                model.status = scope == "Branch" ? "No upstream comparison available." : "Open a Git project to compare files."
             }
-            model.paths = names.split(separator:"\0").map(String.init)
-            model.status = model.paths.isEmpty ? "No changes." : "One file at a time"
-            if !model.paths.contains(model.path) { model.path = model.paths.first ?? "" }
-        }.task(id:[root,model.scope,model.path,model.revision.uuidString]) {
+            if !model.entries.contains(where: { $0.path == model.path }) { model.path = model.entries.first?.path ?? "" }
+        }.task(id:[root,model.scope,model.path,model.revision.uuidString,model.fallback.description]) {
             let name = model.path, scope = model.scope, folder = root
-            guard !name.isEmpty, !folder.isEmpty else { return }
+            guard !model.fallback, !name.isEmpty, !folder.isEmpty else { return }
             model.patch = ""
             let text = await Task.detached(priority:.utility) { try? Self.diff(folder,scope:scope,path:name) }.value
             if !Task.isCancelled { model.patch = text ?? "Diff unavailable or larger than 1 MB." }

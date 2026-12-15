@@ -2740,48 +2740,6 @@ struct Workbench: View {
         } else { browser.status = "Choose a project to search files or enter a URL with https://." }
     }
 
-    private func outputList(_ session:EditSession) -> some View {
-        let paths = session.outputs ?? []
-        let events = paths.map { path -> FileEvent in
-            guard FileManager.default.fileExists(atPath:path),
-                  URL(fileURLWithPath:path).resolvingSymlinksInPath().path == path else { return .missing }
-            return session.fileEvents?[path] ?? .saved
-        }
-        let summary = FileEvent.allCases.compactMap { event -> String? in
-            let count = events.filter { $0 == event }.count
-            return count == 0 ? nil : "\(count) " + event.rawValue.lowercased()
-        }.joined(separator:"  ·  ")
-        return VStack(alignment:.leading,spacing:10) {
-            Text("Session files · \(paths.count)").font(.headline)
-            Text(summary).font(.callout).foregroundStyle(.secondary)
-            ScrollView {
-                LazyVStack(alignment:.leading,spacing:8) {
-                    ForEach(Array(paths.enumerated()),id:\.element) { index,path in
-                        let file = URL(fileURLWithPath:path)
-                        let event = events[index]
-                        HStack(spacing:8) {
-                            VStack(alignment:.leading,spacing:2) {
-                                if event == .missing { Text(file.lastPathComponent).lineLimit(1).foregroundStyle(.secondary) }
-                                else { ProjectPreview(url:file).id(file).lineLimit(1).truncationMode(.middle) }
-                                let parent = file.deletingLastPathComponent().path
-                                if parent != session.root && parent.hasPrefix(session.root + "/") {
-                                    Text(String(parent.dropFirst(session.root.count+1))).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-                                }
-                            }
-                            Spacer(minLength:0)
-                            Text(event.rawValue).font(.caption.weight(.medium)).fixedSize()
-                                .foregroundStyle(event.color).padding(.horizontal,7).padding(.vertical,3)
-                                .background(event.color.opacity(0.12),in:Capsule())
-                            Button { NSWorkspace.shared.activateFileViewerSelecting([file]) } label: {
-                                Image(systemName:"folder").frame(width:24,height:26).contentShape(Rectangle())
-                            }.buttonStyle(.plain).foregroundStyle(.secondary).help("Reveal in Finder").disabled(event == .missing)
-                        }.help(path)
-                    }
-                }
-            }.frame(maxHeight:min(220,CGFloat(paths.count)*44))
-        }
-    }
-
     private var inspector: some View {
         VStack(alignment: .leading, spacing: 13) {
             if state.result?.patch != nil {
@@ -2794,10 +2752,6 @@ struct Workbench: View {
                     Button("Export", systemImage:"square.and.arrow.up",action:export).disabled(state.busy)
                 }
                 Divider()
-            }
-            if let session = state.active, session.outputs?.isEmpty == false && state.result?.patch == nil {
-                outputList(session)
-                if state.result?.patch != nil { Divider() }
             }
             if let result = state.result, let patch = result.patch {
                 Button("Apply reviewed patch", systemImage: "checkmark.circle") { state.confirmApply = true }
@@ -2823,7 +2777,7 @@ struct Workbench: View {
                 if let status = state.vmStatus { Text(status).font(.caption).foregroundStyle(.secondary) }
                 DiffBody(patch:patch)
             } else {
-                GitChanges(root:root)
+                GitChanges(root:root, session:state.active).id(state.session)
             }
         }.padding(16).background(surface)
     }

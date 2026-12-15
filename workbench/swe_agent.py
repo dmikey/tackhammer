@@ -30,6 +30,7 @@ class LocalPolicy:
         self.masked = None
         self.predicate = None
         self.peers = None
+        self.retry_line = None
 
     def __call__(self, messages):
         import engine
@@ -40,7 +41,14 @@ class LocalPolicy:
         single = self.short_first and len(messages)==2
         masked = self.masked if single else None
         predicate = self.predicate if single else None
-        if predicate:
+        # On the first rejected single-line edit, let the small model
+        # generate just the statement. The workspace owns the line number.
+        retry = self.retry_line if self.small and self.short_first and len(messages)==4 else None
+        if retry:
+            number, line = retry
+            messages = [dict(role='user', content='Correct this Python line to meet the requirement. Return only one line of Python code.\nRequirement: '
+                + messages[1]['content'].splitlines()[0][:250] + '\nIncorrect code: ' + line)]
+        elif predicate:
             number, line, choices = predicate
             messages = [dict(role="user", content="Python validation fails incorrectly. " +
                 messages[1]["content"].splitlines()[0][:160] + "\nFaulty line: " + line +
@@ -67,13 +75,13 @@ class LocalPolicy:
             messages = [prompt] + messages[2:]
             if not single:
                 messages.append(dict(role='user', content=
-                    'Retry against the original code. Use FIND text, READ N, STAGE N M for a related change or EDIT N M to submit. Follow edits with replacement lines.'))
+                    'The previous answer failed. Return a DIFFERENT correction as NUMBER|new code. No explanation or fences. To inspect more context reply READ followed by the line number. For multiple lines use EDIT first last followed by a newline and replacement code. STAGE first last queues a related edit.'))
         ids = encode(tok, messages)
         if masked and self.small:
             ids += tok.encode('The function is `', add_special_tokens=False)
         if predicate:
             ids += tok.encode('Best choice: ', add_special_tokens=False)
-        elif single and not masked:
+        elif (single or retry) and not masked:
             ids += tok.encode('Corrected line: ', add_special_tokens=False)
         if len(ids) > 3904:
             raise ValueError('Repair context is full. Narrow the request or select a smaller function.')
@@ -84,6 +92,10 @@ class LocalPolicy:
         self.metrics.append(dict(generated=len(row['ids']), **{
             k: row[k] for k in ('prompt','ttft_ms','tps','seconds','peak','prefix_reused')}))
         text = engine.decoded(tok.decode(row['ids'])).strip()
+        if retry and len(row['ids'])<128:
+            code = text.strip('` ').splitlines()
+            if len(code)==1 and not re.match(r'\d+\s*[|:]',code[0]):
+                return f'{number}|{code[0]}'
         if predicate:
             if text.isdecimal() and 1 <= int(text) <= len(choices):
                 return f'{number}|{choices[int(text)-1]}'
@@ -142,6 +154,7 @@ class Workspace:
         self.parallel = ()
         self.bundle = None
         self.staged = {}
+        self.retry_line = None
         self.ignored = None
 
     def _ignored_lines(self):
@@ -196,6 +209,7 @@ class Workspace:
         return spans[0][1]+1,'CHECK HUNKS'
 
     def execute(self, action):
+        self.retry_line = None
         text = action['text'].strip()
         fence = re.fullmatch(r'```[\w+-]*\n(.*)\n```', text, re.S)
         if fence:
@@ -204,7 +218,7 @@ class Workspace:
         rows = [re.fullmatch(r'(\d+)\s*\|(.*)', row) for row in text.splitlines()]
         if len(rows)>1 and all(rows) and all(int(row[1])==int(rows[0][1])+i for i,row in enumerate(rows)):
             text = f'EDIT {rows[0][1]} {rows[-1][1]}\n' + '\n'.join(row[2] for row in rows)
-        line = re.fullmatch(r'(?:EDIT +)?(\d+)\s*\|[ \t]*(\S[^\n]*)',text)
+        line = re.fullmatch(r'(?:EDIT +)?(\d+)\s*(?:\||:[ \t]+)[ \t]*(\S[^\n]*)',text)
         if line:
             text = f'EDIT {line[1]} {line[1]}\n{line[2]}'
         if text in self.seen:
@@ -284,7 +298,23 @@ class Workspace:
                 return 'Stalled', failure
             self.failure = failure
             self.progress('Revising after feedback · '+self.failure.splitlines()[0][:90])
-            return None, self.failure+'\nRetry against the original source.'
+            feedback = self.failure+'\nRetry against the original source.'
+            if edit and 1 <= a <= b <= len(self.lines) and a in self.visible:
+                if (a == b and self.path.endswith('.py') and not self.staged and not self.parallel
+                        and not stage and len(self.lines[a-1])<=250
+                        and (failure.startswith('No change') or isinstance(exc,SyntaxError))):
+                    self.retry_line = (a, self.lines[a-1].strip())
+                if failure.startswith('No change'):
+                    feedback += f' Line {a} still matches the input. Change the expression or pick a different faulty line.'
+                elif isinstance(exc,SyntaxError):
+                    feedback += f' Syntax failed at line {exc.lineno}, column {exc.offset}.'
+                    if exc.text:
+                        feedback += '\nRejected code: '+exc.text.rstrip()[:150]
+                # Preserve original line numbers and never expand the edit scope here.
+                nearby = [f'{n}|{self.lines[n-1].rstrip()}' for n in range(max(1,a-2),min(len(self.lines),a+3)+1)
+                          if n in self.visible]
+                feedback += '\nOriginal context:\n'+'\n'.join(nearby)[:420]
+            return None, feedback
 
     def serialize(self): return {'actions':self.calls}
     def get_template_vars(self): return {}
@@ -398,7 +428,11 @@ def repair(path, source, task, first, check, progress=lambda _:None, policy=None
         progress('Checking source context')
     else:
         suggested = None
-    agent = DefaultAgent(Model(policy, suggested), env, system_template=SYSTEM,
+    def select_action(messages):
+        if isinstance(policy,LocalPolicy):
+            policy.retry_line = env.retry_line
+        return policy(messages)
+    agent = DefaultAgent(Model(select_action, suggested), env, system_template=SYSTEM,
                          instance_template='{{task}}', step_limit=6, wall_time_limit_seconds=180)
     start = time.monotonic()
     engine.prompt_prefix.prefix.clear()
