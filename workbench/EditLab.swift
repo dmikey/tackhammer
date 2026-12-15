@@ -1428,10 +1428,15 @@ struct Workbench: View {
             if runtime.isEmpty {
                 Text("Runtime missing. Install the portable build.").foregroundStyle(.secondary)
             } else {
-                runtimeRow("Qwen3 · 0.6B", "bolt.horizontal", ["model-fast/model.safetensors"])
-                runtimeRow("Qwen3 · 4B", "brain", ["model/model.safetensors"])
+                runtimeRow("Qwen3.5 · 0.8B · Medium", "bolt.horizontal", ["model-q35/0.8B/model.safetensors"])
+                runtimeRow("Qwen3.5 · 4B · Medium & Heavy", "brain", ["model-q35/4B/model.safetensors"])
+                runtimeRow("Qwen3 · 0.6B · Lite", "bolt.horizontal", ["model-fast/model.safetensors"])
+                runtimeRow("Qwen3 · 4B · Specialists", "brain", ["model/model.safetensors"])
                 runtimeRow("Semantic search", "magnifyingglass", ["workbench/embedding/model.safetensors"])
-                let adapters = ["exact-edit"] + ["chat","code","code-v2","intent","line","repair","tools","tools-v2","web","4b-tools","4b-web"].map { "workbench/lora-" + $0 }
+                let native = ["q35-collections", "q35-bounds"].filter {
+                    FileManager.default.fileExists(atPath: bundledRuntime.appendingPathComponent("workbench/lora-" + $0 + "/adapter/adapters.safetensors").path)
+                }
+                let adapters = ["exact-edit"] + (["chat","code","code-v2","intent","line","repair","tools","tools-v2","web","4b-tools","4b-web"] + native).map { "workbench/lora-" + $0 }
                 runtimeRow("LoRA specialists", "square.stack.3d.up", adapters.map { $0 + "/adapter/adapters.safetensors" }, count: true)
                 runtimeRow("Python 3.12 and MLX", "terminal", [".venv/bin/python", ".venv/lib/python3.12/site-packages/mlx/lib/mlx.metallib"], check: true)
                 runtimeRow("Linux VM", "desktopcomputer", ["workbench/guest/Image","workbench/guest/rootfs.tar.gz"], check: true)

@@ -9,6 +9,35 @@ import engine
 
 
 class CodingModelTest(unittest.TestCase):
+    def test_portable_manifest(self):
+        import model_bundle
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            source = base / 'source'
+            spec = {}
+            for size in ('0.8B','4B'):
+                folder = source / size
+                folder.mkdir(parents=True)
+                hashes = {}
+                for name in ('config.json','tokenizer.json','model.safetensors'):
+                    data = (size+name).encode()
+                    (folder/name).write_bytes(data)
+                    hashes[name] = hashlib.sha256(data).hexdigest()
+                spec[size] = dict(path='model-q35/'+size,sha256=hashes)
+            manifest = base/'spec.json'
+            manifest.write_text(json.dumps(spec))
+            with patch.object(model_bundle,'MANIFEST', manifest), patch.dict('os.environ',TACKHAMMER_Q35_DIR=str(source)):
+                model_bundle.bundle(base/'runtime')
+            (base/'runtime').rename(base/'relocated')
+            with patch.object(engine, 'HOME', base/'relocated'):
+                for size in spec:
+                    self.assertEqual(engine.coding_path(size=='0.8B'),engine.HOME/'model-q35'/size)
+                spec['4B']['path'] = '../source/4B'
+                (engine.HOME/'coding-model.json').write_text(json.dumps(spec))
+                self.assertIsNone(engine.coding_path(False))
+                (engine.HOME/'model-q35/0.8B/model.safetensors').write_text('invalid')
+                self.assertIsNone(engine.coding_path(True))
+
     def test_optional_model_integrity_and_invalidation(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(engine, 'HOME', Path(temp)):
             root = Path(temp) / 'weights'

@@ -118,7 +118,11 @@ def coding_path(small):
     try:
         spec = json.loads(manifest.read_text())['0.8B' if small else '4B']
         root = Path(spec['path'])
-        if not root.is_absolute() or not root.is_dir() or root.is_symlink():
+        if not root.is_absolute():
+            if root != Path('model-q35') / ('0.8B' if small else '4B') or (HOME/'model-q35').is_symlink():
+                return None
+            root = HOME / root
+        if not root.is_dir() or root.is_symlink():
             return None
         files = spec['sha256']
         if not {'config.json', 'model.safetensors', 'tokenizer.json'} <= set(files):

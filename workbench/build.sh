@@ -39,14 +39,16 @@ if [[ ! -d "$app/Contents/Resources/Runtime" ]]; then
     mv "$portable/Contents/Resources/"{Licenses.txt,Runtime} "$app/Contents/Resources/"
 else
     mkdir -p "$app/Contents/Resources/Runtime/workbench/swe"
-    cp workbench/swe/attached.py workbench/swe/evidence_edits.py workbench/swe/train_repairs.py workbench/swe/mutations.py "$app/Contents/Resources/Runtime/workbench/swe/"
+    cp workbench/swe/attached.py workbench/swe/evidence_edits.py workbench/swe/train_repairs.py workbench/swe/{mutations.py,router.json,locate.py} "$app/Contents/Resources/Runtime/workbench/swe/"
     cp workbench/guest/{fuse,virtiofs}.ko "$app/Contents/Resources/Runtime/workbench/guest/"
     cp -R workbench/web-runtime "$app/Contents/Resources/Runtime/workbench/"
-    for kind in web tools; do
-        adapter="workbench/lora-4b-$kind/adapter"
+    for kind in 4b-web 4b-tools intent line q35-collections q35-bounds; do
+        adapter="workbench/lora-$kind/adapter"
+        if [[ "$kind" == q35-* && ! -f "$adapter/adapters.safetensors" ]]; then continue; fi
         mkdir -p "$app/Contents/Resources/Runtime/$adapter"
         cp "$adapter"/{adapter_config.json,adapters.safetensors} "$app/Contents/Resources/Runtime/$adapter/"
     done
+    .venv/bin/python workbench/model_bundle.py "$app/Contents/Resources/Runtime"
     .venv/bin/python workbench/notices.py "$app"
     cp workbench/*.py "$app/Contents/Resources/Runtime/workbench/"
     mkdir -p "$app/Contents/Resources/Runtime/inference"

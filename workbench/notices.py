@@ -13,9 +13,12 @@ def notices(app):
 Powered by ImpulseAI
 https://github.com/dmikey/tackhammer
 
-Tackhammer, its LoRA adapters and Qwen3 models — Apache License 2.0
+Tackhammer, its LoRA adapters and Qwen3 / Qwen3.5 models — Apache License 2.0
 Qwen3-0.6B and Qwen3-4B-Instruct-2507, quantized by mlx-community.
-Model cards and upstream attribution are included below.
+Qwen3.5-0.8B and Qwen3.5-4B by Qwen, quantized by mlx-community.
+https://huggingface.co/mlx-community/Qwen3.5-0.8B-4bit
+https://huggingface.co/mlx-community/Qwen3.5-4B-4bit
+See coding-model.json for revisions and digests.
 Potion Base 8M · minishlab — MIT
 Apple system frameworks and Git are provided by the host.
 

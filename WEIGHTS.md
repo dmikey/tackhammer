@@ -2,13 +2,19 @@
 license: apache-2.0
 library_name: mlx
 base_model:
+- mlx-community/Qwen3.5-0.8B-4bit
+- mlx-community/Qwen3.5-4B-4bit
 - mlx-community/Qwen3-4B-Instruct-2507-4bit
 - mlx-community/Qwen3-0.6B-4bit
 ---
 # Tackhammer local runtime
 
 This bundle uses the same paths as the [Tackhammer app](https://github.com/dmikey/tackhammer).
-The unmodified MLX community Qwen3 4-bit checkpoints live under model and model-fast. Static embeddings come from minishlab/potion-base-8M. Experimental low-rank adapters target the small checkpoint. They cover exact edits, chat, code, Python repair routing and tool selection, plus focused web edits, including two versions each for code and tools. Use the app loader for dynamic composition. Training uses small synthetic datasets. Verify every proposed edit.
+Medium uses Qwen3.5 0.8B and 4B, and Heavy uses Qwen3.5 4B. The two MLX 4-bit checkpoints are in `model-q35/0.8B` and `model-q35/4B`. The portable `coding-model.json` includes the original revisions and SHA-256 digests. Run Tackhammer’s `setup_models.py` during source setup. Inference runs locally.
+
+Lite and compatible specialists retain the Qwen3 weights under `model-fast` and `model`. The intent and line adapters target Qwen3 0.6B. The 4B web and tools adapters target Qwen3 4B. Use the app loader to select compatible adapters. These experimental adapters use synthetic training examples. Verify proposed edits.
+
+The [Qwen3.5 0.8B](https://huggingface.co/mlx-community/Qwen3.5-0.8B-4bit/tree/da28692b5f139cb0ec58a356b437486b7dac7462) and [Qwen3.5 4B](https://huggingface.co/mlx-community/Qwen3.5-4B-4bit/tree/0e7ffd5c629ef7719d4cbc04069232580bfa9d9c) files are unmodified MLX community quantizations of Qwen models under Apache 2.0.
 
 ## Attribution
 

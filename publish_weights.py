@@ -1,26 +1,41 @@
-"""Publish only the runtime tensors, tokenizer assets and model configurations."""
-from pathlib import Path
+"""Update only the reviewed model assets on the existing public snapshot."""
 import hashlib
-from huggingface_hub import HfApi,CommitOperationAdd
-repo='dmikey/tackhammer'
-root=Path(__file__).resolve().parent
-paths=[]
-for folder in ['model','model-fast','workbench/embedding']:
-    paths.extend(p for p in (root/folder).iterdir() if p.suffix in ('.json','.txt','.jinja','.safetensors','.md'))
-for folder in ['exact-edit','workbench/lora-repair','workbench/lora-chat','workbench/lora-code','workbench/lora-code-v2','workbench/lora-tools','workbench/lora-tools-v2']:
-    paths.extend(root/folder/'adapter'/n for n in ('adapters.safetensors','adapter_config.json'))
-assert all(p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(root) for p in paths)
-files={str(p.relative_to(root)):p for p in paths}
-files['README.md']=root/'WEIGHTS.md'
-api=HfApi()
-api.create_repo(repo,private=True,exist_ok=True)
-for name in ('LICENSE','POTION-LICENSE'):files[name]=root/name
-ops=[CommitOperationAdd(path_in_repo=k,path_or_fileobj=p) for k,p in files.items()]
-result=api.create_commit(repo_id=repo,operations=ops,commit_message='Bundle Tackhammer MLX checkpoints, embeddings and seven final adapters')
-print(result.commit_url,flush=True)
-remote={r.rfilename:r for r in api.model_info(repo,revision=result.oid,files_metadata=True).siblings}
-for name,p in files.items():
-    assert remote[name].size==p.stat().st_size,name
-    if name.endswith('.safetensors'):
-        with p.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==remote[name].lfs.sha256,name
-print('verified',len(files),sum(p.stat().st_size for p in files.values()),flush=True)
+from huggingface_hub import HfApi, CommitOperationAdd
+from workbench.model_bundle import ROOT, MANIFEST, assets, verify
+
+REPO = 'dmikey/tackhammer'
+
+
+def publish():
+    api = HfApi()
+    previous = api.model_info(REPO).sha
+    files = {'coding-model.json': MANIFEST, 'README.md': ROOT / 'WEIGHTS.md'}
+    for src, rel, digest in assets():
+        verify(src, digest)
+        files[str(rel)] = src
+    for specialist in ('intent', 'line'):
+        for name in ('adapter_config.json', 'adapters.safetensors'):
+            path = ROOT / 'workbench' / ('lora-' + specialist) / 'adapter' / name
+            if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
+                raise ValueError(path)
+            files[str(path.relative_to(ROOT))] = path
+    ops = [CommitOperationAdd(path_in_repo=k, path_or_fileobj=p) for k,p in files.items()]
+    result = api.create_commit(repo_id=REPO, operations=ops, parent_commit=previous,
+                               commit_message='Bundle pinned Qwen3.5 MLX models and Qwen3 intent and line adapters')
+    print(result.commit_url, flush=True)
+    remote = {f.rfilename:f for f in api.model_info(REPO,revision=result.oid,files_metadata=True,token=False).siblings}
+    for name,path in files.items():
+        info = remote[name]
+        if info.size != path.stat().st_size:
+            raise ValueError(name)
+        if info.lfs:
+            verify(path, info.lfs.sha256)
+        else:
+            blob = b'blob %d\0' % info.size + path.read_bytes()
+            if hashlib.sha1(blob).hexdigest() != info.blob_id:
+                raise ValueError(name)
+    print('Verified', len(files), result.oid)
+
+
+if __name__ == '__main__':
+    publish()
