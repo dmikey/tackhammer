@@ -5,6 +5,7 @@ from locate import terms,score
 
 def functions(root,issue,anchors_only=False):
     title=issue.splitlines()[0]
+    lower=issue.lower()
     primary,words=terms(title),terms(issue)
     calls=set(re.findall(r'(\w+)\s*\(',title.lower()))
     stack=set(re.findall(r'in (\w+)\s*\n',issue.lower()))
@@ -16,12 +17,11 @@ def functions(root,issue,anchors_only=False):
         src=p.read_text(errors='replace')
         if anchors_only and not any('def '+n+'(' in src or 'class '+n in src for n in re.findall(r'(\w+)\s*\(\)',title)):continue
         lines=src.splitlines()
-        matches=list(re.finditer(r'^( *)(def|class) (\w+)\b',src,re.M))
-        points=iter(enumerate(lines,1))
-        start=[i for i,line in points if re.match(r'^ *(def|class) \w+\b',line)]
-        if len(start)!=len(matches):continue
+        entries=[(i,m) for i,line in enumerate(lines,1)
+                 if (m:=re.match(r'^( *)(def|class) (\w+)\b',line))]
+        start=[i for i,_ in entries]
         container=''
-        for m,a,b in zip(matches,start,start[1:]+[len(lines)+1]):
+        for (a,m),b in zip(entries,start[1:]+[len(lines)+1]):
             name=m[3].lower()
             if m[2]=='class':container=name
             elif not m[1]:container=''
@@ -35,7 +35,7 @@ def functions(root,issue,anchors_only=False):
                    trace=int(p.name.lower() in paths),frame=int(name in stack),
                    module=int(p.stem.lower() in words),owner=int(container in words),
                    partial=len(parts&primary),body_title=len(tok&primary),shared=len(shared),
-                   freq=min(10,issue.lower().count(name)),density=round(len(shared)/max(len(tok),1),3),
+                   freq=min(10,lower.count(name)),density=round(len(shared)/max(len(tok),1),3),
                    size=min(200,b-a),is_class=int(m[2]=='class'))
             yield (str(rel),a,b-1),f
 

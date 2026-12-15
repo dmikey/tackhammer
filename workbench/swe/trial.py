@@ -68,7 +68,7 @@ def check(name, *, db=None, manifest=None, baseline='frozen-base.jsonl', workers
                 try:
                     extract(r,Path(d))
                     phases['extract_s']=time.perf_counter()-t
-                    receipt=evaluate(r,Path(d),preds[key],timings=phases)
+                    receipt=evaluate(r,Path(d),preds[key],timings=phases,prefix=prefix)
                 except Exception as e:receipt=dict(error=str(e)[:180])
         strict=base[key].get('baseline',False)
         ok=bool(strict and receipt.get('resolved') and receipt.get('status')==0)
@@ -78,15 +78,19 @@ def check(name, *, db=None, manifest=None, baseline='frozen-base.jsonl', workers
     from concurrent.futures import ThreadPoolExecutor
     if workers not in (1,2):
         raise ValueError('Use one or two offline guests')
-    if workers==2:
-        from harness import packages, DATA, GUEST, BOOT, _identity, _runtime_image
-        packages()
-        # Prime once before the workers race on a cold lru_cache miss.
-        runtime = DATA/'runtime2.tar'
-        if any(preds.values()):
-            _runtime_image(runtime, (_identity(runtime), _identity(GUEST/'rootfs.tar.gz')), BOOT)
-    with open(name+'-checks.jsonl','x') as out, ThreadPoolExecutor(max_workers=workers) as pool:
-        for row in pool.map(verify, db.items()):
+    with tempfile.TemporaryDirectory() as cache, open(name+'-checks.jsonl','x') as out, ThreadPoolExecutor(max_workers=workers) as pool:
+        prefix = None
+        keys = list(db)
+        if workers==2 and any(preds.values()):
+            from harness import packages, DATA, BOOT, archive
+            packages()
+            prefix = Path(cache)/'runtime.gz'
+            archive(b'',False,prefix,extra={'runtime.tar':DATA/'runtime2.tar'},boot=BOOT)
+            # Schedule larger suites first after the prediction freeze. Preserve receipt order.
+            keys.sort(key=lambda k:base[k].get('n',0) if preds[k] else 0,reverse=True)
+        jobs = {key:pool.submit(verify,(key,db[key])) for key in keys}
+        for key in db:
+            row = jobs[key].result()
             row.update(wall_s=time.perf_counter()-start,workers=workers,
                        verifier_rss_GB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e9)
             print(json.dumps(row),file=out,flush=True)

@@ -248,3 +248,22 @@ class Item:
         self.assertIsNone(env.result)
         self.assertEqual(env.execute({'text':'60|x = 3'})[0],'Submitted')
         self.assertTrue(env.result.endswith('x = 3\n'))
+
+
+class LookupTests(unittest.TestCase):
+    def test_skip_unrelated_paths_without_hiding_ambiguous_sources(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            (root/'unrelated.py').write_text('pass\n')
+            (root/'calc.py').write_text('def total(x):\n    return sum(x)\n')
+            task = 'File "calc.py", line 2, in total\n    return sum(x)'
+            resolve = Path.resolve
+            def checked(path,*args,**kwargs):
+                self.assertNotEqual(path.name,'unrelated.py')
+                return resolve(path,*args,**kwargs)
+            with patch.object(Path,'resolve',checked):
+                self.assertEqual(explicit_location(root,task),('calc.py',1,2))
+                (root/'nested').mkdir()
+                (root/'nested/calc.py').write_text('pass\n')
+                self.assertIsNone(explicit_location(root,task.replace("calc.py","/build/nested/calc.py")))

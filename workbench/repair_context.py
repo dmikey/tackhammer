@@ -49,13 +49,17 @@ def hunk(path, source, issue):
             return '\n'.join(lines[:i]+new+lines[i+len(old):])+('\n' if source.endswith('\n') else '')
 
 
-def explicit_location(root, issue):
+def explicit_location(root, issue, paths=None):
     # Resolve only existing, unambiguous project paths. No reads of supplied absolute paths.
-    if not any(frames(issue)) and '+++ b/' not in issue:
+    requested = {file.rsplit('/',1)[-1] for file,*_ in frames(issue)}
+    requested.update(Path(name).name for name in re.findall(r'(?m)^\+\+\+ b/([^\r\n]+)',issue))
+    if not requested:
         return
     root = root.resolve()
     files = {}
-    for p in root.rglob('*.py'):
+    for p in (root.rglob('*.py') if paths is None else paths):
+        if p.name not in requested:
+            continue
         rel = p.relative_to(root)
         if any(s.startswith(('.','test')) or s in ('doc','examples','venv','build') for s in rel.parts):
             continue

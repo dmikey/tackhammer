@@ -112,8 +112,11 @@ Shell and build VMs have internet and local network access by default. Project c
 | [Parallel verification experiment](workbench/swe/evidence/mini-agent-coverage-m1.json) | 6/12 | 46.24 s | 0.43 GB | 0.74 GB |
 | [Small model with parallel verification](workbench/swe/evidence/mini-agent-coverage-m1.json) | 7/12 | 38.80 s | 0.45 GB | 0.72 GB |
 | [Offline recursion diagnostics and parallel verification](workbench/swe/evidence/mini-agent-cycle-m1.json) | 8/12 | 37.52 s | 0.45 GB | 0.74 GB |
+| [Traceback lookup and disk-backed verification](workbench/swe/evidence/mini-agent-components-m1.json) | 8/12 | 43.33 s | 0.45 GB | 0.74 GB |
 
-Prediction took 17.43 seconds and verification took 20.09 seconds. All eight proposed patches passed the full targeted test files. Two reused edits from the issue, two reused project structure, two used constrained model choices, one inferred a tokenizer guard and one used a repeated call trace. The four remaining tasks stalled on vector display, empty arrays, LaTeX parsing and power formatting. Independent generalization remains unmeasured.
+The latest verification reproduced the earlier 8/12 predictions byte for byte. Prediction took 20.60 seconds and verification took 22.73 seconds. Peak verifier RSS fell from 83 MB to 60 MB, excluding guests. This run was slower overall. Three experimental strategies produced a ninth patch but failed its targeted suite. The release excludes all three.
+
+The earlier 8/12 run took 17.43 seconds for prediction and verification took 20.09 seconds. All eight proposed patches passed the full targeted test files. Two reused edits from the issue, two reused project structure, two used constrained model choices, one inferred a tokenizer guard and one used a repeated call trace. The four remaining tasks stalled on vector display, empty arrays, LaTeX parsing and power formatting. Independent generalization remains unmeasured.
 
 For a Python recursion error with a single fenced reproducer, the agent can run the example in an offline VM, infer a guard from repeated calls and check the proposal in a fresh VM. Finishing the example alone cannot establish correctness. Review the diff and the test results. The replay overlaps one diagnostic VM with other predictions and freezes all patches before running evaluator tests.
 

@@ -169,12 +169,12 @@ def guest(root,targets,*,timings=None,script=CHECK, prefix=None):
             raise ValueError('Invalid or oversized VM receipt')
         return json.loads(data)
 
-def evaluate(row,root,patch='',*,timings=None):
+def evaluate(row,root,patch='',*,timings=None,prefix=None):
     if patch:apply(root,patch)
     apply(root,row['test_patch'])
     files=re.findall(r'^\+\+\+ b/(.*\.py)$',row['test_patch'],re.M)
     assert files
-    status,results,notes=guest(root,files,timings=timings)
+    status,results,notes=guest(root,files,timings=timings,prefix=prefix)
     if row['repo']=='sympy/sympy':
         results={k.split('::')[-1]:v for k,v in results.items()}
     f,p=[json.loads(row[k]) for k in ('FAIL_TO_PASS','PASS_TO_PASS')]

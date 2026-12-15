@@ -33,6 +33,18 @@ def edit(request, progress, ask, provider, context):
     if (root/'.git').exists():
         status = workspace.tools(root,'/status')
         progress('Git status · '+str(max(0,len(status.splitlines())-1))+' entries')
+    site = None
+    if verb in ('fix','repair') and ('File "' in text or '+++ b/' in text):
+        from repair_context import explicit_location
+        try:
+            allowed = (root/p for p in workspace.source_paths(root) if p.endswith('.py')
+                       and not any(part in workspace.EXCLUDE for part in Path(p).parts))
+            site = explicit_location(root,text,allowed)
+        except (OSError,ValueError):
+            site = None
+        if site and (not paths or all(p==site[0] or site[0].endswith('/'+p) for p in paths)):
+            paths = [site[0]]
+            progress('Matched project source · '+site[0])
     targets = []
     create = verb in ('write','create','generate','build','make','scaffold','add')
     for name in paths:
@@ -48,7 +60,6 @@ def edit(request, progress, ask, provider, context):
     cycle = None
     if not paths and verb in ('fix','repair') and 'RecursionError' in text:
         cycle = diagnose_recursion(root,text,request,progress,ask)
-    site = None
     if not paths:
         progress('Ranking project symbols and code')
         if cycle:
@@ -184,9 +195,12 @@ def focused_edit(root, selected, source, instruction, request, progress, ask, *,
             # Invalid source is still repairable using ordinary numbered edits.
             pass
     verify = offline_test(root, selected, request, progress, ask)
-    terms = set(workspace.terms(instruction))
-    lines = source.splitlines()
-    focus = max(range(len(lines)), key=lambda i:len(terms.intersection(workspace.terms(lines[i]))))
+    first = parallel[0] if parallel else site[1] if site and site[0]==selected else None
+    if first is None:
+        terms = set(workspace.terms(instruction))
+        lines = source.splitlines()
+        focus = max(range(len(lines)), key=lambda i:len(terms.intersection(workspace.terms(lines[i]))))
+        first = max(1,focus-6)
     task = instruction
     guidance = profiles.context(root, instruction, selected)[0]
     if guidance:
@@ -204,7 +218,6 @@ def focused_edit(root, selected, source, instruction, request, progress, ask, *,
             result['validation'] += ' + offline VM · '+verify(candidate)
         return result
 
-    first = parallel[0] if parallel else site[1] if site and site[0]==selected else max(1,focus-6)
     result, meta = repair(selected, source, task, first, check, progress, policy,
                           suggestion=suggestion, parallel=parallel)
     if result is None:
