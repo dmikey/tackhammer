@@ -147,6 +147,7 @@ class Workspace:
                 pass
         self.result = None
         self.parallel = ()
+        self.bundle = None
 
     def read(self, start, *, compact=False):
         if not 1 <= start <= len(self.lines):
@@ -168,6 +169,23 @@ class Workspace:
             raise ValueError('Line too long for a focused edit.')
         return '\n'.join(rows)
 
+    def prepare(self,candidate):
+        """Only internal tools can register an atomic proposal. Read each original span first."""
+        import difflib
+        after = candidate.splitlines(True)
+        spans = [op for op in difflib.SequenceMatcher(None,self.lines,after,autojunk=False).get_opcodes()
+                 if op[0]!='equal']
+        if not 2<=len(spans)<=4 or sum(b-a+d-c for _,a,b,c,d in spans)>32:
+            return
+        ast.parse(candidate)
+        for _,a,b,c,d in spans:
+            start = min(a+1,len(self.lines))
+            self.read(start)
+            if not all(i in self.visible for i in range(start,max(start,b)+1)):
+                return
+        self.bundle = candidate
+        return spans[0][1]+1,'CHECK HUNKS'
+
     def execute(self, action):
         text = action['text'].strip()
         fence = re.fullmatch(r'```[\w+-]*\n(.*)\n```', text, re.S)
@@ -185,6 +203,13 @@ class Workspace:
         self.seen.add(text)
         edit = None
         try:
+            if text=='CHECK HUNKS' and self.bundle is not None:
+                candidate, self.bundle = self.bundle, None
+                self.calls.extend(['EDIT','CHECK'])
+                self.progress('Checking related edits together')
+                ast.parse(candidate)
+                self.result = self.check(candidate)
+                return 'Submitted','Checks passed'
             read = re.fullmatch(r'READ (\d+)', text)
             if read:
                 return None, self.read(int(read[1]))
@@ -288,6 +313,51 @@ def repair(path, source, task, first, check, progress=lambda _:None, policy=None
         if suggestion:
             strategy = 'inferred input guard'
             progress('Checking tokenizer coverage against the reported input')
+    if not proposal and not suggestion and trace and path.endswith('.py') and isinstance(policy,LocalPolicy):
+        from repair_context import empty_unpack, protocol_consistency
+        try:
+            suggestion = empty_unpack(source,trace,task)
+            if suggestion:
+                strategy = 'empty input analysis'
+                paired = protocol_consistency(suggestion,policy.peers,trace)
+                if paired:
+                    proposal = env.prepare(paired)
+                    if proposal:
+                        strategy = 'empty input and container protocol'
+                        progress('Found inconsistent key handling in read and write methods')
+        except (ValueError,SyntaxError,OSError):
+            pass
+    if (not proposal and not suggestion and path.endswith('.py') and isinstance(policy,LocalPolicy)
+            and any(ord(c)>127 for c in task) and task.count('\n')>1):
+        from repair_context import layout_edit
+        try:
+            suggestion = layout_edit(source,first,task)
+            if suggestion:
+                strategy = 'layout examples'
+        except (SyntaxError,ValueError):
+            pass
+    if (not proposal and not suggestion and path.endswith('.py') and isinstance(policy,LocalPolicy)
+            and re.search(r'(?i)\b(render\w*|print\w*|format\w*|display\w*)\b',task)):
+        from repair_context import visitor_edit
+        try:
+            paired = visitor_edit(source,first)
+            if paired:
+                proposal = env.prepare(paired)
+                if proposal:
+                    strategy = 'visitor consistency'
+                    progress('Checking dispatch and child formatting together')
+        except (SyntaxError,ValueError):
+            pass
+    if not proposal and not suggestion and path.endswith('.py') and isinstance(policy,LocalPolicy):
+        from repair_context import grouping_operator, grouped_branch
+        try:
+            match = grouped_branch(source,grouping_operator(task))
+            if match and match[0]==first:
+                suggestion = match[1]
+                strategy = 'expression grouping'
+                progress('Comparing grouping in the reported and expected output')
+        except (SyntaxError,ValueError,RecursionError):
+            pass
     if not proposal and suggestion:
         proposal = replacement_action(source,suggestion)
     if proposal:

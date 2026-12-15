@@ -23,6 +23,8 @@ def summary(folder, name):
     if digest != (folder/f'{name}-predictions.sha256').read_text().strip():
         raise ValueError('Prediction fingerprint changed')
     trace, checks = rows('trace'), rows('checks')
+    if any('error' in row for row in trace):
+        raise ValueError('Prediction exception. Inspect the trace before scoring.')
     ids = freeze['cases']
     if len(set(ids)) != 12 or len(ids) != 12 or ids != [r['id'] for r in checks]:
         raise ValueError('Incomplete development cohort')
@@ -44,7 +46,7 @@ def summary(folder, name):
                 predictions_sha256=digest, manifest=freeze, trace=trace, checks=checks)
 
 
-def replay(app, *, agent=False, small=False, parallel=False):
+def replay(app, *, agent=False, small=False, parallel=False, compact=False):
     runtime = app/'Contents/Resources/Runtime'
     python = runtime/'.venv/bin/python'
     if not python.is_file() or not (app/'Contents/MacOS/ImpulseGuest').is_file():
@@ -83,7 +85,7 @@ def replay(app, *, agent=False, small=False, parallel=False):
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', PYTHONNOUSERSITE='1',
                    HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1')
         env.pop('PYTHONPATH',None)
-        options = (['--small'] if small else []) + (['--parallel'] if parallel else [])
+        options = (['--small'] if small else []) + (['--compact'] if compact else ['--parallel'] if parallel else [])
         for stage in ('predict','check'):
             subprocess.run(['/usr/bin/sandbox-exec','-p',PROFILE,python,'agent_replay.py' if agent else 'diagnose.py',stage,'dev',*options],
                            cwd=folder,env=env,check=True)
@@ -100,7 +102,10 @@ if __name__ == '__main__':
     parser.add_argument('--agent',action='store_true',help='Use the checkout mini-SWE-agent loop instead of the inspected operator baseline')
     parser.add_argument('--small',action='store_true',help='Run mini-SWE-agent with Qwen3 0.6B')
     parser.add_argument('--parallel',action='store_true',help='Use two 384 MiB verification VMs for agent replay')
+    parser.add_argument('--compact',action='store_true',help='Use three offline 256 MiB verification VMs with the updated helper')
     args = parser.parse_args()
+    if args.compact and (args.parallel or not (args.small or args.agent)):
+        parser.error('Use --compact with --agent or --small and omit --parallel')
     if args.parallel and not (args.small or args.agent):
         parser.error('--parallel requires --agent or --small')
-    replay(args.app.resolve(),agent=args.agent or args.small,small=args.small,parallel=args.parallel)
+    replay(args.app.resolve(),agent=args.agent or args.small,small=args.small,parallel=args.parallel,compact=args.compact)

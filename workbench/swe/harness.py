@@ -113,7 +113,33 @@ def _identity(path):
     return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
 
 
-def guest(root,targets,*,timings=None,script=CHECK, prefix=None):
+def compact_runtime(runtime, prefix):
+    """Mount the runtime directly from initramfs without a second in-guest copy."""
+    from guest_check import _cpio_writer
+    boot = BOOT.replace(b'tar xf /runtime.tar\nrm /runtime.tar\n',b'')
+    boot = boot.replace(b'mkdir /repo\ncd /repo\ntar xf /case.tar\nrm /case.tar',b'cd /repo || exit 1')
+    archive(b'',False,prefix,boot=boot)
+    with tarfile.open(runtime) as tar, gzip.open(prefix,'ab',compresslevel=1) as out:
+        entry = _cpio_writer(out)
+        dirs = set()
+        for item in tar:
+            path = Path(item.name)
+            if path.is_absolute() or '..' in path.parts or path.parts[0] not in ('usr','lib','deps'):
+                raise ValueError('Invalid runtime path')
+            for parent in reversed(path.parents):
+                if parent.parts and parent not in dirs:
+                    entry(str(parent),0o040755)
+                    dirs.add(parent)
+            if item.issym():
+                entry(str(path),0o120777,item.linkname.encode())
+            elif item.isfile():
+                entry(str(path),0o100000|item.mode,tar.extractfile(item).read())
+            else:
+                raise ValueError('Unexpected runtime entry')
+        entry('TRAILER!!!',0)
+
+
+def guest(root,targets,*,timings=None,script=CHECK, prefix=None, compact=False):
     start=time.perf_counter()
     packages()
     for n,d in DIGESTS.items():
@@ -124,20 +150,21 @@ def guest(root,targets,*,timings=None,script=CHECK, prefix=None):
     with tempfile.TemporaryDirectory() as d:
         base=Path(d)
         case=base/'case.tar'
-        with tarfile.open(case,'w') as tar:
-            for folder,dirs,names in os.walk(root):
-                dirs[:] = [d for d in dirs if d!='.git']
-                relative = os.path.relpath(folder,root)
-                for name in names:
-                    if name=='.git':
-                        continue
-                    path = os.path.join(folder,name)
-                    arcname = name if relative=='.' else os.path.join(relative,name)
-                    info = tar.gettarinfo(path,arcname)
-                    if info and info.isfile():
-                        with open(path,'rb') as stream:
-                            tar.addfile(info,stream)
-            tar.addfile(tarfile.TarInfo('empty.ini'))
+        if not compact:
+            with tarfile.open(case,'w') as tar:
+                for folder,dirs,names in os.walk(root):
+                    dirs[:] = [d for d in dirs if d!='.git']
+                    relative = os.path.relpath(folder,root)
+                    for name in names:
+                        if name=='.git':
+                            continue
+                        path = os.path.join(folder,name)
+                        arcname = name if relative=='.' else os.path.join(relative,name)
+                        info = tar.gettarinfo(path,arcname)
+                        if info and info.isfile():
+                            with open(path,'rb') as stream:
+                                tar.addfile(info,stream)
+                tar.addfile(tarfile.TarInfo('empty.ini'))
         image=base/'init.gz'
         packed=time.perf_counter()
         runtime = DATA/'runtime2.tar'
@@ -153,10 +180,27 @@ def guest(root,targets,*,timings=None,script=CHECK, prefix=None):
                 archive(b'',False,prefix,extra={'runtime.tar':runtime},boot=BOOT)
             shutil.copyfile(prefix,image)
         ready=time.perf_counter()
-        append_files(image,{'case.tar':case,'check.py':script,'targets':json.dumps(targets).encode()})
+        if compact:
+            from guest_check import _cpio_writer
+            with gzip.open(image,'ab',compresslevel=1) as out:
+                entry = _cpio_writer(out)
+                for folder,dirs,names in os.walk(root):
+                    dirs[:] = [d for d in dirs if d!='.git']
+                    relative = Path('repo')/Path(folder).relative_to(root)
+                    entry(str(relative),0o040755)
+                    for name in names:
+                        p = Path(folder)/name
+                        if name not in ('.git',) and not p.is_symlink() and p.is_file():
+                            entry(str(relative/name),0o100000 | (p.stat().st_mode & 0o777),p)
+                entry('repo/empty.ini',0o100644)
+                entry('check.py',0o100644,script)
+                entry('targets',0o100644,json.dumps(targets).encode())
+                entry('TRAILER!!!',0)
+        else:
+            append_files(image,{'case.tar':case,'check.py':script,'targets':json.dumps(targets).encode()})
         launched=time.perf_counter()
         serial=base/'log'
-        result=subprocess.run([helper,GUEST/'Image',image,serial],timeout=40,capture_output=True)
+        result=subprocess.run([helper,GUEST/'Image',image,serial]+(['--verify-compact'] if compact else []),timeout=40,capture_output=True)
         if timings is not None:
             timings.update(pack_s=packed-start,runtime_s=ready-packed,runtime_cached=cached,
                            overlay_s=launched-ready,vm_s=time.perf_counter()-launched)
@@ -169,12 +213,12 @@ def guest(root,targets,*,timings=None,script=CHECK, prefix=None):
             raise ValueError('Invalid or oversized VM receipt')
         return json.loads(data)
 
-def evaluate(row,root,patch='',*,timings=None,prefix=None):
+def evaluate(row,root,patch='',*,timings=None,prefix=None,compact=False):
     if patch:apply(root,patch)
     apply(root,row['test_patch'])
     files=re.findall(r'^\+\+\+ b/(.*\.py)$',row['test_patch'],re.M)
     assert files
-    status,results,notes=guest(root,files,timings=timings,prefix=prefix)
+    status,results,notes=guest(root,files,timings=timings,prefix=prefix,compact=compact)
     if row['repo']=='sympy/sympy':
         results={k.split('::')[-1]:v for k,v in results.items()}
     f,p=[json.loads(row[k]) for k in ('FAIL_TO_PASS','PASS_TO_PASS')]

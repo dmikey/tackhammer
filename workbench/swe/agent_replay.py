@@ -13,8 +13,8 @@ from next_trial import digest
 def ranked(root, issue):
     from focus import rank, prior
     import locate
-    from repair_context import operator_sites, notation_sites
-    sites = operator_sites(root,issue) or notation_sites(root,issue)
+    from repair_context import operator_sites, notation_sites, layout_sites, grouping_sites
+    sites = grouping_sites(root,issue) or operator_sites(root,issue) or notation_sites(root,issue) or layout_sites(root,issue)
     if len(sites)==1:
         return sites[0]
     locations = rank(root, issue, None)
@@ -154,4 +154,4 @@ def main(stage, name, *, small=False, workers=1):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:3], small='--small' in sys.argv[3:], workers=2 if '--parallel' in sys.argv[3:] else 1)
+    main(*sys.argv[1:3], small='--small' in sys.argv[3:], workers=3 if '--compact' in sys.argv[3:] else 2 if '--parallel' in sys.argv[3:] else 1)

@@ -25,14 +25,15 @@ struct GuestRunner {
             let terminal = arguments.count == 4 && arguments.last == "--terminal"
             let parent = getppid()
             let build = arguments.count == 4 && arguments.last == "--build"
-            guard arguments.count == 3 || build || terminal else { throw CocoaError(.fileReadInvalidFileName) }
+            let compact = arguments.count == 4 && arguments.last == "--verify-compact" && !network && shared == nil
+            guard arguments.count == 3 || build || terminal || compact else { throw CocoaError(.fileReadInvalidFileName) }
             let boot = VZLinuxBootLoader(kernelURL: URL(fileURLWithPath: arguments[0]))
             boot.initialRamdiskURL = URL(fileURLWithPath: arguments[1])
             boot.commandLine = "console=hvc0 rdinit=/init quiet panic=1"
             let configuration = VZVirtualMachineConfiguration()
             configuration.bootLoader = boot
             configuration.cpuCount = build ? 2 : 1
-            configuration.memorySize = (build ? 2048 : 384) * 1024 * 1024
+            configuration.memorySize = (build ? 2048 : compact ? 256 : 384) * 1024 * 1024
             if network {
                 let nic = VZVirtioNetworkDeviceConfiguration()
                 nic.attachment = VZNATNetworkDeviceAttachment()
@@ -62,8 +63,8 @@ struct GuestRunner {
                 if machine.canStop { try await machine.stop() }
                 return
             }
-            for _ in 0..<(build ? 900 : 150) {
-                try await Task.sleep(for: .milliseconds(200))
+            for _ in 0..<(build ? 900 : compact ? 600 : 150) {
+                try await Task.sleep(for: .milliseconds(compact ? 50 : 200))
                 let text = (try? String(contentsOf: log, encoding: .utf8)) ?? ""
                 if text.contains("IMPULSE_GUEST_OK") || text.contains("IMPULSE_GUEST_FAILED") {
                     if machine.canStop { try await machine.stop() }

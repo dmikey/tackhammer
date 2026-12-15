@@ -101,7 +101,7 @@ Shell and build VMs have internet and local network access by default. Project c
 
 ## Benchmarks
 
-**The local mini-SWE-agent loop passed 8 of 12 known SymPy issues on the M1 with Qwen3 0.6B.** These development cases informed the repair heuristics. None of these runs is an official SWE-bench score. The older 12/12 used a separate hand-written operator solver.
+**The local mini-SWE-agent loop passed 12 of 12 known SymPy issues on the M1 with Qwen3 0.6B.** These development cases informed the repair heuristics. None of these runs is an official SWE-bench score. The older 12/12 used a separate hand-written operator solver.
 
 | Development run | Strict passes | Total time | Peak MLX | Peak predictor RSS |
 | --- | ---: | ---: | ---: | ---: |
@@ -113,20 +113,22 @@ Shell and build VMs have internet and local network access by default. Project c
 | [Small model with parallel verification](workbench/swe/evidence/mini-agent-coverage-m1.json) | 7/12 | 38.80 s | 0.45 GB | 0.72 GB |
 | [Offline recursion diagnostics and parallel verification](workbench/swe/evidence/mini-agent-cycle-m1.json) | 8/12 | 37.52 s | 0.45 GB | 0.74 GB |
 | [Traceback lookup and disk-backed verification](workbench/swe/evidence/mini-agent-components-m1.json) | 8/12 | 43.33 s | 0.45 GB | 0.74 GB |
+| [Multi-edit agent, two guests](workbench/swe/evidence/mini-agent-compact-m1.json) | 12/12 | 46.49 s | 0.38 GB | 0.74 GB |
+| [Same agent, compact verification](workbench/swe/evidence/mini-agent-compact-m1.json) | 12/12 | 34.44 s | 0.38 GB | 0.74 GB |
 
-The latest verification reproduced the earlier 8/12 predictions byte for byte. Prediction took 20.60 seconds and verification took 22.73 seconds. Peak verifier RSS fell from 83 MB to 60 MB, excluding guests. This run was slower overall. Three experimental strategies produced a ninth patch but failed its targeted suite. The release excludes all three.
+Both 12/12 runs produced byte-identical prediction files and matching test receipts across 380 collected tests in the targeted upstream files. The compact run took 13.55 seconds for prediction and 20.89 seconds for verification. It used up to three offline 256 MiB guests, compared with two 384 MiB guests. Guest limits are separate from predictor memory. These are individual runs on the M1. The initial compact experiments failed during guest setup and one prediction run had an import error. Those runs are excluded.
 
-The earlier 8/12 run took 17.43 seconds for prediction and verification took 20.09 seconds. All eight proposed patches passed the full targeted test files. Two reused edits from the issue, two reused project structure, two used constrained model choices, one inferred a tokenizer guard and one used a repeated call trace. The four remaining tasks stalled on vector display, empty arrays, LaTeX parsing and power formatting. Independent generalization remains unmeasured.
+The four new repairs use project code and issue examples to handle empty recursive collections and inconsistent key normalization, misplaced layout annotations, child formatting and expression grouping. Related changes can be checked together in one file. The tools were developed on these known failures after inspecting the earlier solver. They derive edits from source patterns without task IDs or stored patches. Generalization to unseen projects remains unmeasured.
 
-For a Python recursion error with a single fenced reproducer, the agent can run the example in an offline VM, infer a guard from repeated calls and check the proposal in a fresh VM. Finishing the example alone cannot establish correctness. Review the diff and the test results. The replay overlaps one diagnostic VM with other predictions and freezes all patches before running evaluator tests.
+Ten predictions used source-based tools, including two edits supplied in issues. Two used constrained 0.6B decisions totaling four generated tokens. This result measures the hybrid agent. It does not establish a decoder throughput increase. Compared with the previous 8/12 release, peak MLX allocation fell from 445 MB to 377 MB and predictor RSS stayed near 0.74 GB.
 
-Compared with the 7/12 run, generated tokens fell from 94 to 69 and summed generation time fell from 3.75 to 3.03 seconds. These runs used different actions and do not isolate decoder speed. MLX peaked at about 445 MB in both runs. Peak predictor RSS increased from 717 to 742 MB. These numbers exclude VM memory. Parallel verification uses up to two guests with 384 MiB each. Serial verification remains the default.
+For a Python recursion error with a single fenced reproducer, the agent can run the example in an offline VM, infer a guard from repeated calls and check the proposal in a fresh VM. Finishing the example alone cannot establish correctness. Review the diff and the test results.
 
 Automatic chat keeps a warm 4B model and can use 0.6B for constrained decisions on a cold start. It uses 4B for open-ended model edits in this loop. Focused Python edits can read files up to 128,000 bytes and send a numbered excerpt to the model. Applying a patch still requires the reviewed diff and a matching source hash.
 
 The predictor receives issue text and a checkout. It uses benchmark-specific repository retrieval and Impulse ranking with the [mini-SWE-agent repair loop](workbench/swe_agent.py) shared by chat edits. Predictions are frozen before targeted upstream tests run in offline VMs. Evaluation tests are withheld during repair. Chat can run available project tests on a proposed edit inside an offline VM.
 
-With the 12-case cache and installed runtime available, run `python3 workbench/swe/replay_bundled.py --agent --small --parallel`. Remove `--parallel` to run one guest at a time. Remove `--small` for the 4B loop. Omit all flags for the separate operator baseline.
+With the 12-case cache and installed runtime available, run `python3 workbench/swe/replay_bundled.py --agent --small --compact` with the updated VM helper. Replace `--compact` with `--parallel` for two 384 MiB guests or omit it to run one guest at a time. Remove `--small` for the 4B loop. Omit all flags for the separate operator baseline.
 
 **M1 prompt reuse.** On four related Qwen3 4B prompts of about 1,000 tokens, all greedy outputs matched with and without reuse. The three repeat prompts reused 768 tokens each. Median prefill fell from 4.50 to 1.17 seconds. The retained prefix used 60.2 MB under a 64 MiB cap. This small paired test measures prefill only. Reproduce with `PYTHONPATH=. .venv/bin/python experiments/metal_next_bench_prefix.py --sizes 42 --cache-mib 64`.
 

@@ -558,3 +558,440 @@ def cycle_edit(frames, read):
             options.add((path,line,''.join(rows[:line-1])+guard+''.join(rows[line-1:])))
     if len(options)==1:
         return options.pop()
+
+
+def empty_unpack(source, failure, issue):
+    """Derive the empty path of a recursive zip transpose from its return expression."""
+    import ast
+    if not failure or 'unpack' not in issue.lower() or not re.search(r'\bempty\b|\[\s*\]', issue, re.I):
+        return
+    tree = ast.parse(source)
+    for fn in ast.walk(tree):
+        if not isinstance(fn, ast.FunctionDef) or not isinstance(fn.body[-1], ast.Return):
+            continue
+        for idx, stmt in enumerate(fn.body):
+            if stmt.lineno != failure or not isinstance(stmt, ast.Assign) or len(stmt.targets)!=1:
+                continue
+            target, call = stmt.targets[0], stmt.value
+            if not (isinstance(target, ast.Tuple) and all(isinstance(x, ast.Name) for x in target.elts)
+                    and isinstance(call, ast.Call) and isinstance(call.func, ast.Name)
+                    and call.func.id == 'zip' and len(call.args)==1 and isinstance(call.args[0], ast.Starred)):
+                continue
+            comp = call.args[0].value
+            if not isinstance(comp, (ast.ListComp, ast.GeneratorExp)) or len(comp.generators)!=1:
+                continue
+            gen = comp.generators[0]
+            if not (isinstance(comp.elt,ast.Call) and isinstance(comp.elt.func,ast.Name) and comp.elt.func.id==fn.name):
+                continue
+            if gen.ifs or not isinstance(gen.iter, ast.Name) or gen.iter.id not in [a.arg for a in fn.args.args]:
+                continue
+            names = {n.id for n in target.elts}
+            empty = {s.targets[0].id for s in fn.body[:idx] if isinstance(s, ast.Assign)
+                     and isinstance(s.targets[0], ast.Name) and isinstance(s.value,ast.List) and not s.value.elts}
+            # Keep initialized accumulators, fold lengths to zero, and omit
+            # unavailable tails appended from the first child.
+            def fold(n):
+                if isinstance(n,ast.Name) and n.id in empty:
+                    return n
+                if isinstance(n,ast.Tuple):
+                    return ast.Tuple(elts=[fold(x) for x in n.elts],ctx=ast.Load())
+                if (isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id=='len'
+                        and len(n.args)==1 and isinstance(n.args[0],ast.Name) and n.args[0].id in names):
+                    return ast.Constant(0)
+                if (isinstance(n,ast.BinOp) and isinstance(n.op,ast.Add) and isinstance(n.left,ast.Tuple)
+                        and isinstance(n.right,ast.Subscript) and isinstance(n.right.value,ast.Name)
+                        and n.right.value.id in names and isinstance(n.right.slice,ast.Constant) and n.right.slice.value==0):
+                    return fold(n.left)
+                raise ValueError
+            try:
+                value = fold(fn.body[-1].value)
+            except ValueError:
+                continue
+            if not empty or not any(isinstance(n,ast.Constant) for n in ast.walk(value)):
+                continue
+            rows = source.splitlines(True)
+            indent = rows[failure-1][:stmt.col_offset]
+            nl = '\r\n' if rows[failure-1].endswith('\r\n') else '\n'
+            rows.insert(failure-1, f'{indent}if hasattr({gen.iter.id}, "__len__") and len({gen.iter.id}) == 0:{nl}{indent}    return {ast.unparse(value)}{nl}')
+            return ''.join(rows)
+
+
+def protocol_consistency(source, directory, line):
+    """Detect mismatched key normalization on inherited read and write paths."""
+    import ast
+    if not directory or directory.resolve()!=directory:
+        return
+    tree = ast.parse(source)
+    classes = [c for c in tree.body if isinstance(c,ast.ClassDef) and c.lineno<=line<=c.end_lineno]
+    if len(classes)!=1:
+        return
+    owner = classes[0]
+    rejects, wraps = [], []
+    for fn in owner.body:
+        if not isinstance(fn,ast.FunctionDef) or len(fn.args.args)!=2:
+            continue
+        key = fn.args.args[1].arg
+        first = next((n for n in fn.body if not isinstance(n,ast.Expr)),None)
+        if not isinstance(first,ast.If) or first.orelse or len(first.body)!=1:
+            continue
+        test = first.test
+        if not (isinstance(test,ast.Call) and isinstance(test.func,ast.Name) and test.func.id=='isinstance'
+                and len(test.args)==2 and isinstance(test.args[0],ast.Name) and test.args[0].id==key):
+            continue
+        items = test.args[1].elts if isinstance(test.args[1],ast.Tuple) else test.args[1:]
+        if not all(isinstance(x,ast.Name) for x in items):
+            continue
+        types = {x.id for x in items}
+        stmt = first.body[0]
+        if isinstance(stmt,ast.Raise) and stmt.lineno==stmt.end_lineno:
+            rejects.append((fn.name,key,types,stmt))
+        if (isinstance(stmt,ast.Assign) and len(stmt.targets)==1 and isinstance(stmt.targets[0],ast.Name)
+                and stmt.targets[0].id==key and isinstance(stmt.value,ast.Tuple) and len(stmt.value.elts)==1
+                and isinstance(stmt.value.elts[0],ast.Name) and stmt.value.elts[0].id==key):
+            wraps.append((fn.name,key,types,stmt))
+    if not rejects or not wraps:
+        return
+    changes = set()
+    for p in sorted(directory.glob('*.py'))[:48]:
+        if p.name.startswith(('.','test')) or p.is_symlink() or not p.is_file() or p.stat().st_size>200000:
+            continue
+        text = p.read_text(errors='replace')
+        if owner.name not in text or '__setitem__' not in text:
+            continue
+        try:
+            siblings = ast.parse(text)
+        except SyntaxError:
+            continue
+        derived = {owner.name}
+        inherited = {}
+        for cls in siblings.body:
+            if not isinstance(cls,ast.ClassDef) or not any(isinstance(b,ast.Name) and b.id in derived for b in cls.bases):
+                continue
+            derived.add(cls.name)
+            methods = {}
+            for base in cls.bases:
+                if isinstance(base,ast.Name):
+                    methods.update(inherited.get(base.id,{}))
+            for fn in cls.body:
+                if not isinstance(fn,ast.FunctionDef) or fn.name not in ('__getitem__','__setitem__') or len(fn.args.args)<2:
+                    continue
+                receiver,key = [a.arg for a in fn.args.args[:2]]
+                calls = sorted((n.lineno,n.func.attr) for n in ast.walk(fn) if isinstance(n,ast.Call)
+                         and isinstance(n.func,ast.Attribute) and isinstance(n.func.value,ast.Name)
+                         and n.func.value.id==receiver and len(n.args)==1 and isinstance(n.args[0],ast.Name)
+                         and n.args[0].id==key)
+                methods[fn.name] = [name for _,name in calls]
+            inherited[cls.name] = methods
+            read = methods.get('__getitem__',[])
+            write = methods.get('__setitem__',[])
+            for name,arg,types,stmt in rejects:
+                for normalizer,param,accepted,assignment in wraps:
+                    if (types<=accepted and arg==param and name in write and name in read
+                            and normalizer in read[:read.index(name)] and normalizer not in write):
+                        changes.add((stmt.lineno,ast.unparse(assignment)))
+    if len(changes)==1:
+        index,code = changes.pop()
+        rows = source.splitlines(True)
+        old = rows[index-1]
+        rows[index-1] = old[:len(old)-len(old.lstrip())]+code+old[len(old.rstrip()):]
+        return ''.join(rows)
+
+
+def layout_sites(root,issue,paths=None):
+    """Locate layout code by the Unicode characters in the reported output."""
+    import unicodedata
+    if not re.search(r'\b(middle|inside|overlap|misplaced|alignment)\b',issue,re.I):
+        return []
+    symbols = {c:unicodedata.name(c,'') for c in issue if ord(c)>127}
+    symbols = {c:name for c,name in symbols.items() if name and issue.count(c)>1}
+    if not 2<=len(symbols)<=32:
+        return []
+    words = set(re.findall(r'[a-z]+',issue.splitlines()[0].lower()))
+    sites = []
+    for p in paths if paths is not None else root.rglob('*.py'):
+        rel = p.relative_to(root)
+        if p.stem.lower() not in words or any(x.startswith(('.','test')) for x in rel.parts):
+            continue
+        if p.resolve()!=p or not p.is_file() or p.stat().st_size>128000:
+            continue
+        text = p.read_text(errors='replace')
+        for i,row in enumerate(text.splitlines(),1):
+            if ' in ' in row and row.lstrip().startswith('if ') and any(
+                    c in row or name in row.upper() for c,name in symbols.items()):
+                sites.append((str(rel),i,i))
+    return sites
+
+
+def layout_edit(source, start, issue):
+    """Anchor an annotation once per block at the outside edge of a nested delimiter."""
+    import ast
+    tree = ast.parse(source)
+    rows = source.splitlines(True)
+    for branch in ast.walk(tree):
+        if not isinstance(branch,ast.If) or branch.lineno!=start:
+            continue
+        test = branch.test
+        if not (isinstance(test,ast.Compare) and len(test.ops)==1 and isinstance(test.ops[0],ast.In)
+                and isinstance(test.left,ast.Constant) and isinstance(test.left.value,str)
+                and isinstance(test.comparators[0],ast.Name)):
+            continue
+        mark = test.left.value
+        var = test.comparators[0].id
+        # Require positive and negative examples of the same annotation.
+        inside = set(re.findall(re.escape(mark)+r'[ \t]+(\w+)[ \t]+'+re.escape(mark),issue))
+        outside = set(re.findall(re.escape(mark)+r'[ \t]+(\w+)[ \t]*$',issue.replace('\r',''),re.M))
+        if not inside & outside:
+            continue
+        previous = next((n for n in ast.walk(tree) if isinstance(n,ast.Assign)
+                         and n.end_lineno==start-1 and len(n.targets)==1 and ast.unparse(n.targets[0])==var),None)
+        if not previous:
+            continue
+        call = previous.value
+        if not (isinstance(call,ast.Call) and ast.unparse(call.func)==var+'.replace'
+                and len(call.args)==2 and isinstance(call.args[1],ast.Constant) and call.args[1].value==''):
+            continue
+        token = ast.unparse(call.args[0])
+        if not isinstance(call.args[0],(ast.Name,ast.Subscript)):
+            continue
+        choices = []
+        cases = [branch]
+        while len(cases[-1].orelse)==1 and isinstance(cases[-1].orelse[0],ast.If):
+            cases.append(cases[-1].orelse[0])
+        for case in cases:
+            loop = case.body[0] if len(case.body)==1 and isinstance(case.body[0],ast.For) else None
+            body = loop.body if loop else case.body
+            if not (len(body)==2 and isinstance(body[0],ast.Assign) and isinstance(body[0].value,ast.Constant)
+                    and isinstance(case.test,ast.Compare) and isinstance(case.test.ops[0],ast.In)
+                    and ast.unparse(case.test.comparators[0])==var and isinstance(case.test.left,ast.Constant)):
+                continue
+            marker = case.test.left.value
+            if not isinstance(marker,str) or len(marker)!=1 or marker not in issue:
+                continue
+            action = body[1]
+            if loop:
+                if not (isinstance(action,ast.If) and len(action.body)==2 and isinstance(action.body[1],ast.Break)):
+                    continue
+                action = action.body[0]
+            if not (isinstance(action,ast.Assign) and ast.unparse(action.targets[0])==var
+                    and token in ast.unparse(action.value)):
+                continue
+            suffix = next((n for n in ast.walk(action.value) if isinstance(n,ast.BinOp)
+                           and isinstance(n.op,ast.Add) and ast.unparse(n.right)==token),None)
+            if not (suffix and isinstance(suffix.left,ast.BinOp) and isinstance(suffix.left.right,ast.Constant)
+                    and isinstance(suffix.left.right.value,str) and suffix.left.right.value.isspace()):
+                continue
+            sep = repr(suffix.left.right.value)
+            if any(x in source for x in ('_layout_rows','_layout_row','_layout_pos')):
+                return
+            code = [ast.unparse(body[0]),f'_layout_rows = {var}.split("\\n")',
+                    'for _layout_pos, _layout_row in enumerate(_layout_rows):',
+                    f'    if {marker!r} in _layout_row:',
+                    f'        _layout_rows[_layout_pos] = ({marker!r} + {sep} + {token}).join(_layout_row.rsplit({marker!r}, 1))',
+                    '        break',f'{var} = "\\n".join(_layout_rows)']
+            indent = ' ' * case.body[0].col_offset
+            choices.append((case.body[0].lineno-1,case.body[-1].end_lineno,[indent+x+'\n' for x in code]))
+        if choices:
+            for a,b,lines in reversed(choices):
+                rows[a:b] = lines
+            return ''.join(rows)
+
+
+def visitor_edit(source, line):
+    """Specialize a component check using a recurring local validation idiom."""
+    import ast
+    from collections import Counter
+    if not line or len(source)>128000:
+        return
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return
+    # Only reuse positive boolean combinations of properties on one receiver.
+    patterns = Counter()
+    targets = []
+    for node in ast.walk(tree):
+        if isinstance(node,ast.FunctionDef) and node.lineno<=line<=node.end_lineno:
+            targets.append(node)
+        if not isinstance(node,ast.BoolOp) or not isinstance(node.op,ast.Or):
+            continue
+        if any(not isinstance(x,(ast.BoolOp,ast.And,ast.Or,ast.Attribute,ast.Name,ast.Load))
+               for x in ast.walk(node)):
+            continue
+        attrs = [x for x in ast.walk(node) if isinstance(x,ast.Attribute)]
+        if not attrs or not all(isinstance(x.value,ast.Name) for x in attrs):
+            continue
+        names = {x.value.id for x in attrs}
+        if len(names)==1 and len(attrs)==sum(isinstance(x,ast.Name) for x in ast.walk(node)):
+            patterns[ast.unparse(node),names.pop(),frozenset(x.attr for x in attrs)] += 1
+    if len(targets)!=1:
+        return
+    candidates = set()
+    for block in ast.walk(targets[0]):
+        body = getattr(block,'body',None)
+        if not isinstance(body,list):
+            continue
+        for assignment,branch in zip(body,body[1:]):
+            if not (isinstance(assignment,ast.Assign) and len(assignment.targets)==1
+                    and isinstance(assignment.targets[0],ast.Tuple) and isinstance(assignment.value,ast.Call)
+                    and len(assignment.value.args)==1 and isinstance(assignment.value.args[0],ast.Name)
+                    and isinstance(branch,ast.If) and isinstance(branch.test,ast.BoolOp)
+                    and isinstance(branch.test.op,ast.And)):
+                continue
+            parts = {t.id for t in assignment.targets[0].elts if isinstance(t,ast.Name)}
+            arg = assignment.value.args[0].id
+            excluded = {t.operand.attr for t in branch.test.values if isinstance(t,ast.UnaryOp)
+                        and isinstance(t.op,ast.Not) and isinstance(t.operand,ast.Attribute)
+                        and isinstance(t.operand.value,ast.Name) and t.operand.value.id==arg}
+            for term in branch.test.values:
+                if not (isinstance(term,ast.Attribute) and isinstance(term.value,ast.Name)
+                        and term.value.id in parts and term.lineno==term.end_lineno):
+                    continue
+                for (expr,name,attrs),count in patterns.items():
+                    if count<2 or not excluded.intersection(attrs) or term.attr in attrs:
+                        continue
+                    predicate = ast.parse(expr,mode='eval')
+                    for n in ast.walk(predicate):
+                        if isinstance(n,ast.Name):
+                            n.id = term.value.id
+                    if len(branch.body)!=1 or not isinstance(branch.body[0],ast.Return):
+                        continue
+                    call = branch.body[0].value
+                    if not (isinstance(call,ast.Call) and isinstance(call.func,ast.Attribute)
+                            and isinstance(call.func.value,ast.Name) and len(call.args)>1):
+                        continue
+                    candidates.add((term.lineno,term.col_offset,term.end_col_offset,ast.unparse(predicate),
+                                    call.func.attr,call.func.value.id))
+    if len(candidates)!=1:
+        return
+    i,a,b,expr,helper,receiver = candidates.pop()
+    # A formatter should dispatch structured children through the same visitor
+    # it already uses for another input, before converting the result to text.
+    siblings = [n for cls in tree.body if isinstance(cls,ast.ClassDef) and targets[0] in cls.body
+                for n in cls.body if isinstance(n,ast.FunctionDef) and n.name==helper]
+    if len(siblings)!=1:
+        return
+    fn = siblings[0]
+    args = {p.arg for p in fn.args.args[1:]}
+    visitors = {ast.unparse(n.func) for n in ast.walk(fn) if isinstance(n,ast.Call)
+                and isinstance(n.func,ast.Attribute) and isinstance(n.func.value,ast.Name)
+                and n.func.value.id==receiver and len(n.args)==1 and isinstance(n.args[0],ast.Name)
+                and n.args[0].id in args and not n.keywords}
+    conversions = [n.args[0] for n in ast.walk(fn) if isinstance(n,ast.Call)
+                   and isinstance(n.func,ast.Name) and n.func.id=='str' and len(n.args)==1
+                   and isinstance(n.args[0],ast.Subscript) and isinstance(n.args[0].value,ast.Attribute)
+                   and isinstance(n.args[0].value.value,ast.Name) and n.args[0].value.value.id in args]
+    if len(visitors)!=1 or len(conversions)!=1:
+        return
+    child = conversions[0]
+    if child.lineno!=child.end_lineno or child.lineno==i:
+        return
+    rows = source.splitlines(True)
+    row = rows[i-1].encode()
+    rows[i-1] = (row[:a]+f'({expr})'.encode()+row[b:]).decode()
+    j = child.lineno-1
+    row = rows[j].encode()
+    wrapped = f'{visitors.pop()}({ast.unparse(child)})'.encode()
+    rows[j] = (row[:child.col_offset]+wrapped+row[child.end_col_offset:]).decode()
+    return ''.join(rows)
+
+
+def grouping_operator(issue):
+    """Infer a missing right-hand grouping from two quoted expressions."""
+    import ast
+    if not re.search(r'(?i)\bexpected\b',issue):
+        return
+    samples = re.findall(r'(?<!`)`([^`\r\n]{3,400})`(?!`)',issue)
+    for before,after in zip(samples,samples[1:]):
+        if len(after)!=len(before)+2 or re.sub(r'[()]','',before)!=re.sub(r'[()]','',after):
+            continue
+        try:
+            old,new = [ast.parse(t,mode='eval').body for t in (before,after)]
+        except (ValueError,SyntaxError,RecursionError):
+            continue
+        if not (isinstance(new,ast.BinOp) and isinstance(new.right,ast.BinOp)
+                and type(new.op)==type(new.right.op) and ast.dump(old)!=ast.dump(new)):
+            continue
+        pos = new.right.col_offset
+        end = new.right.end_col_offset
+        data = after.encode()
+        if data[pos-1:pos]==b'(' and data[end:end+1]==b')' and data[:pos-1]+data[pos:end]+data[end+1:]==before.encode():
+            return ast.unparse(ast.BinOp(ast.Name('a'),new.op,ast.Name('b'))).split()[1]
+
+
+def grouped_branch(source, op):
+    """Find a singleton output shortcut whose fallback already groups operands."""
+    import ast
+    if not op or op+'(' not in source or len(source)>128000:
+        return
+    tree = ast.parse(source)
+    options = []
+    for n in ast.walk(tree):
+        if not (isinstance(n,ast.If) and len(n.body)==len(n.orelse)==1
+                and isinstance(n.body[0],ast.Return) and isinstance(n.orelse[0],ast.Return)
+                and isinstance(n.test,ast.Compare) and len(n.test.ops)==1 and isinstance(n.test.ops[0],ast.Eq)
+                and isinstance(n.test.left,ast.Call) and ast.unparse(n.test.left.func)=='len'
+                and isinstance(n.test.comparators[0],ast.Constant) and n.test.comparators[0].value==1
+                and n.test.lineno==n.test.end_lineno):
+            continue
+        simple,grouped = n.body[0].value,n.orelse[0].value
+        if not (isinstance(simple,ast.BinOp) and isinstance(simple.op,ast.Add)
+                and isinstance(simple.left,ast.BinOp) and isinstance(simple.left.op,ast.Add)
+                and isinstance(simple.left.right,ast.Constant) and simple.left.right.value==op
+                and isinstance(simple.right,ast.Subscript) and isinstance(simple.right.value,ast.Name)
+                and isinstance(simple.right.slice,ast.Constant) and simple.right.slice.value==0
+                and isinstance(grouped,ast.BinOp) and isinstance(grouped.op,ast.Add)
+                and ast.dump(simple.left.left)==ast.dump(grouped.left)):
+            continue
+        if not any(isinstance(x,ast.Constant) and isinstance(x.value,str)
+                   and x.value.startswith(op+'(') and x.value.endswith(')') for x in ast.walk(grouped.right)):
+            continue
+        if not any(isinstance(x,ast.Name) and x.id==simple.right.value.id for x in ast.walk(grouped.right)):
+            continue
+        options.append((n.test.lineno,n.test.end_col_offset,ast.unparse(simple.right)))
+    if len(options)==1:
+        line,offset,value = options.pop()
+        rows = source.splitlines(True)
+        row = rows[line-1].encode()
+        rows[line-1] = (row[:offset]+f' and {op!r} not in {value}'.encode()+row[offset:]).decode()
+        return line,''.join(rows)
+
+
+def grouping_sites(root,issue,paths=None):
+    import ast
+    op = grouping_operator(issue)
+    if not op:
+        return []
+    sites = []
+    owners = {}
+    for p in paths if paths is not None else root.rglob('*.py'):
+        rel = p.relative_to(root)
+        if any(x.startswith(('.', 'test')) or x in ('examples','doc','venv','build','vendor') for x in rel.parts):
+            continue
+        try:
+            if p.is_symlink() or not p.is_file() or p.stat().st_size>128000 or p.resolve()!=p:
+                continue
+            text = p.read_text()
+            if op+'(' not in text or 'len(' not in text:
+                continue
+            if repr(op) not in text and '"'+op+'"' not in text:
+                continue
+            match = grouped_branch(text,op)
+            if match:
+                site = (str(rel),match[0],match[0])
+                sites.append(site)
+                for cls in ast.parse(text).body:
+                    if isinstance(cls,ast.ClassDef) and cls.lineno<=match[0]<=cls.end_lineno:
+                        owners[site] = cls.name,{b.id for b in cls.bases if isinstance(b,ast.Name)}
+        except (OSError,ValueError,SyntaxError,RecursionError):
+            continue
+    # A shared implementation and its specialized overrides can both contain
+    # the shortcut. Prefer the common base unless the request names a subtype.
+    if len(sites)>1 and len(owners)==len(sites):
+        named = [s for s,(name,_) in owners.items() if name in issue]
+        if len(named)==1:
+            return named
+        bases = [s for s,(name,_) in owners.items() if all(
+            t==s or name in parents for t,(_,parents) in owners.items())]
+        if len(bases)==1:
+            return bases
+    return sites

@@ -267,3 +267,143 @@ class LookupTests(unittest.TestCase):
                 (root/'nested').mkdir()
                 (root/'nested/calc.py').write_text('pass\n')
                 self.assertIsNone(explicit_location(root,task.replace("calc.py","/build/nested/calc.py")))
+
+
+class RepairInferenceTests(unittest.TestCase):
+    def test_separate_spans_get_one_validation(self):
+        from swe_agent import Workspace
+        before = 'first = 0\n' + '# padding\n'*90 + 'last = 0\n'
+        after = before.replace('= 0','= 2')
+        checks = []
+        env = Workspace('example.py',before,checks.append,lambda _:None)
+        _,action = env.prepare(after)
+        self.assertTrue({1,92} <= env.visible)
+        self.assertEqual(env.execute(dict(text=action))[0],'Submitted')
+        self.assertEqual(checks,[after])
+        fresh = Workspace('example.py',before,checks.append,lambda _:None)
+        self.assertIsNone(fresh.execute(dict(text=action))[0])
+        self.assertEqual(checks,[after])
+
+    def test_empty_recursive_aggregation(self):
+        from repair_context import empty_unpack
+        src = """def collect(nodes):
+    if isinstance(nodes, str):
+        return [nodes], ()
+    seen = []
+    vals, sizes = zip(*(collect(child) for child in nodes))
+    for group in vals:
+        seen.extend(group)
+    return seen, (len(vals),) + sizes[0]
+"""
+        report = 'Cannot unpack empty collection'
+        updated = empty_unpack(src,5,report)
+        scope = {}
+        exec(updated,scope)
+        self.assertEqual(scope['collect']([]),([], (0,)))
+        self.assertEqual(scope['collect'](['a','b']),(['a','b'], (2,)))
+        self.assertIsNone(empty_unpack(src.replace('collect(child)','external(child)'),5,report))
+        self.assertIsNone(empty_unpack(src,5,'change the order'))
+
+    def test_grouping_from_expected_text(self):
+        from repair_context import grouping_operator,grouped_branch
+        src = """def render(items):
+    if len(items) == 1:
+        return 'total' + '-' + items[0]
+    else:
+        return 'total' + '-(%s)' % '+'.join(items)
+"""
+        op = grouping_operator('Got `a-b-c`, expected `a-(b-c)`')
+        self.assertEqual(op,'-')
+        _,updated = grouped_branch(src,op)
+        scope = {}
+        exec(updated,scope)
+        self.assertEqual(scope['render'](['b-c']),'total-(b-c)')
+        self.assertEqual(scope['render'](['b']),'total-b')
+        self.assertIsNone(grouping_operator('Got `a-b-c`, expected `a-(b-x)`'))
+        self.assertIsNone(grouped_branch(src,'/'))
+
+    def test_protocol_requires_related_read_write_paths(self):
+        from repair_context import protocol_consistency
+        src = """class Store:
+    def validate(self, key):
+        if isinstance(key, int):
+            raise TypeError()
+        return key
+
+    def normalize(self, key):
+        if isinstance(key, (int, str)):
+            key = (key,)
+        return key
+"""
+        child = """class Cache(Store):
+    def __getitem__(self, k):
+        k = self.normalize(k)
+        return self.validate(k)
+
+    def __setitem__(self, k, value):
+        self.validate(k)
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp).resolve()
+            path = folder/'client.py'
+            path.write_text(child)
+            self.assertIn('key = (key,)',protocol_consistency(src,folder,3).split('def normalize')[0])
+            path.write_text(child.replace('Cache(Store)','Cache(Other)'))
+            self.assertIsNone(protocol_consistency(src,folder,3))
+
+    def test_visitor_inference_requires_corroborating_guards(self):
+        from repair_context import visitor_edit
+        src = """class Format:
+    def convert(self, x):
+        a, b = split(x)
+        if b.available and not x.local:
+            return self.format_pair(a,x)
+
+    def format_pair(self, left, right):
+        title = self.visit(left)
+        return title + str(right.fields[2])
+
+    def check(self, flag):
+        return flag.local or flag.named
+
+    def allow(self, flag):
+        return flag.local or flag.named
+"""
+        updated = visitor_edit(src,2)
+        self.assertIn('str(self.visit(right.fields[2]))',updated)
+        self.assertIn('b.local or b.named',updated)
+        self.assertIsNone(visitor_edit(src.split('def allow')[0],2))
+
+    def test_nested_annotation_uses_outer_edge(self):
+        from repair_context import layout_edit
+        src = """def attach(text, label):
+    text = text.replace(label, '')
+    if ']' in text:
+        placed = True
+        text = text.replace(']', ']' + ' ' + label)
+    return text
+"""
+        updated = layout_edit(src,3,'[[] label ]\n[[]] label')
+        scope = {}
+        exec(updated,scope)
+        self.assertEqual(scope['attach']('[[]]\n[]','label'),'[[]] label\n[]')
+        self.assertIsNone(layout_edit(src,3,'[[]] label'))
+
+    def test_grouping_lookup_distinguishes_inherited_and_unrelated_formatters(self):
+        from repair_context import grouping_sites
+        source = """class Writer:
+    def combine(self, values):
+        if len(values) == 1:
+            return 'value' + '-' + values[0]
+        else:
+            return 'value' + '-(%s)' % '+'.join(values)
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            (root/'base.py').write_text(source)
+            (root/'child.py').write_text(source.replace('Writer:', 'Subclass(Writer):'))
+            issue = 'Got `a-b-c`, expected `a-(b-c)`'
+            self.assertEqual(grouping_sites(root,issue),[('base.py',3,3)])
+            self.assertEqual(grouping_sites(root,'Subclass '+issue),[('child.py',3,3)])
+            (root/'child.py').write_text(source.replace('Writer:', 'Other:'))
+            self.assertEqual(len(grouping_sites(root,issue)),2)

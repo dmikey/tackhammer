@@ -65,9 +65,11 @@ def edit(request, progress, ask, provider, context):
         if cycle:
             site = cycle[:2]
         elif verb in ('fix','repair'):
-            from repair_context import operator_sites, notation_sites
-            paths_in_project = (root/p for p in workspace.source_paths(root) if p.endswith('.py'))
-            sites = operator_sites(root,text,paths_in_project) or notation_sites(root,text)
+            from repair_context import operator_sites, notation_sites, layout_sites, grouping_sites
+            def paths_in_project():
+                return (root/p for p in workspace.source_paths(root) if p.endswith('.py'))
+            sites = (grouping_sites(root,text,paths_in_project()) or operator_sites(root,text,paths_in_project()) or notation_sites(root,text)
+                     or layout_sites(root,text,paths_in_project()))
             if len(sites)==1:
                 site = sites[0]
                 progress('Found implementation in '+site[0])

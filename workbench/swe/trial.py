@@ -68,7 +68,7 @@ def check(name, *, db=None, manifest=None, baseline='frozen-base.jsonl', workers
                 try:
                     extract(r,Path(d))
                     phases['extract_s']=time.perf_counter()-t
-                    receipt=evaluate(r,Path(d),preds[key],timings=phases,prefix=prefix)
+                    receipt=evaluate(r,Path(d),preds[key],timings=phases,prefix=prefix,compact=workers==3)
                 except Exception as e:receipt=dict(error=str(e)[:180])
         strict=base[key].get('baseline',False)
         ok=bool(strict and receipt.get('resolved') and receipt.get('status')==0)
@@ -76,16 +76,20 @@ def check(name, *, db=None, manifest=None, baseline='frozen-base.jsonl', workers
                     check_s=time.perf_counter()-t,receipt=receipt,phases=phases)
 
     from concurrent.futures import ThreadPoolExecutor
-    if workers not in (1,2):
-        raise ValueError('Use one or two offline guests')
+    if workers not in (1,2,3):
+        raise ValueError('Use one to three offline guests')
     with tempfile.TemporaryDirectory() as cache, open(name+'-checks.jsonl','x') as out, ThreadPoolExecutor(max_workers=workers) as pool:
         prefix = None
         keys = list(db)
-        if workers==2 and any(preds.values()):
+        if workers>1 and any(preds.values()):
             from harness import packages, DATA, BOOT, archive
             packages()
             prefix = Path(cache)/'runtime.gz'
-            archive(b'',False,prefix,extra={'runtime.tar':DATA/'runtime2.tar'},boot=BOOT)
+            if workers==3:
+                from harness import compact_runtime
+                compact_runtime(DATA/'runtime2.tar',prefix)
+            else:
+                archive(b'',False,prefix,extra={'runtime.tar':DATA/'runtime2.tar'},boot=BOOT)
             # Schedule larger suites first after the prediction freeze. Preserve receipt order.
             keys.sort(key=lambda k:base[k].get('n',0) if preds[k] else 0,reverse=True)
         jobs = {key:pool.submit(verify,(key,db[key])) for key in keys}
