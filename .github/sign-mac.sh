@@ -6,7 +6,14 @@ identity=4BEE994EAF0DDC4F640D2F709B8F034A59C7C6A3
 app=Tackhammer.app
 tmp=$(mktemp -d "$RUNNER_TEMP/sign.XXXXXXXX")
 kc="$tmp/release.keychain-db"
+# codesign resolves identities through the user search list on macOS.
+original=()
+while IFS= read -r entry; do
+  original+=("$entry")
+done < <(security list-keychains -d user | sed -E 's/^[[:space:]]*"//;s/"$//')
+[[ ${#original[@]} -gt 0 ]]
 cleanup() {
+  security list-keychains -d user -s "${original[@]}" || true
   security delete-keychain "$kc" >/dev/null 2>&1 || true
   rm -f "$tmp/identity.p12"
   rmdir "$tmp" || true
@@ -14,6 +21,7 @@ cleanup() {
 trap cleanup EXIT
 password=$(openssl rand -hex 32)
 security create-keychain -p "$password" "$kc"
+security list-keychains -d user -s "$kc" "${original[@]}"
 security set-keychain-settings -lut 3600 "$kc"
 security unlock-keychain -p "$password" "$kc"
 printf '%s' "$MACOS_CERT_P12" | base64 -D > "$tmp/identity.p12"
@@ -21,8 +29,8 @@ security import "$tmp/identity.p12" -k "$kc" -P "$MACOS_CERT_PASSWORD" -T /usr/b
 unset MACOS_CERT_P12 MACOS_CERT_PASSWORD
 rm "$tmp/identity.p12"
 security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$kc" >/dev/null
-security find-identity -v -p codesigning "$kc" | grep -F "$identity" | grep -F 'Developer ID Application: Derek Anderson (2GTL2L66E7)'
-sign=(/usr/bin/codesign --force --keychain "$kc" --options runtime --timestamp --sign "$identity")
+security find-identity -v -p codesigning | grep -F "$identity" | grep -F 'Developer ID Application: Derek Anderson (2GTL2L66E7)'
+sign=(/usr/bin/codesign --force --options runtime --timestamp --sign "$identity")
 # Detect native executables by content, including extensionless Python binaries.
 python3 - "$app/Contents/Resources/Runtime" "${sign[@]}" <<'PY'
 import pathlib, subprocess, sys
