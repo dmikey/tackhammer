@@ -48,6 +48,12 @@ On the current branch, use **+** in the right pane to open Side chat, Terminal, 
 
 **Settings → Accessibility** adjusts text size, line spacing and weight with a live preview.
 
+### Scheduled follow-ups
+
+Open **Scheduled** in the sidebar (⇧⌘J) to search, add, edit, pause or remove recurring tasks. Choose the main chat, follow-up message, interval and optional first run. You can also type “Check the build every 15 minutes” or `/schedule every hour run tests` directly in that chat. Use `/schedule list` to find task IDs, then `/schedule edit ID every 2 hours`, `/schedule pause ID`, `/schedule resume ID` or `/schedule remove ID`.
+
+Tackhammer runs these turns locally while the window is open, using the owning chat’s project and the current approval and network settings. A busy agent waits until free. After sleep or relaunch, each overdue task sends one follow-up and continues on its original cadence. Archiving a chat or detaching its project pauses its tasks. Deleting the chat removes them.
+
 ### Security by default with Apple Virtualization
 
 Tackhammer runs Bash in a local Linux VM using [Apple’s Virtualization framework](https://developer.apple.com/documentation/virtualization). The terminal starts with no Mac folders mounted and keeps its shell across commands and tab switches. Project builds use filtered copies. The Mac app still reads selected workspace files directly and runs with your macOS permissions.

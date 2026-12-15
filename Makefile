@@ -27,5 +27,5 @@ test-swift:
 	swiftc -parse-as-library Transcript.swift TranscriptSmoke.swift -o "$$out/transcript"; \
 	"$$out/transcript"; \
 	sed '/^@main$$/d' EditLab.swift > "$$out/EditLab.swift"; \
-	swiftc -parse-as-library "$$out/EditLab.swift" Transcript.swift Browser.swift Extensions.swift WorkspacePane.swift NavigationSmoke.swift -o "$$out/nav"; \
+	swiftc -parse-as-library "$$out/EditLab.swift" Transcript.swift Browser.swift Extensions.swift WorkspacePane.swift ScheduledTasks.swift NavigationSmoke.swift -o "$$out/nav"; \
 	"$$out/nav"

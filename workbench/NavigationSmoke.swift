@@ -2,7 +2,94 @@ import Foundation
 
 @main
 struct NavigationSmoke {
+    @MainActor static func checkSchedules() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at:folder) }
+        let url = folder.appendingPathComponent("history.json")
+        let now = Date(timeIntervalSince1970:1234567890)
+        let due = now.addingTimeInterval(900)
+        let state = WorkbenchState(history:url)
+        state.start(root:"/project-a")
+        let a = state.session
+        for input in ["Check why the build fails every hour", "Don't run tests every hour", "Every hour the app crashes", "How can I check the build every hour?", "Run tests every hour?"] {
+            precondition(TimerCommand.parse(input) == nil)
+        }
+        guard case .add(15,"Check the build") = TimerCommand.parse("Check the build every 15 minutes"),
+              case .add(60,"Run tests") = TimerCommand.parse("Run tests every hour"),
+              case .add(120,"review the logs") = TimerCommand.parse("Every 2 hours, review the logs") else {
+            preconditionFailure("Direct schedule intent")
+        }
+        precondition(state.timerTool("How do I schedule a timer?") == nil)
+        precondition(state.timerTool("Write code to schedule a task every 4 minutes") == nil)
+        precondition(state.timerTool("/schedule every 0 minutes invalid")?.contains("Try") == true)
+        precondition(state.timerTool("/schedule every 10 months invalid")?.contains("Try") == true)
+        precondition(state.timerTool("Please remind me every 15 minutes to check Git status", now:now)?.contains("Scheduled") == true)
+        let timer = state.active!.schedules!.first!
+        precondition(timer.message == "check Git status" && timer.next == due)
+        precondition(state.timerTool("/schedule every 15m check Git status",now:now)?.contains("Already") == true)
+        precondition(state.timerTool("/schedule list")?.contains(timer.code) == true)
+        state.start(root:"/project-b")
+        precondition(state.sessions.count == 2 && state.timerTool("/schedule remove " + timer.code)?.contains("No scheduled") == true)
+        let b = state.session
+        state.rename(b,to:"B")
+        state.instruction = "Draft"
+        state.busy = true
+        func claim(_ at: Date) -> ScheduledDelivery? {
+            state.claimScheduled(at:at, mode:"Automatic", roles:[])
+        }
+        precondition(claim(due) == nil)
+        state.busy = false
+        state.confirmWeb = true
+        precondition(claim(due) == nil)
+        state.confirmWeb = false
+        state.confirmApply = true
+        precondition(claim(due) == nil)
+        state.confirmApply = false
+        state.webTurn = UUID()
+        precondition(claim(due) == nil)
+        state.webTurn = nil
+        state.result = EditResult(answer:"Unrelated",pending_tool:"unrelated")
+        precondition(claim(now) == nil)
+        let late = due.addingTimeInterval(3605)
+        let delivery = claim(late)!
+        precondition(delivery.chat == a && delivery.request.root == "/project-a" && delivery.request.session_id == a.uuidString)
+        precondition(delivery.request.operation == "chat" && delivery.request.instruction == timer.message)
+        precondition(delivery.request.online_approved == nil && delivery.request.pending_tool == nil)
+        precondition(state.session == b && state.instruction == "Draft" && claim(late) == nil)
+        let interrupted = WorkbenchState(history:url)
+        interrupted.restore(root:"/project-a")
+        precondition(interrupted.active?.turns.last?.result?.answer?.contains("interrupted") == true)
+        precondition(interrupted.claimScheduled(at:late,mode:"Automatic",roles:[]) == nil)
+        state.complete(delivery.turn.id,with:EditResult(answer:"OK"),owner:a)
+        precondition(state.result?.pending_tool == "unrelated" && state.active!.turns.isEmpty)
+        let restored = WorkbenchState(history:url)
+        restored.restore(root:"/project-a")
+        precondition(restored.session == a && restored.active?.turns.count == 1)
+        precondition(restored.active?.turns.last?.result?.answer == "OK")
+        precondition(restored.active?.schedules?.first?.next == due.addingTimeInterval(4500))
+        precondition(restored.timerTool("Pause the timer")?.contains("Paused") == true)
+        precondition(restored.claimScheduled(at:late.addingTimeInterval(2000),mode:"Automatic",roles:[]) == nil)
+        _ = restored.timerTool("/schedule resume " + timer.code,now:late)
+        _ = restored.timerTool("Change this timer to every 2 hours",now:late)
+        precondition(restored.active?.schedules?.first?.minutes == 120)
+        _ = restored.timerTool("/schedule edit " + timer.code + " every 1h Review logs",now:late)
+        precondition(restored.active?.schedules?.first?.message == "Review logs")
+        _ = restored.timerTool("Schedule a build every day",now:late)
+        precondition(restored.active?.schedules?.count == 2)
+        precondition(restored.timerTool("Cancel this timer")?.contains("Choose") == true)
+        _ = restored.timerTool("/schedule remove " + timer.code)
+        precondition(restored.active?.schedules?.count == 1)
+        restored.archive(restored.active!)
+        precondition(restored.sessions.first(where:{$0.id == a})?.schedules?.first?.paused == true)
+        restored.delete(restored.sessions.first(where:{$0.id == a})!)
+        let reopened = WorkbenchState(history:url)
+        reopened.restore(root:"/project-b")
+        precondition(!reopened.sessions.contains(where:{$0.id == a}))
+        print("Timer tool, chat binding, busy handling, coalescing, restart and removal passed.")
+    }
+
     @MainActor static func main() throws {
+        try checkSchedules()
         let path = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: path) }
         var calendar = Calendar(identifier:.iso8601)

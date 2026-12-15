@@ -407,6 +407,7 @@ struct EditTurn: Codable, Identifiable {
     var path: String
     var result: EditResult?
     var outcome: String?
+    var scheduledAt: Date?
 }
 
 enum FileEvent: String, Codable, CaseIterable {
@@ -434,6 +435,7 @@ struct EditSession: Codable, Identifiable {
     var root: String
     var group: UUID?
     var handoff: String?
+    var schedules: [ScheduledTask]?
     var customTitle: String?
     var pinned: Bool?
     var archived: Bool?
@@ -479,7 +481,7 @@ struct EditSession: Codable, Identifiable {
         return String(prompt.prefix(68)).replacingOccurrences(of:"\n",with:" ")
     }
     var pages: [WikiPage]?
-    var hasMessages: Bool { pages?.isEmpty == false || !turns.isEmpty || threads.contains { !$0.turns.isEmpty } }
+    var hasMessages: Bool { schedules?.isEmpty == false || pages?.isEmpty == false || !turns.isEmpty || threads.contains { !$0.turns.isEmpty } }
 
     var family: UUID { group ?? id }
 
@@ -679,6 +681,8 @@ final class WorkbenchState: ObservableObject {
     @Published var matches: [UUID] = []
     @Published var details = false
     @Published var settingsOpen = false
+    @Published var scheduledOpen = false
+    @Published var scheduledOwner: UUID?
     @Published var settingsSection = "General"
     @Published var storageError = ""
     @Published var effortOpen = false
@@ -739,21 +743,31 @@ final class WorkbenchState: ObservableObject {
     func restore(root: String) {
         if let data = try? Data(contentsOf: history),
            let saved = try? JSONDecoder().decode([EditSession].self, from: data) {
-            sessions = saved.map { var item = $0; item.restoreFileEvents(); return item }
-            if let first = saved.first(where: { $0.archived != true && $0.root == root }) { select(first) }
+            sessions = saved.map { session in
+                var item = session
+                item.restoreFileEvents()
+                if let last = item.turns.last, last.scheduledAt != nil, last.result == nil {
+                    item.turns[item.turns.count - 1].result = EditResult(answer:"Scheduled follow-up interrupted. Check any changes before retrying.", route:"Scheduled tasks")
+                }
+                return item
+            }
+            if let first = sessions.first(where: { $0.archived != true && $0.root == root }) { select(first) }
             else { start(root: root) }
         } else {
             start(root: root)
         }
     }
 
-    func persist() {
+    @discardableResult
+    func persist() -> Bool {
         let saved = sessions.filter { $0.hasMessages || $0.customTitle != nil || $0.pinned == true || $0.archived == true }
         do {
             try FileManager.default.createDirectory(at: history.deletingLastPathComponent(), withIntermediateDirectories: true)
             try JSONEncoder().encode(saved).write(to: history, options: .atomic)
+            return true
         } catch {
             self.error = "Could not save local session history. " + error.localizedDescription
+            return false
         }
     }
 
@@ -762,6 +776,7 @@ final class WorkbenchState: ObservableObject {
         let current = active?.root == path
         for index in sessions.indices where sessions[index].root == path {
             let id = sessions[index].id
+            sessions[index].pauseTimers()
             sessions[index].root = ""
             sessions[index].outputs = nil
             sessions[index].fileEvents = nil
@@ -794,6 +809,7 @@ final class WorkbenchState: ObservableObject {
               let last = sessions[i].turns.last, last.id == turn,
               last.result?.need_project == true else { return nil }
         if sessions[i].root != path {
+            sessions[i].pauseTimers()
             sessions[i].root = path
             sessions[i].outputs = nil
             sessions[i].fileEvents = nil
@@ -928,7 +944,7 @@ final class WorkbenchState: ObservableObject {
     func archive(_ item: EditSession) {
         guard let index = sessions.firstIndex(where: { $0.id == item.id }) else { return }
         sessions[index].archived = item.archived != true
-        if item.archived != true { forget(item.id) }
+        if item.archived != true { sessions[index].pauseTimers(); forget(item.id) }
         if session == item.id && item.archived != true { pickRemaining(root: item.root) }
         persist()
     }
@@ -954,14 +970,14 @@ final class WorkbenchState: ObservableObject {
         persist()
     }
 
-    func recordOutput(_ file: URL, event: FileEvent) {
-        guard let i = sessions.firstIndex(where: { $0.id == session }) else { return }
+    func recordOutput(_ file: URL, event: FileEvent, owner: UUID? = nil) {
+        guard let i = sessions.firstIndex(where: { $0.id == (owner ?? session) }) else { return }
         let path = file.standardizedFileURL.resolvingSymlinksInPath().path
         var events = sessions[i].fileEvents ?? [:]
         if events[path] == nil || (event != .viewed && events[path] != .created) { events[path] = event }
         sessions[i].fileEvents = events
         sessions[i].outputs = [path] + (sessions[i].outputs ?? []).filter { $0 != path }
-        inspector = true
+        if sessions[i].id == session { inspector = true }
         persist()
     }
 
@@ -971,11 +987,11 @@ final class WorkbenchState: ObservableObject {
         if index > 0 { let recent = sessions.remove(at:index); sessions.insert(recent,at:0) }
     }
 
-    func complete(_ turn: UUID, with response: EditResult) {
-        guard let index = sessions.firstIndex(where: { $0.id == session }),
+    func complete(_ turn: UUID, with response: EditResult, owner: UUID? = nil) {
+        guard let index = sessions.firstIndex(where: { $0.id == (owner ?? session) }),
               let item = sessions[index].turns.firstIndex(where: { $0.id == turn }) else { return }
         sessions[index].turns[item].result = response
-        result = response
+        if sessions[index].id == session { result = response }
         persist()
     }
 }
@@ -991,16 +1007,10 @@ struct Workbench: View {
     @AppStorage("localTokenTotals") private var tokenTotals = Data()
     @AppStorage("estimatedAPIUSD") private var estimatedAPIUSD = 0.0
     @AppStorage("workspace") private var savedRoot = ""
-    private var sessionFolder: String {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Tackhammer/Sandboxes/" + state.session.uuidString).path
-    }
     private var root: String {
         get {
             if !savedRoot.isEmpty { return savedRoot }
-            guard let files = state.active?.outputs, !files.isEmpty else { return "" }
-            let path = sessionFolder
-            return files.contains(where: { $0.hasPrefix(path + "/") }) ? path : ""
+            return state.active?.workspacePath ?? ""
         }
         nonmutating set { savedRoot = newValue }
     }
@@ -1119,7 +1129,12 @@ struct Workbench: View {
                 state.mode = preferredEngine
                 if let active = state.active { root = active.root }
             }
+            var nextTimerCheck = Date.distantPast
             while !Task.isCancelled {
+                if Date() >= nextTimerCheck {
+                    nextTimerCheck = Date().addingTimeInterval(1)
+                    deliverScheduled()
+                }
                 if state.busy, state.question == nil, let data = try? Data(contentsOf: state.telemetry),
                    let sample = try? JSONDecoder().decode(InferenceSample.self, from: data) {
                     state.sample = sample
@@ -1131,6 +1146,7 @@ struct Workbench: View {
 
     var body: some View {
         workspace
+        .sheet(isPresented: $state.scheduledOpen) { ScheduledTasksView(state:state) }
         .sheet(isPresented: $state.settingsOpen) { storageSettings }
         .sheet(item: $state.renameTarget) { session in
             VStack(alignment: .leading, spacing: 14) {
@@ -1284,6 +1300,12 @@ struct Workbench: View {
                         .accessibilityLabel("Search sessions").keyboardShortcut("f",modifiers:[.command,.shift])
                 }
             }
+            Button { state.scheduledOpen = true } label: {
+                Label("Scheduled", systemImage:"calendar.badge.clock")
+                    .frame(maxWidth:.infinity,alignment:.leading).padding(.horizontal,9)
+                    .frame(height:28).contentShape(Rectangle())
+            }.buttonStyle(.plain).help("Manage scheduled follow-ups")
+                .keyboardShortcut("j",modifiers:[.command,.shift])
             ScrollView {
                 if state.searchingSessions && !state.sessionQuery.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty {
                     sessionResults
@@ -1498,7 +1520,7 @@ struct Workbench: View {
                     .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
                     .contentShape(Rectangle())
             }.disabled(state.busy).help(item.title)
-            if selected && state.busy {
+            if item.id == (state.scheduledOwner ?? state.session) && state.busy {
                 ProgressView().controlSize(.small).frame(width:26,height:28)
                     .accessibilityLabel(state.sideBusy ? "Side chat working" : "Chat working")
             } else if item.archived != true && (hovered || selected || pinned) {
@@ -1702,6 +1724,10 @@ struct Workbench: View {
             HStack {
                 Spacer(minLength: 36)
                 VStack(alignment: .leading, spacing: 7) {
+                    if let at = turn.scheduledAt {
+                        Label("Scheduled · " + at.formatted(date:.abbreviated,time:.shortened),systemImage:"calendar.badge.clock")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                     TranscriptText(text: turn.prompt, root: root, canSave: false)
                     if !turn.path.isEmpty { Label(turn.path, systemImage: "doc").font(.caption).foregroundStyle(.secondary) }
                 }.padding(13).background(tint.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
@@ -1773,7 +1799,7 @@ struct Workbench: View {
                         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.primary.opacity(0.09)))
                 }
                 replyActions(turn,result:result,side:false)
-            } else if state.busy && !state.sideBusy && state.active?.turns.last?.id == turn.id {
+            } else if state.busy && !state.sideBusy && (state.scheduledOwner ?? state.session) == state.session && state.active?.turns.last?.id == turn.id {
                 if turn.path.isEmpty, let partial = state.sample?.partial, !partial.isEmpty {
                     TranscriptText(text: partial, root: root, streaming: true)
                 }
@@ -1845,7 +1871,11 @@ struct Workbench: View {
     private func questionCard(_ prompt: StudioQuestion) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Label("Question", systemImage: "questionmark.bubble")
+                if let owner = state.scheduledOwner, let chat = state.sessions.first(where: { $0.id == owner }) {
+                    Label("Scheduled · " + chat.title,systemImage:"calendar.badge.clock").lineLimit(1).help(chat.title)
+                } else {
+                    Label("Question", systemImage: "questionmark.bubble")
+                }
                 Text("· " + prompt.source).lineLimit(1)
                 Spacer()
                 Button { state.reply(nil) } label: { headerIcon("xmark") }.buttonStyle(.plain).help("Dismiss")
@@ -2007,6 +2037,11 @@ struct Workbench: View {
 
     private var composer: some View {
         VStack(alignment: .leading, spacing: 10) {
+            if let owner = state.scheduledOwner, owner != state.session,
+               let chat = state.sessions.first(where: { $0.id == owner }) {
+                Label("Scheduled · " + chat.title,systemImage:"calendar.badge.clock")
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
             if !state.relative.isEmpty {
                 HStack(spacing: 7) {
                     Button { state.fileSheet = true } label: { Label(state.relative, systemImage: "doc").lineLimit(1) }
@@ -2954,12 +2989,37 @@ struct Workbench: View {
         }
     }
 
-    private func submitChat(_ message: String, edit: Bool, resuming: EditTurn? = nil, folder: String? = nil) {
-        let history: [ChatPair] = (state.active?.turns ?? []).suffix(32).compactMap { turn in
-            guard let answer = turn.result?.answer else { return nil }
-            guard !turn.prompt.hasPrefix("![Preview](") else { return nil }
-            return ChatPair(user: String(turn.prompt.prefix(1200)), assistant: String(answer.prefix(2400)), outcome: turn.outcome)
+    private func deliverScheduled() {
+        guard !runtime.isEmpty, !state.scheduledOpen,
+              let delivery = state.claimScheduled(at: Date(), mode:preferredEngine,
+                  roles:excludedRoles.split(separator:",").map(String.init)) else { return }
+        state.scheduledOwner = delivery.chat
+        perform(delivery.request) { response in
+            state.scheduledOwner = nil
+            let foreground = state.session == delivery.chat
+            if foreground {
+                finishTurn(response, request:delivery.request, turn:delivery.turn)
+            } else {
+                var result = response
+                if result.web_query != nil {
+                    result.answer = "This lookup needs your approval. Open this chat and resend the message to continue."
+                    result.web_query = nil
+                }
+                state.complete(delivery.turn.id, with:result, owner:delivery.chat)
+                recordOutputs(result, request:delivery.request, owner:delivery.chat)
+            }
         }
+    }
+
+    private func submitChat(_ message: String, edit: Bool, resuming: EditTurn? = nil, folder: String? = nil) {
+        if !edit, resuming == nil, let answer = state.timerTool(message) {
+            let turn = EditTurn(prompt:message, path:"")
+            state.add(turn)
+            state.complete(turn.id,with:EditResult(receivedAt:Date(),answer:answer,route:"Scheduled tasks"))
+            drainQueue()
+            return
+        }
+        let history = state.active?.chatHistory ?? []
         let previous = state.active?.turns.last?.result
         let pending = edit ? nil : previous?.pending_tool
         let request = EditRequest(root: folder ?? root, relative: edit ? state.relative.trimmingCharacters(in: .whitespaces) : "",
@@ -2997,33 +3057,44 @@ struct Workbench: View {
                 answerTurn(revised,turn:turn)
                 return
             }
-            if let query = response.web_query {
-                if !online {
-                    state.complete(turn.id, with: EditResult(answer: "Internet access is off.", route: "Tackhammer"))
-                } else {
-                    state.complete(turn.id, with: response)
-                    askLookup(query,response,turn.id,side:false)
-                }
+            finishTurn(response, request:request, turn:turn)
+        }
+    }
+
+    private func finishTurn(_ response: EditResult, request: EditRequest, turn: EditTurn) {
+        if let query = response.web_query {
+            if !online {
+                state.complete(turn.id, with: EditResult(answer: "Internet access is off.", route: "Tackhammer"))
             } else {
                 state.complete(turn.id, with: response)
+                askLookup(query,response,turn.id,side:false)
             }
-            state.reviewPath = response.source_path ?? turn.path
-            state.gitStatus = nil
-            for path in response.outputs ?? [] {
-                let folder = request.root.isEmpty ? sessionFolder : request.root
-                let file = URL(fileURLWithPath:folder).appendingPathComponent(path)
-                if ProjectFiles.inside(file,root:folder) { state.recordOutput(file,event:response.created?.contains(path) == true ? .created : .viewed) }
-            }
-            if online, let address = response.preview_url,
-               let url = URL(string:address), url.scheme == "http", url.host == "127.0.0.1" {
-                state.inspector = false
-                showBrowser()
-                browser.address = address
-                browser.go()
-            }
-            if response.patch != nil && response.answer != nil { state.inspector = true }
-            if (approvals == "Allow offline checks" || approvals == "Auto") && response.candidate != nil && request.operation == nil {
-                checkGuest()
+        } else {
+            state.complete(turn.id, with: response)
+        }
+        state.reviewPath = response.source_path ?? turn.path
+        state.gitStatus = nil
+        recordOutputs(response, request:request, owner:state.session)
+        if online, let address = response.preview_url,
+           let url = URL(string:address), url.scheme == "http", url.host == "127.0.0.1" {
+            state.inspector = false
+            showBrowser()
+            browser.address = address
+            browser.go()
+        }
+        if response.patch != nil && response.answer != nil { state.inspector = true }
+        if (approvals == "Allow offline checks" || approvals == "Auto") && response.candidate != nil && request.operation == nil {
+            checkGuest()
+        }
+    }
+
+    private func recordOutputs(_ response: EditResult, request: EditRequest, owner: UUID) {
+        guard let outputs = response.outputs, !outputs.isEmpty else { return }
+        let folder = request.root.isEmpty ? EditSession.sandbox(for:owner) : request.root
+        for path in outputs {
+            let file = URL(fileURLWithPath:folder).appendingPathComponent(path)
+            if ProjectFiles.inside(file,root:folder) {
+                state.recordOutput(file, event:response.created?.contains(path) == true ? .created : .viewed, owner:owner)
             }
         }
     }
@@ -3239,7 +3310,7 @@ private struct ConfirmationStyle: ButtonStyle {
     }
 }
 
-private struct ActionConfirmation: View {
+struct ActionConfirmation: View {
     @Environment(\.dismiss) private var dismiss
     let title: String
     let message: String

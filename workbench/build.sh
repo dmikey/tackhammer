@@ -19,7 +19,7 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
-swiftc -parse-as-library -O -module-cache-path /private/tmp/editlab-swift-modules workbench/EditLab.swift workbench/Transcript.swift workbench/Browser.swift workbench/Extensions.swift workbench/WorkspacePane.swift -o "$app/Contents/MacOS/Tackhammer"
+swiftc -parse-as-library -O -module-cache-path /private/tmp/editlab-swift-modules workbench/EditLab.swift workbench/Transcript.swift workbench/Browser.swift workbench/Extensions.swift workbench/WorkspacePane.swift workbench/ScheduledTasks.swift -o "$app/Contents/MacOS/Tackhammer"
 mkdir -p "$app/Contents/Resources"
 icon_work="$(mktemp -d)"
 trap 'rm -rf "$icon_work"' EXIT
