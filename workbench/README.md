@@ -103,3 +103,13 @@ Run `python workbench/specialist_smoke.py` from the repository root with the loc
 - Use **+ → Side chat** to start another thread. Each has its own history, draft and context setting. One generation runs at a time.
 - Without a project, a new React, Rust or HTML starter gets a Git folder under `~/Library/Application Support/Tackhammer/Sandboxes` after approval. The local Linux VM runs checks on a copy. The terminal has a separate session.
 - The monitor estimates avoided API charges using tracked local input and output tokens. The fixed comparison averages [Gemini 3.1 Pro Preview](https://ai.google.dev/gemini-api/docs/pricing) and [Claude Sonnet 4.6](https://platform.claude.com/docs/en/about-claude/pricing) at $2.50 per million input tokens and $13.50 per million output tokens. It excludes electricity, caching and provider-specific tokenization.
+
+### Plans and results
+
+Try “Check Git status, run tests, then show the diff” or “Make sure this works”. The first request names the steps. The second inspects supported manifests and selects build or syntax checks and tests. The Activity list records the plan and the returned results. A failed check stops dependent actions. A proposed repair still needs review. The planner supports specific actions and cannot execute arbitrary prose.
+
+Live lookups use registered providers. A skill extracts the required input and requests missing information. The worker checks permissions before a provider runs. A generated search promise is never evidence of a completed lookup. To add another built-in lookup, register its matcher, provider, plan and result handler in `live_skills.py`. Project instructions cannot install an executable handler.
+
+With an empty composer, press ↑ to recall sent messages and ↓ to move forward. Each side chat has its own history. Editing a recalled message returns the arrows to normal cursor movement.
+
+The inference monitor counts input and generated tokens across completed local model calls, including research roles. Lifetime starts when this version is installed. Daily, weekly and monthly totals follow the Mac’s calendar. Older sessions and interrupted workers cannot be reconstructed.

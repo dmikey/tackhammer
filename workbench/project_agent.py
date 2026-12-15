@@ -309,7 +309,7 @@ def run(request, progress, ask, repair, release_model):
         if new:
             create(root,new)
             progress('Saved Cargo.toml and src/main.rs')
-        return result(('Created and tested a Rust starter.\n\n' if new else f'Verified in {vm}.\n\n')+receipt(),outputs=list(new),created=list(new))
+        return result(('Created and tested a Rust starter.\n\n' if new else f'Verified in {vm}.\n\n')+receipt(),outputs=list(new),created=list(new),verified=True)
     if not network and ('no matching package' in log or 'failed to download' in log or 'offline mode' in log):
         return result('A dependency is unavailable offline. Vendor the dependencies in this project and retry.\n\n'+receipt())
     # Keep a single reviewable diff. Continue only with new evidence on the

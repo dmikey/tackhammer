@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import patch
 
 import engine
-from tool_discovery import live_lookup
+from live_skills import select as live_lookup
 from web_search import weather
 
 
@@ -12,19 +12,19 @@ class LiveLookupTests(unittest.TestCase):
 
     def request(self, text, mode='Ask first', online=True, operation='chat', approved=False):
         return engine.handle(dict(operation=operation, instruction=text, root='', mode='Automatic',
-                                  online_approved=approved, permissions=mode, network_allowed=online))
+                                  online_approved=approved,lookup_id='conditions', permissions=mode, network_allowed=online))
 
     def test_approval_and_side(self):
-        with patch('web_search.weather', return_value={'answer':'verified'}) as get:
+        with patch('web_search.weather', return_value={'answer':'verified','links':[{'url':'https://example.org'}]}) as get:
             for op in ('chat', 'side'):
                 result = self.request(self.question, operation=op)
-                self.assertTrue(result['weather'])
+                self.assertEqual(result['lookup_id'],'conditions')
                 self.assertEqual(result['web_query'], 'yankton sd')
-            self.assertIn('error', self.request('yankton sd', operation='weather'))
-            self.assertIn('error', self.request('yankton sd', operation='weather', approved=True, online=False))
+            self.assertIn('error', self.request('yankton sd', operation='lookup'))
+            self.assertIn('error', self.request('yankton sd', operation='lookup', approved=True, online=False))
             self.assertIn('off', self.request(self.question, 'Auto', False)['answer'])
             get.assert_not_called()
-            self.assertEqual(self.request('yankton sd', operation='weather', approved=True)['answer'], 'verified')
+            self.assertEqual(self.request('yankton sd', operation='lookup', approved=True)['answer'], 'verified')
             self.assertEqual(self.request(self.question, 'Auto')['answer'], 'verified')
             self.assertEqual(get.call_count, 2)
 
@@ -35,7 +35,7 @@ class LiveLookupTests(unittest.TestCase):
             self.assertIsNone(live_lookup(text), text)
         for text in ['What is the latest release of Rust?', 'What is the forecast for Seattle tomorrow?']:
             self.assertIn('web_query', self.request(text))
-        self.assertEqual(live_lookup('How’s the weather in Boston?'), ('weather','Boston'))
+        self.assertEqual(live_lookup('How’s the weather in Boston?'), ('conditions','Boston'))
 
     def test_location_and_units(self):
         places = {'results':[dict(name='Yankton', admin1=state, country_code='US', latitude=n, longitude=0)

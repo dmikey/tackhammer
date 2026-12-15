@@ -17,6 +17,8 @@ def bounded_prefill(model,tokens,cache,interval=6,*,pipelined=False):
         if i%interval==0: (mx.async_eval if pipelined else mx.eval)(h)
     return m.norm(h)
 
+usage = [0, 0]
+
 def generate(model,tok,q,mode,limit,emit=None,policy=None,*,prefix_stream=None,prefix_revision=None):
     start=time.perf_counter()
     ids=encode(tok,q)
@@ -96,6 +98,8 @@ def generate(model,tok,q,mode,limit,emit=None,policy=None,*,prefix_stream=None,p
     end=time.perf_counter()
     if prefix_key is not None:
         prefix_stream.retain(prefix_key,ids,cache)
+    usage[0] += len(ids)
+    usage[1] += len(out)
     return dict(prefix_reused=reused,mode=mode,prompt=len(ids),ttft_ms=(ready-start)*1000,
                 tps=max(0,len(out)-1)/(end-ready),seconds=end-start,ids=out,
                 proposed=proposed,accepted=accepted,calls=calls,

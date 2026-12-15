@@ -23,6 +23,7 @@ struct EditRequest: Encodable, Sendable {
     var online_approved: Bool? = nil
     var network_allowed: Bool? = nil
     var shared_folder: String? = nil
+    var lookup_id: String? = nil
     var session_id: String? = nil
     var pending_tool: String? = nil
     var steerable: Bool? = nil
@@ -49,6 +50,8 @@ struct WebLink: Codable, Sendable, Hashable {
 }
 
 struct EditResult: Codable, Sendable {
+    var usage_input: Int?
+    var usage_output: Int?
     var receivedAt: Date?
     var activity: [String]?
     var patch: String?
@@ -73,7 +76,8 @@ struct EditResult: Codable, Sendable {
     var links: [WebLink]?
     var pending_tool: String?
     var web_query: String?
-    var weather: Bool?
+    var lookup_id: String?
+    var provider: String?
     var suffix: String?
     var worktree: String?
 }
@@ -210,11 +214,45 @@ struct EditLab: App {
     }
 }
 
+struct PromptHistory {
+    var turns: [EditTurn] = [] {
+        didSet { if turns.last?.id != oldValue.last?.id { index = nil } }
+    }
+    var index: Int?
+
+    mutating func move(older: Bool, draft: String) -> String? {
+        guard !turns.isEmpty else { return nil }
+        if let index {
+            guard turns.indices.contains(index), turns[index].prompt == draft else {
+                self.index = nil
+                return nil
+            }
+        } else if !draft.isEmpty || !older { return nil }
+        let next = max(0,(index ?? turns.count) + (older ? -1 : 1))
+        index = next < turns.count ? next : nil
+        return index.map { turns[$0].prompt } ?? ""
+    }
+}
+
 final class ComposerTextView: NSTextView {
+    var history = PromptHistory()
+    var recalled: ((String) -> Void)?
+
     var send: (() -> Void)?
 
     override func keyDown(with event: NSEvent) {
         let modifiers = event.modifierFlags.intersection([.shift, .command, .control, .option])
+        if modifiers.isEmpty, !hasMarkedText(), selectedRange().length == 0,
+           event.keyCode == 126 || event.keyCode == 125,
+           let value = history.move(older:event.keyCode == 126,draft:string) {
+            string = value
+            let cursor = NSRange(location:(value as NSString).length,length:0)
+            setSelectedRange(cursor)
+            scrollRangeToVisible(cursor)
+            recalled?(value)
+            return
+        }
+        history.index = nil
         let isReturn = event.keyCode == 36 || event.keyCode == 76
         if isReturn && !hasMarkedText() {
             if modifiers.isEmpty {
@@ -234,6 +272,7 @@ struct ComposerEditor: NSViewRepresentable {
     @AppStorage("readingSize") var size = 15.0
     @AppStorage("readingHeavy") var heavy = false
     @Binding var text: String
+    var turns: [EditTurn]
     var send: () -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(text: $text) }
@@ -265,8 +304,10 @@ struct ComposerEditor: NSViewRepresentable {
         context.coordinator.text = $text
         let font = NSFont.systemFont(ofSize:size,weight:heavy ? .medium : .regular)
         if editor.font != font { editor.font = font }
+        editor.history.turns = turns
+        editor.recalled = { [binding = $text] in binding.wrappedValue = $0 }
         editor.send = send
-        if editor.string != text { editor.string = text }
+        if editor.string != text { editor.history.index = nil; editor.string = text }
     }
 
     final class Coordinator: NSObject, NSTextViewDelegate {
@@ -276,6 +317,7 @@ struct ComposerEditor: NSViewRepresentable {
 
         func textDidChange(_ notification: Notification) {
             guard let editor = notification.object as? NSTextView else { return }
+            (editor as? ComposerTextView)?.history.index = nil
             text.wrappedValue = editor.string
         }
     }
@@ -405,7 +447,8 @@ final class WorkbenchState: ObservableObject {
     var webTurn: UUID?
     var webSide = false
     @Published var hoveredReply: UUID?
-    @Published var weather = false
+    @Published var lookupID: String?
+    @Published var lookupProvider = "Bing"
     @Published var webQuery: String?
     @Published var confirmWeb = false
     @Published var bashCommand: String?
@@ -839,6 +882,7 @@ struct Workbench: View {
     @AppStorage("workOffline") private var offline = false
     private var online: Bool { state.sharedFolder == nil && !offline && (approvals == "Ask first" || approvals == "Auto") }
     private var vmLabel: String { "Local VM" }
+    @AppStorage("localTokenTotals") private var tokenTotals = Data()
     @AppStorage("estimatedAPIUSD") private var estimatedAPIUSD = 0.0
     @AppStorage("workspace") private var savedRoot = ""
     private var sessionFolder: String {
@@ -1020,8 +1064,8 @@ struct Workbench: View {
                 }
             }
         }
-        .confirmationDialog(state.weather ? "Look up current weather with Open-Meteo?" : "Send this query to Bing?", isPresented: $state.confirmWeb, titleVisibility:.visible, presenting: state.webQuery) { query in
-            Button(state.weather ? "Check weather" : "Search web") { searchWeb(query) }
+        .confirmationDialog("Send this query to " + state.lookupProvider + "?", isPresented: $state.confirmWeb, titleVisibility:.visible, presenting: state.webQuery) { query in
+            Button("Look up") { searchWeb(query) }
             Button("Cancel", role: .cancel) { cancelLookup() }
         } message: { query in Text(query) }
         .confirmationDialog(state.terminalApproval ? "Start a local terminal session?" : online ? "Run this command with internet access?" : "Run this command in the offline VM?", isPresented: $state.confirmBash, presenting: state.bashCommand) { command in
@@ -1487,6 +1531,12 @@ struct Workbench: View {
                     if let peak = sample.peak { monitorRow("Last MLX peak", mb(peak)) }
                     if let n = sample.reused, n > 0 { monitorRow("Cached prompt tokens", "\(n)") }
                 }
+                Divider()
+                let counts = TokenTotals.read(tokenTotals).current()
+                monitorRow("Lifetime tokens", counts.lifetime.formatted())
+                monitorRow("Monthly tokens", counts.month.formatted())
+                monitorRow("Weekly tokens", counts.week.formatted())
+                monitorRow("Daily tokens", counts.day.formatted())
                 monitorRow("Estimated saved",String(format:"$%.4f",estimatedAPIUSD))
                     .help("Estimated API cost since this update, using local token counts and average Gemini 3.1 Pro Preview and Claude Sonnet 4.6 standard rates. Excludes electricity.")
                 if !state.busy { Text("The model releases after 90 seconds idle.").font(.caption).foregroundStyle(.secondary) }
@@ -1843,7 +1893,7 @@ struct Workbench: View {
                         Text(hasFile ? "Describe an edit…" : state.busy ? "Queue a follow-up…" : "Message the local model…").foregroundStyle(.secondary).padding(.leading, 5).padding(.top, 1)
                             .allowsHitTesting(false)
                     }
-                    ComposerEditor(text: $state.instruction, send: run)
+                    ComposerEditor(text: $state.instruction, turns:state.active?.turns ?? [], send: run)
                         .accessibilityHint("Press Enter to send or Shift and Enter for a new line")
                 }.modifier(ReadingStyle()).frame(height: 65)
             }
@@ -2327,7 +2377,7 @@ struct Workbench: View {
                 if state.sideDraft.isEmpty {
                     Text("Ask a follow-up…").foregroundStyle(.secondary).padding(.leading,5).allowsHitTesting(false)
                 }
-                ComposerEditor(text:$state.sideDraft,send:sendSide)
+                ComposerEditor(text:$state.sideDraft,turns:state.active?.sideTurns ?? [],send:sendSide)
             }.modifier(ReadingStyle()).frame(height:46)
             HStack(spacing:10) {
                 Menu {
@@ -2402,7 +2452,7 @@ struct Workbench: View {
         let request = EditRequest(root:root,relative:"",instruction:text,
             mode:state.sideMode,needle:"",replacement:"",
             operation:"side",history:pairs(parent.sideTurns ?? []),main_history:state.shareMain ? pairs(parent.turns) : nil,
-            session_id:(parent.sideID ?? parent.id).uuidString + "-side")
+            session_id:(parent.sideID ?? parent.id).uuidString + "-side",pending_tool:parent.sideTurns?.last?.result?.pending_tool)
         state.sessions[index].sideTurns = (parent.sideTurns ?? []) + [turn]
         state.sideDraft = ""
         state.sideBusy = true
@@ -2877,7 +2927,8 @@ struct Workbench: View {
     private func askLookup(_ query:String,_ response:EditResult,_ id:UUID,side:Bool) {
         state.webTurn = id
         state.webSide = side
-        state.weather = response.weather == true
+        state.lookupID = response.lookup_id
+        state.lookupProvider = response.provider ?? "Bing"
         state.webQuery = query
         state.confirmWeb = true
     }
@@ -2914,7 +2965,7 @@ struct Workbench: View {
             }
         }
         perform(EditRequest(root:"",relative:"",instruction:query,mode:"",needle:"",replacement:"",
-                            operation:state.weather ? "weather" : "web",online_approved:true)) { reply in
+                            operation:state.lookupID == nil ? "web" : "lookup",online_approved:true,lookup_id:state.lookupID)) { reply in
             state.sideBusy = false
             finishLookup(id,side:side,reply:reply)
         }
@@ -2946,7 +2997,7 @@ struct Workbench: View {
 
     func perform(_ request: EditRequest, receive: @escaping (EditResult) -> Void) {
         var request = request
-        if let op = request.operation, ["chat","bash","web","weather","mcp","browser","side","revise"].contains(op) {
+        if let op = request.operation, ["chat","bash","web","lookup","mcp","browser","side","revise"].contains(op) {
             request.network_allowed = online
             request.permissions = approvals
         }
@@ -2996,7 +3047,9 @@ struct Workbench: View {
             state.cancellableTurn = nil
             state.stopping = false
             state.record(response.error == nil ? (response.route ?? "Completed") : "Failed")
-            if let sample = state.sample, let input = sample.prompt_tokens, let output = sample.tokens {
+            if request.operation != "mcp", let input = response.usage_input, let output = response.usage_output, input + output > 0 {
+                let updated = TokenTotals.read(tokenTotals).current(adding: input + output)
+                if let data = try? JSONEncoder().encode(updated) { tokenTotals = data }
                 estimatedAPIUSD += Self.estimatedCost(input:input,output:output)
             }
             response.receivedAt = Date()
@@ -3080,5 +3133,22 @@ struct SettingsTabs: View {
                 }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : [])
             }
         }.padding(2).frame(width:540).background(Color.secondary.opacity(0.14),in:RoundedRectangle(cornerRadius:8))
+    }
+}
+
+struct TokenTotals: Codable {
+    var lifetime = 0, month = 0, week = 0, day = 0
+    var date = Date()
+    static func read(_ data: Data) -> Self {
+        (try? JSONDecoder().decode(Self.self,from:data)) ?? Self()
+    }
+
+    func current(adding n: Int = 0, at now: Date = Date(), calendar: Calendar = .current) -> Self {
+        func count(_ component: Calendar.Component, _ value: Int) -> Int {
+            let same = calendar.dateInterval(of:component,for:date)?.start == calendar.dateInterval(of:component,for:now)?.start
+            return (same ? value : 0) + n
+        }
+        return Self(lifetime:lifetime+n, month:count(.month,month), week:count(.weekOfYear,week),
+                    day:count(.day,day), date:now)
     }
 }

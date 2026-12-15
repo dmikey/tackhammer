@@ -5,6 +5,25 @@ struct NavigationSmoke {
     @MainActor static func main() throws {
         let path = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: path) }
+        var calendar = Calendar(identifier:.iso8601)
+        calendar.timeZone = TimeZone(secondsFromGMT:0)!
+        let sunday = calendar.date(from:DateComponents(year:2026,month:12,day:13))!
+        let usage = TokenTotals().current(adding:17,at:sunday,calendar:calendar)
+        let restoredUsage = TokenTotals.read(try JSONEncoder().encode(usage))
+        let monday = restoredUsage.current(adding:3,at:sunday.addingTimeInterval(86400),calendar:calendar)
+        precondition(monday.lifetime == 20 && monday.month == 20 && monday.week == 3 && monday.day == 3)
+        let january = monday.current(at:sunday.addingTimeInterval(32*86400),calendar:calendar)
+        precondition(january.month == 0 && january.lifetime == 20)
+        var history = PromptHistory(turns:[EditTurn(prompt:"one",path:""),EditTurn(prompt:"two",path:"")])
+        precondition(history.move(older:true,draft:"draft") == nil)
+        precondition(history.move(older:true,draft:"") == "two")
+        precondition(history.move(older:true,draft:"two") == "one")
+        precondition(history.move(older:false,draft:"one") == "two")
+        precondition(history.move(older:false,draft:"two") == "")
+        precondition(history.move(older:true,draft:"") == "two")
+        history.turns = [EditTurn(prompt:"side",path:"")]
+        precondition(history.move(older:true,draft:"") == "side")
+        precondition(history.move(older:true,draft:"edited") == nil)
         let state = WorkbenchState(history: path)
         state.start(root:"")
         state.openTab(.terminal)

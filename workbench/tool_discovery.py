@@ -22,37 +22,10 @@ def clean_query(query):
     return query.strip().rstrip('?!.').strip()
 
 
-def live_lookup(text):
-    """Only plan from a direct user question, never from model output or project text."""
-    if len(text) > 500 or '\n' in text or text.startswith('/'):
-        return
-    query = clean_query(text).replace('’', "'")
-    question = re.sub(r'^'+ADDRESSEE, '', query, flags=re.I)
-    match = re.fullmatch(
-        r"(?:(?:what(?:'s| is)|how(?:'s| is)|check|look up|tell me|show me|get) )?"
-        r"(?:the )?(?:current |live )?(?:weather|temperature|conditions outside)"
-        r"(?: like)?(?: right now| today)? (?:in|for|at) ([\w .,'’()-]{1,100}?)(?: right now| today| now)?",
-        question, re.I)
-    if re.search(r"\b(?:offline|my|our|private|without searching|do not search|don\'t search|without internet)\b", question, re.I):
-        return
-    if match and not re.search(r'\b(?:tomorrow|yesterday|next|last|forecast|code|repo|project|app|file|function|test|api)\b', match[1], re.I):
-        return 'weather', match[1].strip()
-    if re.search(r'\b(?:my|our|repo|workspace|codebase|local|offline|installed|without searching|do not search)\b',question,re.I):
-        return
-    if re.fullmatch(r"(?:weather|forecast|temperature) (?:in|for|at) .+", question, re.I):
-        return 'web', query
-    if re.fullmatch(r"(?:what(?:'s| is| are)|show me|find|check|look up) (?:the )?(?:latest|current|today.s|live) (?:news|headlines|price|release|version|score|exchange rate|forecast)\b.*",question,re.I):
-        return 'web', query
-    if re.fullmatch(r"(?:what(?:'s| is)|when is|show me|check) (?:the )?(?:weather|forecast|temperature) (?:like )?(?:in|for|at) .+",question,re.I):
-        return 'web', query
-
-
 def discover(message,pending=None):
     text=message.strip()
     if text.lower()=='/web' or text.lower().startswith('/web '):
         return 'web',text[4:].strip()
-    live = live_lookup(text)
-    if live: return live
     git = re.fullmatch(ADDRESSEE+r'(?:(?:run|show|check|get|inspect) (?:me )?(?:the )?)?git (status|diff|log)(?: (?:for|in) (?:this|the) (?:repo|project))?[!.?]*',text,re.I)
     if git: return 'workspace','/'+git[1].lower()
     match=WEB.fullmatch(text) or LOOKUP.fullmatch(text)

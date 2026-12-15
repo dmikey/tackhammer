@@ -423,6 +423,11 @@ def local_chat(request):
             answer='Could you share a bit more about what you want to do?'
     if not answer:
         raise ValueError('The local model returned an empty answer.')
+    # Never convert generated commands or search terms into executable input.
+    if re.search(r"(?im)^\s*(?:searching (?:for|the web)|(?:let me|i.ll|i will) (?:search|look up|browse)\b)",answer) and '```' not in answer:
+        if request.get('network_allowed') and not requested.startswith('/') and len(requested)<=500 and '\n' not in requested:
+            return dict(answer='No search has run. Review the query to search Bing.',route='Tackhammer',web_query=requested)
+        return dict(answer='No search ran. A live answer needs an approved online lookup.',route='Tackhammer')
     publish(stage='Response ready',model=name,tokens=len(row['ids']),tps=row['tps'],
             live=mx.get_active_memory(),peak=row['peak'],reused=row['prefix_reused'],prompt_tokens=row['prompt'])
     return dict(answer=answer,truncated=len(row["ids"])>=reply_budget,route=name,seconds=time.perf_counter()-started,peak=row['peak'],tps=row['tps'],sources=[{k:h[k] for k in ('path','start','end')} for h in hits],agents=findings)
@@ -528,34 +533,16 @@ def handle(request):
         from telemetry import publish
         operation=request.pop('operation','preview')
         network = request.get('network_allowed') is True and request.get('permissions') in ('Ask first','Auto')
-        if operation in ('browser','web','weather') and not network:
+        if operation in ('browser','web','lookup') and not network:
             raise ValueError('Internet access is off.')
         if operation not in ('chat','side','revise'):
             request.pop('network_allowed',None)
         stages={'preview':'Preparing edit','verify':'Checking in offline VM','worktree':'Creating worktree','bash':'Executing in online VM' if network else 'Executing in offline VM','web':'Searching approved web query'}
         publish(stage=stages.get(operation,'Working'))
-        if operation == 'weather':
-            if request.get('online_approved') is not True:
-                raise ValueError('Approve the weather lookup in Tackhammer first.')
-            from web_search import weather
-            publish(stage='Checking current conditions with Open-Meteo')
-            return weather(request['instruction'])
-        if operation in ('chat','side') and request.get('mode') != 'Literal':
-            from tool_discovery import live_lookup
-            lookup = live_lookup(request['instruction'].strip())
-            if lookup:
-                kind, query = lookup
-                is_weather = kind == 'weather'
-                activity(request,'Check current conditions' if is_weather else 'Find current web sources')
-                if not network:
-                    return dict(answer='Internet access is off. I cannot check live information offline.',route='Tackhammer')
-                if is_weather and request.get('permissions') == 'Auto':
-                    from web_search import weather
-                    activity(request,'Checking current conditions with Open-Meteo')
-                    return weather(query)
-                return dict(answer='Review the location before sending it to Open-Meteo.' if is_weather else
-                            'Review the query before sending it to Bing.', route='Tackhammer',
-                            weather=is_weather, web_query=query)
+        if operation=='lookup' or (operation in ('chat','side') and request.get('mode')!='Literal'):
+            from live_skills import dispatch
+            response=dispatch(dict(request,operation=operation),network,lambda label:activity(request,label))
+            if response is not None:return response
         if operation in ('side','revise'):
             request['_interactive']=True
             return local_chat(request)
@@ -578,7 +565,12 @@ def handle(request):
         if operation=='chat' and request.get('mode')!='Literal':
             from project_agent import run as run_project
             from questions import ask
-            answer=run_project(request,lambda label:activity(request,label),ask,repair_build,release_model)
+            from action_plan import execute, readiness
+            def progress(label): activity(request,label)
+            def project(req): return run_project(req,progress,ask,repair_build,release_model)
+            answer=readiness(request,progress,project)
+            if answer is None: answer=execute(request,progress,project)
+            if answer is None: answer=project(request)
             if answer is not None:return answer
             answer=discover_tool(request)
             if answer and (answer.get('web_query') or answer.get('pending_tool')=='web') and not network:
@@ -648,7 +640,11 @@ if __name__ == '__main__':
             with contextlib.redirect_stdout(sys.stderr):
                 request=json.loads(line)
                 if request.get('operation')=='chat':request['_interactive']=True
+                if 'run' in sys.modules:
+                    sys.modules['run'].usage[:] = [0,0]
                 response=handle(request)
+                if 'run' in sys.modules:
+                    response['usage_input'],response['usage_output']=sys.modules['run'].usage
             print(json.dumps(response),flush=True)
     else:
         args.result.write_text(json.dumps(handle(json.loads(args.request.read_text()))))
