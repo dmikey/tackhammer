@@ -7,6 +7,9 @@
 **Local AI that does big things.**
 
 A free, open-source coding studio for Apple Silicon.<br>
+Designed for Macs with **8 GB of memory**, including the **MacBook Neo**.
+
+Search your code, draft a fix, and review the diff right on your Mac.<br>
 No account. No subscription. No internet needed after setup.
 
 **[Download for Apple Silicon ↓](#download-for-apple-silicon)** · v0.1.0 preview · 2.7 GB
@@ -73,6 +76,8 @@ shasum -a 256 -c SHA256SUMS && cat Tackhammer-0.1.0-arm64.zip.part-aa Tackhammer
 **3. Install.** Once both parts report `OK`, double-click `Tackhammer.zip` and drag **Tackhammer.app** into **Applications**. If verification fails, download the affected part again.
 
 > Signed by **Developer ID Application: Derek Anderson (2GTL2L66E7)**. This preview is not notarized by Apple. macOS may display a warning on first launch.
+
+**Using a MacBook Neo?** Start with **Low** for quick questions and small edits. It favors the smaller local model, leaving more of your [8 GB of unified memory](https://www.apple.com/macbook-neo/specs/) for your editor and other apps. We’ve benchmarked Tackhammer on an M1. We haven’t verified it on the Neo yet.
 
 <a name="get-started"></a>
 
