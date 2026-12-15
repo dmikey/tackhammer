@@ -43,6 +43,34 @@ BASH_FILES={
  'libncursesw-6.6_p20261114-r0.apk':'33a6a5597ced274e2db7de049b19a186444e166b405037646bf69e2280caa170',
 }
 
+SHARE_FILES = {
+    'fuse.ko':'9048f0b4c46ec59086fb19fed0444fb6af1d6b8928b87bb145c021951f708bd3',
+    'virtiofs.ko':'1c6ee0834e1f56e121522d955c49db99c0bf42167e4937d93f029090af7ee232',
+}
+SHARE_BOOT = b"""
+share_error() {
+    echo TACK_SHARE_FAILED
+    echo IMPULSE_GUEST_FAILED
+    poweroff -f
+    exit 1
+}
+mount -t sysfs sysfs /sys || share_error
+insmod /fuse.ko && insmod /virtiofs.ko || share_error
+mkdir /shared && mount -t virtiofs -o ro,nosuid,nodev,noexec tackhammer /shared || share_error
+cd /shared || share_error
+"""
+
+def share_files(path):
+    folder = Path(path)
+    if (not folder.is_absolute() or folder.resolve(strict=True) != folder or not folder.is_dir()
+            or folder in (Path('/'),Path.home())):
+        raise ValueError('Select a specific local folder for sharing.')
+    files = {name:(GUEST/name).read_bytes() for name in SHARE_FILES}
+    if any(hashlib.sha256(data).hexdigest()!=SHARE_FILES[name] for name,data in files.items()):
+        raise ValueError('Damaged shared folder driver.')
+    return files
+
+
 NETWORK_FILES = {
     "af_packet.ko":"1bbda3064b8276c45af6e493d8d4a6e31dd5bff8ef8143303dad181819507a06",
     'failover.ko':'cbaaaa5c2bea223675f32714bbae93c4c687231caffe28e0d8d2b6b801a4ce50',
@@ -142,7 +170,9 @@ def archive(candidate, shell, destination, *, bash=False, extra=None, boot=None,
         if shell: entry('shell',0o100644)
         entry('TRAILER!!!',0)
 
-def check(candidate,suffix,*,bash=False,network=False):
+def check(candidate,suffix,*,bash=False,network=False,shared=None):
+    if shared and (network or not bash):
+        raise ValueError('Shared folders require offline Bash.')
     if len(candidate)>64000: raise ValueError('Candidate exceeds VM input limit.')
     for name,digest in DIGESTS.items():
         if hashlib.sha256((GUEST/name).read_bytes()).hexdigest()!=digest:
@@ -154,7 +184,11 @@ def check(candidate,suffix,*,bash=False,network=False):
         if network and not bash:
             raise ValueError('Candidate verification always runs offline.')
         args = [runner,GUEST/'Image',init,log]
-        if network:
+        if shared:
+            boot = BASH_BOOT.replace(b'cd /tmp || exit 1', b'mount -t proc proc /proc\nmount -t devtmpfs devtmpfs /dev\n' + SHARE_BOOT)
+            archive(candidate,False,init,bash=True,boot=boot,extra=share_files(shared))
+            args.extend(['--share-readonly',shared])
+        elif network:
             boot = BASH_BOOT.replace(b'cd /tmp', b"mount -t proc proc /proc\nmount -t devtmpfs devtmpfs /dev\n" + NETWORK_BOOT + b'cd /tmp', 1)
             archive(candidate,False,init,bash=True,boot=boot,extra=network_files())
             args.append('--network')
@@ -162,6 +196,8 @@ def check(candidate,suffix,*,bash=False,network=False):
             archive(candidate,suffix=='.sh',init,bash=bash)
         process=subprocess.run(args,capture_output=True,text=True,timeout=38)
         if process.returncode:
+            if shared and log.exists() and 'TACK_SHARE_FAILED' in log.read_text(errors='replace'):
+                raise RuntimeError('Unable to mount the read-only folder.')
             if network and log.exists() and 'TACK_NETWORK_FAILED' in log.read_text(errors='replace'):
                 raise RuntimeError('VM network setup failed. Check your connection or choose Offline.')
             if log.exists() and 'IMPULSE_GUEST_FAILED' in log.read_text(errors='replace'):

@@ -8,6 +8,20 @@ struct GuestRunner {
             var arguments = Array(CommandLine.arguments.dropFirst())
             let network = arguments.last == "--network"
             if network { arguments.removeLast() }
+            var shared: URL?
+            if arguments.count >= 5, arguments[arguments.count-2] == "--share-readonly" {
+                let path = arguments.removeLast()
+                arguments.removeLast()
+                let folder = URL(fileURLWithPath:path,isDirectory:true)
+                guard !network, path.hasPrefix("/"), path != "/", path != NSHomeDirectory(),
+                      let resolved = realpath(path,nil) else { throw CocoaError(.fileReadNoPermission) }
+                defer { free(resolved) }
+                guard String(cString:resolved) == path,
+                      try folder.resourceValues(forKeys:[.isDirectoryKey]).isDirectory == true else {
+                    throw CocoaError(.fileReadNoPermission)
+                }
+                shared = folder
+            }
             let terminal = arguments.count == 4 && arguments.last == "--terminal"
             let parent = getppid()
             let build = arguments.count == 4 && arguments.last == "--build"
@@ -23,6 +37,12 @@ struct GuestRunner {
                 let nic = VZVirtioNetworkDeviceConfiguration()
                 nic.attachment = VZNATNetworkDeviceAttachment()
                 configuration.networkDevices = [nic]
+            }
+            if let shared {
+                guard !build else { throw CocoaError(.fileReadNoPermission) }
+                let device = VZVirtioFileSystemDeviceConfiguration(tag:"tackhammer")
+                device.share = VZSingleDirectoryShare(directory:VZSharedDirectory(url:shared, readOnly:true))
+                configuration.directorySharingDevices = [device]
             }
             let serial = VZVirtioConsoleDeviceSerialPortConfiguration()
             let log = URL(fileURLWithPath: arguments[2])

@@ -569,7 +569,7 @@ def handle(request):
             command=request['instruction'].encode('utf-8')
             if not command or len(command)>8000:
                 raise ValueError('Enter a Bash command of up to 8 KB.')
-            return check(command,'',bash=True,network=network)
+            return check(command,'',bash=True,network=network,shared=request.get('shared_folder'))
         if operation=='web':
             if request.get('online_approved') is not True:
                 raise ValueError('Approve the web search in Tackhammer first.')

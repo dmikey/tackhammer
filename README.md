@@ -44,7 +44,14 @@ On the current branch, use **+** in the right pane to open Side chat, Terminal, 
 
 **Settings → Accessibility** adjusts text size, line spacing and weight with a live preview.
 
-The terminal keeps a Bash session alive across commands and tab switches. In **Ask first**, approve the session once. It starts with a filtered project copy (up to 5,000 files and 32 MB). Terminal edits stay in the VM. Online commands can send data over the network. Select **Offline** before starting to disable internet access. Closing the terminal, switching chats or changing permissions ends the VM. Agent shell commands and verification still run separately.
+### Security by default with Apple Virtualization
+
+Tackhammer runs Bash in a local Linux VM using [Apple’s Virtualization framework](https://developer.apple.com/documentation/virtualization). The terminal starts with no Mac folders mounted and keeps its shell across commands and tab switches. Project builds use filtered copies. The Mac app still reads selected workspace files directly and runs with your macOS permissions.
+
+- **Offline Mode** in the approval menu removes the VM network adapter and turns off web tools, downloads and MCP. Without Offline Mode, shell and build VMs can reach the internet and local network.
+- **+ → Share a folder…** turns on Offline Mode and exposes one local folder to Terminal and `/bash` at `/shared` using [VirtioFS](https://developer.apple.com/documentation/virtualization/vzvirtiofilesystemdeviceconfiguration). Reads are live, with no project copy. The guest cannot write back. Choose a narrow folder because hidden files are visible and command output can remain in chat history.
+- **Local VM → Stop sharing and end session** revokes the share. Closing the terminal, switching sessions or turning off Offline Mode also ends sharing. Offline Mode stays on until you switch it off.
+- For temporary edits, choose **Local VM → Use a project copy** before starting the terminal. Changes to that copy disappear when the session ends. Agent Bash commands run separately.
 
 ## Download for Apple Silicon
 
@@ -89,7 +96,7 @@ open Tackhammer.app
 
 **Work offline.** Move the complete `Tackhammer.app` to `~/Applications`. The bundle carries Python, MLX, models, adapters, the MCP SDK, and VM assets. This is a local build, unsigned for distribution.
 
-Shell and build VMs have internet and local network access by default. Project code can transmit files. **Offline** removes the network device and disables downloads, web tools and MCP. Patch checks and benchmark guests always run offline. The Mac app runs with your usual file permissions. Browsing, web searches, remote MCP connections, and new downloads need a connection and can send data off your Mac. [Read about external tools and sign-in](workbench/MCP.md).
+Shell and build VMs have internet and local network access by default. Project code can transmit files. **Offline Mode** removes the network device and disables downloads, web tools and MCP. Patch checks and benchmark guests always run offline. The Mac app runs with your usual file permissions. Browsing, web searches, remote MCP connections, and new downloads need a connection and can send data off your Mac. [Read about external tools and sign-in](workbench/MCP.md).
 
 ## Benchmarks
 
@@ -125,7 +132,7 @@ Then run this command with the network disconnected.
 .venv/bin/python workbench/swe/offline.py
 ```
 
-The default uses the 0.6B repair specialist. Pass `--fallback` to also use the local 4B model or `--check` to inspect the cache. The runner starts the solver and verification subprocesses under a macOS network-deny profile and tests it before inference. Each run writes its own folder under `workbench/swe/runs/`. Shell and build VMs have internet and local network access by default. Project code can transmit files. **Offline** removes the network device and disables downloads, web tools and MCP. Patch checks and benchmark guests always run offline. The desktop app resolves weights offline but explicit web tools still require connectivity.
+The default uses the 0.6B repair specialist. Pass `--fallback` to also use the local 4B model or `--check` to inspect the cache. The runner starts the solver and verification subprocesses under a macOS network-deny profile and tests it before inference. Each run writes its own folder under `workbench/swe/runs/`. Shell and build VMs have internet and local network access by default. Project code can transmit files. **Offline Mode** removes the network device and disables downloads, web tools and MCP. Patch checks and benchmark guests always run offline. The desktop app resolves weights offline but explicit web tools still require connectivity.
 
 [Full procedure and scoring limits](workbench/swe/OPERATORS.md)
 

@@ -40,6 +40,7 @@ if [[ ! -d "$app/Contents/Resources/Runtime" ]]; then
 else
     mkdir -p "$app/Contents/Resources/Runtime/workbench/swe"
     cp workbench/swe/attached.py workbench/swe/train_repairs.py workbench/swe/mutations.py "$app/Contents/Resources/Runtime/workbench/swe/"
+    cp workbench/guest/{fuse,virtiofs}.ko "$app/Contents/Resources/Runtime/workbench/guest/"
     cp -R workbench/web-runtime "$app/Contents/Resources/Runtime/workbench/"
     for kind in web tools; do
         adapter="workbench/lora-4b-$kind/adapter"

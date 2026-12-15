@@ -26,7 +26,7 @@ final class TerminalSession: ObservableObject {
         if clear { transcript = ""; draft = "" }
     }
 
-    func send(_ command: String, runtime: URL, project: String, online: Bool) {
+    func send(_ command: String, runtime: URL, project: String, online: Bool, shared: String? = nil) {
         guard command.utf8.count <= 4000, !command.contains("\0") else {
             transcript += "Enter a command of up to 4 KB.\n"
             return
@@ -41,7 +41,7 @@ final class TerminalSession: ObservableObject {
         let task = Process(), reader = Pipe(), writer = Pipe()
         task.currentDirectoryURL = runtime
         task.executableURL = runtime.appendingPathComponent(".venv/bin/python")
-        task.arguments = ["-B","workbench/terminal_session.py",directory.path,project,online ? "online" : "offline"]
+        task.arguments = ["-B","workbench/terminal_session.py",directory.path,project,online ? "online" : "offline"] + (shared.map { [$0] } ?? [])
         task.environment = ["PATH":"/usr/bin:/bin","PYTHONNOUSERSITE":"1",
             "TACKHAMMER_GUEST":Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/ImpulseGuest").path]
         task.standardInput = writer

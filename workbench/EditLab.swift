@@ -22,6 +22,7 @@ struct EditRequest: Encodable, Sendable {
     var handoffs: [String]? = nil
     var online_approved: Bool? = nil
     var network_allowed: Bool? = nil
+    var shared_folder: String? = nil
     var session_id: String? = nil
     var pending_tool: String? = nil
     var steerable: Bool? = nil
@@ -471,6 +472,8 @@ final class WorkbenchState: ObservableObject {
         persist()
     }
 
+    @Published var sharedFolder: String?
+    @Published var useProjectCopy = false
     @Published var terminalApproval = false
     @Published var approvalOpen = false
     @Published var hoveredApproval: String?
@@ -689,6 +692,8 @@ final class WorkbenchState: ObservableObject {
         if recording { forwardStack.removeAll() }
         let saved = drafts.removeValue(forKey: item.id)
         terminalApproval = false
+        sharedFolder = nil
+        useProjectCopy = false
         tabs = [.launcher]
         tab = .launcher
         previewWiki = false
@@ -832,7 +837,7 @@ struct Workbench: View {
     @AppStorage("excludedRoles") private var excludedRoles = ""
     @AppStorage("approvals") private var approvals = "Ask first"
     @AppStorage("workOffline") private var offline = false
-    private var online: Bool { !offline && (approvals == "Ask first" || approvals == "Auto") }
+    private var online: Bool { state.sharedFolder == nil && !offline && (approvals == "Ask first" || approvals == "Auto") }
     private var vmLabel: String { "Local VM" }
     @AppStorage("estimatedAPIUSD") private var estimatedAPIUSD = 0.0
     @AppStorage("workspace") private var savedRoot = ""
@@ -922,11 +927,11 @@ struct Workbench: View {
             files.reset()
             browser.close()
         }
-        .onChange(of:root) { _,_ in shell.end(); files.reset() }
+        .onChange(of:root) { _,_ in endTerminal(); files.reset() }
         .onChange(of:state.confirmWeb) { _, open in if !open { drainQueue() } }
         .onChange(of:state.confirmBash) { _, open in if !open { drainQueue() } }
         .onChange(of:offline) { _, disabled in
-            shell.end()
+            if disabled { shell.end() } else { endTerminal() }
             if disabled {
                 state.webQuery = nil
                 state.confirmWeb = false
@@ -934,7 +939,7 @@ struct Workbench: View {
             }
         }
         .onChange(of:approvals) { _,new in
-            shell.end()
+            endTerminal()
             if new == "Preview only" {
                 state.closeTab(.terminal)
                 closeWeb()
@@ -1181,9 +1186,7 @@ struct Workbench: View {
     private var storageSettings: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Settings").font(.title2.bold())
-            Picker("Settings",selection:$state.settingsSection) {
-                ForEach(["General","Accessibility","Skills","Specialists","Plugins"],id:\.self) { name in Text(name).tag(name) }
-            }.pickerStyle(.segmented).labelsHidden()
+            SettingsTabs(selection:$state.settingsSection)
             if state.settingsSection == "General" { generalSettings }
             else if state.settingsSection == "Accessibility" { ReadingSettings() }
             else {
@@ -1774,6 +1777,11 @@ struct Workbench: View {
                     }
                     addItem("Plugins", "puzzlepiece.extension", "Manage MCP servers") { state.settingsSection = "Plugins"; state.settingsOpen = true }
                     addItem("Terminal","terminal",vmLabel) { openTerminal() }
+                    if state.sharedFolder != nil {
+                        addItem("Stop sharing folder","folder.badge.minus","End the local session") { endTerminal() }
+                    } else if !shell.running {
+                        addItem("Share a folder…","folder.badge.plus","Read-only in Offline Mode") { chooseShare() }
+                    }
                 }
                 addItem("Skills","wand.and.stars") { submitChat("/skills",edit:false) }
                 addItem("Agents","person.2") { submitChat("/agents",edit:false) }
@@ -1925,7 +1933,7 @@ struct Workbench: View {
                     approvalRow("Preview only","eye","See plans and diffs without running them.")
                     Divider().padding(.horizontal,8)
                     Toggle(isOn: $offline) {
-                        Label("Offline",systemImage:"wifi.slash")
+                        Label("Offline Mode",systemImage:"wifi.slash")
                     }.toggleStyle(.switch).controlSize(.small).padding(.horizontal,10).padding(.top,6)
                         .disabled(approvals == "Preview only")
                     Text(online ? "Shell and build VMs can reach the internet and local network. Project code can send files. Existing edits require review." : "No VM network, downloads, browsing, web search or MCP. Cached tools and local models remain available.")
@@ -2048,7 +2056,7 @@ struct Workbench: View {
 
     private func closeTab(_ target:PaneTab) {
         let last = state.tabs.count == 1
-        if target == .terminal { shell.end() }
+        if target == .terminal { endTerminal() }
         if target == .files { files.reset() }
         if target == .web { closeWeb() } else { state.closeTab(target) }
         if last { collapsePane() }
@@ -2143,8 +2151,37 @@ struct Workbench: View {
         browser.shown = true
     }
 
+    private func endTerminal() {
+        shell.end()
+        state.sharedFolder = nil
+        state.useProjectCopy = false
+    }
+
+    private func chooseShare() {
+        guard !state.busy, !shell.running, approvals != "Preview only" else { return }
+        let panel = NSOpenPanel()
+        panel.title = "Share a folder with local Bash"
+        panel.prompt = "Share Read-Only"
+        panel.message = "Terminal and /bash can read this folder live at /shared, including hidden files. This turns on Offline Mode. End the terminal session to stop sharing."
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let url = panel.url, let resolved = realpath(url.path,nil) else { return }
+        defer { free(resolved) }
+        let path = String(cString:resolved)
+        guard path != "/", path != NSHomeDirectory(), (try? url.resourceValues(forKeys:[.volumeIsLocalKey]).volumeIsLocal) == true else {
+            state.error = "Choose a specific folder on a local disk."
+            return
+        }
+        state.useProjectCopy = false
+        offline = true
+        state.sharedFolder = path
+        openTerminal()
+    }
+
     private var terminalNotice:String {
-        (root.isEmpty ? "Private sandbox on this Mac." : "Local project copy. Edits stay in this VM.") +
+        if let folder = state.sharedFolder { return "Read-only at /shared · Offline Mode\n" + folder }
+        return (!state.useProjectCopy ? "Private sandbox on this Mac." : "Local project copy. Edits stay in this VM.") +
         (online ? " Internet on. Commands can send data." : " Internet off.")
     }
 
@@ -2153,17 +2190,25 @@ struct Workbench: View {
             ScrollView {
                 VStack(alignment:.leading,spacing:8) {
                     HStack {
-                        Text(root.isEmpty ? "Bash" : project).foregroundStyle(.blue).bold().lineLimit(1)
+                        Text(state.useProjectCopy ? project : "Bash").foregroundStyle(.blue).bold().lineLimit(1)
                         if !state.branch.isEmpty { Text("on"); Text(state.branch).foregroundStyle(.purple).lineLimit(1) }
                         Spacer()
                         Menu {
                             Text(terminalNotice)
                             Button("Clear output") { shell.transcript = "" }
-                            Button("End session") { shell.end() }.disabled(!shell.running)
+                            if !shell.running && state.sharedFolder == nil {
+                                Button("Share a folder read-only…") { chooseShare() }.disabled(state.busy)
+                                if !root.isEmpty {
+                                    Toggle("Use a project copy",isOn:$state.useProjectCopy)
+                                }
+                            }
+                            Button(state.sharedFolder == nil ? "End session" : "Stop sharing and end session") {
+                                endTerminal()
+                            }.disabled((!shell.running && state.sharedFolder == nil) || state.busy)
                         } label: { Label(vmLabel,systemImage:online ? "globe" : "lock") }
                             .menuStyle(.borderlessButton).fixedSize().font(.caption)
                     }
-                    if !shell.running { Text(terminalNotice).font(.caption).foregroundStyle(.secondary) }
+                    if !shell.running || state.sharedFolder != nil { Text(terminalNotice).font(.caption).foregroundStyle(.secondary) }
                     if !shell.transcript.isEmpty { Text(verbatim:shell.transcript).textSelection(.enabled) }
                     HStack {
                         Text("➜").foregroundStyle(tint)
@@ -2182,7 +2227,7 @@ struct Workbench: View {
     private func requestTerminal() {
         let command = shell.draft
         guard approvals != "Preview only", !state.confirmBash else { return }
-        if shell.running || approvals == "Auto" || root.isEmpty || !online { runTerminal(command); return }
+        if shell.running || approvals == "Auto" || !state.useProjectCopy || !online { runTerminal(command); return }
         guard !state.busy else { return }
         state.terminalApproval = true
         state.bashCommand = command
@@ -2191,7 +2236,7 @@ struct Workbench: View {
 
     private func runTerminal(_ command:String) {
         guard approvals != "Preview only", state.tab == .terminal else { return }
-        shell.send(command,runtime:bundledRuntime,project:root,online:online)
+        shell.send(command,runtime:bundledRuntime,project:state.useProjectCopy ? root : "",online:online,shared:state.sharedFolder)
     }
 
     private func loadBranch() async {
@@ -2824,7 +2869,7 @@ struct Workbench: View {
         state.instruction = ""
         state.error = nil
         perform(EditRequest(root: "", relative: "", instruction: command, mode: "", needle: "", replacement: "",
-                            operation: "bash", online_approved: true)) { reply in
+                            operation: "bash", online_approved: true, shared_folder:state.sharedFolder)) { reply in
             state.complete(turn.id, with: reply)
         }
     }
@@ -3018,5 +3063,22 @@ private struct ActionConfirmation: View {
                 }
             }.padding(.top,4)
         }.padding(24).frame(width:400)
+    }
+}
+
+struct SettingsTabs: View {
+    @Binding var selection: String
+    var body: some View {
+        HStack(spacing:2) {
+            ForEach(["General","Accessibility","Skills","Specialists","Plugins"],id:\.self) { name in
+                let selected = name == selection
+                Button { selection = name } label: {
+                    Text(name).lineLimit(1).frame(maxWidth:.infinity,minHeight:28)
+                        .foregroundStyle(selected ? Color.white : Color.primary)
+                        .background(selected ? Color(nsColor:.systemBlue) : Color.clear,in:RoundedRectangle(cornerRadius:6))
+                        .contentShape(Rectangle())
+                }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }.padding(2).frame(width:540).background(Color.secondary.opacity(0.14),in:RoundedRectangle(cornerRadius:8))
     }
 }
