@@ -89,7 +89,7 @@ def run_suite(args):
                 print(key, flush=True)
         return
     lock = out/'manifest.json'
-    if args.stage != 'report':
+    if args.stage in ('fetch', 'predict', 'check'):
         known = set(harness.TEST) | set(cohort.cohort()) | set(tasks())
         for name in ('unseen-12', 'replication-12'):
             known.update(read(Path('evidence')/(name+'.json')))
@@ -111,7 +111,20 @@ def run_suite(args):
     if args.stage == 'predict':
         import agent_replay, engine
         from run import mx
-    if args.stage == 'check':
+    if args.stage in ('check','recheck'):
+        if args.stage == 'recheck':
+            if (not (out/'sealed.json').exists() or manifest['dataset'] != hashlib.sha256(encode(db)).hexdigest()
+                    or any(sha(harness.DATA/(k+'.tgz')) != manifest['archives'][k] for k in ids)):
+                raise ValueError('Recheck requires original sealed predictions and unchanged data')
+            if args.repo and args.repo not in {r['repo'] for r in db.values()}:
+                raise ValueError('Unknown repository')
+            files = ['harness.py','guest_profiles.py','linux-packages.json','lite300.py',
+                     '../guest_check.py','regrade.py']
+            verifier = {p:sha(Path(p)) for p in files}
+            verifier['runtime'] = sha(harness.DATA/'runtime2.tar')
+            grades = out/'rechecks'/hashlib.sha256(encode(verifier)).hexdigest()
+            freeze(grades/'verifier.json', verifier)
+            print(grades, flush=True)
         sealed = {}
         for key in ids:
             path = predictions/(key+'.json')
@@ -130,6 +143,8 @@ def run_suite(args):
             raise ValueError('Incomplete seal')
     done = 0
     for key in ids:
+        if args.stage == 'recheck' and args.repo and db[key]['repo'] != args.repo:
+            continue
         path = predictions/(key+'.json')
         grade = grades/path.name
         row = db[key]
@@ -162,7 +177,7 @@ def run_suite(args):
         progress['patches'] += int(bool(pred['patch']))
         progress['multi_file_attempts'] += int(bool(pred.get('trace', {}).get('files')))
         peak = max(peak, pred['mlx_peak_bytes'])
-        if args.stage == 'check' and not grade.exists():
+        if args.stage in ('check','recheck') and not grade.exists():
             base = check(row, '')
             receipt = check(row, pred['patch']) if base.get('baseline') and pred['patch'] else {}
             status = outcome(base, pred, receipt)
@@ -189,8 +204,9 @@ def run_suite(args):
 
 if __name__ == '__main__':
     cli = argparse.ArgumentParser()
-    cli.add_argument('stage', choices=('fetch','predict','check','report'))
+    cli.add_argument('stage', choices=('fetch','predict','check','recheck','report'))
     cli.add_argument('folder', type=Path)
     cli.add_argument('--small', action='store_true')
+    cli.add_argument('--repo', help='Restrict recheck to one repository')
     cli.add_argument('--limit', type=int)
     run_suite(cli.parse_args())

@@ -303,7 +303,10 @@ def evaluate(row,root,patch='',*,timings=None,prefix=None,compact=False):
     if project=='django':
         script=script.replace(b'os.chdir',b'''import runtests
 labels=[p.removeprefix("tests/")[:-3].replace("/",".") for p in json.load(open("/targets"))]
-runtests.setup(0,labels,1,None,None)
+import inspect
+setup=getattr(runtests,'setup_run_tests',None) or runtests.setup
+options=dict(verbosity=0,test_labels=labels,parallel=1,start_at=None,start_after=None)
+setup(**{k:options[k] for k in inspect.signature(setup).parameters if k in options})
 from django.test.utils import setup_test_environment, setup_databases
 setup_test_environment()
 setup_databases(verbosity=0,interactive=False)
@@ -336,10 +339,13 @@ with open(''')
     if project=='django':
         descriptions={k[12:]:v for k,v in results.items() if k.startswith('description:')}
         collected-=len(descriptions)
-        def label(node):
+        def label(node,qualified):
             module,cls,method=node.split('::')
-            return f"{method} ({module.removeprefix('tests/')[:-3].replace('/','.')}.{cls})"
-        results={label(k):v for k,v in results.items() if k.count('::')==2 and not k.startswith('description:')}
+            return f"{method} ({module.removeprefix('tests/')[:-3].replace('/','.')}.{cls}{'.'+method if qualified else ''})"
+        # unittest reports either the class or the full method ID depending on Python version.
+        results={label(k,qualified):v for k,v in results.items()
+                 if k.count('::')==2 and not k.startswith('description:')
+                 for qualified in (False,True)}
         for key,value in descriptions.items():
             if key not in results:
                 results[key]=value

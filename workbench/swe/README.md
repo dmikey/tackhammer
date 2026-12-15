@@ -121,3 +121,10 @@ Multi-file repair currently requires two to four explicitly named Python
 source files and evidence of a joint request. Each step checks the cumulative
 patch against the untouched checkout. A failed step discards the whole patch.
 A two-file offline smoke test passed. Neither 4B set exercised that path.
+
+To test a revised guest against frozen predictions, run
+`python lite300.py recheck "$RUN" --repo django/django` under the same
+network restriction. Omit the repo filter to recheck the entire set.
+This verifies the data and prediction hashes, then saves receipts under
+a separate verifier digest in rechecks. The original report stays intact.
+Do not combine the best individual outcomes across verifier versions.
