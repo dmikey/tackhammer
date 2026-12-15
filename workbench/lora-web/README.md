@@ -28,3 +28,5 @@ The M1 run used 416 training rows, 104 validation rows, 200 updates, batch size 
 | Total | 49/208 | 182/208 |
 
 One sequential run with shared weights gave 140.34 ms versus 132.89 ms median generation and 387.7 MB versus 391.6 MB peak MLX memory. This excludes model loading and the surrounding app. Output lengths differ. The mini-SWE-agent smoke run passed all 208 patch checks including 26 deterministic fallbacks. Because the fallback computes the same target, the smoke test checks routing and patch integrity only. Neither test measures general application quality or SWE-bench.
+
+With request phrasing normalized before generation, the same weights produced exact matches on 208/208 development prompts and 48/48 additional synthetic variations without fallback. Run `workbench/web_transfer.py` from the runtime with the adapter installed to repeat this check. The second set varies wording, identifiers and duration values within the same supported edit families. These are scoped single-line tests.

@@ -29,7 +29,7 @@ jobs:
         working-directory: workbench
         run: |
           test "$(uname -m)" = arm64
-          swiftc -parse-as-library EditLab.swift Transcript.swift Browser.swift Extensions.swift -o "$RUNNER_TEMP/Tackhammer"
+          swiftc -parse-as-library EditLab.swift Transcript.swift Browser.swift Extensions.swift WorkspacePane.swift -o "$RUNNER_TEMP/Tackhammer"
           swiftc -parse-as-library VM.swift -o "$RUNNER_TEMP/ImpulseGuest"
       - name: Run offline inference tests and policy replay
         run: |

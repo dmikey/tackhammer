@@ -108,7 +108,7 @@ struct CodePanel: View {
             }.font(.caption).buttonStyle(.borderless).padding(10).background(Color.secondary.opacity(0.06))
             Divider()
             ScrollView(.horizontal) {
-                Text(verbatim: code).font(.system(.callout, design: .monospaced)).lineSpacing(3)
+                Text(verbatim: code).modifier(ReadingStyle(code:true))
                     .fixedSize().textSelection(.enabled).padding(13)
             }
         }.background(Color.secondary.opacity(0.055), in: RoundedRectangle(cornerRadius: 11))
@@ -153,12 +153,49 @@ struct TranscriptText: View {
                     let content = title ? String(body.dropFirst(heading.count + 1)) : body
                     let formatted = content.replacingOccurrences(of: #"(?m)^([ \t]*)[-*] "#, with: "$1• ", options: .regularExpression)
                     let rich = try? AttributedString(markdown: formatted, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))
-                    Text(rich ?? AttributedString(formatted)).font(title ? .headline : .body)
-                        .lineSpacing(4).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                    Text(rich ?? AttributedString(formatted)).modifier(ReadingStyle(heading:title)).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                 }
             }
         }.environment(\.openURL, OpenURLAction { url in
             ["http","https"].contains(url.scheme?.lowercased() ?? "") ? .systemAction : .discarded
         })
+    }
+}
+
+struct ReadingStyle: ViewModifier {
+    @AppStorage("readingSize") var size = 15.0
+    @AppStorage("readingSpacing") var spacing = 6.0
+    @AppStorage("readingHeavy") var heavy = false
+    var heading = false
+    var code = false
+
+    func body(content: Content) -> some View {
+        content.font(.system(size:size + (heading ? 2 : code ? -1 : 0),
+                             weight:heading ? .semibold : heavy ? .medium : .regular,
+                             design:code ? .monospaced : .default))
+            .lineSpacing(code ? spacing * 0.6 : spacing)
+    }
+}
+
+struct ReadingSettings: View {
+    @AppStorage("readingSize") var size = 15.0
+    @AppStorage("readingSpacing") var spacing = 6.0
+    @AppStorage("readingHeavy") var heavy = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment:.leading,spacing:18) {
+                Text("Chat and pages").font(.headline)
+                Stepper("Text size · \(Int(size)) pt",value:$size,in:13...24)
+                Stepper("Line spacing · \(Int(spacing)) pt",value:$spacing,in:2...12)
+                Toggle("Heavier text",isOn:$heavy)
+                VStack(alignment:.leading,spacing:12) {
+                    Text("The build finished. You can review the changes and run the tests.").modifier(ReadingStyle())
+                    Text("cargo test").modifier(ReadingStyle(code:true))
+                }.frame(maxWidth:.infinity,alignment:.leading).padding(16)
+                    .background(Color.secondary.opacity(0.08),in:RoundedRectangle(cornerRadius:12))
+                Button("Restore defaults") { size = 15; spacing = 6; heavy = false }
+            }.padding(4)
+        }
     }
 }

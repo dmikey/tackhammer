@@ -59,12 +59,31 @@ if __name__ == '__main__':
         print(split,len(rows))
 
 
+def normalize(goal):
+    """Translate common phrasings into the concise vocabulary used for training."""
+    task=goal.strip().rstrip('.!').lower()
+    task=re.sub(r'^(?:can you |could you )?(?:please )?', '', task)
+    match=re.fullmatch(r'(?:use (?:the )?(\w+) style for the button|make the button (\w+)|switch the button to (\w+))',task)
+    if match:
+        return 'Set the button variant to '+next(value for value in match.groups() if value)
+    match=re.fullmatch(r'(enable|disable|turn on|turn off) (refetching on window focus|recursive directory creation)',task)
+    if match:
+        field='recursive' if match[2].startswith('recursive') else 'refetchOnWindowFocus'
+        return 'Set '+field+' to '+('true' if match[1] in ('enable','turn on') else 'false')
+    match=re.fullmatch(r'keep (?:this|the) query fresh for (\d{1,5}) seconds?',task)
+    if match:
+        return 'Set staleTime to '+match[1]+' seconds'
+    if re.fullmatch(r'(?:read (?:the|this) file as utf-?8(?: text)?|use utf-?8 for the file)',task):
+        return 'Set the file encoding to utf8'
+    return goal
+
+
 def scope(source, goal, relative):
     """Only offer unambiguous, single-line edits with an independent contract."""
     suffix=Path(relative).suffix.lower()
     if suffix not in {'.tsx','.jsx','.js','.ts','.mjs','.css'} or len(goal)>150 or '\n' in goal:
         return
-    task=goal.strip().rstrip('.!').lower()
+    task=normalize(goal).strip().rstrip('.!').lower()
     task=re.sub(r'^(?:can you |could you )?(?:please )?', '', task)
     verb=r'(?:set|change|update|make|adjust|switch|use) (?:the )?'
     flag=r'(true|false)'
@@ -83,16 +102,16 @@ def scope(source, goal, relative):
         add('React',r'(?i:const \['+re.escape(match[1])+r'), \w+\] = useState\((true|false)\)',match[2])
     if re.fullmatch(r'use (?:an updater function|a functional state update) for this toggle|'+verb+r'toggle to a functional state update',task):
         add('React',r'\bset[A-Z]\w*\((!\w+)\)', 'prev => !prev')
-    match=re.fullmatch(verb+r'staletime (?:to )?(\d{1,5}) seconds?',task) or re.fullmatch(r'keep (?:this|the) query fresh for (\d{1,5}) seconds?',task)
+    match=re.fullmatch(verb+r'staletime (?:to )?(\d{1,5}) seconds?',task)
     if match:
         add('TanStack Query',r'\buseQuery\(\{[^{}]*?\bstaleTime:\s*(\d+)(?=\s*[,}])',str(int(match[1])*1000))
-    for stack,field,description,pattern in [
-        ('TanStack Query','refetchonwindowfocus','refetching on window focus',r'\buseQuery\(\{[^{}]*?\brefetchOnWindowFocus:\s*(true|false)\b'),
-        ('Node.js','recursive','recursive directory creation',r'\bmkdir\([^()]*?\brecursive:\s*(true|false)\b')]:
+    for stack,field,pattern in [
+        ('TanStack Query','refetchonwindowfocus',r'\buseQuery\(\{[^{}]*?\brefetchOnWindowFocus:\s*(true|false)\b'),
+        ('Node.js','recursive',r'\bmkdir\([^()]*?\brecursive:\s*(true|false)\b')]:
         match=re.fullmatch(verb+field+' (?:to )?'+flag,task)
-        if match or task in ('enable '+description,'disable '+description):
-            add(stack,pattern,match[1] if match else str(task.startswith('enable')).lower())
-    if re.fullmatch(verb+r'file encoding (?:to )?utf-?8|read (?:the|this) file as utf-?8 text',task):
+        if match:
+            add(stack,pattern,match[1])
+    if re.fullmatch(verb+r'file encoding (?:to )?utf-?8',task):
         add('Node.js',r'\bawait readFile\(\w+(\))',", 'utf8')")
     match=re.fullmatch(verb+r'items alignment (?:to )?(center|start|end|stretch)',task) or re.fullmatch(r'use items-(center|start|end|stretch)(?: for this row)?',task)
     if match:
@@ -140,7 +159,7 @@ def propose(source, goal, relative, loader):
         # A missing or incompatible optional specialist must not block editing.
         return
     mx.reset_peak_memory()
-    row=generate(model,tok,prompt(stack,line,goal),'stream',64)
+    row=generate(model,tok,prompt(stack,line,normalize(goal)),'stream',64)
     prediction=tok.decode(row['ids']).strip()
     if prediction==target and len(row['ids'])<64:
         return source[:start]+prediction+source[start+len(line):],row,'0.6B web LoRA · '+stack

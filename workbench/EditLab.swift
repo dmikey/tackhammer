@@ -227,6 +227,8 @@ final class ComposerTextView: NSTextView {
 }
 
 struct ComposerEditor: NSViewRepresentable {
+    @AppStorage("readingSize") var size = 15.0
+    @AppStorage("readingHeavy") var heavy = false
     @Binding var text: String
     var send: () -> Void
 
@@ -248,7 +250,7 @@ struct ComposerEditor: NSViewRepresentable {
         editor.textContainer?.widthTracksTextView = true
         editor.textContainerInset = NSSize(width: 0, height: 1)
         editor.drawsBackground = false
-        editor.font = NSFont.systemFont(ofSize: NSFont.systemFontSize)
+        editor.font = NSFont.systemFont(ofSize: size)
         editor.string = text
         scroll.documentView = editor
         return scroll
@@ -257,6 +259,8 @@ struct ComposerEditor: NSViewRepresentable {
     func updateNSView(_ scroll: NSScrollView, context: Context) {
         guard let editor = scroll.documentView as? ComposerTextView else { return }
         context.coordinator.text = $text
+        let font = NSFont.systemFont(ofSize:size,weight:heavy ? .medium : .regular)
+        if editor.font != font { editor.font = font }
         editor.send = send
         if editor.string != text { editor.string = text }
     }
@@ -348,7 +352,8 @@ struct EditSession: Codable, Identifiable {
         guard let prompt = sideTurns?.first?.prompt else { return "Side chat" }
         return String(prompt.prefix(68)).replacingOccurrences(of:"\n",with:" ")
     }
-    var hasMessages: Bool { !turns.isEmpty || sideTurns?.isEmpty == false }
+    var pages: [WikiPage]?
+    var hasMessages: Bool { pages?.isEmpty == false || !turns.isEmpty || sideTurns?.isEmpty == false }
 
     var family: UUID { group ?? id }
 
@@ -381,9 +386,36 @@ final class WorkbenchState: ObservableObject {
     @Published var confirmWeb = false
     @Published var bashCommand: String?
     @Published var confirmBash = false
-    @Published var terminalSelected = false
-    @Published var terminalDraft = ""
-    @Published var terminalLog: [EditTurn] = []
+    @Published var tabs: [PaneTab] = [.launcher]
+    @Published var tab: PaneTab = .launcher
+    @Published var previewWiki = false
+    @Published var branch = ""
+    @Published var changesExpanded = true
+    @Published var allSources = false
+
+    func openTab(_ next:PaneTab) {
+        if tab == .launcher && next != .launcher { tabs.removeAll { $0 == .launcher } }
+        if !tabs.contains(next) { tabs.append(next) }
+        tab = next
+        previewWiki = false
+    }
+
+    func closeTab(_ target:PaneTab) {
+        guard let i = tabs.firstIndex(of:target) else { return }
+        tabs.remove(at:i)
+        if tabs.isEmpty { tabs = [.launcher] }
+        if tab == target { tab = tabs[min(i,tabs.count-1)] }
+        previewWiki = false
+    }
+
+    func newPage() {
+        guard let i = sessions.firstIndex(where:{ $0.id == session }) else { return }
+        let page = WikiPage()
+        sessions[i].pages = (sessions[i].pages ?? []) + [page]
+        openTab(.page(page.id))
+        persist()
+    }
+
     @Published var terminalApproval = false
     @Published var approvalOpen = false
     @Published var hoveredApproval: String?
@@ -477,8 +509,7 @@ final class WorkbenchState: ObservableObject {
     @Published var pinsOpen = true
     @Published var hoveredSession: UUID?
     @Published var inspector = false
-    @Published var sideSelected = false
-    @Published var sideOpen = false
+
     @Published var sideDraft = ""
     @Published var sideBusy = false
     @Published var clearSide = false
@@ -573,12 +604,12 @@ final class WorkbenchState: ObservableObject {
         }
         if recording { forwardStack.removeAll() }
         let saved = drafts.removeValue(forKey: item.id)
-        terminalSelected = false
-        terminalDraft = ""
-        terminalLog = []
         terminalApproval = false
-        sideSelected = false
-        sideOpen = false
+        tabs = [.launcher]
+        tab = .launcher
+        previewWiki = false
+        branch = ""
+
         sideDraft = saved?.side ?? ""
         if item.pinned == true { pinsOpen = true }
         else { collapsed.remove(item.root) }
@@ -731,6 +762,8 @@ struct Workbench: View {
         return ""
     }
     @Environment(\.colorScheme) private var scheme
+    @StateObject private var shell = TerminalSession()
+    @StateObject private var files = ProjectBrowser.BrowserState()
     @StateObject private var browser = Browser()
     @StateObject private var state = WorkbenchState()
 
@@ -769,10 +802,10 @@ struct Workbench: View {
                     .frame(maxWidth:.infinity)
             }.frame(minWidth: 430).background(canvas)
             }
-            if browser.shown || state.inspector { pane.frame(minWidth:330,idealWidth:530) }
+            if browser.shown { pane.frame(minWidth:330,idealWidth:530) }
         }
         .background(GeometryReader { proxy in
-            let compact = proxy.size.width < ((browser.shown || state.inspector) ? 1210 : 960)
+            let compact = proxy.size.width < ((browser.shown) ? 1210 : 960)
             Color.clear.onChange(of: compact, initial: true) { _, newValue in
                 state.narrow = newValue
                 state.narrowSidebar = false
@@ -782,26 +815,37 @@ struct Workbench: View {
         .tint(tint)
         .onChange(of:state.session) { _,_ in
             if let active = state.active { root = active.root }
+            shell.end()
+            files.reset()
             browser.close()
         }
+        .onChange(of:root) { _,_ in shell.end(); files.reset() }
         .onChange(of:state.confirmWeb) { _, open in if !open { drainQueue() } }
         .onChange(of:state.confirmBash) { _, open in if !open { drainQueue() } }
         .onChange(of:offline) { _, disabled in
+            shell.end()
             if disabled {
                 state.webQuery = nil
                 state.confirmWeb = false
-                let preservePane = browser.shown && (state.sideOpen || state.terminalSelected)
-                browser.close()
-                if preservePane { browser.shown = true }
+                closeWeb()
             }
         }
         .onChange(of:approvals) { _,new in
+            shell.end()
             if new == "Preview only" {
-                state.terminalSelected = false
-                let keepSide = state.sideOpen && browser.shown
-                browser.close()
-                if keepSide { openSideChat() }
+                state.closeTab(.terminal)
+                closeWeb()
             }
+        }
+        .sheet(isPresented:$state.inspector) {
+            VStack {
+                HStack {
+                    Text("Changes").font(.headline)
+                    Spacer()
+                    Button("Done") { state.inspector = false }.keyboardShortcut(.cancelAction)
+                }.padding()
+                inspector
+            }.frame(width:580,height:500)
         }
         .task {
             if approvals == "Allow offline checks" {
@@ -851,13 +895,15 @@ struct Workbench: View {
             Button("Search web") { searchWeb(query) }
             Button("Cancel", role: .cancel) { state.webQuery = nil }
         } message: { query in Text(query) }
-        .confirmationDialog(online ? "Run this command with internet access?" : "Run this command in the offline VM?", isPresented: $state.confirmBash, presenting: state.bashCommand) { command in
-            Button("Run Bash") {
+        .confirmationDialog(state.terminalApproval ? "Start a " + vmLabel + " session?" : online ? "Run this command with internet access?" : "Run this command in the offline VM?", isPresented: $state.confirmBash, presenting: state.bashCommand) { command in
+            Button(state.terminalApproval ? "Start session" : "Run Bash") {
                 if state.terminalApproval { runTerminal(command) }
                 else { runBash(command) }
             }
             Button("Cancel",role:.cancel) { state.bashCommand = nil }
-        } message: { command in Text(command) }
+        } message: { command in
+            Text(state.terminalApproval ? terminalNotice + "\nFurther commands you type run without asking until this session ends.\n\n" + command : command)
+        }
         .sheet(isPresented: $state.fileSheet) {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Attach a source file").font(.title2.weight(.semibold))
@@ -1004,9 +1050,10 @@ struct Workbench: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Settings").font(.title2.bold())
             Picker("Settings",selection:$state.settingsSection) {
-                ForEach(["General","Skills","Specialists","Plugins"],id:\.self) { name in Text(name).tag(name) }
+                ForEach(["General","Accessibility","Skills","Specialists","Plugins"],id:\.self) { name in Text(name).tag(name) }
             }.pickerStyle(.segmented).labelsHidden()
             if state.settingsSection == "General" { generalSettings }
+            else if state.settingsSection == "Accessibility" { ReadingSettings() }
             else {
                 ExtensionSettings(section:state.settingsSection,canUseTools:online,runtime:bundledRuntime,
                     install:{
@@ -1161,7 +1208,10 @@ struct Workbench: View {
                     .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
                     .contentShape(Rectangle())
             }.disabled(state.busy).help(item.title)
-            if item.archived != true && (hovered || selected || pinned) {
+            if selected && state.busy {
+                ProgressView().controlSize(.small).frame(width:26,height:28)
+                    .accessibilityLabel(state.sideBusy ? "Side chat working" : "Chat working")
+            } else if item.archived != true && (hovered || selected || pinned) {
                 Button {
                     state.hoveredSession = nil
                     state.pin(item)
@@ -1436,8 +1486,7 @@ struct Workbench: View {
     private func showBrowser() {
         guard online else { return }
         state.inspector = false
-        state.terminalSelected = false
-        state.sideSelected = false
+        state.openTab(.web)
         browser.pageOpen = true
         browser.shown = true
     }
@@ -1612,7 +1661,7 @@ struct Workbench: View {
                     }
                     ComposerEditor(text: $state.instruction, send: run)
                         .accessibilityHint("Press Enter to send or Shift and Enter for a new line")
-                }.font(.body).frame(height: 65)
+                }.modifier(ReadingStyle()).frame(height: 65)
             }
             HStack(spacing: 12) {
                 Button { state.showAdd.toggle() } label: {
@@ -1732,65 +1781,76 @@ struct Workbench: View {
 
     private var details: some View {
         ScrollView {
-            VStack(alignment:.leading,spacing:13) {
-                Button { state.details = false; state.inspector = true } label: {
-                    HStack { Text("Changes"); Image(systemName:"chevron.right").font(.caption); Spacer() }
-                }.buttonStyle(.plain)
-                Divider()
-            if state.active?.sideTurns?.isEmpty == false {
-                Button { state.details = false; openSideChat() } label: {
-                    Label("Resume side chat", systemImage: "bubble.left")
-                }.buttonStyle(.link)
-            }
-            if !state.linked.isEmpty {
-                Text("Side chats").font(.subheadline.weight(.semibold))
-                ForEach(state.linked.prefix(5)) { item in
+            VStack(alignment:.leading,spacing:12) {
+                DisclosureGroup(isExpanded:$state.changesExpanded) {
                     Button {
-                        state.select(item)
                         state.details = false
-                    } label: { Label(item.title, systemImage: "text.bubble").lineLimit(1) }
-                        .buttonStyle(.link).disabled(state.busy)
-                }
-                Divider()
-            }
-            if let status = state.handoffStatus { Text(status).font(.caption).foregroundStyle(.secondary) }
-            let notes = state.busy ? state.liveAgents : (state.active?.turns.last?.result?.agents ?? [])
-            if !notes.isEmpty {
-                Text("Subagents").foregroundStyle(.secondary)
-                HStack(spacing:5) {
-                    ForEach(notes) { note in
-                        Image(systemName:note.role == "Tests" ? "checkmark.seal.fill" : note.role == "Review" ? "eye.fill" : "hammer.fill")
-                            .foregroundStyle(note.role == "Tests" ? Color.teal : note.role == "Review" ? Color.orange : Color.purple)
+                        DispatchQueue.main.async { state.inspector = true }
+                    } label: {
+                        Label(root.isEmpty ? "Review changes" : project + (state.branch.isEmpty ? "" : " · " + state.branch),
+                              systemImage:"arrow.triangle.branch").lineLimit(1)
+                            .padding(9).frame(maxWidth:.infinity,alignment:.leading)
+                            .background(Color.primary.opacity(0.065),in:RoundedRectangle(cornerRadius:8))
                     }
-                    Text(agentSummary(notes)).foregroundStyle(.secondary)
+                } label: { Text("Changes").foregroundStyle(.secondary) }
+                if state.active?.sideTurns?.isEmpty == false || !state.linked.isEmpty {
+                    Divider()
+                    Text("Side chats").foregroundStyle(.secondary)
+                    if let active = state.active, active.sideTurns?.isEmpty == false {
+                        Button { state.details = false; openSideChat() } label: {
+                            Label(active.sideTitle,systemImage:"bubble.left").lineLimit(1)
+                        }
+                    }
+                    ForEach(state.linked.prefix(4)) { item in
+                        Button { state.select(item); state.details = false } label: {
+                            Label(item.title,systemImage:"bubble.left").lineLimit(1)
+                        }.disabled(state.busy)
+                    }
                 }
-                ForEach(notes) { note in
+                if let status = state.handoffStatus { Text(status).font(.caption).foregroundStyle(.secondary) }
+                let notes = state.busy ? state.liveAgents : (state.active?.turns.last?.result?.agents ?? [])
+                if !notes.isEmpty {
+                    Divider()
+                    Text("Subagents").foregroundStyle(.secondary)
                     DisclosureGroup {
-                        Text(note.summary.isEmpty ? note.status : note.summary)
-                            .font(.caption).textSelection(.enabled)
-                    } label: { Label(note.role + " · " + note.status, systemImage: "person.crop.circle") }
+                        ForEach(notes) { note in
+                            Text(note.role + " · " + (note.summary.isEmpty ? note.status : note.summary))
+                                .font(.callout).textSelection(.enabled).frame(maxWidth:.infinity,alignment:.leading)
+                        }
+                    } label: {
+                        HStack(spacing:5) {
+                            ForEach(notes) { note in
+                                Image(systemName:note.role == "Tests" ? "checkmark.seal.fill" : note.role == "Review" ? "eye.fill" : "hammer.fill")
+                                    .foregroundStyle(note.role == "Tests" ? Color.teal : note.role == "Review" ? Color.orange : Color.purple)
+                                    .accessibilityLabel(note.role)
+                            }
+                            Text(agentSummary(notes)).foregroundStyle(.secondary)
+                        }
+                    }
                 }
                 Divider()
-            }
-
                 HStack {
                     Text("Sources").foregroundStyle(.secondary)
                     Spacer()
-                    Button { state.details = false; attachItem() } label: { Image(systemName:"plus") }.disabled(state.busy)
+                    Button { state.details = false; attachItem() } label: { Image(systemName:"plus") }
+                        .disabled(state.busy).accessibilityLabel("Add source")
                 }
                 let paths = state.active?.turns.reversed().flatMap { turn in
                     (turn.path.isEmpty ? [] : [turn.path]) + (turn.result?.sources ?? []).map { $0.path }
                 } ?? []
-                ForEach(Array(NSOrderedSet(array:paths).array.compactMap { $0 as? String }.prefix(8)),id: \.self) { path in
+                let sources = NSOrderedSet(array:paths).array.compactMap { $0 as? String }
+                ForEach(sources.prefix(state.allSources ? sources.count : 3),id:\.self) { path in
                     Button { state.relative = path; state.details = false } label: {
-                        Label(path,systemImage:"doc").lineLimit(1).truncationMode(.middle)
+                        Label(URL(fileURLWithPath:path).lastPathComponent,systemImage:"doc").lineLimit(1).truncationMode(.middle)
                     }.disabled(state.busy).help(path)
                 }
-                ForEach(Array((state.active?.outputs ?? []).prefix(6)),id: \.self) { path in
-                    ProjectPreview(url:URL(fileURLWithPath:path)).frame(maxHeight:70).clipped()
+                if sources.count > 3 {
+                    Button(state.allSources ? "Show less" : "View all (\(sources.count))") { state.allSources.toggle() }
+                        .foregroundStyle(.secondary)
                 }
             }.buttonStyle(.plain).padding(18)
         }.frame(width:315).frame(maxHeight:420).fixedSize(horizontal:false,vertical:true)
+            .task(id:root) { state.allSources = false; await loadBranch() }
     }
 
     private func collapsePane() {
@@ -1798,73 +1858,102 @@ struct Workbench: View {
     }
 
     private func openSideChat() {
-        state.terminalSelected = false
-        state.sideOpen = true
-        state.sideSelected = true
-        state.inspector = false
+        state.openTab(.side)
         browser.shown = true
     }
 
-    private func closeTab() {
-        if state.inspector {
-            state.inspector = false
-            if !browser.shown { browser.expanded = false }
-        } else if state.terminalSelected {
-            state.terminalSelected = false
-            state.sideSelected = state.sideOpen
-        } else if state.sideSelected {
-            state.sideOpen = false
-            state.sideSelected = false
-        } else if browser.pageOpen {
-            let expanded = browser.expanded
-            browser.close()
-            browser.shown = true
-            browser.expanded = expanded
-            state.sideSelected = state.sideOpen
-        } else { collapsePane() }
+    private func closeWeb() {
+        let shown = browser.shown, expanded = browser.expanded
+        browser.close()
+        browser.shown = shown
+        browser.expanded = expanded
+        state.closeTab(.web)
+    }
+
+    private func closeTab(_ target:PaneTab) {
+        let last = state.tabs.count == 1
+        if target == .terminal { shell.end() }
+        if target == .files { files.reset() }
+        if target == .web { closeWeb() } else { state.closeTab(target) }
+        if last { collapsePane() }
+    }
+
+    private func tabLabel(_ tab:PaneTab) -> (String,String) {
+        switch tab {
+        case .launcher: return ("New tab","plus")
+        case .web: return (browser.title,"globe")
+        case .side: return (state.active?.sideTitle ?? "Side chat","bubble.left")
+        case .terminal: return (root.isEmpty ? "Terminal" : project,"terminal")
+        case .files: return ("Files","folder")
+        case .page(let id): return (state.active?.pages?.first { $0.id == id }?.label ?? "Page","doc.text")
+        }
+    }
+
+    private func tabButton(_ tab:PaneTab) -> some View {
+        let (title,icon) = tabLabel(tab)
+        let selected = state.tab == tab
+        return HStack(spacing:4) {
+            Button { state.openTab(tab) } label: {
+                Label(title,systemImage:icon).lineLimit(1).frame(maxWidth:135,alignment:.leading).contentShape(Rectangle())
+            }.help(title).accessibilityAddTraits(selected ? .isSelected : [])
+            if selected {
+                Button { closeTab(tab) } label: {
+                    Image(systemName:"xmark").font(.caption).frame(width:22,height:24).contentShape(Rectangle())
+                }.accessibilityLabel("Close " + title)
+            }
+        }.padding(.horizontal,9).frame(height:32)
+            .foregroundStyle(selected ? Color.primary : Color.secondary)
+            .background(Color.primary.opacity(selected ? 0.075 : 0),in:RoundedRectangle(cornerRadius:10))
     }
 
     private var pane: some View {
-        let side = state.sideSelected && !state.inspector
-        let terminal = state.terminalSelected && !state.inspector
-        let title = state.inspector ? "Changes" : terminal ? "Terminal" : side ? (state.active?.sideTitle ?? "Side chat") : browser.pageOpen ? browser.title : "New tab"
-        let icon = state.inspector ? "plusminus" : terminal ? "terminal" : side ? "bubble.left" : browser.pageOpen ? "globe" : "plus"
-        return VStack(spacing:0) {
+        VStack(spacing:0) {
             HStack(spacing:6) {
-                HStack {
-                    Image(systemName:icon)
-                    Text(title).lineLimit(1)
-                    Spacer(minLength: 0)
-                    Button {
-                        closeTab()
-                    } label: { Image(systemName:"xmark").font(.caption).foregroundStyle(.secondary) }.help("Close tab").disabled(state.busy)
-                }.padding(.horizontal,11).frame(maxWidth:255,minHeight:headerControl,maxHeight:headerControl).background(Color.primary.opacity(0.055),in:RoundedRectangle(cornerRadius:9))
-                if !state.inspector && (terminal || side || browser.pageOpen) {
-                    if !side {
-                        Button { openSideChat() } label: { headerIcon("bubble.left") }.help("Side chat")
-                    }
-                    if approvals != "Preview only" {
-                        if online && (side || terminal) {
-                            Button { showBrowser() } label: { headerIcon("globe") }.help("Page")
+                ScrollViewReader { proxy in
+                    ScrollView(.horizontal,showsIndicators:false) {
+                        HStack(spacing:3) {
+                            ForEach(state.tabs,id:\.self) { tab in tabButton(tab).id(tab) }
                         }
-                        if !terminal {
-                            Button { openTerminal() } label: { headerIcon("terminal") }.help("Terminal")
-                        }
-                    }
+                    }.onChange(of:state.tab,initial:true) { _,tab in proxy.scrollTo(tab) }
                 }
-                Spacer(minLength:0)
+                Button { state.openTab(.launcher) } label: { headerIcon("plus") }.help("New tab")
                 Button { browser.expanded.toggle() } label: {
                     headerIcon(browser.expanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
-                }.help(browser.expanded ? "Restore chat" : "Expand pane").disabled(state.busy)
-                Button(action:collapsePane) { headerIcon("sidebar.right") }.help("Hide side pane").disabled(state.busy)
+                }.help(browser.expanded ? "Restore chat" : "Expand pane")
+                Button(action:collapsePane) { headerIcon("sidebar.right") }.help("Hide side pane")
             }.buttonStyle(.plain).padding(.horizontal,10).frame(height:headerHeight)
             Divider()
-            if state.inspector { inspector }
-            else if terminal { terminalPane }
-            else if side { sideConversation }
-            else if browser.pageOpen {
+            switch state.tab {
+            case .launcher: launcher
+            case .side: sideConversation
+            case .terminal: terminalPane
+            case .web:
                 WebPane(browser:browser,busy:state.busy) { browser.expanded = false; state.instruction = "/browser " }
-            } else { launcher }
+            case .files:
+                if root.isEmpty {
+                    Button("Open a project…") { pickFolder { folder in
+                        switchProject(folder.path)
+                        DispatchQueue.main.async { state.openTab(.files); browser.shown = true }
+                    } }.disabled(state.busy).frame(maxWidth:.infinity,maxHeight:.infinity)
+                } else {
+                    ProjectBrowser(root:root,outputs:state.active?.outputs ?? [],attach:{ name in
+                        state.relative = name
+                        browser.expanded = false
+                    },view:files)
+                }
+            case .page(let id):
+                if let page = state.active?.pages?.first(where:{ $0.id == id }) {
+                    WikiEditor(page:Binding(get:{ state.active?.pages?.first { $0.id == id } ?? page },set:{ value in
+                        guard let i = state.sessions.firstIndex(where:{ $0.id == state.session }),
+                              let j = state.sessions[i].pages?.firstIndex(where:{ $0.id == id }) else { return }
+                        state.sessions[i].pages?[j] = value
+                    }),preview:$state.previewWiki).id(id)
+                        .task(id:page.body + "\0" + page.title) {
+                            try? await Task.sleep(for:.milliseconds(350))
+                            if !Task.isCancelled { state.persist() }
+                        }.onDisappear { state.persist() }
+                }
+            }
         }.background(surface)
     }
 
@@ -1872,77 +1961,65 @@ struct Workbench: View {
 
     private func openTerminal() {
         guard approvals != "Preview only" else { return }
-        state.inspector = false
-        state.sideSelected = false
-        state.terminalSelected = true
+        state.openTab(.terminal)
         browser.shown = true
     }
 
+    private var terminalNotice:String {
+        (root.isEmpty ? "Empty VM." : "Temporary project copy. Edits stay in the VM.") +
+        (online ? " Commands can send data online." : " No internet access.")
+    }
+
     private var terminalPane: some View {
-        VStack(spacing:0) {
-            HStack {
-                Label("Bash · " + vmLabel,systemImage:online ? "globe" : "lock.shield").foregroundStyle(tint)
-                Spacer()
-                Button { state.terminalLog.removeAll() } label: { headerIcon("trash") }
-                    .buttonStyle(.plain).disabled(state.busy || state.terminalLog.isEmpty).help("Clear output")
-            }.font(.callout).padding(.horizontal,14).padding(.top,8)
-            Text(online ? "Each command runs in a fresh VM with internet access and no project files." : "Each command runs in a fresh VM without network access or project files.")
-                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
-                .frame(maxWidth:.infinity,alignment:.leading).padding(.horizontal,14).padding(.vertical,8)
-            Divider()
-            ScrollViewReader { scroll in
-                ScrollView {
-                    LazyVStack(alignment:.leading,spacing:10) {
-                        ForEach(state.terminalLog) { entry in
-                            Text(verbatim:"$ " + entry.prompt).foregroundStyle(tint).textSelection(.enabled)
-                            if let result = entry.result {
-                                Text(verbatim:result.error ?? result.answer ?? "No output")
-                                    .foregroundStyle(result.error == nil ? Color.primary : .orange).textSelection(.enabled)
-                            } else {
-                                HStack { ProgressView().controlSize(.small); Text("Running in VM…") }
-                            }
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment:.leading,spacing:8) {
+                    HStack {
+                        Text(root.isEmpty ? "Bash" : project).foregroundStyle(.blue).bold().lineLimit(1)
+                        if !state.branch.isEmpty { Text("on"); Text(state.branch).foregroundStyle(.purple).lineLimit(1) }
+                        Spacer()
+                        Menu {
+                            Text(terminalNotice)
+                            Button("Clear output") { shell.transcript = "" }
+                            Button("End session") { shell.end() }.disabled(!shell.running)
+                        } label: { Label(vmLabel,systemImage:online ? "globe" : "lock") }
+                            .menuStyle(.borderlessButton).fixedSize().font(.caption)
+                    }
+                    if !shell.running { Text(terminalNotice).font(.caption).foregroundStyle(.secondary) }
+                    if !shell.transcript.isEmpty { Text(verbatim:shell.transcript).textSelection(.enabled) }
+                    HStack {
+                        Text("➜").foregroundStyle(tint)
+                        if shell.running && !shell.ready { ProgressView().controlSize(.small); Text("Starting VM…") }
+                        else {
+                            TextField("",text:$shell.draft).textFieldStyle(.plain).focused($terminalFocused)
+                                .accessibilityLabel("Terminal command").onSubmit { requestTerminal() }
+                                .onAppear { terminalFocused = true }
                         }
-                        Color.clear.frame(height:1).id("terminal-end")
-                    }.font(.system(.body,design:.monospaced)).frame(maxWidth:.infinity,alignment:.leading).padding(14)
-                }.background(canvas)
-                    .onAppear { scroll.scrollTo("terminal-end") }
-                    .onChange(of:state.busy) { _,_ in scroll.scrollTo("terminal-end",anchor:.bottom) }
-            }
-            Divider()
-            HStack {
-                Text("$").foregroundStyle(tint)
-                TextField("Enter a command",text:$state.terminalDraft)
-                    .textFieldStyle(.plain).focused($terminalFocused).onSubmit { requestTerminal() }
-                    .onAppear { terminalFocused = true }
-                Button(action:requestTerminal) { Image(systemName:"return") }
-                    .buttonStyle(.plain).help("Review command")
-                    .disabled(state.terminalDraft.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty)
-            }.font(.system(.body,design:.monospaced)).padding(15).disabled(state.busy || runtime.isEmpty)
-        }
+                    }.id("prompt")
+                }.font(.system(size:14,design:.monospaced)).padding(16).frame(maxWidth:.infinity,alignment:.leading)
+            }.onChange(of:shell.transcript,initial:true) { _,_ in proxy.scrollTo("prompt") }
+        }.task(id:root) { await loadBranch() }
     }
 
     private func requestTerminal() {
-        let command = state.terminalDraft.trimmingCharacters(in:.whitespacesAndNewlines)
-        guard !command.isEmpty, !state.busy, approvals != "Preview only", !runtime.isEmpty else { return }
-        if approvals == "Auto" { runTerminal(command); return }
+        let command = shell.draft
+        guard approvals != "Preview only", !state.confirmBash else { return }
+        if shell.running || approvals == "Auto" { runTerminal(command); return }
+        guard !state.busy else { return }
         state.terminalApproval = true
         state.bashCommand = command
         state.confirmBash = true
     }
 
     private func runTerminal(_ command:String) {
-        guard !state.busy, approvals != "Preview only", state.terminalSelected else { return }
-        state.terminalDraft = ""
-        let entry = EditTurn(prompt:command,path:"")
-        state.terminalLog.append(entry)
-        if state.terminalLog.count > 50 { state.terminalLog.removeFirst() }
-        perform(EditRequest(root:"",relative:"",instruction:command,mode:"",needle:"",replacement:"",
-                            operation:"bash",online_approved:true)) { result in
-            if let i = state.terminalLog.firstIndex(where: { $0.id == entry.id }) {
-                state.terminalLog[i].result = result
-            }
-            terminalFocused = state.terminalSelected
-        }
+        guard approvals != "Preview only", state.tab == .terminal else { return }
+        shell.send(command,runtime:bundledRuntime,project:root,online:online)
+    }
+
+    private func loadBranch() async {
+        let path = root
+        let name = await Task.detached(priority:.utility) { ProjectIndex.branchName(path) }.value
+        if !Task.isCancelled && root == path { state.branch = name }
     }
 
     private var sideConversation: some View {
@@ -1981,7 +2058,7 @@ struct Workbench: View {
                         ForEach(turns) { turn in
                             HStack {
                                 Spacer(minLength: 16)
-                                Text(verbatim: turn.prompt).textSelection(.enabled)
+                                Text(verbatim: turn.prompt).modifier(ReadingStyle()).textSelection(.enabled)
                                     .padding(11).background(tint.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
                             }
                             if let result = turn.result {
@@ -2023,7 +2100,7 @@ struct Workbench: View {
                     Text("Ask a follow-up…").foregroundStyle(.secondary).padding(.leading,5).allowsHitTesting(false)
                 }
                 ComposerEditor(text:$state.sideDraft,send:sendSide)
-            }.frame(height:46)
+            }.modifier(ReadingStyle()).frame(height:46)
             HStack(spacing:10) {
                 Menu {
                     Button("Add latest main reply to draft") {
@@ -2135,13 +2212,19 @@ struct Workbench: View {
                         Button { state.relative = name; collapsePane() } label: { Label(name,systemImage:"doc").lineLimit(1) }.disabled(state.busy)
                     }
                     Text("Open").foregroundStyle(.secondary).padding(.top,18)
-                    LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:9),count:geo.size.width < 440 ? 2 : 4),spacing:9) {
+                    LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:9),count:2),spacing:9) {
                         tile("Side chat","bubble.left") { openSideChat() }
-                        tile("Page","globe") { showBrowser() }
-                            .disabled(!online).help("Open a blank browser")
-                        tile("Changes","plusminus.square") { state.inspector = true }
-                        tile("Terminal","terminal") { openTerminal() }
-                            .disabled(approvals == "Preview only")
+                        tile("Terminal","terminal") { openTerminal() }.disabled(approvals == "Preview only")
+                        tile("Page","doc.text") { state.newPage() }
+                        tile("Files","folder") { state.openTab(.files) }
+                    }
+                    if let pages = state.active?.pages, !pages.isEmpty {
+                        Text("Pages").foregroundStyle(.secondary)
+                        ForEach(pages) { page in
+                            Button { state.openTab(.page(page.id)) } label: {
+                                Label(page.label,systemImage:"doc.text").lineLimit(1)
+                            }.buttonStyle(.plain)
+                        }
                     }
                     if let outputs = state.active?.outputs, !outputs.isEmpty {
                         Text("Suggested").foregroundStyle(.secondary).padding(.top,18)
@@ -2160,6 +2243,7 @@ struct Workbench: View {
         let domain = query.range(of:#"(?i)^(?:[a-z0-9-]+\.)+(?:com|org|net|io|dev|app|ai|edu|gov|co|us|uk)(?:[/?].*)?$"#,options:.regularExpression) != nil
         if query.contains("://") || local || domain {
             guard online else { browser.status = "Web access is off."; return }
+            showBrowser()
             browser.address = local ? "http://" + query : query
             browser.go()
         } else if !root.isEmpty {
@@ -2328,7 +2412,8 @@ struct Workbench: View {
 
     private func agentSummary(_ notes:[AgentFinding]) -> String {
         let done = notes.filter { $0.status == "Done" }.count
-        if notes.contains(where: { $0.status == "Running" }) { return "\(done) done · 1 running" }
+        let running = notes.filter { $0.status == "Running" }.count
+        if running > 0 { return "\(done) done · \(running) running" }
         return done == notes.count ? "\(done) done" : "\(done) done · \(notes.count - done) skipped"
     }
 
@@ -2407,7 +2492,7 @@ struct Workbench: View {
         let draft = state.instruction.trimmingCharacters(in: .whitespacesAndNewlines)
         let lower = draft.lowercased()
         let directURL = lower.range(of: #"^(?:(?:could|can|would) you )?(?:please )?(?:open|visit|go to) (?:https?://|(?:[a-z0-9-]+\.)+[a-z]{2,}(?:[/? ]|$))"#,options:.regularExpression) != nil
-        let browserIntent = browser.shown && browser.hasPage && !state.terminalSelected && !state.sideSelected && !state.inspector && !hasFile && lower.range(of: #"^(click |hover |scroll |type |summarize this page|what.s on this page)"#,options:.regularExpression) != nil
+        let browserIntent = browser.shown && browser.hasPage && state.tab == .web && !state.inspector && !hasFile && lower.range(of: #"^(click |hover |scroll |type |summarize this page|what.s on this page)"#,options:.regularExpression) != nil
         if lower == "/browser" || lower.hasPrefix("/browser ") || directURL || browserIntent || lower == "open browser" {
             guard online else { state.error = "Browser is disabled while internet access is off."; return }
             showBrowser()

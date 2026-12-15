@@ -36,6 +36,14 @@ Use **⇧⌘F** in the sidebar to search sessions. Ask “Can you build this pro
 
 Leave the effort control on **Medium** for automatic routing. Pick **Low** for quick replies or **High** for harder questions.
 
+### Working beside chat
+
+On the current branch, use **+** in the right pane to open Side chat, Terminal, Page or Files. Pages save with the chat. Reopen them from the launcher or enter a URL there to browse. The activity menu above chat groups changes, related chats, subagents and sources. A small ring marks the active session while it works.
+
+**Settings → Accessibility** adjusts text size, line spacing and weight with a live preview.
+
+The terminal keeps a Bash session alive across commands and tab switches. In **Ask first**, approve the session once. It starts with a filtered project copy (up to 5,000 files and 32 MB). Terminal edits stay in the VM. Online commands can send data over the network. Select **Offline** before starting to disable internet access. Closing the terminal, switching chats or changing permissions ends the VM. Agent shell commands and verification still run separately.
+
 ## Download for Apple Silicon
 
 **[Tackhammer 0.1.0](https://github.com/dmikey/tackhammer/releases/tag/v0.1.0)** · Developer ID signed · 2.7 GB

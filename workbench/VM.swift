@@ -8,8 +8,10 @@ struct GuestRunner {
             var arguments = Array(CommandLine.arguments.dropFirst())
             let network = arguments.last == "--network"
             if network { arguments.removeLast() }
+            let terminal = arguments.count == 4 && arguments.last == "--terminal"
+            let parent = getppid()
             let build = arguments.count == 4 && arguments.last == "--build"
-            guard arguments.count == 3 || build else { throw CocoaError(.fileReadInvalidFileName) }
+            guard arguments.count == 3 || build || terminal else { throw CocoaError(.fileReadInvalidFileName) }
             let boot = VZLinuxBootLoader(kernelURL: URL(fileURLWithPath: arguments[0]))
             boot.initialRamdiskURL = URL(fileURLWithPath: arguments[1])
             boot.commandLine = "console=hvc0 rdinit=/init quiet panic=1"
@@ -24,12 +26,22 @@ struct GuestRunner {
             }
             let serial = VZVirtioConsoleDeviceSerialPortConfiguration()
             let log = URL(fileURLWithPath: arguments[2])
-            let attachment = try VZFileSerialPortAttachment(url: log, append: false)
-            serial.attachment = attachment
+            if terminal {
+                serial.attachment = VZFileHandleSerialPortAttachment(fileHandleForReading: .standardInput, fileHandleForWriting: .standardOutput)
+            } else {
+                serial.attachment = try VZFileSerialPortAttachment(url: log, append: false)
+            }
             configuration.serialPorts = [serial]
             try configuration.validate()
             let machine = VZVirtualMachine(configuration: configuration)
             try await machine.start()
+            if terminal {
+                while machine.state == .running && parent > 1 && getppid() == parent {
+                    try await Task.sleep(for:.seconds(1))
+                }
+                if machine.canStop { try await machine.stop() }
+                return
+            }
             for _ in 0..<(build ? 900 : 150) {
                 try await Task.sleep(for: .milliseconds(200))
                 let text = (try? String(contentsOf: log, encoding: .utf8)) ?? ""
