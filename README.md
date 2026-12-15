@@ -30,6 +30,10 @@ Tackhammer runs Qwen on your Mac through MLX. The native SwiftUI app puts chat, 
 
 The current source build runs Implementation, Tests and Review sequentially on one shared Qwen3 0.6B chat LoRA. It then switches to the main answer model when needed. Qwen3 4B has separate adapters for focused web edits and tool selection. [See how routing works](workbench/README.md#web-specialist).
 
+**Optional Qwen3.5 engineering base.** For 4B mini-SWE repairs, the runtime can load [MLX Qwen3.5-4B 4-bit](https://huggingface.co/mlx-community/Qwen3.5-4B-4bit/tree/0e7ffd5c629ef7719d4cbc04069232580bfa9d9c) from a local disk. Put exactly the seven files in [the pinned manifest](coding-model.example.json) in one directory. Copy the manifest into the runtime beside `run.py` as `coding-model.json` and set its absolute model path before signing. The default build remains self-contained. A missing volume or failed hash check selects bundled Qwen3. The route label identifies the model that produced the edit.
+
+The hybrid model uses native MLX prefill in 128-token chunks. Switching bases clears the previous model and prompt cache. Chat, the small model, and existing LoRAs keep their original Qwen3 checkpoints. Frozen Lite runs ignore the optional app configuration to preserve their model identity.
+
 ## Try it on a real project
 
 | What you want to do | Where to start |

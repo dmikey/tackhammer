@@ -93,6 +93,7 @@ class LocalPolicy:
         self.label = "Qwen3 0.6B" if small else "Qwen3 4B"
         self.short_first = short_first
         self.reuse = reuse
+        self.use_coding_base = False
         self.metrics = []
         self.masked = None
         self.predicate = None
@@ -176,7 +177,9 @@ class LocalPolicy:
                 messages.append(dict(role='user', content=
                     'The previous answer failed. Return a DIFFERENT correction as NUMBER|new code. No explanation or fences. To inspect more context reply READ followed by the line number. For multiple lines use EDIT first last followed by a newline and replacement code. STAGE first last queues a related edit.'))
         self.label = 'Qwen3 0.6B' if self.small else 'Qwen3 4B'
-        model, tok = engine.resident(self.small)
+        model, tok = engine.resident(self.small, coding=self.use_coding_base and not self.small)
+        if getattr(model, 'model_type', None) == 'qwen3_5':
+            self.label = 'Qwen3.5 0.8B' if self.small else 'Qwen3.5 4B'
         ids = encode(tok, messages)
         if masked and self.small:
             ids += tok.encode('The function is `', add_special_tokens=False)

@@ -197,6 +197,7 @@ def focused_edit(root, selected, source, instruction, request, progress, ask, *,
     mode = request.get('mode','Automatic')
     policy_type = AutomaticPolicy if mode == 'Automatic' else LocalPolicy
     policy = policy_type(short_first=short, small=mode in ('Automatic','0.6B local'))
+    policy.use_coding_base = True
     if short and selected.endswith('.py'):
         policy.peers = (root/selected).parent
     parallel = []

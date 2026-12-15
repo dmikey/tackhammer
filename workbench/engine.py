@@ -98,23 +98,66 @@ small_streak=0
 from inference.metal_next_prefix import ReuseStream
 prompt_prefix=ReuseStream(64*1024**2)
 
-def resident(small, *, adapter=None):
+active_directory = None
+
+
+from functools import lru_cache
+
+
+@lru_cache(maxsize=16)
+def verified_file(path, digest, identity):
+    # Cache by filesystem identity, including change time, across model switches.
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest() == digest
+
+
+def coding_path(small):
+    manifest = HOME / 'coding-model.json'
+    if not manifest.is_file():
+        return None
+    try:
+        spec = json.loads(manifest.read_text())['0.8B' if small else '4B']
+        root = Path(spec['path'])
+        if not root.is_absolute() or not root.is_dir() or root.is_symlink():
+            return None
+        files = spec['sha256']
+        if not {'config.json', 'model.safetensors', 'tokenizer.json'} <= set(files):
+            return None
+        if set(files) != {p.name for p in root.iterdir()}:
+            return None
+        for name, digest in files.items():
+            path = root / name
+            if path.is_symlink() or not path.is_file():
+                return None
+            st = path.stat()
+            identity = (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+            if not verified_file(path, digest, identity):
+                return None
+        return root
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def resident(small, *, adapter=None, coding=False):
+    global active_directory
     global active_checkpoint,active_runtime,active_adapter,active_bank
-    directory=HOME/('model-fast' if small else 'model')
+    hybrid = coding_path(small) if coding and adapter is None else None
+    directory=hybrid or HOME/('model-fast' if small else 'model')
     for file in ('config.json','model.safetensors','tokenizer.json'):
         if not (directory/file).is_file():
             raise FileNotFoundError(f'Missing local model file {directory.name}/{file}. Restore the Tackhammer weights with setup_models.py before going offline.')
     from run import load,mx
     from inference.adapter_bank import AdapterBank
-    if active_runtime is None or active_checkpoint!=small:
+    if active_runtime is None or active_checkpoint!=small or active_directory!=directory:
         active_runtime=None
         active_bank=None
         prompt_prefix.prefix.clear()
         mx.clear_cache()
         mx.set_cache_limit((16 if small else 128)*1024**2)
-        model,tok=load(str(HOME/('model-fast' if small else 'model')))
-        active_bank=AdapterBank(model)
-        if small:
+        model,tok=load(str(directory))
+        active_directory=directory
+        active_bank=None if hybrid else AdapterBank(model)
+        if small and not hybrid:
             from inference.metal_attention import enable
             enable(model,True)
         active_checkpoint=small
