@@ -15,6 +15,10 @@ The successful patch on sympy__sympy-20154 copied a mutable dictionary at four y
 
 [Per-task outcomes](operator-results.json) · [Run fingerprints](evidence/) · [Verified case](evidence/verified.json)
 
+### Offline replay
+
+With the same downloaded weights, network access denied by macOS for solver and verifier subprocesses, and no guest network device, a repeat run reproduced the same predictions and pass. [Replay results](evidence/network-denied.json) report 19.27 seconds for solving and candidate verification with 0.3925 GB peak MLX. Untouched baseline checks are rerun separately and take additional time. This repeats the original tasks and adds no new successes.
+
 ## Failure analysis
 
 The historical routed solver selected a block intersecting a reference edit in only 2 of 11 pilot tasks. One produced malformed JSON, the other an unchanged edit. Those 11 tasks, including the four old SymPy test cases, are now development data. Overlap is a localization diagnostic. It cannot establish correctness or rule out alternative fixes.

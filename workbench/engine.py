@@ -1,4 +1,7 @@
 """Single-file editing backend with Git-compatible patch output."""
+import os
+# Model resolution stays local, independent of explicitly approved web tools.
+os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1")
 import argparse
 import hashlib
 import ast
@@ -95,6 +98,10 @@ prompt_prefix=ReuseStream(64*1024**2)
 
 def resident(small, *, adapter=None):
     global active_checkpoint,active_runtime,active_adapter,active_bank
+    directory=HOME/('model-fast' if small else 'model')
+    for file in ('config.json','model.safetensors','tokenizer.json'):
+        if not (directory/file).is_file():
+            raise FileNotFoundError(f'Missing local model file {directory.name}/{file}. Restore the Tackhammer weights with setup_models.py before going offline.')
     from run import load,mx
     from adapter_bank import AdapterBank
     if active_runtime is None or active_checkpoint!=small:

@@ -1,0 +1,152 @@
+{
+  "light": {
+    "total": 11,
+    "reproduced": 10,
+    "solved": 1,
+    "files": 9,
+    "spans": 6,
+    "patches": 2,
+    "inference_pipeline_s": 8.68,
+    "verification_s": 10.59,
+    "total_s": 19.27,
+    "peak_MLX_GB": 0.3925,
+    "solver_peak_rss_GB": 0.7095,
+    "repairs_per_second": 0.051901,
+    "repairs_per_peak_MLX_GB": 2.5475,
+    "repairs_per_second_per_peak_MLX_GB": 0.132218,
+    "cases": [
+      {
+        "task": "sympy__sympy-12454",
+        "route": "abstain",
+        "action": "fallback",
+        "file": true,
+        "span": true,
+        "outcome": "baseline mismatch",
+        "tests": null,
+        "regressions": null,
+        "solve": 1.082,
+        "check": 0.0
+      },
+      {
+        "task": "sympy__sympy-13043",
+        "route": "operator",
+        "action": "order",
+        "file": true,
+        "span": true,
+        "outcome": "tests still fail",
+        "tests": 4,
+        "regressions": 0,
+        "solve": 0.691,
+        "check": 4.843
+      },
+      {
+        "task": "sympy__sympy-13647",
+        "route": "abstain",
+        "action": "fallback",
+        "file": true,
+        "span": false,
+        "outcome": "no patch",
+        "tests": null,
+        "regressions": null,
+        "solve": 0.553,
+        "check": 0.0
+      },
+      {
+        "task": "sympy__sympy-13971",
+        "route": "abstain",
+        "action": "copy",
+        "file": false,
+        "span": false,
+        "outcome": "no patch",
+        "tests": null,
+        "regressions": null,
+        "solve": 0.534,
+        "check": 0.0
+      },
+      {
+        "task": "sympy__sympy-18532",
+        "route": "abstain",
+        "action": "empty",
+        "file": true,
+        "span": true,
+        "outcome": "no patch",
+        "tests": null,
+        "regressions": null,
+        "solve": 0.684,
+        "check": 0.0
+      },
+      {
+        "task": "sympy__sympy-20049",
+        "route": "abstain",
+        "action": "total",
+        "file": true,
+        "span": true,
+        "outcome": "no patch",
+        "tests": null,
+        "regressions": null,
+        "solve": 0.664,
+        "check": 0.0
+      },
+      {
+        "task": "sympy__sympy-20154",
+        "route": "operator",
+        "action": "copy",
+        "file": true,
+        "span": true,
+        "outcome": "passed",
+        "tests": 43,
+        "regressions": 0,
+        "solve": 0.61,
+        "check": 4.728
+      },
+      {
+        "task": "sympy__sympy-21055",
+        "route": "abstain",
+        "action": "fallback",
+        "file": true,
+        "span": false,
+        "outcome": "no patch",
+        "tests": null,
+        "regressions": null,
+        "solve": 0.622,
+        "check": 0.0
+      },
+      {
+        "task": "sympy__sympy-21379",
+        "route": "abstain",
+        "action": "fallback",
+        "file": false,
+        "span": false,
+        "outcome": "no patch",
+        "tests": null,
+        "regressions": null,
+        "solve": 0.65,
+        "check": 0.0
+      },
+      {
+        "task": "sympy__sympy-22840",
+        "route": "abstain",
+        "action": "fallback",
+        "file": true,
+        "span": false,
+        "outcome": "no patch",
+        "tests": null,
+        "regressions": null,
+        "solve": 0.659,
+        "check": 0.0
+      },
+      {
+        "task": "sympy__sympy-24066",
+        "route": "abstain",
+        "action": "fallback",
+        "file": true,
+        "span": true,
+        "outcome": "no patch",
+        "tests": null,
+        "regressions": null,
+        "solve": 0.675,
+        "check": 0.0
+      }
+    ]
+  }
+}

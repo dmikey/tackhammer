@@ -24,6 +24,24 @@ Use **+** to add a file or choose a tool. Instant prioritizes the small model, L
 
 Original code is released under Apache 2.0. See [model credits](WEIGHTS.md) for third-party weights. This repository excludes model binaries, local chats, downloaded project snapshots and test fixtures from upstream repositories.
 
+## Offline repair check
+
+After building Tackhammer, prepare the benchmark cache once while online. The preparation step downloads dependencies and pinned upstream source archives. No GitHub or Impulse account is needed.
+
+```sh
+.venv/bin/python workbench/swe/prepare.py
+```
+
+Then run this command with the network disconnected.
+
+```sh
+.venv/bin/python workbench/swe/offline.py
+```
+
+The default uses the 0.6B repair specialist. Pass `--fallback` to also use the local 4B model or `--check` to inspect the cache. The runner starts the solver and verification subprocesses under a macOS network-deny profile and tests it before inference. Each run writes its own folder under `workbench/swe/runs/`. The VM has no network device. The desktop app resolves weights offline but explicit web tools still require connectivity.
+
+See [measured M1 results and limits](workbench/swe/OPERATORS.md). This is a selected 11-task Lite experiment. The official Docker harness is separate.
+
 ## M1 local decode experiment
 
 Start with `./chat --fast` for the small model or `./chat` for 4B. Both use 8-bit cache compression by default. See [adapter switching](ADAPTERS.md).
