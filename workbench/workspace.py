@@ -7,7 +7,7 @@ import sqlite3
 import subprocess
 import time
 
-EXTENSIONS = set(".py .swift .rs .sol .js .jsx .ts .tsx .go .rb .java .kt .c .cpp .h .hpp .md .toml .yaml .yml .json .sh .css .html .sql .vue .svelte .txt .ipynb".split())
+EXTENSIONS = set(".py .swift .rs .sol .js .jsx .ts .tsx .go .mod .ex .exs .rb .java .kt .c .cpp .h .hpp .md .toml .yaml .yml .json .sh .css .html .sql .vue .svelte .txt .ipynb".split())
 EXCLUDE = {'.git','node_modules','.venv','vendor','dist','build','fixtures','package-lock.json','Cargo.lock','yarn.lock'}
 WORD = re.compile(r"[A-Za-z_][A-Za-z_0-9]{1,63}|[0-9]{2,8}")
 STOP = set("where what which how who can does is are this the that about with from for show explain find could would when please file code implemented implementation repository".split())

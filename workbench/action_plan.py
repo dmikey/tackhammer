@@ -7,7 +7,7 @@ from tool_discovery import discover
 
 def step(text):
     task = intent(text)
-    if task in ('build','test','check'):
+    if task in ('build','test','check','run'):
         return task, text
     choice = discover(text)
     if choice and choice[0]=='workspace' and choice[1] in ('/status','/log','/diff','/files'):

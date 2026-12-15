@@ -30,6 +30,7 @@ The current source build runs Implementation, Tests and Review sequentially on o
 | What you want to do | Where to start |
 | --- | --- |
 | Find your way around an unfamiliar repo | Type `/search where do we retry failed requests?` and open the matching lines. |
+| Start in an empty folder | Ask “Create a Node.js app that says hello world”, then “Run it”. Console starters also support Python, Rust, Go and Elixir. |
 | Fix a bug | Attach a source file or notebook cell with **+**, describe the change, then review the patch in **Changes**. |
 | Check your work | Run an offline check in a disposable Linux VM, then inspect `/diff` before committing. |
 | Try a different approach | Create a detached Git worktree. It shares history with your repo and can live on an external drive. |

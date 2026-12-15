@@ -12,6 +12,10 @@ Open the gear at the bottom of the sidebar. **General** shows runtime components
 
 ## Project actions
 
+Select an empty folder and ask “Create a Node.js app that says hello world”. Python, Rust, Go and Elixir also support simple console output. With cached tools, Tackhammer tests the generated project and verifies its output inside the offline VM before writing new files. Existing paths are protected. In Offline mode with no cached toolchain, generated console files can be saved as unverified. Ask “Run it” to launch the saved app again in a disposable VM. This is a bounded command, not a persistent server.
+
+Tackhammer recognizes go.mod and mix.exs alongside Cargo.toml, package.json and Python manifests. Use “Build this project”, “Run tests” or “Is this project ready?” to select checks. Node builds check syntax. Go uses the Go toolchain and Elixir uses Mix. For these five stacks, a diagnostic pointing to a small source file can trigger a single-file repair proposal. Review it in Changes.
+
 Use the magnifying glass beside New session (⇧⌘F) to search titles, project names, prompts and answers including archived and side chats. Enter opens the first match. Escape clears the search.
 
 Choose a folder under Projects. Ask “Create a Rust project”, “Build this project” or “Run tests”. Follow the plan and exit code in Activity. Use `/tools` for cache status. Rust supports `/build`, `/check` and `/test`. Python builds check syntax. JavaScript supports syntax checks and Node tests. Ruby supports test scripts. First use downloads an Alpine toolchain to Application Support. The VM installs cached packages into its disposable filesystem and checks a copy of up to 5,000 files or 32 MB. For offline work, vendor any required project dependencies. Compiled binaries stay in the VM. Ask to build and test a Rust project to run both commands in one disposable guest. A small Rust file can receive successive mini-SWE edits while diagnostics improve. Each retry checks the cumulative candidate in a fresh guest and keeps the original on disk for review. A second file or stalled diagnostics stop the repair with an explanation.
@@ -54,7 +58,7 @@ Tackhammer automatically selects up to three read-only specialists for project q
 
 ## Network, Bash and MCP
 
-Current weather questions with a named city use Open-Meteo. In Ask first, review the location before the geocoding request. Auto can send the city directly. The weather request uses the matched coordinates. Results include local time, conditions and attribution. Offline blocks both requests. Direct questions about current releases, prices or news can offer a Bing query for review.
+Direct time and date questions read the system clock locally. The local model receives fresh clock and weather readings. If a rewrite changes the reading, Tackhammer displays the original. Current weather questions with a named city use Open-Meteo. In Ask first, review the location before the geocoding request. Auto can send the city directly. The weather request uses the matched coordinates. Results include local time, conditions and attribution. Offline blocks both requests. Direct questions about current releases, prices or news can offer a Bing query for review.
 
 Use /web or + → Search the web. Outside Auto, Tackhammer requests approval for the exact query. It sends only that query to Bing's public search endpoint. Results are clickable. Use /bash for an explicit Bash command. Tackhammer runs Bash after approval or in Auto in an isolated Apple VM with no host mount by default. Choose **+ → Share a folder…** to expose a live, read-only directory at `/shared` to Terminal and `/bash`. This enables Offline Mode. Close the terminal tab to revoke access. Bash output and runtime are capped. It is useful for isolated commands. The selected repository and its build dependencies are not provisioned into that guest.
 
@@ -101,7 +105,7 @@ Run `python workbench/specialist_smoke.py` from the repository root with the loc
 - Right-click a project and choose **Remove Project…** to detach its sessions. Files stay on disk. Chats move to Recents and keep their pinned or archived status.
 - Choose **… → Delete Page…** in the Pages list or the page editor to delete a saved page. Closing a tab keeps the page.
 - Use **+ → Side chat** to start another thread. Each has its own history, draft and context setting. One generation runs at a time.
-- Without a project, a new React, Rust or HTML starter gets a Git folder under `~/Library/Application Support/Tackhammer/Sandboxes` after approval. The local Linux VM runs checks on a copy. The terminal has a separate session.
+- Without a project, a new console, React, Rust or HTML starter gets a Git folder under `~/Library/Application Support/Tackhammer/Sandboxes` after approval. The local Linux VM runs checks on a copy. The terminal has a separate session.
 - The monitor estimates avoided API charges using tracked local input and output tokens. The fixed comparison averages [Gemini 3.1 Pro Preview](https://ai.google.dev/gemini-api/docs/pricing) and [Claude Sonnet 4.6](https://platform.claude.com/docs/en/about-claude/pricing) at $2.50 per million input tokens and $13.50 per million output tokens. It excludes electricity, caching and provider-specific tokenization.
 
 ### Plans and results

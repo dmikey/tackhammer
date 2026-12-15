@@ -48,3 +48,12 @@ class LiveLookupTests(unittest.TestCase):
             self.assertIn('34°F',result['answer'])
             self.assertIn('South Dakota',result['answer'])
             self.assertTrue(result['links'])
+
+    def test_clock_offline(self):
+        with patch('web_search.search') as search:
+            for op in ('chat','side'):
+                answer=self.request('What time is it?',online=False,operation=op)
+                self.assertEqual(answer['route'],'System clock')
+                self.assertRegex(answer['answer'],r'\d\d:\d\d')
+            self.assertIn('UTC',self.request('What time is it in UTC?',online=False)['answer'])
+            search.assert_not_called()

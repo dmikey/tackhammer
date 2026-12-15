@@ -4,6 +4,7 @@ import re
 from typing import Callable
 import web_search
 import conditions_skill
+import clock_skill
 
 
 @dataclass(frozen=True)
@@ -15,6 +16,8 @@ class Lookup:
     missing: str
     followup: Callable = lambda text: None
     automatic: bool = False
+    local: bool = False
+    summarize: bool = False
 
 
 def timely(text):
@@ -24,6 +27,7 @@ def timely(text):
 
 
 SKILLS = {
+    'clock': clock_skill.register(Lookup),
     conditions_skill.ID: conditions_skill.register(Lookup),
     'web': Lookup('Bing',timely,lambda query:web_search.search(query),
                   'Search public sources and check the returned links','What should I search for?')
@@ -36,12 +40,12 @@ def select(text,pending=None):
     query=clean_query(text).replace('’',"'")
     question=re.sub(r'^'+ADDRESSEE,'',query,flags=re.I)
     question=' '.join(question.split())
-    if re.search(r"(?i)\b(?:no web|without|never|do not|don't|offline|secret|password|token|repo|workspace|codebase|installed|file|project|function|code|test|private|my|our|git|commits?|changes|branch|tasks?)\b",question):
-        return
+    restricted = re.search(r"(?i)\b(?:no web|without|never|do not|don't|offline|secret|password|token|repo|workspace|codebase|installed|file|project|function|code|test|private|my|our|git|commits?|changes|branch|tasks?)\b",question)
     for key,skill in SKILLS.items():
+        if restricted and not skill.local:continue
         value=skill.match(question)
         if value is not None:return key,value
-    if pending in SKILLS:
+    if not restricted and pending in SKILLS:
         value=SKILLS[pending].followup(question)
         if value:return pending,value
 
@@ -59,21 +63,22 @@ def dispatch(request,network,progress):
         key,query=match
     skill=SKILLS[key]
     progress('Plan · '+skill.plan)
-    if not network:
+    if not network and not skill.local:
         return dict(answer='Internet access is off. I cannot check live information offline.',route='Tackhammer')
     if not query:
         return dict(answer=skill.missing,route='Tackhammer',pending_tool=key)
     auto=skill.automatic and request.get('permissions')=='Auto' and not request.get('pending_tool')
-    if not approved and not auto:
+    if not skill.local and not approved and not auto:
         return dict(answer='Review the query before sending it to '+skill.provider+'.',
                     route='Tackhammer',lookup_id=key,provider=skill.provider,web_query=query)
-    progress('Contacting '+skill.provider)
+    progress(('Reading ' if skill.local else 'Contacting ')+skill.provider)
     try:
         result=skill.run(query)
     except (OSError,ValueError,KeyError,TypeError):
         return dict(answer=skill.provider+' lookup failed. No result was verified.',route=skill.provider)
-    if not result.get('links') or not result.get('answer'):
+    if (not skill.local and not result.get('links')) or not result.get('answer'):
         progress('No verified result · waiting for clarification')
         return dict(answer=result.get('answer') or skill.missing,route=skill.provider,pending_tool=key)
     progress('Received results from '+skill.provider)
+    if skill.summarize:result['_summarize']=True
     return result

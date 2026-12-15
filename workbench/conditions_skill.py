@@ -41,4 +41,4 @@ def match(question):
 def register(factory):
     return factory('Open-Meteo',match,lambda place:web_search.weather(place),
                    'Resolve location → check current conditions → verify source',
-                   'Which city should I check? Include the state or country.',location_reply,True)
+                   'Which city should I check? Include the state or country.',location_reply,True,summarize=True)

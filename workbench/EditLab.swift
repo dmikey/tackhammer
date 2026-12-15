@@ -185,6 +185,7 @@ struct EditLab: App {
         Window("Tackhammer", id: "studio") {
             Workbench()
                 .frame(minWidth: 790, minHeight: 590)
+                .ignoresSafeArea(.container, edges: .top)
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1120, height: 760)
@@ -930,7 +931,7 @@ struct Workbench: View {
     private var workspaceLayout: some View {
         HSplitView {
             if !browser.expanded {
-            if (state.narrow ? state.narrowSidebar : state.sidebar) { sidebar.frame(minWidth: 195, idealWidth: 221, maxWidth: 285) }
+            if (state.narrow ? state.narrowSidebar : state.sidebar) { sidebar.frame(minWidth: 195, idealWidth: 221, maxWidth: 285).ignoresSafeArea(.container,edges:.top) }
             VStack(spacing: 0) {
                 GeometryReader { bounds in
                     toolbar(compact: bounds.size.width < 560)
@@ -947,11 +948,11 @@ struct Workbench: View {
                     composer
                 }.frame(maxWidth:720).padding(.horizontal,26).padding(.bottom,20)
                     .frame(maxWidth:.infinity)
-            }.frame(minWidth: 430).background(canvas)
+            }.frame(minWidth: 430).background(canvas).ignoresSafeArea(.container,edges:.top)
             }
-            if browser.shown { pane.frame(minWidth:330,idealWidth:530) }
+            if browser.shown { pane.frame(minWidth:330,idealWidth:530).ignoresSafeArea(.container,edges:.top) }
         }
-        .ignoresSafeArea(.container,edges:.top)
+        .frame(maxWidth:.infinity, maxHeight:.infinity)
         .background(GeometryReader { proxy in
             let compact = proxy.size.width < ((browser.shown) ? 1210 : 960)
             Color.clear.onChange(of: compact, initial: true) { _, newValue in
@@ -1447,8 +1448,8 @@ struct Workbench: View {
         }
     }
 
-    private let headerHeight: CGFloat = 46
-    private let headerControl: CGFloat = 28
+    private let headerHeight: CGFloat = 32
+    private let headerControl: CGFloat = 26
 
     private func headerIcon(_ name: String) -> some View {
         Image(systemName: name).font(.system(size: 14, weight: .regular))
@@ -1458,7 +1459,7 @@ struct Workbench: View {
     private var navigationControls: some View {
         HStack(spacing:4) {
             Button { if state.narrow { state.narrowSidebar.toggle() } else { state.sidebar.toggle() } } label: { headerIcon("sidebar.left") }
-                .buttonStyle(.borderless).help("Toggle sessions")
+                .buttonStyle(.plain).foregroundStyle(.secondary).help("Toggle sessions")
             Spacer(minLength:0)
             HStack(spacing: 0) {
                 Button { state.navigate(back: true) } label: { headerIcon("chevron.left") }
@@ -1486,7 +1487,7 @@ struct Workbench: View {
                     Text(state.active?.title ?? "New session").font(.system(size:14,weight:.medium)).lineLimit(1)
                     Image(systemName:"chevron.down").font(.caption2)
                 }
-            }.menuStyle(.borderlessButton).menuIndicator(.hidden).disabled(state.busy)
+            }.menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).foregroundStyle(.primary).disabled(state.busy)
                 .help(root.isEmpty ? "Session actions" : project + " · Session and project actions")
             Spacer(minLength: 4)
             monitor(compact: compact).layoutPriority(1)
@@ -2136,7 +2137,7 @@ struct Workbench: View {
                     Image(systemName:"xmark").font(.caption).frame(width:22,height:24).contentShape(Rectangle())
                 }.accessibilityLabel("Close " + title).disabled(state.sideBusy)
             }
-        }.padding(.horizontal,9).frame(height:32)
+        }.padding(.horizontal,9).frame(height:26)
             .foregroundStyle(selected ? Color.primary : Color.secondary)
             .background(Color.primary.opacity(selected ? 0.075 : 0),in:RoundedRectangle(cornerRadius:10))
     }
@@ -2964,7 +2965,7 @@ struct Workbench: View {
                 state.sessions[i].turns[j].result = nil
             }
         }
-        perform(EditRequest(root:"",relative:"",instruction:query,mode:"",needle:"",replacement:"",
+        perform(EditRequest(root:"",relative:"",instruction:query,mode:side ? state.sideMode : state.mode,needle:"",replacement:"",
                             operation:state.lookupID == nil ? "web" : "lookup",online_approved:true,lookup_id:state.lookupID)) { reply in
             state.sideBusy = false
             finishLookup(id,side:side,reply:reply)
