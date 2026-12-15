@@ -63,7 +63,19 @@ def edit(request, progress, ask, provider, context):
         instruction = re.sub(r'\s+(?:in|inside|within)\s+[`"]?'+re.escape(paths[0])+r'[`"]?$','',instruction,flags=re.I)
     progress('Plan · edit '+selected+' with mini-SWE, validate and show the diff')
     if use_focused(selected,source,instruction,request):
-        return focused_edit(root,selected,source,instruction,request,progress,ask)
+        suggestion = None
+        if not paths and selected.endswith('.py') and len(targets)==1:
+            from repair_context import inherited_layout
+            try:
+                parent = inherited_layout(root,selected,source,instruction)
+                if parent:
+                    parent_path,proposal = parent
+                    parent_source = workspace.read(root,parent_path,16000)
+                    selected,source,suggestion = parent_path,parent_source,proposal
+                    progress('Found inherited class layout in '+selected)
+            except (OSError,SyntaxError):
+                progress('Could not inspect inherited class layout')
+        return focused_edit(root,selected,source,instruction,request,progress,ask,suggestion=suggestion)
     from mini_bridge import run
     result = run(dict(root=str(root),relative=selected,mode=request.get('mode','Automatic'),instruction=instruction),
                  lambda *args:provider(*args,root=str(root),handoffs=request.get('handoffs')))
@@ -130,11 +142,21 @@ def offline_test(root, selected, request, progress, ask):
     return verify
 
 
-def focused_edit(root, selected, source, instruction, request, progress, ask):
+def focused_edit(root, selected, source, instruction, request, progress, ask, *, suggestion=None):
     import engine
     import profiles
     from swe_agent import LocalPolicy, repair
-    policy = LocalPolicy()
+    from repair_context import related_method, repeated_site
+    short = bool(re.match(r'(?i)(?:fix|repair)\b',instruction))
+    policy = LocalPolicy(short_first=short)
+    parallel = []
+    if not suggestion and short and selected.endswith('.py'):
+        try:
+            suggestion = related_method(root, selected, source, instruction)
+            parallel = repeated_site(source,1,len(source.splitlines()),instruction)
+        except SyntaxError:
+            # Invalid source is still repairable using ordinary numbered edits.
+            pass
     verify = offline_test(root, selected, request, progress, ask)
     terms = set(workspace.terms(instruction))
     lines = source.splitlines()
@@ -150,13 +172,15 @@ def focused_edit(root, selected, source, instruction, request, progress, ask):
                 raise RuntimeError('Source changed during the repair. Retry with the current file.')
             if policy.metrics:
                 return candidate, policy.metrics[-1], 'mini-SWE-agent · Qwen3 4B'
-            return candidate, dict(peak=0,tps=0,ttft_ms=0), 'mini-SWE-agent · anchored edit'
+            return candidate, dict(peak=0,tps=0,ttft_ms=0), 'mini-SWE-agent · source edit'
         result = engine.change(root, selected, instruction, '4B local', model_call=propose)
         if verify:
             result['validation'] += ' + offline VM · '+verify(candidate)
         return result
 
-    result, meta = repair(selected, source, task, max(1,focus-6), check, progress, policy)
+    first = parallel[0] if parallel else max(1,focus-6)
+    result, meta = repair(selected, source, task, first, check, progress, policy,
+                          suggestion=suggestion, parallel=parallel)
     if result is None:
         reason = meta['failure'] or meta['status']
         # A small file can fit the original complete-file model. Never

@@ -1,0 +1,226 @@
+"""Rank observable source evidence and keep repair prompts small."""
+import re
+from pathlib import Path
+
+
+def frames(issue):
+    for match in reversed(list(re.finditer(
+            r'File "([^"]+\.py)", line (\d+), in (\w+)\s*\n([^\n]*)', issue))):
+        yield match[1].replace('\\','/'), int(match[2]), match[3], match[4].strip()
+
+
+def trace_line(path, source, issue):
+    lines = source.splitlines()
+    for file, number, method, code in frames(issue):
+        if not ('/'+file).endswith('/'+path):
+            continue
+        matches = [i for i,line in enumerate(lines,1) if line.strip()==code]
+        if matches:
+            return min(matches,key=lambda i:abs(i-number))
+        if 1 <= number <= len(lines) and any(re.match(r'\s*def '+re.escape(method)+r'\(',l)
+                                               for l in lines[max(0,number-100):number]):
+            return number
+
+
+def hunk(path, source, issue):
+    """Only accept one unified replacement with unique, exact context."""
+    blocks = re.split(r'(?m)^diff --git ',issue.replace('\r\n','\n'))
+    for block in blocks:
+        if not re.search(r'(?m)^\+\+\+ b/'+re.escape(path)+r'$',block):
+            continue
+        headers = list(re.finditer(r'(?m)^@@ -\d+,(\d+) \+\d+,(\d+) @@.*\n',block))
+        if len(headers)!=1:
+            continue
+        header = headers[0]
+        old, new = [], []
+        for row in block[header.end():].splitlines():
+            if not row or row[0] not in ' +-':
+                break
+            if row[0]!='+': old.append(row[1:])
+            if row[0]!='-': new.append(row[1:])
+        if (len(old),len(new)) != tuple(map(int,header.groups())) or old==new or not new:
+            continue
+        if len(old)<3 or len(new)>36 or old[0]!=new[0] or old[-1]!=new[-1]:
+            continue
+        lines = source.splitlines()
+        hits = [i for i in range(len(lines)) if lines[i:i+len(old)]==old]
+        if len(hits)==1:
+            i=hits[0]
+            return '\n'.join(lines[:i]+new+lines[i+len(old):])+('\n' if source.endswith('\n') else '')
+
+
+def explicit_location(root, issue):
+    # Resolve only existing, unambiguous project paths. No reads of supplied absolute paths.
+    if not any(frames(issue)) and '+++ b/' not in issue:
+        return
+    root = root.resolve()
+    files = {}
+    for p in root.rglob('*.py'):
+        rel = p.relative_to(root)
+        if any(s.startswith(('.','test')) or s in ('doc','examples','venv','build') for s in rel.parts):
+            continue
+        if p.resolve()!=p or not p.is_file() or p.stat().st_size>1500000:
+            continue
+        files.setdefault(p.name,[]).append(str(rel))
+    for name in re.findall(r'(?m)^\+\+\+ b/([^\r\n]+)',issue):
+        if name in files.get(Path(name).name,[]) and hunk(name,(root/name).read_text(),issue):
+            return name,1,1
+    for file, _, _, _ in frames(issue):
+        paths = [p for p in files.get(Path(file).name,[]) if ('/'+file).endswith('/'+p)]
+        if len(paths)==1:
+            path=paths[0]
+            line=trace_line(path,(root/path).read_text(),issue)
+            if line:
+                return path,max(1,line-7),line
+
+
+def brief(task):
+    if len(task)<=550 or not task.strip():
+        return task
+    rows = [line.strip() for line in task.splitlines() if line.strip()]
+    # Keep the request and the last diagnostic or expected behavior.
+    return rows[0][:180]+'\n'+'\n'.join(rows[1:])[:180]+'\n…\n'+task[-250:]
+
+
+def related_method(root, path, source, task):
+    """Find a two-argument predicate on a peer type already used in the failing method."""
+    import ast
+    failure = trace_line(path,source,task)
+    if not failure or not re.search(r'\b(same|equal|equals|equivalent|matches)\b',task,re.I):
+        return
+    terms = set(re.findall(r'[a-z]{4,}',task.splitlines()[0].lower()))
+    functions = [f for f in ast.walk(ast.parse(source)) if isinstance(f,ast.FunctionDef)
+                 and f.lineno <= failure <= f.end_lineno]
+    if not functions:
+        return
+    body = '\n'.join(source.splitlines()[functions[-1].lineno-1:failure])
+    comparisons = [n for n in ast.walk(functions[-1]) if isinstance(n,ast.Compare)
+                   and n.lineno==failure-1 and len(n.ops)==1 and isinstance(n.ops[0],(ast.Eq,ast.NotEq))
+                   and isinstance(n.left,ast.Name) and isinstance(n.comparators[0],ast.Name)]
+    if len(comparisons)!=1:
+        return
+    cmp = comparisons[0]
+    a,b = cmp.left.id,cmp.comparators[0].id
+    prefix = a.split('_')[-1]
+    if len(prefix)<3 or prefix!=b.split('_')[-1]:
+        return
+    matches=set()
+    folder = (root/path).parent
+    if not folder.is_relative_to(root) or folder.resolve()!=folder:
+        return
+    for peer in sorted(folder.glob('*.py'))[:64]:
+        if peer.resolve()!=peer or not peer.is_file() or peer.name.startswith(('test','.')) or peer.stat().st_size>300000:
+            continue
+        text = peer.read_text(errors='replace')
+        if not any(word+'_' in text for word in terms):
+            continue
+        try:
+            classes = ast.parse(text).body
+        except SyntaxError:
+            continue
+        for cls in classes:
+            if not isinstance(cls,ast.ClassDef):
+                continue
+            # Require an existing receiver and a method named by the issue.
+            for getter in set(re.findall(r'self\.(get_\w+)\(\)\.',body)):
+                if getter[4:].replace('_','')!=cls.name.lower():
+                    continue
+                for fn in cls.body:
+                    if not isinstance(fn,ast.FunctionDef) or len(fn.args.args)!=3 or fn.decorator_list:
+                        continue
+                    if not (terms & set(fn.name.split('_'))) or not all(arg.arg.startswith(prefix) for arg in fn.args.args[1:]):
+                        continue
+                    if not any(word in fn.name.split('_') for word in ('same','equal','equals','equivalent','matches')):
+                        continue
+                    negation = 'not ' if isinstance(cmp.ops[0],ast.NotEq) else ''
+                    matches.add(f'{negation}self.{getter}().{fn.name}({a}, {b})')
+    if len(matches)==1:
+        expression=ast.get_source_segment(source,cmp)
+        if source.count(expression)==1:
+            return source.replace(expression,matches.pop())
+
+
+def repeated_site(source, start, end, issue):
+    """Find parallel branches checking the same input inside a long function."""
+    import ast
+    names = set(re.findall(r'\w{4,}',issue.lower()))
+    lines = source.splitlines()
+    checks = {}
+    tree=ast.parse(source)
+    functions = [f for f in ast.walk(tree) if isinstance(f,(ast.FunctionDef,ast.AsyncFunctionDef))]
+    for node in ast.walk(tree):
+        if isinstance(node,ast.If) and any(isinstance(n,ast.Call) for n in ast.walk(node.test)) and start<=node.lineno<=end and node.test.end_lineno==node.lineno:
+            text = lines[node.lineno-1].strip()
+            if any("_" in word and word.rstrip('s') in text.lower() for word in names):
+                owners = [f.lineno for f in functions if f.lineno<=node.lineno<=f.end_lineno]
+                if owners:
+                    checks.setdefault((max(owners),text),[]).append(node.lineno)
+    pairs = [sorted(v) for v in checks.values() if len(v)==2 and abs(v[1]-v[0])<18
+             and lines[v[0]-1]==lines[v[1]-1]]
+    return pairs[0] if len(pairs)==1 else []
+
+
+def inherited_layout(root, path, source, issue):
+    """Find a stateless base breaking a requested slotted hierarchy.
+    Reuse only an empty declaration observed in the same hierarchy.
+    """
+    import ast
+    if '__slots__' not in issue or '__dict__' not in issue:
+        return
+    pending = [(root/path, c.name) for c in ast.parse(source).body
+               if isinstance(c,ast.ClassDef) and re.search(r'\b'+re.escape(c.name)+r'\b',issue)]
+    if len(pending)!=1:
+        return
+    seen, candidates, examples = set(), [], set()
+    while pending:
+        file,name = pending.pop()
+        if (file,name) in seen:
+            continue
+        if len(seen)>=32 or file.resolve()!=file or not file.is_relative_to(root):
+            return
+        if not file.is_file() or file.stat().st_size>1500000:
+            continue
+        seen.add((file,name))
+        text=file.read_text()
+        module=ast.parse(text)
+        cls=next((n for n in module.body if isinstance(n,ast.ClassDef) and n.name==name),None)
+        if not cls:
+            continue
+        fields=[n for n in cls.body if isinstance(n,ast.Assign) and len(n.targets)==1
+                and isinstance(n.targets[0],ast.Name) and n.targets[0].id=='__slots__']
+        if fields:
+            for field in fields:
+                if isinstance(field.value,ast.Tuple) and not field.value.elts:
+                    examples.add(ast.unparse(field))
+            imports={}
+            for stmt in module.body:
+                if isinstance(stmt,ast.ImportFrom) and stmt.module and stmt.level<=len(file.parents):
+                    folder=file.parents[stmt.level-1] if stmt.level else root
+                    for alias in stmt.names:
+                        imports[alias.asname or alias.name]=(folder.joinpath(*stmt.module.split('.')).with_suffix('.py'),alias.name)
+            for base in cls.bases:
+                if isinstance(base,ast.Name) and base.id!='object':
+                    pending.append(imports.get(base.id,(file,base.id)))
+        elif (len(seen)>1 and not cls.bases and not cls.decorator_list and not cls.keywords
+              and not any(isinstance(n,ast.Attribute) and isinstance(n.ctx,ast.Store)
+                          or isinstance(n,ast.FunctionDef) and n.name in ('__init__','__setattr__')
+                          for n in ast.walk(cls))):
+            candidates.append((file,text,cls))
+    if len(candidates)==len(examples)==1:
+        file,text,cls=candidates[0]
+        pos=cls.body[0].end_lineno if ast.get_docstring(cls) else cls.body[0].lineno-1
+        if pos<cls.lineno:
+            return
+        lines=text.splitlines(True)
+        lines.insert(pos,' '*cls.body[0].col_offset+examples.pop()+'\n')
+        return str(file.relative_to(root)),''.join(lines)
+
+
+def specified_quantity(task, line):
+    """Recover the requested measure between two bounds only if the code uses one of them."""
+    identifiers = set(re.findall(r"\w+",line))
+    matches = {quantity for lower, quantity, upper in re.findall(
+        r'\b(\w+)\s*(?:<=?|≤)\s*(\w+)(?:\([^()]*\))?\s*(?:<=?|≤)\s*(\w+)\b', task)
+        if lower in identifiers or upper in identifiers}
+    if len(matches)==1:
+        return matches.pop().replace('_',' ')

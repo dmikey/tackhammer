@@ -101,9 +101,11 @@ Shell and build VMs have internet and local network access by default. Project c
 
 ## Benchmarks
 
-**The local mini-SWE-agent loop passed 1 of 12 known SymPy issues on the M1.** The first run proposed no valid patches. The second applied a correction marked in the issue itself. None of the independently generated 4B repairs passed. The historical 12/12 result belongs to a separate experimental solver tuned on these issues. Neither result is an official SWE-bench score.
+**The local mini-SWE-agent loop passed 4 of 12 known SymPy issues on the M1.** These are development cases used to improve retrieval and repair. One pass used a correction supplied in the issue, two reused patterns found in the checkout, and one used Qwen3 4B to choose a replacement function. The historical 12/12 used a separate solver with hand-written repair operators. Neither result is an official SWE-bench score.
 
-For the [agent replay](workbench/swe/evidence/mini-agent-m1.json), the predictor receives issue text and a checkout. It ranks Python locations, runs the same [mini-SWE-agent repair loop](workbench/swe_agent.py) as general chat edits, then freezes predictions before running targeted upstream tests. The second run took 130.91 seconds and peaked at 2.50 GB of MLX allocation. The benchmark uses its own repository retrieval and withholds evaluation tests during repair. Chat can run available project tests on a proposed edit inside an offline VM.
+The [six development runs](workbench/swe/evidence/mini-agent-impulse-m1.json) ended at 77.67 seconds for prediction and verification combined, down from 130.91 seconds in the [1/12 baseline](workbench/swe/evidence/mini-agent-m1.json). Peak MLX allocation fell from 2.50 to 2.42 GB. Peak predictor RSS stayed near 2.67 GB. The final run reused 3,456 prompt tokens across retries. These timings include changes in the work performed and do not measure raw decoder speed.
+
+The predictor receives issue text and a checkout. It uses benchmark-specific repository retrieval and Impulse ranking with the [mini-SWE-agent repair loop](workbench/swe_agent.py) shared by chat edits. Predictions are frozen before targeted upstream tests run in offline VMs. Evaluation tests are withheld during repair. Chat can run available project tests on a proposed edit inside an offline VM.
 
 With the 12-case cache and installed runtime available, run `python3 workbench/swe/replay_bundled.py --agent`. Omit `--agent` to reproduce the separate operator baseline.
 

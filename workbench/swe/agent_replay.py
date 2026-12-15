@@ -9,13 +9,12 @@ from next_suite import tasks
 from next_trial import digest
 
 
-def propose(root, issue, action, tree):
+def ranked(root, issue):
     from focus import rank, prior
     import locate
-    from swe_agent import repair
     locations = rank(root, issue, None)
     if not locations:
-        return '', dict(status='No target')
+        return None
     tree = json.loads(Path('router.json').read_text())
     paths = {root/p for (p,_,_),_ in locations[:8]}
     blocks = locate.candidates(root,issue,paths)
@@ -39,16 +38,41 @@ def propose(root, issue, action, tree):
     if indices:
         best = max(indices, key=lambda i:len(words & locate.terms(lines[i])))
         start = max(start,best-5)
+    return path,start,end
+
+
+def propose(root, issue, action, tree):
+    from repair_context import explicit_location, related_method, inherited_layout, repeated_site
+    root = root.resolve()
+    from swe_agent import repair
+    location = explicit_location(root,issue) or ranked(root,issue)
+    if not location:
+        return '',dict(status='No target')
+    path,start,end = location
+    source = (root/path).read_text()
+    tool = 'issue'
+    suggestion = related_method(root,path,source,issue)
+    if suggestion:
+        tool = 'project method'
+    inherited = inherited_layout(root,path,source,issue)
+    if inherited:
+        path,suggestion = inherited
+        source = (root/path).read_text()
+        start,end = 1,len(source.splitlines())
+        tool = 'base class'
+    parallel = repeated_site(source,start,end,issue)
+    if parallel:
+        start = parallel[0]
     def patch(candidate):
         return ''.join(difflib.unified_diff(source.splitlines(True), candidate.splitlines(True),
                                             'a/'+path, 'b/'+path))
-    result, meta = repair(path, source, issue, start, patch)
-    return result or '', dict(engine='mini-SWE-agent 4B' if meta['inference'] else 'mini-SWE-agent anchored', location=[path,start,end], **meta)
+    result, meta = repair(path, source, issue, start, patch,suggestion=suggestion,parallel=parallel)
+    return result or '', dict(engine='mini-SWE-agent 4B' if meta['inference'] else 'mini-SWE-agent '+tool, location=[path,start,end], **meta)
 
 
 def main(stage, name):
     files = ['agent_replay.py','trial.py','focus.py','locate.py','router.json','next_suite.py','cohort.py',
-             'harness.py','evidence_edits.py','../guest_check.py','../swe_agent.py','../engine.py','../mini_bridge.py',
+             'harness.py','evidence_edits.py','../guest_check.py','../swe_agent.py','../repair_context.py','../engine.py','../mini_bridge.py',
              '../../run.py','../../inference/metal_next_prefix.py','../../inference/planner.py']
     manifest = {p:digest(p) for p in files}
     predictions = name+'-predictions.jsonl'

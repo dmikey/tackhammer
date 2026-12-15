@@ -1,0 +1,90 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from repair_context import explicit_location, hunk, related_method, inherited_layout, repeated_site
+from swe_agent import repair
+
+
+class ContextTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+
+    def test_trace_relocates_and_rejects_ambiguous_names(self):
+        src = 'def price():\n    return subtotal / count\n'
+        task = 'File "/build/shop/cart.py", line 52, in price\n    return subtotal / count'
+        for name in ('main','vendor'):
+            folder = self.root/name/'shop'
+            folder.mkdir(parents=True)
+            (folder/'cart.py').write_text(src)
+        self.assertIsNone(explicit_location(self.root,task))
+        self.assertEqual(explicit_location(self.root,task.replace('build','main')),('main/shop/cart.py',1,2))
+        (self.root/'link.py').symlink_to(self.root/'main/shop/cart.py')
+        self.assertIsNone(explicit_location(self.root,task.replace('shop/cart','link')))
+
+    def test_hunk_unique_context(self):
+        source = 'def f(x):\n    return x-2\n# end\n'
+        task = '--- a/math.py\n+++ b/math.py\n@@ -7,3 +7,3 @@\n def f(x):\n-    return x-2\n+    return x-1\n # end\n'
+        self.assertEqual(hunk('math.py',source,task),source.replace('-2','-1'))
+        self.assertIsNone(hunk('math.py',source*2,task))
+        self.assertIsNone(hunk('math.py',source,task.replace('7,3','7,8')))
+        self.assertIsNone(hunk('other.py',source,task))
+        value,meta=repair('math.py',source,task,1,lambda s:s,policy=self.fail)
+        self.assertEqual(value,source.replace('-2','-1'))
+        self.assertEqual(meta['actions'],['READ','EDIT','CHECK'])
+
+    def test_project_predicate_requires_matching_receiver_and_trace(self):
+        src = ('def compare(self, sku, old_sku):\n    self.get_catalog().load()\n'
+               '    if sku != old_sku:\n        raise LookupError()\n')
+        issue = 'Fix equivalent SKU handling\nFile "orders.py", line 4, in compare\n    raise LookupError()'
+        peer = self.root/'catalog.py'
+        peer.write_text('class Catalog:\n    def equivalent_keys(self,sku1,sku2): return True\n')
+        value = related_method(self.root,'orders.py',src,issue)
+        self.assertIn('not self.get_catalog().equivalent_keys(sku, old_sku)',value)
+        self.assertIsNone(related_method(self.root,'orders.py',src,issue.splitlines()[0]))
+        peer.write_text(peer.read_text().replace('Catalog','Unknown'))
+        self.assertIsNone(related_method(self.root,'orders.py',src,issue))
+
+    def test_layout_requires_stateless_base_and_project_example(self):
+        src = 'class Parent:\n    pass\nclass Frame(Parent):\n    __slots__ = ()\n'
+        issue = 'Frame has __dict__ despite __slots__'
+        path = self.root/'frame.py'
+        path.write_text(src)
+        name,text=inherited_layout(self.root,path.name,src,issue)
+        self.assertEqual(name,path.name)
+        self.assertEqual(text.count('__slots__'),2)
+        for alt in [src.replace('pass','def __init__(self): self.x = 1'),src.replace('()','("x",)')]:
+            path.write_text(alt)
+            self.assertIsNone(inherited_layout(self.root,path.name,alt,issue))
+
+    def test_parallel_checks_require_visible_identical_sites(self):
+        src = 'def f(a,b):\n    if len(a)>max_size: return 1\n    if len(a)>max_size: return 1\n'
+        pair = repeated_site(src,1,3,'fix max_size')
+        self.assertEqual(pair,[2,3])
+        candidate,_=repair('a.py',src,'fix max_size',2,lambda s:s,
+                           policy=lambda _:'2|if len(a)>=max_size: return 1',parallel=pair)
+        self.assertEqual(candidate.count('>=max_size'),2)
+
+    def test_extract_specification_only_with_matching_bounds(self):
+        from repair_context import specified_quantity
+        line='if max(samples) >= lower_limit:'
+        self.assertEqual(specified_quantity('lower_limit <= median_price(batch) < cap',line),'median price')
+        self.assertIsNone(specified_quantity('limit < count <= upper',line))
+        self.assertIsNone(specified_quantity('lower_limit < size < upper or lower_limit < weight < upper',line))
+
+    def test_same_expression_in_unrelated_functions_is_not_a_pair(self):
+        src = ('def a(xs):\n    if len(xs)>max_size: return True\n'
+               'def b(xs):\n    if len(xs)>max_size: return True\n')
+        self.assertEqual(repeated_site(src,1,4,'Fix max_size'),[])
+
+    def test_inheritance_rejects_external_symlink(self):
+        source = 'from helper import Helper\nclass Item(Helper):\n    __slots__ = ()\n'
+        path = self.root/'item.py'
+        path.write_text(source)
+        with tempfile.TemporaryDirectory() as other:
+            helper = Path(other)/'helper.py'
+            helper.write_text('class Helper:\n    pass\n')
+            (self.root/'helper.py').symlink_to(helper)
+            self.assertIsNone(inherited_layout(self.root,path.name,source,'Item has __dict__ despite __slots__'))

@@ -68,7 +68,7 @@ def replay(app, *, agent=False):
         shutil.copyfile(HERE.parent/'guest_check.py',work/'guest_check.py')
         if agent:
             # Run current checkout code with the installed interpreter and local weights.
-            for source in (HERE.parent/'swe_agent.py', HERE.parent/'mini_bridge.py', HERE.parent/'engine.py',
+            for source in (HERE.parent/'swe_agent.py', HERE.parent/'repair_context.py', HERE.parent/'mini_bridge.py', HERE.parent/'engine.py',
                            HERE/'agent_replay.py', HERE.parent.parent/'run.py'):
                 target = root/source.relative_to(HERE.parent.parent)
                 if target.is_symlink():

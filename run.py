@@ -19,7 +19,7 @@ def bounded_prefill(model,tokens,cache,interval=6,*,pipelined=False):
 
 usage = [0, 0]
 
-def generate(model,tok,q,mode,limit,emit=None,policy=None,*,prefix_stream=None,prefix_revision=None,prompt_ids=None):
+def generate(model,tok,q,mode,limit,emit=None,policy=None,*,prefix_stream=None,prefix_revision=None,prompt_ids=None,stop_line=False):
     start=time.perf_counter()
     ids=encode(tok,q) if prompt_ids is None else prompt_ids
     plan=None
@@ -65,6 +65,9 @@ def generate(model,tok,q,mode,limit,emit=None,policy=None,*,prefix_stream=None,p
                 stop=True
                 break
             out.append(t)
+            if stop_line and '\n' in tok.decode([t]):
+                stop=True
+                break
         if emit: emit(out)
         if stop or len(out)>=limit: break
         draft=[]
