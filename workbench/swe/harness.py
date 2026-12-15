@@ -148,9 +148,10 @@ if [ -f astropy/io/ascii/cparser.pyx ]; then
     python3 -m cython -3 astropy/io/ascii/cparser.pyx
     cc -Iastropy/io/ascii astropy/io/ascii/cparser.c astropy/io/ascii/src/tokenizer.c -o astropy/io/ascii/cparser.so
 fi
-if [ -f astropy/wcs/setup_package.py ]; then
-    SETUPTOOLS_USE_DISTUTILS=stdlib CFLAGS="-O0 -g0" python3 -c 'import runpy,setuptools; ext=runpy.run_path("astropy/wcs/setup_package.py")["get_extensions"](); setuptools.setup(name="astropy",packages=[],ext_modules=ext,script_args=["build_ext","--inplace","-j","2"])'
-fi
+for setup in astropy/wcs/setup_package.py astropy/io/fits/_tiled_compression/setup_package.py; do
+    [ -f "$setup" ] || continue
+    SETUPTOOLS_USE_DISTUTILS=stdlib CFLAGS="-O0 -g0" python3 -c 'import runpy,setuptools,sys; ext=runpy.run_path(sys.argv[1])["get_extensions"](); setuptools.setup(name="astropy",packages=[],ext_modules=ext,script_args=["build_ext","--inplace","-j","2"])' "$setup"
+done
 python3 -c 'import erfa'
 ) >/build.log 2>&1 || { tail -c 1600 /build.log; echo IMPULSE_GUEST_OK; poweroff -f; exit 1; }
 timeout 22''')
@@ -161,12 +162,20 @@ timeout 120 python3 setup.py build_ext --inplace -j 2 >/build.log 2>&1 || { tail
 timeout 22""")
         if project == 'scikit-learn':
             boot=boot.replace(b'timeout 22',b"""export SKLEARN_SITE_JOBLIB=1 CFLAGS="-O0 -g0" CXXFLAGS="-O0 -g0" SETUPTOOLS_USE_DISTUTILS=stdlib
-timeout 110 python3 setup.py build_ext --inplace -j 2 >/build.log 2>&1 || { tail -c 1700 /build.log; echo IMPULSE_GUEST_OK; poweroff -f; exit 1; }
+# Some numpy.distutils releases append -O2 after CFLAGS. Keep build
+# optimization bounded for this offline verification job.
+mkdir -p /tmp/cc
+for tool in gcc g++; do
+    printf '#!/bin/sh\\nexec /usr/bin/%s "$@" -O0 -g0\\n' "$tool" > /tmp/cc/"$tool"
+    chmod +x /tmp/cc/"$tool"
+done
+export PATH=/tmp/cc:$PATH CC=gcc CXX=g++
+timeout 135 python3 setup.py build_ext --inplace -j 2 >/build.log 2>&1 || { tail -c 1700 /build.log; echo IMPULSE_GUEST_OK; poweroff -f; exit 1; }
 timeout 22""")
         if project == 'requests':
             boot=boot.replace(b'timeout 22', b"""ip link set lo up
 export HTTPBIN_URL=http://127.0.0.1:8080/
-python3 -c 'from httpbin import app; app.run(host="127.0.0.1", port=8080, threaded=True)' >/httpbin.log 2>&1 &
+(cd /tmp && PYTHONPATH=/extra:/deps python3 -c 'from httpbin import app; app.run(host="127.0.0.1", port=8080, threaded=True)') >/httpbin.log 2>&1 &
 server=$!
 python3 -c 'import socket,time
 for _ in range(100):
@@ -179,8 +188,16 @@ timeout 22""")
             boot=boot.replace(b'if [ -s /receipt ]',b'kill "$server" 2>/dev/null\nif [ -s /receipt ]')
         if project in ('sphinx','pytest'):
             boot=boot.replace(b'python3 /check.py',b'/usr/bin/python3.8 /check.py')
+        if project.startswith('sphinx'):
+            # newc archive entries use epoch zero. EPUB uses ZIP timestamps,
+            # which cannot represent dates before 1980.
+            boot=boot.replace(b'timeout 22',b'find /repo -type f -exec touch -t 200001010000 {} +\ntimeout 22')
         if project == 'django':
-            boot=boot.replace(b'timeout 22',b'export PYTHONPATH=/repo/tests:$PYTHONPATH DJANGO_SETTINGS_MODULE=test_sqlite\ntimeout 22')
+            boot=boot.replace(b'timeout 22',b"""export PYTHONPATH=/repo/tests:$PYTHONPATH DJANGO_SETTINGS_MODULE=test_sqlite
+# Management-command subprocesses may reset PYTHONPATH.
+mkdir -p /usr/lib/python3.10/site-packages
+printf '/extra\\n/repo\\n' > /usr/lib/python3.10/site-packages/guest.pth
+timeout 22""")
         boot=boot.replace(b'timeout 22',b'export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MPLBACKEND=Agg LC_ALL=C.UTF-8\ntimeout 100')
     archive(b'',False,prefix,boot=boot)
     with tarfile.open(runtime) as tar, gzip.open(prefix,'ab',compresslevel=1) as out:
@@ -343,37 +360,56 @@ def evaluate(row,root,patch='',*,timings=None,prefix=None,compact=False):
         if not version.exists():
             version.write_text('version = '+repr(row['version'])+'\n')
     if project=='django':
-        script=script.replace(b'os.chdir',b'''import runtests
+        # Use Django's own discovery and suite lifecycle. Pytest can collect
+        # imported views as functions and bypass Django's test database setup.
+        script=CHECK.split(b'os.chdir')[0]+b'''import runtests, inspect, unittest
 labels=[p.removeprefix("tests/")[:-3].replace("/",".") for p in json.load(open("/targets"))]
-import inspect
 setup=getattr(runtests,'setup_run_tests',None) or runtests.setup
 options=dict(verbosity=0,test_labels=labels,parallel=1,start_at=None,start_after=None)
 setup(**{k:options[k] for k in inspect.signature(setup).parameters if k in options})
-from django.test.utils import setup_test_environment, setup_databases
-setup_test_environment()
-db_options={}
-if 'time_keeper' in inspect.signature(setup_databases).parameters:
-    from django.test.utils import TimeKeeper
-    db_options['time_keeper']=TimeKeeper()
-setup_databases(verbosity=0,interactive=False,**db_options)
-os.chdir''')
-        # Report native unittest descriptions. Multiple tests can share a
-        # description, so require every collected member to return the same
-        # outcome. Missing phases or mixed outcomes cannot satisfy a label.
-        script=script.replace(b'class Record:',b'''import unittest
-descriptions={}
-class Record:
- def pytest_collection_modifyitems(self,items):
-    for item in items:
-        cls=getattr(item,'cls',None)
-        if cls and issubclass(cls,unittest.TestCase):
-            label=cls(item.name).shortDescription()
-            if label:
-                descriptions.setdefault(label,[]).append(item.nodeid)
-''').replace(b"with open(", b'''for label, members in descriptions.items():
-    outcomes={results.get(node) for node in members}
-    results[("description:"+label)]=outcomes.pop() if len(outcomes)==1 else 'inconsistent'
-with open(''')
+from django.test.runner import DiscoverRunner
+os.chdir('/repo')
+results, descriptions, notes = {}, {}, []
+class Record(unittest.TextTestResult):
+    def record(self,test,value):
+        parts=test.id().rsplit('.',2)
+        if len(parts)!=3:
+            return
+        module,cls,method=parts
+        key='tests/'+module.replace('.','/')+'.py::'+cls+'::'+method
+        if key in results and results[key]!=value:
+            value='inconsistent'
+        results[key]=value
+        label=test.shortDescription()
+        if label:
+            descriptions.setdefault(label,set()).add(key)
+    def addSuccess(self,test):
+        self.record(test,'passed')
+        super().addSuccess(test)
+    def addFailure(self,test,err):
+        self.record(test,'failed')
+        super().addFailure(test,err)
+    def addError(self,test,err):
+        self.record(test,'error')
+        super().addError(test,err)
+    def addSkip(self,test,reason):
+        self.record(test,'skipped')
+        super().addSkip(test,reason)
+    def addSubTest(self,test,subtest,err):
+        if err:
+            self.record(test,'failed' if issubclass(err[0],test.failureException) else 'error')
+        super().addSubTest(test,subtest,err)
+class Runner(DiscoverRunner):
+    def get_resultclass(self):
+        return Record
+    def suite_result(self,suite,result,**kwargs):
+        notes.extend(msg[-420:] for _,msg in (result.errors+result.failures)[:6])
+        return super().suite_result(suite,result,**kwargs)
+status=int(bool(Runner(verbosity=0,interactive=False,parallel=1).run_tests(labels)))
+for label,members in descriptions.items():
+    outcomes={results[node] for node in members}
+    results['description:'+label]=outcomes.pop() if len(outcomes)==1 else 'inconsistent'
+'''+CHECK[CHECK.index(b"with open('/receipt'"):]
     if project=='pytest':
         script=script.replace(b'pytest.main([',b'pytest.main(["-p","pytester",')
         # The isolated runner bypasses tox.ini. Restore the fixture search path.

@@ -189,14 +189,14 @@ def focused_edit(root, selected, source, instruction, request, progress, ask, *,
     class AutomaticPolicy(LocalPolicy):
         def __call__(self, messages):
             # Keep a warm 4B checkpoint. Only downsize cold, bounded choices.
-            self.small = (len(messages)==2 and bool(self.predicate or self.masked)
+            self.small = (len(messages)==2 and bool(self.predicate or self.masked or self.focused_line)
                           and engine.active_checkpoint is not False)
             self.label = 'Qwen3 0.6B' if self.small else 'Qwen3 4B'
             return super().__call__(messages)
 
     mode = request.get('mode','Automatic')
     policy_type = AutomaticPolicy if mode == 'Automatic' else LocalPolicy
-    policy = policy_type(short_first=short, small=mode=='0.6B local')
+    policy = policy_type(short_first=short, small=mode in ('Automatic','0.6B local'))
     if short and selected.endswith('.py'):
         policy.peers = (root/selected).parent
     parallel = []

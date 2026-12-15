@@ -213,3 +213,50 @@ class RepairFeedbackTests(unittest.TestCase):
         status, _ = env.execute({'text':'2: return n + 1'})
         self.assertEqual(status,'Submitted')
         self.assertEqual(env.result,'def calc(n):\n    return n + 1\n')
+
+class SpecialistRetryTests(unittest.TestCase):
+    def test_requires_matching_scope(self):
+        from swe_agent import specialist_scope
+        self.assertIsNone(specialist_scope('return list(xs)', 'Sort the output'))
+        self.assertIsNone(specialist_scope('return list(xs)', 'Do not deduplicate values'))
+        self.assertIsNone(specialist_scope('return list(xs)', 'Fix the total'))
+        self.assertEqual(specialist_scope('yield row', 'Produce independent rows'), 'copy')
+
+    def test_rejects_unrelated_edits(self):
+        from swe_agent import checked_statement as check
+        self.assertTrue(check('yield row', 'yield row.copy()', 'copy'))
+        self.assertFalse(check('yield row', 'yield other.copy()', 'copy'))
+        self.assertTrue(check('return list(a)', 'return set(a)', 'set'))
+        self.assertFalse(check('return list(a)', 'return set(b)', 'set'))
+        self.assertFalse(check('return list(a)', 'return set(a); extra()', 'set'))
+        self.assertTrue(check('if min(a) > b:', 'if sum(a) > b:', 'sum'))
+        self.assertFalse(check('if min(a) > b:', 'if sum(a) >= b:', 'sum'))
+        self.assertTrue(check('if a[0]:', 'if a and a[0]:', 'empty'))
+        self.assertFalse(check('if a[0]:', 'if b and a[0]:', 'empty'))
+
+class EditContinuityTests(unittest.TestCase):
+    def test_pending_edits_survive_history_window(self):
+        source = 'a = 0\nb = 0\nc = 0\n'
+        replies = iter(['STAGE 1 1\na = 5','READ 2','READ 3','3|c = a'])
+        transcript = []
+        def policy(messages):
+            transcript.append(messages)
+            return next(replies)
+        result,_ = repair('x.py',source,'Fix both',1,lambda s:s,policy=policy)
+        self.assertIn('1-1: a = 5', transcript[-1][-1]['content'])
+        self.assertEqual(result,'a = 5\nb = 0\nc = a\n')
+
+    def test_mixed_endings_and_no_final_newline(self):
+        from swe_agent import Workspace
+        env = Workspace('a.py','x = 1\r\ny = 2\nz = 3',lambda s:s,lambda _:None)
+        env.read(1)
+        env.execute(dict(text='EDIT 1 3\r\nx = 4\r\ny = 2\r\nz = 5'))
+        self.assertEqual(env.result,'x = 4\r\ny = 2\nz = 5')
+
+    def test_automatic_dispatches_single_eligible_line(self):
+        from swe_agent import LocalPolicy
+        source='def stream():\n    yield record\n'
+        with patch.object(LocalPolicy,'specialist_retry',return_value='yield record.copy()') as expert:
+            result,_ = repair('a.py',source,'Fix mutable generator snapshots',1,lambda s:s,policy=LocalPolicy(small=True))
+            self.assertEqual(expert.call_count,1)
+            self.assertEqual(result,source.replace('yield record','yield record.copy()'))

@@ -4,10 +4,12 @@
 
 # Tackhammer
 
-**Local AI that does big things.**
+**Open-source alternative to OpenAI Codex**
 
-A free, open-source coding studio for Apple Silicon.<br>
+A free, local AI coding studio for Apple Silicon.<br>
 Designed for Macs with **8 GB of memory**, including the **MacBook Neo**.
+
+**Subagents** · **[Scheduled Tasks](#scheduled-follow-ups)** · **Integrated Web Browser**
 
 Search your code, draft a fix, and review the diff right on your Mac.<br>
 No account. No subscription. No internet needed after setup.
@@ -57,6 +59,8 @@ Open pages can stay active when you switch chats. Click the speaker beside a ses
 For unresolved project questions in Automatic or 4B mode, the model can select a read-only Git status, diff, history or file listing. Existing project workflows handle build, test and edit requests first.
 
 ### Scheduled follow-ups
+
+Scheduling is available in [source builds](#build-from-source) and isn’t included in the 0.1.0 preview.
 
 Open **Scheduled** in the sidebar (⇧⌘J) to search, add, edit, pause or remove recurring tasks. Choose the main chat, follow-up message, interval and optional first run. You can also type “Check the build every 15 minutes” or `/schedule every hour run tests` directly in that chat. Use `/schedule list` to find task IDs, then `/schedule edit ID every 2 hours`, `/schedule pause ID`, `/schedule resume ID` or `/schedule remove ID`.
 

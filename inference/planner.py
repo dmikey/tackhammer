@@ -7,21 +7,26 @@ from inference.lookup import Lookup,FEATURES
 ROOT=Path(__file__).resolve().parent
 NAMES=['small',*FEATURES,'draft']
 
-@lru_cache(None)
-def tree():
+@lru_cache(maxsize=6)
+def tree(small,k):
+    # Fold the two constant features once per model and draft width.
+    # Other splits address the lookup vector directly, without a row copy.
     def indexed(node):
         if 'feature' not in node:
-            return node['value']
-        return (NAMES.index(node['feature']),node['threshold'],indexed(node['le']),indexed(node['gt']))
+            return min(k,max(0,node['value']))
+        feature, threshold = node['feature'], node['threshold']
+        if feature in ('small','draft'):
+            value = small if feature=='small' else k
+            return indexed(node['le'] if value<=threshold else node['gt'])
+        return (FEATURES.index(feature),threshold,indexed(node['le']),indexed(node['gt']))
     return indexed(json.loads((ROOT/'length-schema.json').read_text())['policy']['tree'])
 
 def expected(small,x,k):
-    node=tree()
-    row=[int(small),*x,k]
+    node=tree(small,k)
     while isinstance(node,tuple):
         index,threshold,left,right=node
-        node=left if row[index]<=threshold else right
-    return min(k,max(0,node))
+        node=left if x[index]<=threshold else right
+    return node
 
 @lru_cache(None)
 def tables(small):
@@ -117,6 +122,12 @@ class Plan:
             k=0
         else:
             cost=self.costs(self.fp,self.bits,n)
-            k=min(self.options(x,available),key=lambda item:cost[item[0]]/item[1])[0]
+            best, k = cost[0], 0
+            for width in (1,3,7):
+                if width>available:
+                    break
+                score=cost[width]/(1+expected(self.small,x,width))
+                if score<best:
+                    best,k=score,width
         self.counts[k]+=1
         return k

@@ -9,7 +9,7 @@ science = 'tzdata==2024.1'
 plots = 'pillow==10.3.0 kiwisolver==1.4.5 contourpy==1.2.1 cycler==0.12.1 fonttools==4.51.0 pyparsing==3.1.2'
 profiles = {
  'flask':web+' python-dotenv==1.0.0',
- 'django':science+' asgiref==3.7.2 sqlparse==0.4.4',
+ 'django':science+' asgiref==3.7.2 sqlparse==0.4.4 pillow==10.3.0 jinja2==3.1.2 markupsafe==2.1.5 docutils==0.20.1',
  'sympy':'py==1.11.0',
  'pytest':'importlib-metadata==4.13.0 zipp==3.15.0 atomicwrites==1.4.0 toml==0.10.2 py==1.11.0 pluggy==0.13.1 wcwidth==0.2.13',
  'sphinx':'html5lib==1.1 six==1.16.0 webencodings==0.5.1 '+web.replace('jinja2==3.1.2','jinja2==3.0.3')+' docutils==0.16 alabaster==0.7.13 babel==2.12.1 imagesize==1.4.1 snowballstemmer==2.2.0 requests==2.28.2 charset-normalizer==3.1.0 pygments==2.16.1 sphinxcontrib-applehelp==1.0.4 sphinxcontrib-devhelp==1.0.2 sphinxcontrib-htmlhelp==2.0.1 sphinxcontrib-jsmath==1.0.1 sphinxcontrib-qthelp==1.0.3 sphinxcontrib-serializinghtml==1.1.5',

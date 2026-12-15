@@ -114,6 +114,11 @@ def run_suite(args):
         code += [p for p in Path('../../inference').glob('*.py') if not p.name.startswith('baseline')] + [Path('../../run.py'), Path('router.json'),
                 Path('linux-packages.json'), harness.DATA/'runtime2.tar']
         code += list(model.glob('*.safetensors')) + list(model.glob('*.json'))
+        if args.small:
+            for name in ('intent','line'):
+                adapter = Path('..')/('lora-'+name)/'adapter'
+                code.extend(adapter/f for f in ('adapter_config.json','adapters.safetensors'))
+        code.extend(Path('../../inference')/f for f in ('length-schema.json','model-fast-cost.jsonl','model-cost.jsonl'))
         freeze(lock, dict(ids=ids, known=sorted(known.intersection(ids)), small=args.small,
                dataset=hashlib.sha256(encode(db)).hexdigest(),
                files={str(p):sha(p) for p in code},
@@ -124,6 +129,11 @@ def run_suite(args):
     run = sha(lock)
     predictions = out/'predictions'
     grades = out/'grades'
+    previous = out/'grades'
+    if args.remaining_from:
+        if args.stage!='recheck' or not args.blocked_only:
+            raise ValueError('Use --remaining-from with recheck --blocked-only')
+        previous = recheck_directory(out,args.remaining_from)
     if (args.blocked_only or args.patches_only) and args.stage!='recheck':
         raise ValueError('Selection requires recheck')
     if args.verifier:
@@ -169,7 +179,9 @@ def run_suite(args):
         if args.stage == 'recheck' and args.repo and db[key]['repo'] != args.repo:
             continue
         if args.stage=='recheck' and args.blocked_only:
-            original = read(out/'grades'/(key+'.json'))
+            if args.remaining_from and not (previous/(key+'.json')).exists():
+                continue
+            original = read(previous/(key+'.json'))
             if original['id'] != key or original['prediction'] != sealed[key]:
                 raise ValueError('Baseline receipt mismatch')
             if original['base'].get('baseline'):
@@ -240,6 +252,7 @@ if __name__ == '__main__':
     cli = argparse.ArgumentParser()
     cli.add_argument('stage', choices=('fetch','predict','check','recheck','report'))
     cli.add_argument('folder', type=Path)
+    cli.add_argument('--remaining-from', help='Restrict blocked selection to a previous recheck digest')
     cli.add_argument('--blocked-only',action='store_true')
     cli.add_argument('--patches-only',action='store_true')
     cli.add_argument('--additional', action='store_true')

@@ -62,3 +62,18 @@ class TestPlanner(unittest.TestCase):
         with patch.object(Plan,'costs',return_value=costs(None,0,8,40)), patch.object(Lookup,'propose',return_value=([],None)) as sample:
             self.assertEqual(Plan(False,ids,'stream').fp,0)
             self.assertTrue(sample.called)
+
+class SpecializedTreeTests(unittest.TestCase):
+    def test_matches_original_schema(self):
+        import random
+        rng = random.Random(81)
+        root = json.loads((ROOT/'length-schema.json').read_text())['policy']['tree']
+        for small in (False, True):
+            for width in (1,3,7):
+                for _ in range(400):
+                    features = [rng.randrange(32) for _ in range(8)]
+                    row = dict(zip(NAMES,[int(small),*features,width]))
+                    node = root
+                    while 'feature' in node:
+                        node = node['le' if row[node['feature']]<=node['threshold'] else 'gt']
+                    self.assertEqual(expected(small,features,width),min(width,max(0,node['value'])))
