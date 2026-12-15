@@ -14,7 +14,7 @@ Designed for Macs with **8 GB of memory**, including the **MacBook Neo**.
 Search your code, draft a fix, and review the diff right on your Mac.<br>
 No account. No subscription. No internet needed after setup.
 
-**[Download for Apple Silicon ↓](#download-for-apple-silicon)** · v0.1.0 preview · 2.7 GB
+**[Download for Apple Silicon ↓](#download-for-apple-silicon)** · v0.1.1 · 2.7 GB
 
 [Build from source](#build-from-source) · [User guide](workbench/README.md) · [Model weights](https://huggingface.co/dmikey/tackhammer) · [Benchmarks](#benchmarks)
 
@@ -30,7 +30,7 @@ Tackhammer runs Qwen on your Mac through MLX. The native SwiftUI app puts chat, 
 
 The current source build runs Implementation, Tests and Review sequentially on one shared Qwen3 0.6B chat LoRA. It then switches to the main answer model when needed. Qwen3 4B has separate adapters for focused web edits and tool selection. [See how routing works](workbench/README.md#web-specialist).
 
-**Local inference tiers.** Lite uses Qwen3 0.6B. Medium uses Qwen3.5 0.8B for lightweight chat and bounded repairs, escalating to Qwen3.5 4B for broader tasks or rejected edits. Heavy uses Qwen3.5 4B. Specialist calls always use the matching Qwen3 base. The runtime can load [MLX Qwen3.5-0.8B 4-bit](https://huggingface.co/mlx-community/Qwen3.5-0.8B-4bit) and [MLX Qwen3.5-4B 4-bit](https://huggingface.co/mlx-community/Qwen3.5-4B-4bit/tree/0e7ffd5c629ef7719d4cbc04069232580bfa9d9c) from a local disk. Put exactly the seven files per checkpoint listed in [the pinned manifest](coding-model.example.json) in separate directories. Copy the manifest into the runtime beside `run.py` as `coding-model.json` and set both absolute model paths before signing. The default build remains self-contained. A missing volume or failed hash check selects bundled Qwen3. The route label identifies the model that produced the edit.
+**Source builds after 0.1.1** · The signed 0.1.1 app uses bundled Qwen3 models. Newer source builds add optional Qwen3.5 support. Lite uses Qwen3 0.6B. Medium uses Qwen3.5 0.8B for lightweight chat and bounded repairs, escalating to Qwen3.5 4B for broader tasks or rejected edits. Heavy uses Qwen3.5 4B. Specialist calls always use the matching Qwen3 base. The runtime can load [MLX Qwen3.5-0.8B 4-bit](https://huggingface.co/mlx-community/Qwen3.5-0.8B-4bit) and [MLX Qwen3.5-4B 4-bit](https://huggingface.co/mlx-community/Qwen3.5-4B-4bit/tree/0e7ffd5c629ef7719d4cbc04069232580bfa9d9c) from a local disk. Put exactly the seven files per checkpoint listed in [the pinned manifest](coding-model.example.json) in separate directories. Copy the manifest into the runtime beside `run.py` as `coding-model.json` and set both absolute model paths before signing. The default build remains self-contained. A missing volume or failed hash check selects bundled Qwen3. The route label identifies the model that produced the edit.
 
 The hybrid model uses native MLX prefill in 128-token chunks. Switching bases clears the previous model and prompt cache. The Lite benchmark defaults stay unchanged. Pass `--medium` to both `lite300.py predict` and `check` to select the same mini-SWE policy as Studio. This freezes both Qwen3.5 checkpoints and the Qwen3 0.6B specialist dependencies. Use a fresh output folder for each configuration.
 
@@ -46,11 +46,11 @@ The hybrid model uses native MLX prefill in 128-token chunks. Switching bases cl
 
 Use **⇧⌘F** in the sidebar to search sessions. Ask “Can you build this project?” with a project folder selected. The first build for each language needs a connection to cache its toolchain. For later builds with locally available dependencies, turn on **Offline** in the permissions menu. [Project actions and permissions](workbench/README.md#project-actions) explains what Auto can run.
 
-Leave the effort control on **Medium** for automatic routing. Pick **Low** for quick replies or **High** for harder questions.
+In 0.1.1, leave the effort control on **Medium** for automatic routing. Pick **Low** for quick replies or **High** for harder questions.
 
 ### Working beside chat
 
-On the current branch, use **+** in the right pane to open Side chat, Terminal, Page or Files. Pages save with the chat. Reopen them from the launcher or enter a URL there to browse. The activity menu above chat groups changes, related chats, subagents and sources. A small ring marks the active session while it works.
+Use **+** in the right pane to open Side chat, Terminal, Page or Files. Pages save with the chat. Reopen them from the launcher or enter a URL there to browse. The activity menu above chat groups changes, related chats, subagents and sources. A small ring marks the active session while it works.
 
 **Settings → Accessibility** adjusts text size, line spacing and weight with a live preview.
 
@@ -64,7 +64,7 @@ For unresolved project questions in Automatic or 4B mode, the model can select a
 
 ### Scheduled follow-ups
 
-Scheduling is available in [source builds](#build-from-source) and isn’t included in the 0.1.0 preview.
+**New in 0.1.1** · Schedule recurring tasks in the chat where you want the results.
 
 Open **Scheduled** in the sidebar (⇧⌘J) to search, add, edit, pause or remove recurring tasks. Choose the main chat, follow-up message, interval and optional first run. You can also type “Check the build every 15 minutes” or `/schedule every hour run tests` directly in that chat. Use `/schedule list` to find task IDs, then `/schedule edit ID every 2 hours`, `/schedule pause ID`, `/schedule resume ID` or `/schedule remove ID`.
 
@@ -81,23 +81,23 @@ Tackhammer runs Bash in a local Linux VM using [Apple’s Virtualization framewo
 
 ## Download for Apple Silicon
 
-**[Tackhammer 0.1.0](https://github.com/dmikey/tackhammer/releases/tag/v0.1.0)** · Developer ID signed · 2.7 GB
+**[Tackhammer 0.1.1](https://github.com/dmikey/tackhammer/releases/tag/v0.1.1)** · Developer ID signed · 2.7 GB
 
-Python, Qwen, and the Linux VM come bundled. No account, Xcode, or Homebrew required. This preview predates the project automation and extension settings on `main`.
+Python, Qwen, and the Linux VM come bundled. No account, Xcode, or Homebrew required. Open **Scheduled** (⇧⌘J) to set up your first recurring task.
 
 **1. Download all three files** into a new folder. GitHub’s file size limit means the app comes in two parts.
 
-[Part 1 · 1.99 GB](https://github.com/dmikey/tackhammer/releases/download/v0.1.0/Tackhammer-0.1.0-arm64.zip.part-aa) · [Part 2 · 704 MB](https://github.com/dmikey/tackhammer/releases/download/v0.1.0/Tackhammer-0.1.0-arm64.zip.part-ab) · [SHA256SUMS](https://github.com/dmikey/tackhammer/releases/download/v0.1.0/SHA256SUMS)
+[Part 1 · 1.99 GB](https://github.com/dmikey/tackhammer/releases/download/v0.1.1/Tackhammer-0.1.1-arm64.zip.part-aa) · [Part 2 · 713 MB](https://github.com/dmikey/tackhammer/releases/download/v0.1.1/Tackhammer-0.1.1-arm64.zip.part-ab) · [SHA256SUMS](https://github.com/dmikey/tackhammer/releases/download/v0.1.1/SHA256SUMS)
 
 **2. Verify and join the parts.** In Finder, right-click the folder and choose **New Terminal at Folder**. Run this command.
 
 ```sh
-shasum -a 256 -c SHA256SUMS && cat Tackhammer-0.1.0-arm64.zip.part-aa Tackhammer-0.1.0-arm64.zip.part-ab > Tackhammer.zip
+shasum -a 256 -c SHA256SUMS && cat Tackhammer-0.1.1-arm64.zip.part-aa Tackhammer-0.1.1-arm64.zip.part-ab > Tackhammer.zip
 ```
 
 **3. Install.** Once both parts report `OK`, double-click `Tackhammer.zip` and drag **Tackhammer.app** into **Applications**. If verification fails, download the affected part again.
 
-> Signed by **Developer ID Application: Derek Anderson (2GTL2L66E7)**. This preview is not notarized by Apple. macOS may display a warning on first launch.
+> Signed by **Developer ID Application: Derek Anderson (2GTL2L66E7)**. Apple has not notarized this build. macOS may warn you or block the first launch.
 
 **Using a MacBook Neo?** Start with **Low** for quick questions and small edits. It favors the smaller local model, leaving more of your [8 GB of unified memory](https://www.apple.com/macbook-neo/specs/) for your editor and other apps. We’ve benchmarked Tackhammer on an M1. We haven’t verified it on the Neo yet.
 
@@ -209,7 +209,7 @@ Start with the [contributor guide](CONTRIBUTING.md) for the source layout and of
 
 ## Build a release
 
-[GitHub Actions](https://github.com/dmikey/tackhammer/actions/workflows/mac.yml) compiles the app and VM helper and tests navigation and chat formatting on Apple Silicon. To build a signed copy, a maintainer can choose **Run workflow** on `main`, enter a version such as `0.1.0`, and optionally select **Create a draft GitHub release**.
+[GitHub Actions](https://github.com/dmikey/tackhammer/actions/workflows/mac.yml) compiles the app and VM helper and tests navigation and chat formatting on Apple Silicon. To build a signed copy, a maintainer can choose **Run workflow** on `main`, enter a version such as `0.1.1`, and optionally select **Create a draft GitHub release**.
 
 Review the commit and approve the `release` environment to sign. The workflow checks the Developer ID signature and VM entitlement and produces a signed artifact. Drafts stay unpublished until a maintainer tests and publishes them. These builds do not include Apple notarization.
 
