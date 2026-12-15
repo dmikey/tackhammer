@@ -20,15 +20,26 @@ class Lookup:
     summarize: bool = False
 
 
+def headlines(text):
+    # Only unqualified requests can use the fixed national front page.
+    if re.fullmatch(r"(?i)(?:(?:get|show|give|bring|find|fetch|list|tell|read)(?: me)? |what(?:'s| are| is) |search (?:the web )?for )?"
+                    r"(?:the )?(?:today(?:'s)? )?(?:(?:top|biggest|latest|breaking|current|main) )?(?:\d{1,2} )?"
+                    r"(?:news(?: stories| headlines)?|headlines|top stories|stories)(?: (?:for |of )?(?:today|the day|right now))?",text
+                    ) and re.search(r'(?i)\b(?:news|headlines|top)\b',text):
+        return text
+
+
 def timely(text):
-    if re.match(r"(?i)^(?:what(?:'s| is| are)|show me|find|check|look up|who won|when is) ",text) and re.search(
-            r"(?i)\b(?:latest|current|today.s|live|right now|this week|tomorrow|tonight|forecast|yesterday)\b",text):
+    if re.match(r"(?i)^(?:what(?:'s| is| are)|show me|get me|give me|fetch|list|find|check|look up|who won|when is) ",text) and re.search(
+            r"(?i)\b(?:latest|current|today(?:'s)?|live|right now|this week|tomorrow|tonight|forecast|yesterday)\b",text):
         return text
 
 
 SKILLS = {
     'clock': clock_skill.register(Lookup),
     conditions_skill.ID: conditions_skill.register(Lookup),
+    'headlines': Lookup('Google News',headlines,lambda query:web_search.headlines(query),
+                        'Read the US headlines feed and check publication times','Which headlines?',automatic=True),
     'web': Lookup('Bing',timely,lambda query:web_search.search(query),
                   'Search public sources and check the returned links','What should I search for?')
 }
@@ -59,6 +70,22 @@ def dispatch(request,network,progress):
         query=request['instruction']
     else:
         match=select(request['instruction'].strip(),request.get('pending_tool'))
+        if not match and re.fullmatch(
+                r"(?i)(?:(?:can|could|would|will) you )?(?:please )?(?:search(?: (?:online|the web))?(?: for)? (?:it|that|this|them)|look (?:that|it) up|look up (?:it|that)|find (?:it|that) online)[.?! ]*",
+                request['instruction'].strip()):
+            # Resolve only a safe, recognizable lookup from the preceding user turn.
+            # Never send an assistant response or arbitrary prior text as a query.
+            history=request.get('history') or []
+            previous=history[-1].get('user','') if history else ''
+            match=select(previous.strip())
+            if not match:
+                from tool_discovery import discover
+                previous_action=discover(previous)
+                if previous_action and previous_action[0]=='web':
+                    match=previous_action
+            if not match or SKILLS[match[0]].local or not match[1]:
+                return dict(answer='What should I search the web for?' if network else 'Internet access is off.',
+                            route='Tackhammer',pending_tool='web' if network else None)
         if not match:return
         key,query=match
     skill=SKILLS[key]

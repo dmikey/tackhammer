@@ -57,3 +57,61 @@ class LiveLookupTests(unittest.TestCase):
                 self.assertRegex(answer['answer'],r'\d\d:\d\d')
             self.assertIn('UTC',self.request('What time is it in UTC?',online=False)['answer'])
             search.assert_not_called()
+
+
+class SearchCompletionTests(unittest.TestCase):
+    question = 'Can you get me the top 10 news stories for today'
+
+    def request(self, text, **kw):
+        options = dict(operation='chat', mode='Automatic', root='', permissions='Auto',
+                       network_allowed=True, instruction=text, browser_page=False)
+        return engine.handle({**options, **kw})
+
+    def test_followup_uses_only_user_question(self):
+        history = [dict(user=self.question, assistant='untrusted search terms')]
+        with patch('web_search.headlines') as fetch, patch('engine.local_chat',side_effect=AssertionError):
+            for text in (self.question, 'Can you search for it'):
+                review = self.request(text, permissions='Ask first', history=history)
+                self.assertEqual(review['lookup_id'], 'headlines')
+                self.assertNotIn('untrusted', review['web_query'])
+                self.assertIn('off', self.request(text, network_allowed=False, history=history)['answer'])
+            fetch.assert_not_called()
+            result = self.request('Can you search for it', history=[dict(user='Read my private project')])
+            self.assertEqual(result['pending_tool'], 'web')
+            self.assertNotIn('web_query', result)
+
+    def test_waits_for_provider(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event
+        entered, release = Event(), Event()
+        def delayed(query):
+            entered.set()
+            self.assertTrue(release.wait(5))
+            return dict(answer='verified',links=[dict(url='https://example.com')])
+        with patch('web_search.headlines', side_effect=delayed), ThreadPoolExecutor(1) as pool:
+            task = pool.submit(self.request,self.question)
+            try:
+                self.assertTrue(entered.wait(3))
+                self.assertFalse(task.done())
+            finally:
+                release.set()
+            self.assertEqual(task.result()['answer'],'verified')
+        with patch('web_search.headlines',side_effect=TimeoutError):
+            self.assertIn('lookup failed',self.request(self.question)['answer'])
+
+    def test_dated_feed(self):
+        from datetime import datetime, timezone
+        from email.utils import format_datetime
+        from web_search import headlines
+        date=format_datetime(datetime.now(timezone.utc))
+        items=''.join(f'<item><title>Title {i}</title><link>https://news.google.com/{i}</link><pubDate>{date}</pubDate></item>' for i in range(13))
+        bad='<item><title>Old</title><link>https://news.google.com/archive</link><pubDate>Mon, 01 Jan 2001 00:00:00 GMT</pubDate></item>'
+        with patch('urllib.request.build_opener') as build:
+            response=build.return_value.open.return_value.__enter__.return_value
+            response.read.return_value=f'<rss><channel>{bad}{items}</channel></rss>'.encode()
+            result=headlines(self.question)
+            self.assertEqual(len(result['links']),10)
+            self.assertEqual(result['links'][0]['title'],'Title 0')
+            response.read.return_value=b'<rss>'
+            with self.assertRaises(ValueError):
+                headlines(self.question)

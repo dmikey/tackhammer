@@ -138,6 +138,43 @@ def coding_path(small):
         return None
 
 
+class TemplateTokenizer:
+    """Share only immutable vocabulary work. Each checkpoint owns its prompt template."""
+    def __init__(self, base, key, template):
+        self.base = base
+        self.key = key
+        self.chat_template = template
+
+    def __getattr__(self, name):
+        return getattr(self.base, name)
+
+    def apply_chat_template(self, *args, **kwargs):
+        kwargs.setdefault('chat_template', self.chat_template)
+        return self.base.apply_chat_template(*args, **kwargs)
+
+
+def load_hybrid(directory, small, previous):
+    # coding_path already verified these file hashes against the runtime manifest.
+    from mlx_lm.utils import load_model, load_tokenizer
+    model, config = load_model(directory, trust_remote_code=False)
+    spec = json.loads((HOME / 'coding-model.json').read_text())['0.8B' if small else '4B']
+    files = spec['sha256']
+    eos = config.get('eos_token_id')
+    required = ('tokenizer.json', 'tokenizer_config.json', 'vocab.json')
+    if (config.get('model_type') != 'qwen3_5' or not set(required) <= files.keys()
+            or 'chat_template.jinja' not in files):
+        return model, load_tokenizer(directory, eos_token_ids=eos)
+    key = (eos, config.get('text_config', {}).get('eos_token_id'),
+           sorted((name, digest) for name, digest in files.items()
+                  if name not in {'config.json','chat_template.jinja','model.safetensors',
+                                  'model.safetensors.index.json'}))
+    if isinstance(previous, TemplateTokenizer) and previous.key == key:
+        base = previous.base
+    else:
+        base = load_tokenizer(directory, eos_token_ids=eos)
+    return model, TemplateTokenizer(base, key, (directory / 'chat_template.jinja').read_text())
+
+
 def resident(small, *, adapter=None, coding=False):
     global active_directory
     global active_checkpoint,active_runtime,active_adapter,active_bank
@@ -149,12 +186,13 @@ def resident(small, *, adapter=None, coding=False):
     from run import load,mx
     from inference.adapter_bank import AdapterBank
     if active_runtime is None or active_checkpoint!=small or active_directory!=directory:
+        previous = active_runtime[1] if hybrid and active_runtime and isinstance(active_runtime[1], TemplateTokenizer) else None
         active_runtime=None
         active_bank=None
         prompt_prefix.prefix.clear()
         mx.clear_cache()
         mx.set_cache_limit((16 if small else 128)*1024**2)
-        model,tok=load(str(directory))
+        model,tok=load_hybrid(directory, small, previous) if hybrid else load(str(directory))
         active_directory=directory
         active_bank=None if hybrid else AdapterBank(model)
         if small and not hybrid:
@@ -490,7 +528,7 @@ def local_chat(request):
     if not answer:
         raise ValueError('The local model returned an empty answer.')
     # Never convert generated commands or search terms into executable input.
-    if re.search(r"(?im)^\s*(?:searching (?:for|the web)|(?:let me|i.ll|i will) (?:search|look up|browse)\b)",answer) and '```' not in answer:
+    if re.search(r"(?im)^\s*(?:searching(?:\s+(?:for|the web)\b|[.…]+\s*$)|\(?performing (?:a )?web search|(?:sure,?\s+)?(?:let me|i.ll|i will) (?:perform (?:a )?web search|search|look up|browse)\b)",answer) and '```' not in answer:
         if request.get('network_allowed') and not requested.startswith('/') and len(requested)<=500 and '\n' not in requested:
             return dict(answer='No search has run. Review the query to search Bing.',route='Tackhammer',web_query=requested)
         return dict(answer='No search ran. A live answer needs an approved online lookup.',route='Tackhammer')

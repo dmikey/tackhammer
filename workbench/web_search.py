@@ -91,3 +91,51 @@ def weather(location):
     return dict(answer=answer, route='Current weather · Open-Meteo',
                 links=[dict(title='Weather data by Open-Meteo', url='https://open-meteo.com/'),
                        dict(title='Location data by GeoNames', url='https://www.geonames.org/')])
+
+
+def headlines(query):
+    """Read a fixed feed. No prompt, history or project information leaves the Mac."""
+    from datetime import datetime, timezone, timedelta
+    from email.utils import parsedate_to_datetime
+    count = re.search(r'\b(\d{1,2})\b',query)
+    limit = max(1,min(20,int(count[1]))) if count else 10
+    url = 'https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en'
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
+    with opener.open(urllib.request.Request(url,headers={'User-Agent':'Tackhammer/1'}),timeout=10) as response:
+        body=response.read(524289)
+    if len(body)>524288 or b'<!DOCTYPE' in body.upper() or b'<!ENTITY' in body.upper():
+        raise ValueError('Invalid headlines feed')
+    try:
+        items=ET.fromstring(body).findall('./channel/item')
+    except ET.ParseError as exc:
+        raise ValueError('Unreadable news feed') from exc
+    now=datetime.now(timezone.utc)
+    today=now.astimezone().date()
+    same_day='today' in query.lower()
+    links=[]
+    seen=set()
+    lines=[]
+    for item in items:
+        title=' '.join(html.unescape(item.findtext('title','')).split())[:250]
+        link=item.findtext('link','').strip()
+        if not title or not link.startswith('https://news.google.com/') or title.casefold() in seen:
+            continue
+        try:
+            date=parsedate_to_datetime(item.findtext('pubDate',''))
+            if not date.tzinfo or not now-timedelta(hours=48) <= date <= now+timedelta(minutes=5):
+                continue
+            local=date.astimezone()
+        except (ValueError, TypeError, OverflowError):
+            continue
+        if same_day and local.date()!=today:
+            continue
+        seen.add(title.casefold())
+        links.append(dict(title=title,url=link))
+        lines.append(f'{len(links)}. {title} · {local:%b %d, %H:%M %Z}')
+        if len(links)==limit:
+            break
+    heading=f'Google News · US edition · {len(links)} headlines'
+    if len(links)<limit:
+        heading+=f' of {limit} requested'
+    return dict(answer=heading+'\n\n'+'\n\n'.join(lines) if links else 'No recent headlines matched the requested period.',
+                links=links,route='Headlines · Google News')

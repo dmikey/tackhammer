@@ -32,7 +32,7 @@ def hybrid_generate(model, tok, ids, limit, emit, stop_line, start):
     out = []
     ready = None
     for token, _ in generate_step(mx.array(ids), model, prompt_cache=cache,
-                                  max_tokens=limit, prefill_step_size=128):
+                                  max_tokens=limit, prefill_step_size=96 if stop_line else 128):
         if ready is None:
             ready = time.perf_counter()
         if token in tok.eos_token_ids:

@@ -10,7 +10,7 @@ from next_suite import tasks
 from next_trial import digest
 
 
-def ranked(root, issue):
+def ranked(root, issue, evidence=None):
     from focus import rank, prior
     import locate
     from repair_context import operator_sites, notation_sites, layout_sites, grouping_sites
@@ -51,6 +51,11 @@ def ranked(root, issue):
     elif indices:
         best = max(indices, key=lambda i:len(words & locate.terms(lines[i])))
         start = max(start,best-5)
+    if evidence is not None:
+        # Pass the saved Impulse ranker's score to the repair policy, without
+        # recomputing features or using any evaluator data.
+        evidence['confidence'] = max((score for a,b,score in scores.get(path,())
+                                      if a <= (anchor or start) <= b), default=0.)
     return path,start,end
 
 
@@ -159,7 +164,8 @@ def propose(root, issue, action, tree, *, small=False, pending=None, medium=Fals
         cycle = pending.result() if pending else reproduce(root,issue)
     except (RuntimeError,ValueError,OSError,subprocess.TimeoutExpired):
         cycle = None
-    location = (cycle[0],cycle[1],cycle[1]) if cycle else explicit_location(root,issue) or ranked(root,issue)
+    evidence = {}
+    location = (cycle[0],cycle[1],cycle[1]) if cycle else explicit_location(root,issue) or ranked(root,issue,evidence)
     if not location:
         return '',dict(status='No target')
     path,start,end = location
@@ -181,10 +187,12 @@ def propose(root, issue, action, tree, *, small=False, pending=None, medium=Fals
         return ''.join(difflib.unified_diff(source.splitlines(True), candidate.splitlines(True),
                                             'a/'+path, 'b/'+path))
     policy = MediumPolicy() if medium else LocalPolicy(small=small)
+    if medium:
+        policy.localized = bool(not inherited and evidence.get('confidence',0) >= 0.5)
     policy.peers = (root/path).parent
     result, meta = repair(path, source, issue, start, patch,policy=policy,suggestion=suggestion,parallel=parallel)
     label = policy.label if meta['inference'] else meta.get('strategy') or tool
-    return result or '', dict(engine='mini-SWE-agent '+label,location=[path,start,end],**meta)
+    return result or '', dict(engine='mini-SWE-agent '+label,location=[path,start,end],retrieval=evidence,**meta)
 
 
 def main(stage, name, *, small=False, workers=1, unseen=False):

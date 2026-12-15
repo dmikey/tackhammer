@@ -69,3 +69,49 @@ class CodingModelTest(unittest.TestCase):
             self.assertTrue(policy.small)
             policy([{}] * 6)
             self.assertFalse(policy.small)
+
+    def test_expected_behavior_enables_specialist_without_using_code(self):
+        from swe_agent import repair_goal, specialist_scope
+        goal = repair_goal('Generator issue\nEach result should be an independent snapshot.')
+        self.assertEqual(specialist_scope('yield record', goal), 'copy')
+        example = repair_goal('Generator issue\n```python\n# should copy\n```')
+        self.assertIsNone(specialist_scope('yield record', example))
+
+    def test_localized_small_then_escalation(self):
+        from swe_agent import LocalPolicy, MediumPolicy
+        policy = MediumPolicy()
+        policy.localized = True
+        with patch.object(LocalPolicy, '__call__', return_value='test'):
+            policy([{}, {}])
+            self.assertTrue(policy.small)
+            policy.retry_line = (2, 'return item')
+            policy([{}] * 4)
+            self.assertFalse(policy.small)
+
+    def test_tokenizer_reuse_preserves_template_and_rejects_vocab_changes(self):
+        from unittest.mock import Mock
+        import sys
+        with tempfile.TemporaryDirectory() as temp, patch.object(engine, 'HOME', Path(temp)):
+            root = Path(temp)
+            paths = [root/'small',root/'large']
+            files = {f:f for f in ('vocab.json','tokenizer.json','tokenizer_config.json','chat_template.jinja')}
+            spec = {size:dict(sha256=files.copy()) for size in ('0.8B','4B')}
+            manifest = root/'coding-model.json'
+            manifest.write_text(json.dumps(spec))
+            for directory in paths:
+                directory.mkdir()
+                (directory/'chat_template.jinja').write_text(directory.name)
+            loader = Mock()
+            loader.load_model.return_value = object(), {'model_type':'qwen3_5'}
+            loader.load_tokenizer.side_effect = [Mock(), Mock()]
+            with patch.dict(sys.modules, {'mlx_lm.utils':loader}):
+                _, first = engine.load_hybrid(paths[0], True, None)
+                _, second = engine.load_hybrid(paths[1], False, first)
+                self.assertIs(first.base, second.base)
+                second.apply_chat_template([])
+                second.base.apply_chat_template.assert_called_with([], chat_template='large')
+                self.assertEqual(first.chat_template, 'small')
+                spec['4B']['sha256']['tokenizer.json']='different'
+                manifest.write_text(json.dumps(spec))
+                _, changed = engine.load_hybrid(paths[1], False, first)
+                self.assertIsNot(changed.base, first.base)
