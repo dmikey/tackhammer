@@ -24,6 +24,7 @@ struct EditRequest: Encodable, Sendable {
     var online_approved: Bool? = nil
     var session_id: String? = nil
     var pending_tool: String? = nil
+    var steerable: Bool? = nil
 }
 
 struct SourceReference: Codable, Sendable, Hashable {
@@ -312,6 +313,21 @@ final class WorkbenchState: ObservableObject {
     @Published var confirmWeb = false
     @Published var bashCommand: String?
     @Published var confirmBash = false
+    @Published var terminalSelected = false
+    @Published var terminalDraft = ""
+    @Published var terminalLog: [EditTurn] = []
+    @Published var terminalApproval = false
+    @Published var approvalOpen = false
+    @Published var hoveredApproval: String?
+    struct FollowUp: Identifiable {
+        let id = UUID()
+        let session: UUID
+        let text: String
+    }
+    @Published var queued: [FollowUp] = []
+    @Published var steering: String?
+    @Published var generating = false
+    var interrupt: URL { telemetry.appendingPathExtension("steer") }
     @Published var busy = false
     @Published var result: EditResult?
     @Published var error: String?
@@ -357,6 +373,7 @@ final class WorkbenchState: ObservableObject {
 
     @MainActor func ask(_ prompt: StudioQuestion) async -> String? {
         guard waiting == nil else { return nil }
+        sample = InferenceSample(stage:"Waiting for your answer")
         record("Waiting for your answer")
         return await withCheckedContinuation { continuation in
             waiting = continuation
@@ -456,6 +473,10 @@ final class WorkbenchState: ObservableObject {
         }
         if recording { forwardStack.removeAll() }
         let saved = drafts.removeValue(forKey: item.id)
+        terminalSelected = false
+        terminalDraft = ""
+        terminalLog = []
+        terminalApproval = false
         sideSelected = false
         sideOpen = false
         sideDraft = saved?.side ?? ""
@@ -606,7 +627,7 @@ struct Workbench: View {
     private var hasFile: Bool { !state.relative.trimmingCharacters(in: .whitespaces).isEmpty }
     private var isToolCommand: Bool { state.instruction.hasPrefix("/") && state.mode != "Literal" }
     private var ready: Bool {
-        !state.busy && (!hasFile || !root.isEmpty) &&
+        (!state.busy || (!hasFile && state.mode != "Literal" && !state.instruction.trimmingCharacters(in:.whitespacesAndNewlines).hasPrefix("/"))) && (!hasFile || !root.isEmpty) &&
         !runtime.isEmpty && (state.mode == "Literal" ? hasFile && !state.needle.isEmpty :
             !state.instruction.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
@@ -619,7 +640,15 @@ struct Workbench: View {
                 toolbar
                 Divider()
                 transcript
-                composer.padding(.horizontal, 26).padding(.bottom, 20)
+                VStack(spacing: 8) {
+                    if let prompt = state.question, !state.sideBusy {
+                        questionCard(prompt)
+                    } else if !pendingMessages.isEmpty {
+                        queuePanel
+                    }
+                    composer
+                }.frame(maxWidth:720).padding(.horizontal,26).padding(.bottom,20)
+                    .frame(maxWidth:.infinity)
             }.frame(minWidth: 430).background(canvas)
             }
             if browser.shown || state.inspector { pane.frame(minWidth:330,idealWidth:530) }
@@ -631,22 +660,17 @@ struct Workbench: View {
                 state.narrowSidebar = false
             }
         })
-        .overlay {
-            if let prompt = state.question {
-                ZStack {
-                    Color.black.opacity(0.16).ignoresSafeArea().onTapGesture {}
-                    questionCard(prompt)
-                }
-            }
-        }
         .background(Button("Attach"){ attachItem() }.keyboardShortcut("u",modifiers:.command).disabled(state.busy).hidden())
         .tint(tint)
         .onChange(of:state.session) { _,_ in
             if let active = state.active { root = active.root }
             browser.close()
         }
+        .onChange(of:state.confirmWeb) { _, open in if !open { drainQueue() } }
+        .onChange(of:state.confirmBash) { _, open in if !open { drainQueue() } }
         .onChange(of:approvals) { _,new in
             if new == "Preview only" {
+                state.terminalSelected = false
                 let keepSide = state.sideOpen && browser.shown
                 browser.close()
                 if keepSide { openSideChat() }
@@ -663,7 +687,7 @@ struct Workbench: View {
                 if let active = state.active { root = active.root }
             }
             while !Task.isCancelled {
-                if state.busy, let data = try? Data(contentsOf: state.telemetry),
+                if state.busy, state.question == nil, let data = try? Data(contentsOf: state.telemetry),
                    let sample = try? JSONDecoder().decode(InferenceSample.self, from: data) {
                     state.sample = sample
                     state.record(sample.stage)
@@ -697,7 +721,11 @@ struct Workbench: View {
             Button("Cancel", role: .cancel) { state.webQuery = nil }
         } message: { query in Text(query) }
         .confirmationDialog("Run the command in the offline Apple VM?", isPresented: $state.confirmBash, presenting: state.bashCommand) { command in
-            Button("Run Bash") { runBash(command) }
+            Button("Run Bash") {
+                if state.terminalApproval { runTerminal(command) }
+                else { runBash(command) }
+            }
+            Button("Cancel",role:.cancel) { state.bashCommand = nil }
         } message: { command in Text(command) }
         .sheet(isPresented: $state.fileSheet) {
             VStack(alignment: .leading, spacing: 16) {
@@ -1139,6 +1167,7 @@ struct Workbench: View {
     private func showBrowser() {
         guard approvals != "Preview only" else { return }
         state.inspector = false
+        state.terminalSelected = false
         state.sideSelected = false
         browser.pageOpen = true
         browser.shown = true
@@ -1192,7 +1221,7 @@ struct Workbench: View {
                         }.buttonStyle(.plain)
                     }
                 }
-            }.frame(maxHeight: 240)
+            }.frame(maxHeight: 176).fixedSize(horizontal:false,vertical:true).scrollBounceBehavior(.basedOnSize)
             HStack {
                 if prompt.free {
                     Image(systemName:"pencil").foregroundStyle(.secondary)
@@ -1203,9 +1232,9 @@ struct Workbench: View {
                 Button("Send") { state.reply(state.response) }.keyboardShortcut(.defaultAction)
                     .disabled(state.response.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty)
             }
-        }.padding(20).frame(maxWidth:510).background(.regularMaterial,in:RoundedRectangle(cornerRadius:20))
+        }.padding(16).frame(maxWidth:.infinity).background(.regularMaterial,in:RoundedRectangle(cornerRadius:20))
             .overlay(RoundedRectangle(cornerRadius:20).strokeBorder(.primary.opacity(0.12)))
-            .shadow(color:.black.opacity(0.16),radius:20,y:8).padding(24)
+            .shadow(color:.black.opacity(0.09),radius:8,y:3)
     }
 
     private func activityTrail(_ items: [String], live: Bool) -> some View {
@@ -1233,7 +1262,7 @@ struct Workbench: View {
                         addItem("Ask about this page","cursorarrow") { showBrowser(); state.instruction = "/browser " }
                     }
                     addItem("Connect tools", "puzzlepiece.extension", "MCP servers") { state.instruction = "/mcp " }
-                    addItem("Run a command","terminal","In an offline sandbox") { state.instruction = "/bash " }
+                    addItem("Terminal","terminal","Run a command offline") { openTerminal() }
                 }
                 if root.isEmpty {
                     addItem("Open a project","folder","Use files and Git") { pickFolder { switchProject($0.path) } }
@@ -1292,7 +1321,7 @@ struct Workbench: View {
             } else {
                 ZStack(alignment: .topLeading) {
                     if state.instruction.isEmpty {
-                        Text(hasFile ? "Describe an edit…" : "Message the local model…").foregroundStyle(.secondary).padding(.leading, 5).padding(.top, 1)
+                        Text(hasFile ? "Describe an edit…" : state.busy ? "Queue a follow-up…" : "Message the local model…").foregroundStyle(.secondary).padding(.leading, 5).padding(.top, 1)
                             .allowsHitTesting(false)
                     }
                     ComposerEditor(text: $state.instruction, send: run)
@@ -1305,8 +1334,7 @@ struct Workbench: View {
                         .background(Color.secondary.opacity(0.11),in:Circle())
                 }.buttonStyle(.plain).help("Add files, tools or context").disabled(state.busy)
                     .popover(isPresented:$state.showAdd,arrowEdge:.bottom) { addMenu }
-                choice(approvals, icon: "shield", selection: $approvals,
-                       options: ["Ask first", "Allow offline checks", "Preview only"])
+                approvalPicker
                 Spacer()
                 if !hasFile && !root.isEmpty {
                     Menu {
@@ -1322,12 +1350,12 @@ struct Workbench: View {
                 }
                 effortPicker
                 Button(action: run) {
-                    Image(systemName: "arrow.up").font(.system(size: 15, weight: .bold))
+                    Image(systemName: state.busy ? "text.append" : "arrow.up").font(.system(size: 15, weight: .bold))
                         .foregroundStyle(.white).frame(width: 32, height: 32)
                         .background(ready ? tint : Color.gray.opacity(0.44), in: Circle())
                 }.buttonStyle(.plain).disabled(!ready)
                     .keyboardShortcut(.return, modifiers: .command)
-                    .help(hasFile ? "Submit edit for patch preview · Enter" : "Send message · Enter")
+                    .help(state.busy ? "Queue for the next turn · Enter" : hasFile ? "Submit edit for patch preview · Enter" : "Send message · Enter")
             }
         }.padding(13).frame(maxWidth: 720)
             .background(surface, in: RoundedRectangle(cornerRadius: 16))
@@ -1337,10 +1365,10 @@ struct Workbench: View {
 
     private var effortPicker: some View {
         let level = state.mode == "4B local" ? 2 : state.mode.hasPrefix("0.6B") ? 0 : 1
-        let title = state.mode == "Literal" ? "Replace" : ["Low","Medium","High"][level] + " Reasoning"
+        let title = state.mode == "Literal" ? "Replace" : ["Low","Medium","High"][level]
         return Button { state.effortOpen.toggle() } label: {
             HStack(spacing:5) { Text(title); Image(systemName:"chevron.down").font(.caption2) }
-        }.buttonStyle(.plain).disabled(state.busy).help("Reasoning effort")
+        }.buttonStyle(.plain).disabled(state.busy).help("Effort")
             .popover(isPresented:$state.effortOpen,arrowEdge:.bottom) {
                 VStack(spacing:10) {
                     Text(title).font(.headline)
@@ -1353,14 +1381,14 @@ struct Workbench: View {
                                 Image(systemName: "arrow.counterclockwise").frame(width: 24, height: 24)
                             }
                             .buttonStyle(.plain)
-                            .help("Reset to Medium Reasoning")
-                            .accessibilityLabel("Reset to Medium Reasoning")
+                            .help("Reset to Medium")
+                            .accessibilityLabel("Reset to Medium")
                         }
                     Text(state.mode == "Literal" ? "Find and replace text" : ["Fastest replies","Automatic for each task","More depth for harder tasks"][level])
                         .font(.callout).foregroundStyle(.secondary)
                     Slider(value:Binding(get:{ Double(level) },set:{ value in
                         state.mode = ["0.6B local","Automatic","4B local"][Int(value.rounded())]; preferredEngine = state.mode
-                    }),in:0...2,step:1).accessibilityLabel("Reasoning effort").accessibilityValue(title)
+                    }),in:0...2,step:1).accessibilityLabel("Effort").accessibilityValue(title)
                     HStack { Text("Low"); Spacer(); Text("Medium"); Spacer(); Text("High") }.font(.caption).foregroundStyle(.secondary)
                     if hasFile {
                         Divider()
@@ -1373,14 +1401,47 @@ struct Workbench: View {
             }
     }
 
-    private func choice(_ title: String, icon: String, selection: Binding<String>, options: [String]) -> some View {
-        Menu {
-            Picker(title, selection: selection) {
-                ForEach(options, id: \.self) { Text($0).tag($0) }
-            }.pickerStyle(.inline)
+    private var approvalPicker: some View {
+        let symbol = approvals == "Preview only" ? "eye" : approvals == "Ask first" ? "shield" : "checkmark.shield"
+        return Button { state.approvalOpen.toggle() } label: {
+            HStack(spacing: 5) {
+                Image(systemName: symbol)
+                Text(approvals).lineLimit(1)
+                Image(systemName: "chevron.down").font(.caption2)
+            }.font(.callout).foregroundStyle(tint).contentShape(Rectangle())
+        }.buttonStyle(.plain).disabled(state.busy).help("Permissions")
+            .popover(isPresented:$state.approvalOpen,arrowEdge:.bottom) {
+                VStack(alignment:.leading,spacing:3) {
+                    Text("Permissions").font(.caption.weight(.medium)).foregroundStyle(.secondary).padding(8)
+                    approvalRow("Ask first","hand.raised","Ask before checking a proposed edit.")
+                    approvalRow("Allow offline checks","checkmark.shield","Check edits automatically in the offline VM.")
+                    approvalRow("Preview only","eye","Review edits without applying them or running tools online.")
+                    Divider().padding(.horizontal,8)
+                    Text("Shell commands and web searches always need approval.")
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true).padding(8)
+                }.padding(8).frame(width:332)
+                .onDisappear { state.hoveredApproval = nil }
+            }
+    }
+
+    private func approvalRow(_ name:String, _ icon:String, _ detail:String) -> some View {
+        let current = name == approvals
+        return Button {
+            approvals = name
+            state.approvalOpen = false
         } label: {
-            Label(title, systemImage: icon).font(.caption).lineLimit(1)
-        }.menuStyle(.borderlessButton).fixedSize().disabled(state.busy)
+            HStack(alignment:.top,spacing:10) {
+                Image(systemName:icon).frame(width:18,height:18).foregroundStyle(current ? tint : Color.secondary)
+                VStack(alignment:.leading,spacing:3) {
+                    Text(name).fontWeight(current ? .semibold : .regular)
+                    Text(detail).foregroundStyle(.secondary).font(.callout).fixedSize(horizontal:false,vertical:true)
+                }
+                Spacer(minLength:0)
+                if current { Image(systemName:"checkmark").fontWeight(.medium).foregroundStyle(tint) }
+            }.padding(10).contentShape(Rectangle())
+                .background(current ? tint.opacity(0.11) : Color.primary.opacity(state.hoveredApproval == name ? 0.055 : 0),in:RoundedRectangle(cornerRadius:10))
+        }.buttonStyle(.plain).onHover { state.hoveredApproval = $0 ? name : nil }
+            .accessibilityAddTraits(current ? .isSelected : [])
     }
 
     private var details: some View {
@@ -1444,6 +1505,7 @@ struct Workbench: View {
     }
 
     private func openSideChat() {
+        state.terminalSelected = false
         state.sideOpen = true
         state.sideSelected = true
         state.inspector = false
@@ -1454,6 +1516,9 @@ struct Workbench: View {
         if state.inspector {
             state.inspector = false
             if !browser.shown { browser.expanded = false }
+        } else if state.terminalSelected {
+            state.terminalSelected = false
+            state.sideSelected = state.sideOpen
         } else if state.sideSelected {
             state.sideOpen = false
             state.sideSelected = false
@@ -1468,8 +1533,9 @@ struct Workbench: View {
 
     private var pane: some View {
         let side = state.sideSelected && !state.inspector
-        let title = state.inspector ? "Changes" : side ? "Side chat" : browser.pageOpen ? browser.title : "New tab"
-        let icon = state.inspector ? "plusminus" : side ? "bubble.left" : browser.pageOpen ? "globe" : "plus"
+        let terminal = state.terminalSelected && !state.inspector
+        let title = state.inspector ? "Changes" : terminal ? "Terminal" : side ? "Side chat" : browser.pageOpen ? browser.title : "New tab"
+        let icon = state.inspector ? "plusminus" : terminal ? "terminal" : side ? "bubble.left" : browser.pageOpen ? "globe" : "plus"
         return VStack(spacing:0) {
             HStack(spacing:6) {
                 HStack {
@@ -1480,12 +1546,17 @@ struct Workbench: View {
                         closeTab()
                     } label: { Image(systemName:"xmark").font(.caption).foregroundStyle(.secondary) }.help("Close tab").disabled(state.busy)
                 }.padding(.horizontal,11).frame(maxWidth:255,minHeight:headerControl,maxHeight:headerControl).background(Color.primary.opacity(0.055),in:RoundedRectangle(cornerRadius:9))
-                if !state.inspector && (side || browser.pageOpen) {
-                    if side && approvals != "Preview only" {
-                        Button { showBrowser() } label: { headerIcon(browser.pageOpen ? "globe" : "plus") }
-                            .help(browser.pageOpen ? "Show page" : "Open blank page")
-                    } else if !side {
-                        Button { openSideChat() } label: { headerIcon("bubble.left") }.help("Show side chat")
+                if !state.inspector && (terminal || side || browser.pageOpen) {
+                    if !side {
+                        Button { openSideChat() } label: { headerIcon("bubble.left") }.help("Side chat")
+                    }
+                    if approvals != "Preview only" {
+                        if side || terminal {
+                            Button { showBrowser() } label: { headerIcon("globe") }.help("Page")
+                        }
+                        if !terminal {
+                            Button { openTerminal() } label: { headerIcon("terminal") }.help("Terminal")
+                        }
                     }
                 }
                 Spacer(minLength:0)
@@ -1496,11 +1567,88 @@ struct Workbench: View {
             }.buttonStyle(.plain).padding(.horizontal,10).frame(height:headerHeight)
             Divider()
             if state.inspector { inspector }
+            else if terminal { terminalPane }
             else if side { sideConversation }
             else if browser.pageOpen {
                 WebPane(browser:browser,busy:state.busy) { browser.expanded = false; state.instruction = "/browser " }
             } else { launcher }
         }.background(surface)
+    }
+
+    @FocusState private var terminalFocused: Bool
+
+    private func openTerminal() {
+        guard approvals != "Preview only" else { return }
+        state.inspector = false
+        state.sideSelected = false
+        state.terminalSelected = true
+        browser.shown = true
+    }
+
+    private var terminalPane: some View {
+        VStack(spacing:0) {
+            HStack {
+                Label("Bash · Offline VM",systemImage:"lock.shield").foregroundStyle(tint)
+                Spacer()
+                Button { state.terminalLog.removeAll() } label: { headerIcon("trash") }
+                    .buttonStyle(.plain).disabled(state.busy || state.terminalLog.isEmpty).help("Clear output")
+            }.font(.callout).padding(.horizontal,14).padding(.top,8)
+            Text("Each command runs in a fresh Linux VM without project files or network access.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
+                .frame(maxWidth:.infinity,alignment:.leading).padding(.horizontal,14).padding(.vertical,8)
+            Divider()
+            ScrollViewReader { scroll in
+                ScrollView {
+                    LazyVStack(alignment:.leading,spacing:10) {
+                        ForEach(state.terminalLog) { entry in
+                            Text(verbatim:"$ " + entry.prompt).foregroundStyle(tint).textSelection(.enabled)
+                            if let result = entry.result {
+                                Text(verbatim:result.error ?? result.answer ?? "No output")
+                                    .foregroundStyle(result.error == nil ? Color.primary : .orange).textSelection(.enabled)
+                            } else {
+                                HStack { ProgressView().controlSize(.small); Text("Running in VM…") }
+                            }
+                        }
+                        Color.clear.frame(height:1).id("terminal-end")
+                    }.font(.system(.body,design:.monospaced)).frame(maxWidth:.infinity,alignment:.leading).padding(14)
+                }.background(canvas)
+                    .onAppear { scroll.scrollTo("terminal-end") }
+                    .onChange(of:state.busy) { _,_ in scroll.scrollTo("terminal-end",anchor:.bottom) }
+            }
+            Divider()
+            HStack {
+                Text("$").foregroundStyle(tint)
+                TextField("Enter a command",text:$state.terminalDraft)
+                    .textFieldStyle(.plain).focused($terminalFocused).onSubmit { requestTerminal() }
+                    .onAppear { terminalFocused = true }
+                Button(action:requestTerminal) { Image(systemName:"return") }
+                    .buttonStyle(.plain).help("Review command")
+                    .disabled(state.terminalDraft.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty)
+            }.font(.system(.body,design:.monospaced)).padding(15).disabled(state.busy || runtime.isEmpty)
+        }
+    }
+
+    private func requestTerminal() {
+        let command = state.terminalDraft.trimmingCharacters(in:.whitespacesAndNewlines)
+        guard !command.isEmpty, !state.busy, approvals != "Preview only", !runtime.isEmpty else { return }
+        state.terminalApproval = true
+        state.bashCommand = command
+        state.confirmBash = true
+    }
+
+    private func runTerminal(_ command:String) {
+        guard !state.busy, approvals != "Preview only", state.terminalSelected else { return }
+        state.terminalDraft = ""
+        let entry = EditTurn(prompt:command,path:"")
+        state.terminalLog.append(entry)
+        if state.terminalLog.count > 50 { state.terminalLog.removeFirst() }
+        perform(EditRequest(root:"",relative:"",instruction:command,mode:"",needle:"",replacement:"",
+                            operation:"bash",online_approved:true)) { result in
+            if let i = state.terminalLog.firstIndex(where: { $0.id == entry.id }) {
+                state.terminalLog[i].result = result
+            }
+            terminalFocused = state.terminalSelected
+        }
     }
 
     private var sideConversation: some View {
@@ -1544,6 +1692,9 @@ struct Workbench: View {
                 .onAppear { proxy.scrollTo("side-end",anchor:.bottom) }
                 .onChange(of: turns.count) { _,_ in proxy.scrollTo("side-end", anchor:.bottom) }
                 .onChange(of: state.sideBusy) { _,_ in proxy.scrollTo("side-end", anchor:.bottom) }
+            }
+            if let prompt = state.question, state.sideBusy {
+                questionCard(prompt).padding(.horizontal,14)
             }
             HStack(alignment:.bottom,spacing:8) {
                 ZStack(alignment:.topLeading) {
@@ -1617,7 +1768,7 @@ struct Workbench: View {
                         tile("Page","globe") { showBrowser() }
                             .disabled(approvals == "Preview only").help("Open a blank browser")
                         tile("Changes","plusminus.square") { state.inspector = true }
-                        tile("Terminal","terminal") { collapsePane(); state.instruction = "/bash " }
+                        tile("Terminal","terminal") { openTerminal() }
                             .disabled(approvals == "Preview only")
                     }
                     if let outputs = state.active?.outputs, !outputs.isEmpty {
@@ -1777,12 +1928,59 @@ struct Workbench: View {
         if panel.runModal() == .OK, let url = panel.url { apply(url) }
     }
 
+    private var pendingMessages: [WorkbenchState.FollowUp] {
+        state.queued.filter { $0.session == state.session }
+    }
+
+    private var queuePanel: some View {
+        ScrollView {
+            VStack(spacing: 4) {
+                ForEach(pendingMessages) { item in
+                    HStack(spacing: 10) {
+                        Image(systemName:"text.append").foregroundStyle(.secondary)
+                        Text(verbatim:item.text).lineLimit(2).help(item.text)
+                        Spacer()
+                        Button { steer(item) } label: { Label("Steer",systemImage:"arrow.turn.down.right") }
+                            .disabled(!state.generating || state.steering != nil || state.sample?.stage != "Decoding")
+                            .help("Restart this reply with your follow-up")
+                        Button { state.queued.removeAll { $0.id == item.id } } label: { Image(systemName:"trash") }
+                            .help("Remove from queue").accessibilityLabel("Remove from queue")
+                    }.padding(.horizontal,14).padding(.vertical,9)
+                }
+            }.buttonStyle(.plain)
+        }.frame(maxHeight:102).fixedSize(horizontal:false,vertical:true).scrollBounceBehavior(.basedOnSize)
+            .background(.primary.opacity(0.055),in:RoundedRectangle(cornerRadius:14))
+    }
+
+    private func steer(_ item: WorkbenchState.FollowUp) {
+        guard state.generating, state.steering == nil, state.question == nil,
+              state.sample?.stage == "Decoding", item.session == state.session,
+              let index = state.queued.firstIndex(where: { $0.id == item.id }) else { return }
+        do {
+            try Data().write(to:state.interrupt,options:.atomic)
+            state.steering = state.queued.remove(at:index).text
+            state.sample = InferenceSample(stage:"Updating reply")
+        } catch { state.error = error.localizedDescription }
+    }
+
+    private func drainQueue() {
+        guard !state.busy, !state.confirmWeb, !state.confirmBash, state.question == nil,
+              let i = state.queued.firstIndex(where: { $0.session == state.session }) else { return }
+        let message = state.queued.remove(at:i)
+        submitChat(message.text, edit:false)
+    }
+
     func run() {
         guard ready else { return }
+        if state.busy {
+            state.queued.append(.init(session:state.session,text:state.instruction))
+            state.instruction = ""
+            return
+        }
         let draft = state.instruction.trimmingCharacters(in: .whitespacesAndNewlines)
         let lower = draft.lowercased()
         let directURL = lower.range(of: #"^(?:(?:could|can|would) you )?(?:please )?(?:open|visit|go to) (?:https?://|(?:[a-z0-9-]+\.)+[a-z]{2,}(?:[/? ]|$))"#,options:.regularExpression) != nil
-        let browserIntent = browser.shown && browser.hasPage && !state.sideSelected && !state.inspector && !hasFile && lower.range(of: #"^(click |hover |scroll |type |summarize this page|what.s on this page)"#,options:.regularExpression) != nil
+        let browserIntent = browser.shown && browser.hasPage && !state.terminalSelected && !state.sideSelected && !state.inspector && !hasFile && lower.range(of: #"^(click |hover |scroll |type |summarize this page|what.s on this page)"#,options:.regularExpression) != nil
         if lower == "/browser" || lower.hasPrefix("/browser ") || directURL || browserIntent || lower == "open browser" {
             guard approvals != "Preview only" else { state.error = "Browser is disabled in Preview only."; return }
             showBrowser()
@@ -1818,34 +2016,59 @@ struct Workbench: View {
             let cmd = String(draft.dropFirst(5)).trimmingCharacters(in: .whitespacesAndNewlines)
             guard approvals != "Preview only" else { state.error = "Bash is disabled in Preview only."; return }
             guard !cmd.isEmpty else { state.error = "Enter a command after /bash."; return }
+            state.terminalApproval = false
             state.bashCommand = cmd
             state.confirmBash = true
             return
         }
+        let message = state.instruction
+        let edit = hasFile && !isToolCommand
+        state.instruction = ""
+        submitChat(message, edit:edit)
+    }
+
+    private func submitChat(_ message: String, edit: Bool) {
         let history: [ChatPair] = (state.active?.turns ?? []).suffix(32).compactMap { turn in
             guard let answer = turn.result?.answer else { return nil }
             guard !turn.prompt.hasPrefix("![Preview](") else { return nil }
             return ChatPair(user: String(turn.prompt.prefix(1200)), assistant: String(answer.prefix(2400)), outcome: turn.outcome)
         }
-        let edit = hasFile && !isToolCommand
         let previous = state.active?.turns.last?.result
         let pending = edit ? nil : previous?.pending_tool
         let request = EditRequest(root: root, relative: edit ? state.relative.trimmingCharacters(in: .whitespaces) : "",
-                                  instruction: state.instruction, mode: hasFile && state.mode.hasPrefix("0.6B") ? "0.6B adapter" : state.mode,
+                                  instruction: message, mode: edit && state.mode.hasPrefix("0.6B") ? "0.6B adapter" : state.mode,
                                   needle: state.needle, replacement: state.replacement,
                                   operation: edit ? nil : "chat", history: edit ? nil : history,
-                                  agents: edit ? nil : agentCount, handoffs: state.contextForMentions(in: state.instruction),
+                                  agents: edit ? nil : agentCount, handoffs: state.contextForMentions(in: message),
                                   session_id: state.session.uuidString,
-                                  pending_tool: pending)
+                                  pending_tool: pending, steerable: edit ? nil : !message.trimmingCharacters(in:.whitespacesAndNewlines).hasPrefix("/"))
         let prompt = request.mode == "Literal" ? "Replace “\(request.needle)” with “\(request.replacement)”" : request.instruction
         let turn = EditTurn(prompt: prompt, path: request.relative)
         state.add(turn)
         state.error = nil
         state.vmStatus = nil
-        state.instruction = ""
         state.needle = ""
         state.replacement = ""
+        answerTurn(request, turn:turn)
+    }
+
+    private func answerTurn(_ request: EditRequest, turn: EditTurn) {
+        state.generating = request.steerable == true
         perform(request) { response in
+            state.generating = false
+            if let correction = state.steering {
+                state.steering = nil
+                var revised = request
+                revised.operation = "revise"
+                revised.instruction += "\n\nFollow-up from the user: " + correction
+                revised.agents = 0
+                if let i = state.sessions.firstIndex(where: { $0.id == state.session }),
+                   let j = state.sessions[i].turns.firstIndex(where: { $0.id == turn.id }) {
+                    state.sessions[i].turns[j].prompt = revised.instruction
+                }
+                answerTurn(revised,turn:turn)
+                return
+            }
             if let query = response.web_query {
                 if approvals == "Preview only" {
                     state.complete(turn.id, with: EditResult(answer: "Web search is disabled in Preview only.", route: "Tackhammer"))
@@ -1901,7 +2124,6 @@ struct Workbench: View {
         guard approvals != "Preview only", !state.busy else { return }
         let turn = EditTurn(prompt: "Web search · "+query, path: "")
         state.add(turn)
-        state.instruction = ""
         state.error = nil
         perform(EditRequest(root: "", relative: "", instruction: query, mode: "", needle: "", replacement: "",
                             operation: "web", online_approved: true)) { reply in
@@ -1934,6 +2156,7 @@ struct Workbench: View {
     }
 
     func perform(_ request: EditRequest, receive: @escaping (EditResult) -> Void) {
+        try? FileManager.default.removeItem(at:state.interrupt)
         state.busy = true
         try? FileManager.default.removeItem(at: state.telemetry)
         state.events = [request.operation == "mcp" ? "Preparing MCP request" : "Starting · " + (request.operation ?? "edit")]
@@ -1956,6 +2179,7 @@ struct Workbench: View {
             response.activity = state.events
             state.busy = false
             receive(response)
+            drainQueue()
         }
     }
 

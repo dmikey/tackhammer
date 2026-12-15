@@ -14,6 +14,7 @@ class Browser: NSObject, ObservableObject, WKNavigationDelegate {
     @Published var title = "Browser"
     @Published var loading = false
     @Published var activity = ""
+    private var titleObservation: NSKeyValueObservation?
     private var instance: WKWebView?
     private var snapshotURL: URL?
     private var labels = [Int:String]()
@@ -26,12 +27,19 @@ class Browser: NSObject, ObservableObject, WKNavigationDelegate {
         let view = WKWebView(frame: .zero, configuration: config)
         view.navigationDelegate = self
         view.allowsBackForwardNavigationGestures = true
+        titleObservation = view.observe(\.title, options: [.new]) { [weak self] view, _ in
+            Task { @MainActor in
+                guard let self, self.instance === view else { return }
+                self.title = view.title?.isEmpty == false ? (view.title ?? "Browser") : (view.url?.host ?? "Browser")
+            }
+        }
         instance = view
         return view
     }
     func close() {
         instance?.stopLoading()
         instance?.navigationDelegate = nil
+        titleObservation = nil
         instance = nil
         shown = false; pageOpen = false; hasPage = false; expanded = false; query = ""; matches = []
         snapshotURL = nil
