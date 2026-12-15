@@ -70,12 +70,21 @@ All earlier passes remained. Six more passed with source transformations.
 | 22714 | Use a realness predicate when evaluation is disabled |
 | 23191 | Attach the vector label to the outer delimiter only once |
 
-Three strict failures remain. The Unicode parser still interprets a function
-as multiplication on 24102. The empty-array target on 23117 passes, but
-another test in that file fails with a tuple-index error. The symbolic
-assumption guard on 21627 did not stop recursion. These experimental
-operators are confined to the development solver. They bypass some adapter
-decisions and do not establish a gain from training or general coding accuracy.
+The [next replay](evidence/boundary12.json) passed **12/12** under the same
+strict criteria. All 12 original baselines reproduced. Prediction took 14.46 s
+and verification took 77.31 s with peak prediction RSS of 728 MB and MLX
+allocation of 415 MB. A second run took 128.36 s and reproduced the same
+prediction hash and 12 strict passes. Runs overlapped during cache recovery,
+so these timings are unsuitable for a speed comparison.
+
+We inspected failures and added three targeted transformations. The parser
+preserves recognized single-argument named calls around Unicode expressions
+while leaving ordinary implicit products alone. The array change accepts
+integer indices on one axis, retaining rank checks. It fixes a separate
+baseline failure alongside the empty-input bug. The modulus change avoids
+expanding real arguments back into the same absolute value calculation.
+These rules run in the development solver. They bypass some adapter
+decisions and provide no evidence of a training gain or fresh-task accuracy.
 
 ### Reproduce on an Apple Silicon Mac
 
@@ -88,5 +97,5 @@ networking denied. It stores predictions, hashes, traces, checks and a
 report under a unique runs/development-* directory. Only the VM runs
 checkout code. No model weights or application files are changed.
 
-A second run through the bundled runner reproduced the same prediction hash
-and all 12 pass/fail decisions in 78.82 seconds.
+The earlier 9/12 solver also reproduced its prediction hash and all 12
+pass/fail decisions in 78.82 seconds.

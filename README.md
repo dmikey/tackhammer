@@ -102,7 +102,7 @@ Here's where the experimental repair harness stands on selected SWE-bench Lite i
 | --- | ---: | --- |
 | [First pass on 11 selected issues](workbench/swe/OPERATORS.md) | **1/11** | Both runs fixed the same bug. The small specialist finished in 19.31 seconds, compared with 73.96 seconds with 4B fallback. |
 | [Layered solver on 12 fresh issues](workbench/swe/LAYERS.md) | **0/12** | It proposed one patch. The failing test stayed red. |
-| [Development replay after inspecting those 12 issues](workbench/swe/LAYERS.md#structural-repair-replay) | **3/12 → 9/12** | We used the failures to design targeted code transformations. The refined run took 77.6 seconds for prediction and verification. |
+| [Development replay after inspecting those 12 issues](workbench/swe/LAYERS.md#structural-repair-replay) | **3/12 → 9/12 → 12/12** | We designed targeted transformations after inspecting the failures. Prediction and verification took 91.77 seconds on this development set. |
 
 The refined replay peaked at **393 MB of MLX allocation** and **726 MB of prediction process memory**. Those measurements overlap and exclude the VM. Timings exclude baseline preparation.
 

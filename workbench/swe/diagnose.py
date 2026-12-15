@@ -33,14 +33,14 @@ def propose(root,issue,action,tree):
                 if match and line.strip() in issue and 'len('+match[2]+'),' in source and match[2]+'[0]' in source:
                     indent,_,arg=match.groups()
                     new=source.replace(line,indent+'if len('+arg+') == 0:\n'+indent+'    return [], (0,)\n'+line,1)
-                    return patch(p,root,source,new,action)
+                    return patch(p,root,source,structural.normalize_array_index(new),action)
     if action=='text' and re.search(r'greek|unicode|non.ascii',issue,re.I):
         for (file,_,_),_ in layers.focus.rank(root,issue,tree)[:2]:
             p=root/file
             source=p.read_text()
-            pat='[A-Za-z][A-Za-z0-9]*'
-            if source.count(pat)==1 and 'r"'+pat+'"' in source:
-                return patch(p,root,source,source.replace(pat,r'[^\W\d_][^\W_]*'),action)
+            new=structural.unicode_literals(source)
+            if new:
+                return patch(p,root,source,new,action)
     if action=='set' and not re.search(r'duplicat|order|unique|\bset\b',issue,re.I):
         return '',dict(action=action,engine='abstain')
     return original(root,issue,action,tree)

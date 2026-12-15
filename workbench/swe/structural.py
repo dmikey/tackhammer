@@ -50,6 +50,12 @@ def ancestor_edit(root, path, name):
 
 def transform(text, issue):
     """Match source invariants in addition to the symptom in the issue."""
+    if 'recursion' in issue and 'is_zero' in issue:
+        # sqrt(x*conjugate(x)) can dispatch straight back to Abs(x) for real x.
+        guard = 'if arg != conj and arg != -conj:'
+        if (text.count(guard) == 1 and 'class Abs(' in text
+                and 'return sqrt(expand_mul(arg*conj))' in text):
+            return text.replace(guard, 'if arg.is_extended_real is not True and arg != conj and arg != -conj:'), 'real-modulus'
     if 'evaluate(false)' in issue and 'imaginary' in issue:
         # Unevaluated symbolic calls can be truthy even when mathematically zero.
         match = re.search(r'\b(\w+)\.is_number and im\(\1\) for \1 in ', text)
@@ -130,7 +136,7 @@ def propose(root, issue, ranked):
     if 'infinite' in issue and 'solution' in issue:
         names.update(re.findall(r'\b(\w+\.py)\b',issue))
     if 'recursion' in issue and 'is_zero' in issue:
-        names.update(('hyperbolic.py','trigonometric.py'))
+        names.update(('complexes.py','hyperbolic.py','trigonometric.py'))
     if 'pretty' in issue:
         names.add('pretty.py')
     if 'denominator' in issue:
@@ -144,3 +150,31 @@ def propose(root, issue, ranked):
             if result:
                 new, op = result
                 return path, text, new, op
+
+
+def normalize_array_index(source):
+    """Preserve the same one-axis shorthand on reads and writes."""
+    reject = 'raise ValueError("Only a tuple index is accepted")'
+    if (source.count(reject) != 1 or 'def _check_index_for_getitem(self, index)' not in source
+            or 'index = (index, )' not in source or 'if len(index) != self._rank:' not in source
+            or 'if isinstance(index, (SYMPY_INTS, Integer)):\n            ' + reject not in source):
+        return source
+    return source.replace(reject, 'index = (index,)')
+
+
+def unicode_literals(source):
+    pattern = '[A-Za-z][A-Za-z0-9]*'
+    if source.count(pattern) != 1 or 'r"' + pattern + '"' not in source:
+        return
+    source = source.replace(pattern, r'[^\W\d_][^\W_]*')
+    # Preserve named Unicode calls in mixed mathematical input. Keep the
+    # existing tokenizer for expressions, including implicit products.
+    entry = '        s2 = self._from_mathematica_to_tokens(s)'
+    if (source.count(entry) == 1 and 'def _from_tokens_to_fullformlist(' in source
+            and 'Function(expr[0])' in source):
+        source = source.replace(entry, '''        if not s.isascii():
+            call = re.fullmatch(r"([A-Z][a-zA-Z0-9]+)\\(([^()]+)\\)", s.strip())
+            if call and call[1] in self._node_conversions:
+                return Function(call[1])(self.parse(call[2]))
+''' + entry)
+    return source
