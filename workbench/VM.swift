@@ -1,0 +1,41 @@
+import Foundation
+import Virtualization
+
+@main
+struct GuestRunner {
+    @MainActor static func main() async {
+        do {
+            let arguments = Array(CommandLine.arguments.dropFirst())
+            guard arguments.count == 3 else { throw CocoaError(.fileReadInvalidFileName) }
+            let boot = VZLinuxBootLoader(kernelURL: URL(fileURLWithPath: arguments[0]))
+            boot.initialRamdiskURL = URL(fileURLWithPath: arguments[1])
+            boot.commandLine = "console=hvc0 rdinit=/init quiet panic=1"
+            let configuration = VZVirtualMachineConfiguration()
+            configuration.bootLoader = boot
+            configuration.cpuCount = 1
+            configuration.memorySize = 384 * 1024 * 1024
+            let serial = VZVirtioConsoleDeviceSerialPortConfiguration()
+            let log = URL(fileURLWithPath: arguments[2])
+            let attachment = try VZFileSerialPortAttachment(url: log, append: false)
+            serial.attachment = attachment
+            configuration.serialPorts = [serial]
+            try configuration.validate()
+            let machine = VZVirtualMachine(configuration: configuration)
+            try await machine.start()
+            for _ in 0..<150 {
+                try await Task.sleep(for: .milliseconds(200))
+                let text = (try? String(contentsOf: log, encoding: .utf8)) ?? ""
+                if text.contains("IMPULSE_GUEST_OK") || text.contains("IMPULSE_GUEST_FAILED") {
+                    if machine.canStop { try await machine.stop() }
+                    if text.contains("IMPULSE_GUEST_OK") { print("Offline Apple VM check passed."); return }
+                    throw CocoaError(.fileReadCorruptFile)
+                }
+            }
+            if machine.canStop { try await machine.stop() }
+            throw CocoaError(.fileReadUnknown)
+        } catch {
+            FileHandle.standardError.write(Data((String(describing: error as NSError) + "\n").utf8))
+            exit(1)
+        }
+    }
+}

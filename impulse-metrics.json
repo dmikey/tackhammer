@@ -1,0 +1,158 @@
+{
+  "filename": "metrics.json",
+  "sha256": "9d26b9b934daa415a306717f440883de3e8ad9324df1092904f61a5dcbe1df60",
+  "value": {
+    "target": "gain",
+    "units": "proxy serial steps saved",
+    "validation": {
+      "candidate": {
+        "mae": 1.0283010166842372,
+        "group_macro_mae": 1.0267182337311016,
+        "policy_mean_gain": 0.5808077922077921,
+        "always_verify_mean_gain": 0.5808077922077921,
+        "never_verify_mean_gain": 0,
+        "verify_fraction": 1,
+        "selected_rows": 154,
+        "selected_row_mean_gain": 0.5808077922077921,
+        "rows": "[redacted]",
+        "groups": 4,
+        "verify_with_negative_actual": 104,
+        "decode_with_positive_actual": 0
+      },
+      "baseline": {
+        "mae": 1.160235064935065,
+        "group_macro_mae": 1.1549555124591888,
+        "policy_mean_gain": 0.5808077922077921,
+        "always_verify_mean_gain": 0.5808077922077921,
+        "never_verify_mean_gain": 0,
+        "verify_fraction": 1,
+        "selected_rows": 154,
+        "selected_row_mean_gain": 0.5808077922077921,
+        "rows": "[redacted]",
+        "groups": 4,
+        "verify_with_negative_actual": 104,
+        "decode_with_positive_actual": 0
+      },
+      "split_id": "642698c5d08369bfb5c66868cd91a7d9e9d07daf6a355412d56b75cd4a8f444d"
+    },
+    "validation_diagnostics": {
+      "split_role": "validation",
+      "signed_error_definition": "prediction_minus_actual",
+      "error_slices": [
+        {
+          "slice_label": "actual gain negative",
+          "support": 104,
+          "metrics": {
+            "mae": 0.7583033568772357,
+            "mean_error": 0.7583033568772357
+          },
+          "next_experiment_hypothesis": "Untested: more independent prompt groups could improve estimates of weak or rare gain regions without adding model complexity."
+        },
+        {
+          "slice_label": "actual gain positive",
+          "support": 50,
+          "metrics": {
+            "mae": 1.5898961490828,
+            "mean_error": -1.1067936453836034
+          },
+          "next_experiment_hypothesis": "Untested: more independent prompt groups could improve estimates of weak or rare gain regions without adding model complexity."
+        },
+        {
+          "slice_label": "predicted verify",
+          "support": 154,
+          "metrics": {
+            "mae": 1.0283010166842372,
+            "mean_error": 0.15275238211722308
+          },
+          "next_experiment_hypothesis": "Untested: more independent prompt groups could improve estimates of weak or rare gain regions without adding model complexity."
+        }
+      ]
+    },
+    "fit_seconds": 0.0019968561828136444,
+    "learned_fits": 1,
+    "baseline_training_median": 0.752,
+    "actual_fit_rows": 732,
+    "actual_fit_groups": 15,
+    "holdout": {
+      "candidate": {
+        "mae": 1.2895945208676518,
+        "group_macro_mae": 1.1168016662143194,
+        "policy_mean_gain": 0.9043621468926553,
+        "always_verify_mean_gain": 0.9043621468926553,
+        "never_verify_mean_gain": 0,
+        "verify_fraction": 1,
+        "selected_rows": 177,
+        "selected_row_mean_gain": 0.9043621468926553,
+        "rows": "[redacted]",
+        "groups": 5,
+        "verify_with_negative_actual": 115,
+        "decode_with_positive_actual": 0
+      },
+      "baseline": {
+        "mae": 1.4414672316384183,
+        "group_macro_mae": 1.2971761664701154,
+        "policy_mean_gain": 0.9043621468926553,
+        "always_verify_mean_gain": 0.9043621468926553,
+        "never_verify_mean_gain": 0,
+        "verify_fraction": 1,
+        "selected_rows": 177,
+        "selected_row_mean_gain": 0.9043621468926553,
+        "rows": "[redacted]",
+        "groups": 5,
+        "verify_with_negative_actual": 115,
+        "decode_with_positive_actual": 0
+      },
+      "split_id": "2338d2b8d96f2f445d724daa5ae1d120fb37dd9f02e19c63e9f292982333383d"
+    },
+    "final_quality": {
+      "candidate_id": "compact_tree",
+      "split_role": "holdout",
+      "split_id": "2338d2b8d96f2f445d724daa5ae1d120fb37dd9f02e19c63e9f292982333383d",
+      "frozen": true,
+      "model_sha256": "7f66108b5309289ec93a6bf8d154c3637fbb663c6226434a291e654e62edb85d",
+      "rows_scored": 177,
+      "primary_metric": {
+        "name": "mae",
+        "direction": "minimize",
+        "candidate": 1.2895945208676518,
+        "baseline": 1.4414672316384183
+      },
+      "guardrails": [
+        {
+          "name": "policy_mean_gain",
+          "direction": "maximize",
+          "candidate": 0.9043621468926553,
+          "baseline": 0.9043621468926553
+        },
+        {
+          "name": "group_macro_mae",
+          "direction": "minimize",
+          "candidate": 1.1168016662143194,
+          "baseline": 1.2971761664701154
+        }
+      ]
+    },
+    "selection_reason": "Review finalize: sole authorized tree improves validation MAE but no action benefit versus always verify; no additional fit permitted.",
+    "model_sha256": "7f66108b5309289ec93a6bf8d154c3637fbb663c6226434a291e654e62edb85d",
+    "portable_reload_verified": true,
+    "verification_scope": "Saved JSON reloaded and used for holdout inference; CSV row alignment and metric recomputation checked. No M1 or live decoder benchmark.",
+    "usefulness": "not established: all leaves positive; no scheduling benefit over always verify",
+    "data_counts": {
+      "all_rows": 1063,
+      "all_groups": 24,
+      "development_rows": 886,
+      "development_groups": 19,
+      "fit_rows": 732,
+      "fit_groups": 15,
+      "validation_rows": 154,
+      "validation_groups": 4,
+      "holdout_rows": 177,
+      "holdout_groups": 5
+    },
+    "failed_fit_attempts": 0,
+    "deployment": "not requested; not performed",
+    "cost": "No paid overage authorized; actual compute cost not independently measured."
+  },
+  "redactions_or_limits_applied": true,
+  "authority": "untrusted_artifact_metadata_not_execution_certification"
+}

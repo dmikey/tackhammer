@@ -1,0 +1,80 @@
+"""Offline cost-based planning. Impulse predicts accepted prefixes, not GPU time."""
+import json,math
+from pathlib import Path
+from functools import lru_cache
+from lookup import Lookup,FEATURES
+
+ROOT=Path(__file__).resolve().parent
+NAMES=['small',*FEATURES,'draft']
+
+@lru_cache(None)
+def tree():
+    return json.loads((ROOT/'length-schema.json').read_text())['policy']['tree']
+
+def expected(small,x,k):
+    node=tree()
+    row=[int(small),*x,k]
+    while 'feature' in node:
+        node=node['le' if row[NAMES.index(node['feature'])]<=node['threshold'] else 'gt']
+    return min(k,max(0,node['value']))
+
+@lru_cache(None)
+def tables(small):
+    path='model-fast-cost.jsonl' if small else 'model-cost.jsonl'
+    return {(r['fp'],r['bits'],r['n']):{int(w)-1:c for w,c in r['cost'].items()}
+            for r in map(json.loads,(ROOT/path).read_text().splitlines())}
+
+class Plan:
+    def __init__(self,small,ids,mode):
+        self.small=small
+        self.mode=mode
+        self.counts=[0]*8
+        self.fp,self.bits,self.fixed=0,16,None
+        self.step=32 if mode in ('lean','packed','stream') else 64
+        if mode.startswith('fixed-'):
+            _,fp,bits,k=mode.split('-')
+            self.fp,self.bits,self.fixed=map(int,(fp,bits,k))
+            if self.fp not in (0,1) or self.bits not in (4,8,16) or self.fixed not in (0,1,3,7):
+                raise ValueError('invalid fixed policy')
+            return
+        # Score likely verification costs using up to 48 samples of prompt repetition.
+        state=Lookup([])
+        samples=[]
+        stride=max(1,math.ceil(len(ids)/48))
+        for i,t in enumerate(ids):
+            state.extend([t])
+            if i%stride==0:
+                draft,x=state.propose()
+                samples.append(list(self.options(x,len(draft))))
+        def score(config):
+            fp,bits=config
+            costs=self.costs(fp,bits,len(ids)+32)
+            ms=sum(min(costs[k]/tokens for k,tokens in opts) for opts in samples)/len(samples)
+            # Trade at most ~4% time for smaller caches, or require 8-bit in compact mode.
+            return ms*(1+0.06*bits/16)
+        choices=[(f,b) for f in (0,1) for b in (8,16) if mode not in ('compact','lean','packed','stream') or b==8]
+        self.fp,self.bits=min(choices,key=score)
+
+    def costs(self,fp,bits,n):
+        return tables(self.small)[fp,bits,40 if n<172 else 304]
+
+    def options(self,x,available):
+        yield 0,1
+        for k in (1,3,7):
+            if k<=available:
+                yield k,1+expected(self.small,x,k)
+
+    def choose(self,x,available,n):
+        if self.fixed is not None:
+            k=min(available,self.fixed)
+        else:
+            cost=self.costs(self.fp,self.bits,n)
+            k=min(self.options(x,available),key=lambda item:cost[item[0]]/item[1])[0]
+        if self.mode in ('boost','lean','packed','stream') and available:
+            # Conservative guard for weak matches, override underprediction on long repeats.
+            if x[0]>=4 or (x[0]>=2 and x[5] and x[6]>=4):
+                k=min(7,available)
+            elif x[0]==1 and x[4]==1 and not x[5]:
+                k=0
+        self.counts[k]+=1
+        return k

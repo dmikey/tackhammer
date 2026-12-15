@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "purpose": "local pre-search retrieval gate",
+  "prediction_unit": "one controlled query record",
+  "features": [
+    {
+      "name": "words",
+      "dtype": "integer",
+      "required": true,
+      "available_at": "before search",
+      "domain": "nonnegative count",
+      "extraction_rule": "caller-defined; not supplied"
+    },
+    {
+      "name": "identifier",
+      "dtype": "integer",
+      "required": true,
+      "available_at": "before search",
+      "domain": [
+        0,
+        1
+      ],
+      "extraction_rule": "caller-defined; not supplied"
+    },
+    {
+      "name": "question",
+      "dtype": "integer",
+      "required": true,
+      "available_at": "before search",
+      "domain": [
+        0,
+        1
+      ],
+      "extraction_rule": "caller-defined; not supplied"
+    },
+    {
+      "name": "chars",
+      "dtype": "integer",
+      "required": true,
+      "available_at": "before search",
+      "domain": "nonnegative count",
+      "extraction_rule": "caller-defined; not supplied"
+    }
+  ],
+  "feature_order": [
+    "words",
+    "identifier",
+    "question",
+    "chars"
+  ],
+  "target": {
+    "name": "gain",
+    "source_column": "gain",
+    "outcome_kind": "observed",
+    "meaning": "top-1 hybrid correctness minus top-1 lexical correctness on the same query",
+    "observed_values": [
+      0,
+      1
+    ],
+    "zero_meaning": "equal correctness, not necessarily retrieval failure"
+  },
+  "policy": {
+    "type": "probability_tree",
+    "tree": {
+      "feature": "identifier",
+      "threshold": 0.5,
+      "le": {
+        "feature": "chars",
+        "threshold": 31.5,
+        "le": {
+          "value": 0.25
+        },
+        "gt": {
+          "value": 0.75
+        }
+      },
+      "gt": {
+        "value": 0
+      }
+    },
+    "leaf_value": "estimated probability of gain=1",
+    "threshold": 0.5,
+    "comparison": ">=",
+    "action_if_true": "hybrid",
+    "action_if_false": "lexical",
+    "branch_semantics": "le: feature <= threshold; gt: feature > threshold",
+    "numeric_semantics": "cast feature values to float32 before tree traversal, matching sklearn",
+    "invalid_input_action": "lexical",
+    "missing_feature_action": "lexical",
+    "fallback_threshold": 0.5
+  },
+  "fallback_threshold": 0.5,
+  "comparison": {
+    "always_lexical": {
+      "accuracy": 0.7666666666666667,
+      "mean_policy_gain": 0,
+      "hybrid_call_fraction": 0,
+      "gain_recall": 0,
+      "gain_precision": 0,
+      "confusion_matrix": [
+        [
+          23,
+          0
+        ],
+        [
+          7,
+          0
+        ]
+      ],
+      "errors": 7,
+      "rows": "[redacted]"
+    },
+    "always_hybrid": {
+      "accuracy": 0.23333333333333334,
+      "mean_policy_gain": 0.23333333333333334,
+      "hybrid_call_fraction": 1,
+      "gain_recall": 1,
+      "gain_precision": 0.23333333333333334,
+      "confusion_matrix": [
+        [
+          0,
+          23
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "errors": 23,
+      "rows": "[redacted]"
+    },
+    "shallow_tree": {
+      "accuracy": 0.8333333333333334,
+      "mean_policy_gain": 0.23333333333333334,
+      "hybrid_call_fraction": 0.4,
+      "gain_recall": 1,
+      "gain_precision": 0.5833333333333334,
+      "confusion_matrix": [
+        [
+          18,
+          5
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "errors": 5,
+      "rows": "[redacted]"
+    }
+  },
+  "validation": {
+    "method": "3-fold StratifiedGroupKFold; exact feature-tuple groups",
+    "split_id": "1c0dcd88091da25786b67d535213e9c815fa10adeb17ac3eca7afa62e33f49ab",
+    "threshold": "fixed 0.5; no threshold search",
+    "exploratory_only": true,
+    "task_family_isolation": "unknown",
+    "holdout_evaluated": false
+  },
+  "selection": {
+    "selected": "shallow_tree",
+    "rule": "maximize OOF mean_policy_gain, then minimize hybrid_call_fraction",
+    "frozen": true,
+    "quality_acceptance": "usefulness_not_established",
+    "guardrail_regression": "hybrid_call_fraction versus always-lexical: 0.4 versus 0.0"
+  },
+  "model": {
+    "filename": "best_model.joblib",
+    "sha256": "abb391c6e1c9c7a1134a5ffae8386542ca114ed6d4b27534f9fd811c97408b32",
+    "estimator": "sklearn DecisionTreeClassifier in Pipeline",
+    "max_depth": 2,
+    "min_samples_leaf": 4
+  },
+  "limitations": [
+    "30 rows and only 7 positive gains; exploratory validation only.",
+    "Repeated task families are reported; family IDs are absent. Exact duplicate grouping does not establish family or topic isolation.",
+    "23 unique feature tuples; 7 duplicate rows beyond first occurrences; 14 rows belong to repeated tuples.",
+    "Individual lexical and hybrid correctness are absent. Absolute retrieval accuracy, latency and money saved cannot be computed.",
+    "Only nonnegative gain labels are observed; hybrid harms outside this sample are unknown.",
+    "Query text and extraction rules were not supplied. Pre-search availability and paired label meaning are caller-provided.",
+    "Separate local two-topic holdout was not supplied, opened or evaluated. Rollout usefulness remains unestablished."
+  ],
+  "deployment": "none; not authorized"
+}

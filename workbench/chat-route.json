@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "target_column": "gain",
+  "target_definition": "exact_success(4B) minus exact_success(0.6B)",
+  "target_range": [
+    -1,
+    1
+  ],
+  "prediction_unit": "one benchmark request row",
+  "feature_names": [
+    "words",
+    "symbols",
+    "has_code",
+    "has_workspace",
+    "context_files",
+    "reasoning",
+    "change_terms"
+  ],
+  "features": [
+    {
+      "name": "words",
+      "type": "number",
+      "required": true,
+      "finite": true
+    },
+    {
+      "name": "symbols",
+      "type": "number",
+      "required": true,
+      "finite": true
+    },
+    {
+      "name": "has_code",
+      "type": "number",
+      "required": true,
+      "finite": true
+    },
+    {
+      "name": "has_workspace",
+      "type": "number",
+      "required": true,
+      "finite": true
+    },
+    {
+      "name": "context_files",
+      "type": "number",
+      "required": true,
+      "finite": true
+    },
+    {
+      "name": "reasoning",
+      "type": "number",
+      "required": true,
+      "finite": true
+    },
+    {
+      "name": "change_terms",
+      "type": "number",
+      "required": true,
+      "finite": true
+    }
+  ],
+  "input_contract": "Seven finite numeric pre-inference measurements; no imputation. Preserve caller extraction conventions.",
+  "policy": {
+    "tree": {
+      "feature": "words",
+      "threshold": 12.5,
+      "le": {
+        "value": 1
+      },
+      "gt": {
+        "feature": "has_code",
+        "threshold": 0.5,
+        "le": {
+          "value": 0
+        },
+        "gt": {
+          "value": 0.25
+        }
+      }
+    },
+    "fallback_threshold": 1,
+    "comparison": ">=",
+    "fallback_model": "4B",
+    "default_model": "0.6B"
+  },
+  "model": {
+    "estimator": "DecisionTreeRegressor",
+    "max_depth": 2,
+    "min_samples_leaf": 4,
+    "criterion": "squared_error",
+    "random_state": 42,
+    "fit_rows": 36,
+    "refit_after_selection": false
+  },
+  "validation": {
+    "split_id": "903c995daa0476eeeec20cfdf25dc82244b5ff02ef98c00016ae2aaf92488f3f",
+    "rows": "[redacted]",
+    "baseline": {
+      "net_added_exact_answers": 0,
+      "large_model_rate": 0
+    },
+    "selected": {
+      "fallback_threshold": 1,
+      "routed_count": 4,
+      "large_model_rate": 0.3333333333333333,
+      "net_added_exact_answers": 4,
+      "gain_per_request": 0.3333333333333333
+    },
+    "cutoff_sweep": [
+      {
+        "fallback_threshold": 1,
+        "routed_count": 4,
+        "large_model_rate": 0.3333333333333333,
+        "net_added_exact_answers": 4,
+        "gain_per_request": 0.3333333333333333
+      },
+      {
+        "fallback_threshold": 1.0000000000000002,
+        "routed_count": 0,
+        "large_model_rate": 0,
+        "net_added_exact_answers": 0,
+        "gain_per_request": 0
+      }
+    ],
+    "mae": 0,
+    "mse": 0,
+    "beneficial_routes": 4,
+    "zero_gain_routes": 0,
+    "missed_positive_gain": 0
+  },
+  "limitations": [
+    "Validation cutoff is selected on these same 12 rows; results are optimistic.",
+    "All validation predictor patterns occur in training; request-level independence cannot be verified.",
+    "No negative gains: harmful large-model choices cannot be assessed.",
+    "Gain alone does not identify either model absolute exact accuracy.",
+    "Feature extraction and paired success scoring are caller-specified, not independently reconstructed."
+  ]
+}

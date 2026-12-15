@@ -1,0 +1,331 @@
+{
+  "schema_version": 1,
+  "target": "accepted",
+  "target_units": "consecutive accepted draft tokens",
+  "features": [
+    "small",
+    "match",
+    "available",
+    "distance",
+    "occurrences",
+    "agreement",
+    "from_prompt",
+    "recent_hits",
+    "unique_tokens",
+    "draft"
+  ],
+  "input_type": "finite numeric; no transforms",
+  "excluded": [
+    "prompt_group",
+    "accepted"
+  ],
+  "policy": {
+    "tree": {
+      "feature": "match",
+      "threshold": 3.5,
+      "le": {
+        "feature": "agreement",
+        "threshold": 1.5,
+        "le": {
+          "feature": "occurrences",
+          "threshold": 1.5,
+          "le": {
+            "feature": "match",
+            "threshold": 1.5,
+            "le": {
+              "feature": "draft",
+              "threshold": 2,
+              "le": {
+                "value": 0.2611683848797251
+              },
+              "gt": {
+                "value": 0.5533088235294118
+              }
+            },
+            "gt": {
+              "feature": "draft",
+              "threshold": 5,
+              "le": {
+                "value": 0.8407960199004975
+              },
+              "gt": {
+                "value": 1.8191489361702127
+              }
+            }
+          },
+          "gt": {
+            "feature": "match",
+            "threshold": 1.5,
+            "le": {
+              "feature": "unique_tokens",
+              "threshold": 4.5,
+              "le": {
+                "value": 0.18518518518518517
+              },
+              "gt": {
+                "value": 0.058712121212121215
+              }
+            },
+            "gt": {
+              "feature": "occurrences",
+              "threshold": 3.5,
+              "le": {
+                "value": 0.40540540540540543
+              },
+              "gt": {
+                "value": 0.058394160583941604
+              }
+            }
+          }
+        },
+        "gt": {
+          "feature": "draft",
+          "threshold": 5,
+          "le": {
+            "feature": "draft",
+            "threshold": 2,
+            "le": {
+              "feature": "agreement",
+              "threshold": 2.5,
+              "le": {
+                "value": 0.4827586206896552
+              },
+              "gt": {
+                "value": 0.8484848484848485
+              }
+            },
+            "gt": {
+              "feature": "from_prompt",
+              "threshold": 0.5,
+              "le": {
+                "value": 1.0769230769230769
+              },
+              "gt": {
+                "value": 2.272727272727273
+              }
+            }
+          },
+          "gt": {
+            "feature": "from_prompt",
+            "threshold": 0.5,
+            "le": {
+              "feature": "distance",
+              "threshold": 30.5,
+              "le": {
+                "value": 2.3098591549295775
+              },
+              "gt": {
+                "value": 0.8
+              }
+            },
+            "gt": {
+              "feature": "distance",
+              "threshold": 27.5,
+              "le": {
+                "value": 6.833333333333333
+              },
+              "gt": {
+                "value": 1.8
+              }
+            }
+          }
+        }
+      },
+      "gt": {
+        "feature": "draft",
+        "threshold": 2,
+        "le": {
+          "feature": "agreement",
+          "threshold": 2.5,
+          "le": {
+            "feature": "distance",
+            "threshold": 174.5,
+            "le": {
+              "feature": "occurrences",
+              "threshold": 3.5,
+              "le": {
+                "value": 0.7032967032967034
+              },
+              "gt": {
+                "value": 0.15
+              }
+            },
+            "gt": {
+              "value": 1
+            }
+          },
+          "gt": {
+            "feature": "agreement",
+            "threshold": 9.5,
+            "le": {
+              "feature": "occurrences",
+              "threshold": 11.5,
+              "le": {
+                "value": 1
+              },
+              "gt": {
+                "value": 0.4
+              }
+            },
+            "gt": {
+              "feature": "match",
+              "threshold": 6.5,
+              "le": {
+                "value": 0.9090909090909091
+              },
+              "gt": {
+                "value": 1
+              }
+            }
+          }
+        },
+        "gt": {
+          "feature": "distance",
+          "threshold": 174.5,
+          "le": {
+            "feature": "agreement",
+            "threshold": 9.5,
+            "le": {
+              "feature": "match",
+              "threshold": 7.5,
+              "le": {
+                "value": 2.328828828828829
+              },
+              "gt": {
+                "value": 0.6341463414634146
+              }
+            },
+            "gt": {
+              "feature": "draft",
+              "threshold": 5,
+              "le": {
+                "value": 2.5
+              },
+              "gt": {
+                "value": 4.2894736842105265
+              }
+            }
+          },
+          "gt": {
+            "feature": "draft",
+            "threshold": 5,
+            "le": {
+              "feature": "unique_tokens",
+              "threshold": 5.5,
+              "le": {
+                "value": 2
+              },
+              "gt": {
+                "value": 3
+              }
+            },
+            "gt": {
+              "feature": "unique_tokens",
+              "threshold": 6.5,
+              "le": {
+                "value": 3.0714285714285716
+              },
+              "gt": {
+                "value": 6.368421052631579
+              }
+            }
+          }
+        }
+      }
+    },
+    "clamp": {
+      "min": 0,
+      "max_feature": "draft"
+    },
+    "branch_rule": "le when feature <= threshold; gt otherwise"
+  },
+  "model": {
+    "type": "DecisionTreeRegressor",
+    "max_depth": 5,
+    "actual_depth": 5,
+    "nodes": 61,
+    "model_sha256": "ef7794e22d0f129caf51d4ae8cb5b63860455271e6250fb983cf8a7c3e7af6cb"
+  },
+  "split": {
+    "train": {
+      "groups": [
+        8,
+        16,
+        0,
+        18,
+        11,
+        9,
+        13,
+        1,
+        21,
+        5,
+        2,
+        12,
+        15,
+        3,
+        4,
+        22
+      ],
+      "group_count": 16,
+      "row_count": 3302
+    },
+    "validation": {
+      "groups": [
+        17,
+        20,
+        23,
+        7
+      ],
+      "group_count": 4,
+      "row_count": 935
+    },
+    "holdout": {
+      "groups": [
+        10,
+        14,
+        19,
+        6
+      ],
+      "group_count": 4,
+      "row_count": 894
+    }
+  },
+  "scores": {
+    "validation": {
+      "rows": "[redacted]",
+      "groups": 4,
+      "candidate": {
+        "MAE": 0.7319021319802115,
+        "RMSE": 1.2357018094714955
+      },
+      "baseline": {
+        "MAE": 1.3570404994765977,
+        "RMSE": 1.858267118349657
+      },
+      "split_id": "42f5039821f5d3fbf692b4957c8aa97da9a35f2f69e99887af8c4f381bbfb813"
+    },
+    "holdout": {
+      "rows": "[redacted]",
+      "groups": 4,
+      "candidate": {
+        "MAE": 0.7701937824843639,
+        "RMSE": 1.162021198668502
+      },
+      "baseline": {
+        "MAE": 0.9581481823690006,
+        "RMSE": 1.227279952112538
+      },
+      "split_id": "bc3131afcfa18ce39268b6f0b71f88edd5c4553d81c8c167cd654b9bb8634a6f",
+      "absolute_error_gt_1_tokens": 196
+    }
+  },
+  "baseline": {
+    "per_draft_mean": {
+      "1": 0.429801894918174,
+      "3": 0.9620811287477954,
+      "7": 1.6395233366434956
+    },
+    "global_mean": 0.98152634766808
+  },
+  "scope": "Accepted-count proxy only; Apple M1 speed and memory benefits untested."
+}

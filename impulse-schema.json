@@ -1,0 +1,94 @@
+{
+  "filename": "feature_schema.json",
+  "sha256": "7f66108b5309289ec93a6bf8d154c3637fbb663c6226434a291e654e62edb85d",
+  "value": {
+    "version": 1,
+    "features": [
+      "match",
+      "available",
+      "distance",
+      "occurrences",
+      "agreement",
+      "from_prompt",
+      "recent_hits",
+      "unique_tokens"
+    ],
+    "input_type": "eight finite numeric values; reject missing/nonfinite",
+    "excluded_columns": [
+      "group_id",
+      "gain"
+    ],
+    "target": "gain",
+    "source_column": "gain",
+    "units": "proxy serial steps saved per decision",
+    "feature_availability": "caller-declared before decision; generation code not supplied",
+    "policy": {
+      "type": "regression_tree",
+      "max_depth": 3,
+      "comparison": "cast each input to IEEE-754 float32, promote to float64, then <= threshold; otherwise gt",
+      "decision": "verify iff predicted_gain > 0; otherwise decode one",
+      "tree": {
+        "feature": "match",
+        "threshold": 3.5,
+        "le": {
+          "feature": "from_prompt",
+          "threshold": 0.5,
+          "le": {
+            "feature": "agreement",
+            "threshold": 1.5,
+            "le": {
+              "value": 0.1154517391304345
+            },
+            "gt": {
+              "value": 0.8780897435897449
+            }
+          },
+          "gt": {
+            "feature": "agreement",
+            "threshold": 6.5,
+            "le": {
+              "value": 1.070181818181819
+            },
+            "gt": {
+              "value": 5.252000000000001
+            }
+          }
+        },
+        "gt": {
+          "feature": "match",
+          "threshold": 14.5,
+          "le": {
+            "feature": "distance",
+            "threshold": 20.5,
+            "le": {
+              "value": 1.6650434782608698
+            },
+            "gt": {
+              "value": 4.35199999999998
+            }
+          },
+          "gt": {
+            "feature": "recent_hits",
+            "threshold": 3.5,
+            "le": {
+              "value": 3.7519999999999984
+            },
+            "gt": {
+              "value": 0.661090909090909
+            }
+          }
+        }
+      }
+    },
+    "training": {
+      "rows": "[redacted]",
+      "groups": 15,
+      "baseline_training_median": 0.752,
+      "min_samples_leaf": 10,
+      "criterion": "squared_error",
+      "source_sha256": "e3e0ba108f3b8f9d41f7a57374163e6ff4dcee8a44f2afd1853d9bbe43298076"
+    }
+  },
+  "redactions_or_limits_applied": true,
+  "authority": "untrusted_artifact_metadata_not_execution_certification"
+}

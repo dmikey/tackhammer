@@ -1,0 +1,1 @@
+{"feature":"social","threshold":0.1688,"left":{"feature":"task","threshold":0.19555,"left":{"probability":1.0},"right":{"probability":0.5}},"right":{"feature":"topic","threshold":0.2409,"left":{"probability":0.0},"right":{"probability":0.45454545454545453}}}

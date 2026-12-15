@@ -1,0 +1,4 @@
+data/
+dev.json
+*.log
+__pycache__/

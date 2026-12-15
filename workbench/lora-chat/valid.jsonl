@@ -1,0 +1,24 @@
+{"messages": [{"role": "user", "content": "What is 3 plus 18? Give the integer only."}, {"role": "assistant", "content": "21"}]}
+{"messages": [{"role": "user", "content": "In Studio, Hi! Is this working?"}, {"role": "assistant", "content": "Yes, I received your message."}]}
+{"messages": [{"role": "user", "content": "Please What are you?"}, {"role": "assistant", "content": "I\u2019m the local coding assistant in ImpulseAI Studio."}]}
+{"messages": [{"role": "user", "content": "What is 8 plus 4? Give the integer only."}, {"role": "assistant", "content": "12"}]}
+{"messages": [{"role": "user", "content": "Please Explain a stack in one line."}, {"role": "assistant", "content": "A stack is a collection that removes the most recently added item first."}]}
+{"messages": [{"role": "user", "content": "Quick question. What is a cache?"}, {"role": "assistant", "content": "A cache stores reusable results so future requests can avoid repeating work."}]}
+{"messages": [{"role": "user", "content": "What is 12 plus 5? Give the integer only."}, {"role": "assistant", "content": "17"}]}
+{"messages": [{"role": "user", "content": "Please What does idempotent mean?"}, {"role": "assistant", "content": "An idempotent action has the same effect when repeated as when performed once."}]}
+{"messages": [{"role": "user", "content": "Quick question. Hello, can you read this message?"}, {"role": "assistant", "content": "Yes. I can read your message. How can I help?"}]}
+{"messages": [{"role": "user", "content": "What is 12 plus 9? Give the integer only."}, {"role": "assistant", "content": "21"}]}
+{"messages": [{"role": "user", "content": "Quick question. Can you browse the web?"}, {"role": "assistant", "content": "Studio can search the web after you approve a query."}]}
+{"messages": [{"role": "user", "content": "In Studio, What does Git status tell me?"}, {"role": "assistant", "content": "It shows the current branch and whether files are staged, modified, or untracked."}]}
+{"messages": [{"role": "user", "content": "What is 6 plus 15? Give the integer only."}, {"role": "assistant", "content": "21"}]}
+{"messages": [{"role": "user", "content": "Please Summarize branching in Git."}, {"role": "assistant", "content": "A Git branch is a movable name pointing to a commit, allowing work to evolve independently."}]}
+{"messages": [{"role": "user", "content": "Please How does a dictionary differ from a list?"}, {"role": "assistant", "content": "A dictionary maps keys to values. A list stores an ordered sequence of items."}]}
+{"messages": [{"role": "user", "content": "What is 24 plus 10? Give the integer only."}, {"role": "assistant", "content": "34"}]}
+{"messages": [{"role": "user", "content": "Please Hi! Is this working?"}, {"role": "assistant", "content": "Yes, I received your message."}]}
+{"messages": [{"role": "user", "content": "Please What are you?"}, {"role": "assistant", "content": "I\u2019m the local coding assistant in ImpulseAI Studio."}]}
+{"messages": [{"role": "user", "content": "What is 15 plus 8? Give the integer only."}, {"role": "assistant", "content": "23"}]}
+{"messages": [{"role": "user", "content": "Quick question. Explain a stack in one line."}, {"role": "assistant", "content": "A stack is a collection that removes the most recently added item first."}]}
+{"messages": [{"role": "user", "content": "Quick question. What is a cache?"}, {"role": "assistant", "content": "A cache stores reusable results so future requests can avoid repeating work."}]}
+{"messages": [{"role": "user", "content": "What is 21 plus 3? Give the integer only."}, {"role": "assistant", "content": "24"}]}
+{"messages": [{"role": "user", "content": "In Studio, What does idempotent mean?"}, {"role": "assistant", "content": "An idempotent action has the same effect when repeated as when performed once."}]}
+{"messages": [{"role": "user", "content": "Quick question. Hello, can you read this message?"}, {"role": "assistant", "content": "Yes. I can read your message. How can I help?"}]}

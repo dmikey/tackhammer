@@ -1,0 +1,120 @@
+"""Deliver one candidate to a stateless networkless Linux VM."""
+import argparse
+import gzip
+import hashlib
+from pathlib import Path
+import subprocess
+import tarfile
+import tempfile
+
+HERE=Path(__file__).resolve().parent
+GUEST=HERE/'guest'
+DIGESTS={
+    'Image':'7c3f53f69a82a471f3d84284fdd1af2da9c0b14507b92b54db90430da0b672b3',
+    'rootfs.tar.gz':'d5b86450b26f7c28fd3a9384615e5b7054d1fb16addcabd8444478598dfb7672',
+}
+BOOT=b'''#!/bin/sh
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+if grep -q "$(sha256sum /candidate | cut -d ' ' -f 1)" /expected &&
+    { [ ! -e /shell ] || sh -n /candidate; }; then
+    echo IMPULSE_GUEST_OK
+else
+    echo IMPULSE_GUEST_FAILED
+fi
+poweroff -f
+'''
+
+BASH_BOOT=b"""#!/bin/sh
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+cd /tmp || exit 1
+echo IMPULSE_BASH_BEGIN
+(ulimit -f 16; timeout -k 2 12 /bin/bash --noprofile --norc /command > /output 2>&1)
+status=$?
+head -c 8192 /output
+printf '\nIMPULSE_BASH_EXIT=%s\n' "$status"
+echo IMPULSE_GUEST_OK
+poweroff -f
+"""
+BASH_FILES={
+ 'bash-5.3.9-r2.apk':'f66ab988732e7c6bcf2c109515be8ea88b36fa78b496a1b84aa014a2da774569',
+ 'readline-8.3.3-r1.apk':'cb6835c250e155df7dc6a183e676a01c7e8858c08119769c167dd64a397e79da',
+ 'libncursesw-6.6_p20261114-r0.apk':'33a6a5597ced274e2db7de049b19a186444e166b405037646bf69e2280caa170',
+}
+
+def archive(candidate, shell, destination, *, bash=False, extra=None, boot=None):
+    with tarfile.open(GUEST/'rootfs.tar.gz') as root, gzip.open(destination,'wb',compresslevel=1) as out:
+        offset=0
+        count=0
+        def pad():
+            nonlocal offset
+            n=(-offset)%4
+            out.write(bytes(n))
+            offset+=n
+        def entry(name,mode,data=b''):
+            nonlocal offset,count
+            count+=1
+            filename=name.encode()+b'\0'
+            fields=[count,mode,0,0,1,0,len(data),0,0,0,0,len(filename),0]
+            header=('070701'+''.join(f'{part:08x}' for part in fields)).encode()
+            out.write(header+filename)
+            offset+=len(header)+len(filename)
+            pad()
+            out.write(data)
+            offset+=len(data)
+            pad()
+        for item in root:
+            name=item.name.removeprefix('./').strip('/')
+            if name in ('','init'): continue
+            if item.isdir(): entry(name,0o040000|item.mode)
+            elif item.issym(): entry(name,0o120777,item.linkname.encode())
+            elif item.isfile() or item.islnk(): entry(name,0o100000|item.mode,root.extractfile(item).read())
+        if bash:
+            for name,digest in BASH_FILES.items():
+                if hashlib.sha256((GUEST/name).read_bytes()).hexdigest()!=digest:
+                    raise ValueError('Unexpected Bash package digest.')
+                with tarfile.open(GUEST/name,'r:gz',ignore_zeros=True) as package:
+                    for item in package:
+                        name=item.name.removeprefix('./').strip('/')
+                        if name!='bin/bash' and not name.startswith(('usr/lib/libreadline.so','usr/lib/libhistory.so','usr/lib/libncurses','usr/lib/libtinfo')):
+                            continue
+                        if item.issym(): entry(name,0o120777,item.linkname.encode())
+                        elif item.isfile() or item.islnk(): entry(name,0o100000|item.mode,package.extractfile(item).read())
+            entry('command',0o100644,candidate)
+        for name,contents in (extra or {}).items(): entry(name,0o100644,contents)
+        entry('init',0o100755,boot or (BASH_BOOT if bash else BOOT))
+        entry('candidate',0o100644,candidate)
+        entry('expected',0o100644,hashlib.sha256(candidate).hexdigest().encode()+b'\n')
+        if shell: entry('shell',0o100644)
+        entry('TRAILER!!!',0)
+
+def check(candidate,suffix,*,bash=False):
+    if len(candidate)>64000: raise ValueError('Candidate exceeds VM input limit.')
+    for name,digest in DIGESTS.items():
+        if hashlib.sha256((GUEST/name).read_bytes()).hexdigest()!=digest:
+            raise ValueError('Unexpected VM image digest for '+name)
+    runner=HERE.parent/'Tackhammer.app/Contents/MacOS/ImpulseGuest'
+    with tempfile.TemporaryDirectory() as path:
+        init=Path(path)/'initramfs.gz'
+        log=Path(path)/'serial.log'
+        archive(candidate,suffix=='.sh',init,bash=bash)
+        process=subprocess.run([runner,GUEST/'Image',init,log],capture_output=True,text=True,timeout=38)
+        if process.returncode:
+            if log.exists() and 'IMPULSE_GUEST_FAILED' in log.read_text(errors='replace'):
+                raise ValueError('The offline guest rejected the file. Check its shell syntax.')
+            raise RuntimeError(process.stderr.strip() or 'Guest failed.')
+        if bash:
+            import re
+            text=log.read_text(errors='replace')
+            answer=re.search(r'IMPULSE_BASH_BEGIN\s*\n(.*?)\nIMPULSE_BASH_EXIT=(\d+)',text,re.S)
+            if not answer:
+                raise RuntimeError('The Bash guest returned no command receipt.')
+            if 'not found' in answer[1] and answer[2]=='127':
+                raise RuntimeError(answer[1])
+            return dict(answer=f'Exit {answer[2]}\n{answer[1].strip()}',route='Bash · offline Apple VM')
+    return 'Apple VM · shell syntax and digest' if suffix=='.sh' else 'Apple VM · content digest'
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('file',type=Path)
+    args=parser.parse_args()
+    print(check(args.file.read_bytes(),args.file.suffix))

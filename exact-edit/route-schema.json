@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "feature_order": [
+    "lines",
+    "source_chars",
+    "operations",
+    "scoped",
+    "missing",
+    "target_hits"
+  ],
+  "feature_types": {
+    "lines": "finite numeric",
+    "source_chars": "finite numeric",
+    "operations": "finite numeric",
+    "scoped": "finite numeric",
+    "missing": "finite numeric",
+    "target_hits": "finite numeric"
+  },
+  "target": {
+    "column": "gain",
+    "source_column": "gain",
+    "meaning": "exact_success(4B) - exact_success(0.6B adapter)",
+    "values": [
+      -1,
+      0,
+      1
+    ],
+    "unit": "relative exact-success count per request"
+  },
+  "policy": {
+    "tree": {
+      "feature": "lines",
+      "threshold": 3.5,
+      "le": {
+        "feature": "source_chars",
+        "threshold": 99,
+        "le": {
+          "value": 0.17647058823529413
+        },
+        "gt": {
+          "value": -0.09090909090909091
+        }
+      },
+      "gt": {
+        "feature": "source_chars",
+        "threshold": 133,
+        "le": {
+          "value": 0.5
+        },
+        "gt": {
+          "value": 0.5
+        }
+      }
+    },
+    "fallback_threshold": 0.16666666666666666,
+    "decision": "Use 4B iff tree value > fallback_threshold; otherwise use 0.6B adapter. Equal predicted benefit favors adapter.",
+    "comparison": "le means <=; gt means >; reject missing/nonfinite inputs"
+  },
+  "split_counts": {
+    "development": 36,
+    "validation": 12,
+    "internal_holdout": 0
+  },
+  "split_id": "4d99018bf329a547fdea26cfdb890ed790e998a558e96aaeefeafe5ac491c2c4",
+  "source_sha256": "efde0f52bb6c1da5d483e40424d9ed5275fb7a6a5f90fb06630211e4324b379e",
+  "estimator": {
+    "type": "DecisionTreeRegressor",
+    "max_depth": 2,
+    "min_samples_leaf": 4,
+    "seed": 42,
+    "fit_rows": 36
+  },
+  "measured_values": {
+    "development": {
+      "router": {
+        "rows": "[redacted]",
+        "additive_gain": 7,
+        "gain_per_request": 0.19444444444444445,
+        "fallback_count": 25,
+        "fallback_rate": 0.6944444444444444,
+        "positive_gain_support": 8,
+        "positive_gain_recovered": 8,
+        "positive_gain_recovery_rate": 1,
+        "harmful_fallback_count": 1,
+        "harmful_fallback_rate": 0.027777777777777776,
+        "neutral_fallback_count": 16,
+        "mae": 0.3446226975638741,
+        "mean_error": 6.1679056923619804e-18
+      },
+      "always_adapter": {
+        "rows": "[redacted]",
+        "additive_gain": 0,
+        "gain_per_request": 0,
+        "fallback_count": 0,
+        "fallback_rate": 0,
+        "positive_gain_support": 8,
+        "positive_gain_recovered": 0,
+        "positive_gain_recovery_rate": 0,
+        "harmful_fallback_count": 0,
+        "harmful_fallback_rate": 0,
+        "neutral_fallback_count": 0
+      },
+      "always_4B": {
+        "rows": "[redacted]",
+        "additive_gain": 6,
+        "gain_per_request": 0.16666666666666666,
+        "fallback_count": 36,
+        "fallback_rate": 1,
+        "positive_gain_support": 8,
+        "positive_gain_recovered": 8,
+        "positive_gain_recovery_rate": 1,
+        "harmful_fallback_count": 2,
+        "harmful_fallback_rate": 0.05555555555555555,
+        "neutral_fallback_count": 26
+      }
+    },
+    "validation": {
+      "router": {
+        "rows": "[redacted]",
+        "additive_gain": 2,
+        "gain_per_request": 0.16666666666666666,
+        "fallback_count": 10,
+        "fallback_rate": 0.8333333333333334,
+        "positive_gain_support": 3,
+        "positive_gain_recovered": 3,
+        "positive_gain_recovery_rate": 1,
+        "harmful_fallback_count": 1,
+        "harmful_fallback_rate": 0.08333333333333333,
+        "neutral_fallback_count": 6,
+        "mae": 0.4612299465240642,
+        "mean_error": 0.019162210338680947
+      },
+      "always_adapter": {
+        "rows": "[redacted]",
+        "additive_gain": 0,
+        "gain_per_request": 0,
+        "fallback_count": 0,
+        "fallback_rate": 0,
+        "positive_gain_support": 3,
+        "positive_gain_recovered": 0,
+        "positive_gain_recovery_rate": 0,
+        "harmful_fallback_count": 0,
+        "harmful_fallback_rate": 0,
+        "neutral_fallback_count": 0
+      },
+      "always_4B": {
+        "rows": "[redacted]",
+        "additive_gain": 2,
+        "gain_per_request": 0.16666666666666666,
+        "fallback_count": 12,
+        "fallback_rate": 1,
+        "positive_gain_support": 3,
+        "positive_gain_recovered": 3,
+        "positive_gain_recovery_rate": 1,
+        "harmful_fallback_count": 1,
+        "harmful_fallback_rate": 0.08333333333333333,
+        "neutral_fallback_count": 8
+      }
+    }
+  },
+  "threshold_selection": {
+    "partition": "validation",
+    "criterion": "maximize additive gain, then minimize fallback count; equivalent policies prefer larger threshold",
+    "candidates": [
+      {
+        "threshold": 0,
+        "additive_gain": 2,
+        "fallback_count": 10
+      },
+      {
+        "threshold": 0.07142857142857142,
+        "additive_gain": 2,
+        "fallback_count": 10
+      },
+      {
+        "threshold": 0.16666666666666666,
+        "additive_gain": 2,
+        "fallback_count": 10
+      },
+      {
+        "threshold": 0.17647058823529413,
+        "additive_gain": 0,
+        "fallback_count": 2
+      },
+      {
+        "threshold": 0.5,
+        "additive_gain": 0,
+        "fallback_count": 0
+      }
+    ]
+  },
+  "limitations": [
+    "Threshold selected on validation; not an untouched test estimate.",
+    "No individual success labels; absolute exact accuracy unavailable.",
+    "No request-family identifiers; family isolation unknown.",
+    "Feature timing is caller-attested.",
+    "Only three harmful outcomes in the complete source.",
+    "External live holdout remains unscored."
+  ]
+}

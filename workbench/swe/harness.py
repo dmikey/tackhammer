@@ -1,0 +1,135 @@
+"""Isolated SWE-bench Lite adaptation. The solver never receives evaluator fields."""
+import base64,gzip,hashlib,io,json,os,re,subprocess,sys,tarfile,tempfile,time,zipfile,zlib
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent))
+from guest_check import GUEST,DIGESTS,archive
+DATA=HERE/'data'
+DEV=['marshmallow-code__marshmallow-'+i for i in ['1359','1343']]+['pydicom__pydicom-'+i for i in ['1694','1413','901','1139','1256']]
+TEST=['sympy__sympy-'+i for i in ['21171','23262','21614','24909']]
+def rows():
+    for path in [HERE/'dev.json',*DATA.glob('test*.json')]:
+        for entry in json.loads(path.read_text())['rows']:
+            row=entry['row']
+            if row['instance_id'] in DEV+TEST:
+                assert not entry['truncated_cells']
+                yield row
+def extract(row,root):
+    with tarfile.open(DATA/(row['instance_id']+'.tgz')) as tar:
+        for entry in tar:
+            if not entry.isfile(): continue
+            base,_,name=entry.name.partition('/')
+            assert base.endswith(row['base_commit']) and name and '..' not in Path(name).parts and not name.startswith('/')
+            if '.git' in Path(name).parts: continue
+            path=root/name
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_bytes(tar.extractfile(entry).read())
+
+def apply(root,patch):
+    subprocess.run(['/usr/bin/git','-c','core.hooksPath=/dev/null','apply','--whitespace=nowarn','-'],cwd=root,input=patch.encode(),check=True,capture_output=True)
+
+def packages():
+    output=DATA/'runtime2.tar'
+    if output.exists():return
+    with tarfile.open(output,'w') as dest:
+        with tarfile.open(DATA/'simplejson.tar.gz') as src:
+            for e in src:
+                rel=e.name.partition('/')[2]
+                if rel.startswith('simplejson/') and rel.endswith('.py') and '..' not in rel:
+                    raw=src.extractfile(e)
+                    e.name='deps/'+rel
+                    dest.addfile(e,raw)
+        for path in DATA.glob('*.apk'):
+            with tarfile.open(path,'r:gz',ignore_zeros=True) as tar:
+                for e in tar:
+                    if not e.name.startswith(('usr/lib/','usr/bin/python','lib/')) or '__pycache__' in e.name:continue
+                    if e.isfile():dest.addfile(e,tar.extractfile(e))
+                    elif e.issym():dest.addfile(e)
+        for path in DATA.glob('*none-any.whl'):
+            with zipfile.ZipFile(path) as wheel:
+                for n in wheel.namelist():
+                    if n.endswith('/'): continue
+                    raw=wheel.read(n)
+                    e=tarfile.TarInfo('deps/'+n)
+                    e.size=len(raw)
+                    dest.addfile(e,io.BytesIO(raw))
+BOOT=b"""#!/bin/sh
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME=/tmp PYTHONPATH=/repo:/repo/src:/deps PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+mount -t proc proc /proc
+mount -t devtmpfs devtmpfs /dev
+tar xf /runtime.tar
+rm /runtime.tar
+mkdir /repo
+cd /repo
+tar xf /case.tar
+rm /case.tar
+timeout 22 python3 /check.py >/out 2>&1
+if [ -s /receipt ]; then
+echo START_RESULT
+cat /receipt
+echo END_RESULT
+else
+tail -c 2400 /out
+fi
+echo IMPULSE_GUEST_OK
+poweroff -f
+"""
+CHECK=b"""
+import pytest,sys,json,base64,zlib,os
+os.chdir('/repo')
+results={}
+notes=[]
+class Record:
+ def pytest_runtest_logreport(self,report):
+    if report.when=='call' or report.outcome!='passed':
+        results[report.nodeid]=report.outcome
+    if report.failed and len(notes)<2:notes.append(str(report.longrepr)[-420:])
+ def pytest_collectreport(self,report):
+    if report.failed:notes.append(str(report.longrepr)[-580:])
+status=pytest.main(['-c','/repo/empty.ini','--rootdir=/repo','--disable-warnings','-q','--tb=short']+json.load(open('/targets')),plugins=[Record()])
+if status in (3,4):sys.stdout.flush();sys.stderr.flush();notes.append(open('/out').read()[-600:])
+with open('/receipt','w') as f:print(base64.b64encode(zlib.compress(json.dumps([int(status),results,notes]).encode())).decode(),file=f)
+"""
+def guest(root,targets):
+    packages()
+    for n,d in DIGESTS.items():assert hashlib.sha256((GUEST/n).read_bytes()).hexdigest()==d
+    helper=HERE.parents[1]/'Tackhammer.app/Contents/MacOS/ImpulseGuest'
+    with tempfile.TemporaryDirectory() as d:
+        base=Path(d)
+        case=base/'case.tar'
+        with tarfile.open(case,'w') as tar:
+            for p in root.rglob('*'):
+                if p.is_file() and not p.is_symlink() and '.git' not in p.parts:
+                    tar.add(p,arcname=p.relative_to(root),recursive=False)
+            tar.addfile(tarfile.TarInfo('empty.ini'))
+        image=base/'init.gz'
+        archive(b'',False,image,extra={'runtime.tar':(DATA/'runtime2.tar').read_bytes(),'case.tar':case.read_bytes(),'check.py':CHECK,'targets':json.dumps(targets).encode()},boot=BOOT)
+        serial=base/'log'
+        result=subprocess.run([helper,GUEST/'Image',image,serial],timeout=40,capture_output=True)
+        s=serial.read_text(errors='replace') if serial.exists() else ''
+        m=re.search('START_RESULT\\s+([A-Za-z0-9+/=]+)\\s+END_RESULT',s)
+        if not m: raise RuntimeError(result.stderr.decode()[-200:]+s[-1000:])
+        return json.loads(zlib.decompress(base64.b64decode(m[1])))
+
+def evaluate(row,root,patch=''):
+    if patch:apply(root,patch)
+    apply(root,row['test_patch'])
+    files=re.findall(r'^\+\+\+ b/(.*\.py)$',row['test_patch'],re.M)
+    assert files
+    status,results,notes=guest(root,files)
+    if row['repo']=='sympy/sympy':
+        results={k.split('::')[-1]:v for k,v in results.items()}
+    f,p=[json.loads(row[k]) for k in ('FAIL_TO_PASS','PASS_TO_PASS')]
+    missing=[k for k in f+p if k not in results]
+    return dict(status=status,n=len(results),fail=[results.get(k) for k in f],regression=sum(results.get(k)!='passed' for k in p),p=len(p),missing=missing[:2],notes=notes,
+        baseline=bool(f) and all(results.get(k)=='failed' for k in f) and all(results.get(k)=='passed' for k in p),
+        resolved=bool(f) and all(results.get(k)=='passed' for k in f+p))
+if __name__=='__main__':
+    db={r['instance_id']:r for r in rows()}
+    for id in sys.argv[1:] or DEV+TEST:
+        with tempfile.TemporaryDirectory() as d:
+            row=db[id]
+            try:
+                extract(row,Path(d))
+                print(json.dumps(dict(id=id,**evaluate(row,Path(d)))),flush=True)
+            except Exception as e: print(json.dumps(dict(id=id,error=str(e))),flush=True)

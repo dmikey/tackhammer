@@ -1,0 +1,59 @@
+{
+  "dev_base": {
+    "tasks": 7,
+    "strict_baselines": 4,
+    "attempts": 7,
+    "solved": [],
+    "seconds": 76.12175112497061,
+    "mlx_peak_GB": 2.485879024,
+    "repairs_per_second": 0.0,
+    "repairs_per_peak_MLX_GB": 0.0,
+    "repairs_per_MLX_GB_second": 0.0
+  },
+  "dev_route": {
+    "tasks": 7,
+    "strict_baselines": 4,
+    "attempts": 7,
+    "solved": [],
+    "seconds": 54.15636754303705,
+    "mlx_peak_GB": 2.510078796,
+    "repairs_per_second": 0.0,
+    "repairs_per_peak_MLX_GB": 0.0,
+    "repairs_per_MLX_GB_second": 0.0
+  },
+  "development_with_retries": {
+    "tasks": 7,
+    "strict_baselines": 4,
+    "attempts": 9,
+    "solved": [
+      "pydicom__pydicom-1139"
+    ],
+    "seconds": 62.903077626018785,
+    "mlx_peak_GB": 2.510078796,
+    "repairs_per_second": 0.01589747334693791,
+    "repairs_per_peak_MLX_GB": 0.39839386779155117,
+    "repairs_per_MLX_GB_second": 0.00633345589479969
+  },
+  "test_base": {
+    "tasks": 4,
+    "strict_baselines": 4,
+    "attempts": 4,
+    "solved": [],
+    "seconds": 37.646712415036745,
+    "mlx_peak_GB": 2.474476364,
+    "repairs_per_second": 0.0,
+    "repairs_per_peak_MLX_GB": 0.0,
+    "repairs_per_MLX_GB_second": 0.0
+  },
+  "test_route": {
+    "tasks": 4,
+    "strict_baselines": 4,
+    "attempts": 4,
+    "solved": [],
+    "seconds": 49.69850891595706,
+    "mlx_peak_GB": 2.544649108,
+    "repairs_per_second": 0.0,
+    "repairs_per_peak_MLX_GB": 0.0,
+    "repairs_per_MLX_GB_second": 0.0
+  }
+}

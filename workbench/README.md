@@ -1,0 +1,67 @@
+# Tackhammer
+
+Open the built app in the parent directory. Start a session and send a question from the composer without choosing a project or file. Automatic routes between local Qwen3 models. The model selector also offers local 4B. Chat replies carry context from earlier messages in the session.
+
+To propose a software edit, choose a workspace and attach one source file using + → Files and folders. Describe the edit and send it from the same composer. Review the patch from its conversation card or toggle Changes in the toolbar. Export saves a standard Git patch. Preview leaves the source file untouched.
+
+Hover over the waveform in the toolbar for the current inference stage, model, token count, decode rate and MLX allocations. Click it to keep the popover open. These readings track inference activity and MLX memory. Sessions are saved locally in Application Support.
+
+## Editing and approvals
+
+Automatic selects the Impulse-trained route on short record edits in the measured task family and uses Qwen3 4B for general requests. Literal replacement is deterministic and requires a unique match. Model requests use the mini-SWE-agent 2.4.6 loop with a structured single-file action and up to two attempts. The workspace is never passed to an unrestricted shell runner. The UI worker holds one model at a time and exits after 90 idle seconds. With the app closed, its input pipe closes and the worker exits.
+
+Ask first prompts before the optional offline check. Allow offline checks runs it automatically after a successful preview. Preview only disables guest checks and worktree creation. Worktree creation still requires choosing a destination. All modes keep source edits in a patch until the user handles that patch. The macOS process runs with user privileges. Workspace containment here is enforced by the editor backend.
+
+The Apple Virtualization guest has one virtual CPU, 384 MiB RAM, no network interface, no disks and no shared folders. It receives the patched candidate in a temporary initramfs. The guest verifies the content digest and checks shell syntax for .sh files. Python syntax is checked on the host with AST parsing. The guest does not yet run project unit tests. The guest kernel and root filesystem are validated against pinned SHA-256 digests. Their current provisioning files are in guest/.
+
+Use Create detached worktree to choose a destination outside the active repository, including an external volume. The preflight estimates tracked bytes from HEAD and checks destination free space. It requires the larger of 256 MiB or twice tracked bytes plus 64 MiB. Git shares the object database, skips hooks and disables configured checkout filters. The worktree contains tracked HEAD files and excludes uncommitted changes. Its metadata remains in the original repository. To clean up a checkout when finished, use Git’s worktree removal command in the original repository.
+
+## Rebuild and verify
+
+Install workbench/requirements.txt into the existing .venv, then run workbench/build.sh. Swift and the Apple Virtualization framework are provided by the macOS development tools. The build ad hoc signs the guest helper with the virtualization entitlement. Models and the guest kernel are external to the app bundle. For the guest, the pinned Alpine ARM64 rootfs is alpine-minirootfs-3.25.0-aarch64.tar.gz. Use the v3.25 ARM64 netboot vmlinuz-virt, extracting its gzip-compressed ARM64 Image payload. guest_check.py has the expected digests.
+
+Run workbench/smoke.py and workbench/worktree_smoke.py for file and disk guards. Run workbench/software_bench.py for three small software edits through the same mini-SWE-agent backend. The general cases here target one selected file. There is no official SWE-bench score from this run.
+
+## Workspace tools and context
+
+Select a Git workspace to ground conversations in its tracked and unignored source files. The studio keeps an incremental in-memory SQLite FTS index. It retrieves a small set of excerpts and shows the exact paths and line ranges supplied to the model. Choose a reference to attach that file for an edit. Indexing skips binary files, symlinks, hidden paths and common dependency/build directories. It caps the number and size of files and excerpts to limit memory and prompt length.
+
+Use the + menu or type /status, /diff, /log, /search followed by a query, or /read followed by a project-relative path. A few common Git phrases also use these deterministic tools. The model does not execute shell commands. Choose Apply reviewed patch in the Changes panel to write the exact preview to the working tree. The studio asks for approval, checks the source hash so a stale patch cannot overwrite newer edits, and leaves changes unstaged. The worktree picker and optional offline VM check remain available.
+
+The M1 chat router uses a small local policy trained via Impulse on paired measurements from the two Qwen models. Workspace tools run directly. Attached-file edits retain the specialist router and the exact-edit LoRA. The memory-first Metal decoder keeps one model loaded and uses an 8-bit KV cache for both routes. Incremental response text and the resource monitor update during decoding. The coding-router benchmark uses generated prompts and strict exact-answer scoring. It does not measure general repository repair.
+
+## Session organization and local sharing
+
+Use a session's ellipsis or context menu to rename, pin, archive, restore, or delete it. New sessions do not remove archived sessions or trim saved turns. Deletion asks for confirmation. Type an existing session's unique title in an ordinary message, or use @ followed by the quoted title. The @ menu can insert a title. Tackhammer links that session and supplies a bounded excerpt for that request. Both sessions must belong to the same workspace. This is local coordination on this Mac. It does not synchronize to other computers.
+
+For workspace chats, choose up to three agents in the composer. Implementation, Tests, and Review read separate ranked source excerpts and send short findings to the main answer. Agents run sequentially on the resident model. This avoids multiple concurrent weight sets. The inspector shows their findings and the toolbar shows progress. The default is zero agents.
+
+## Network, Bash and MCP
+
+Use /web or + → Search the web. Tackhammer requests approval for the exact query, then sends only that query to Bing's public search endpoint. Results are clickable. Use /bash for an explicit Bash command. Tackhammer runs Bash after approval in an isolated Apple VM with no workspace mounts, network, or persistent storage. Bash output and runtime are capped. It is useful for isolated commands. The selected repository and its build dependencies are not provisioned into that guest.
+
+The read-only MCP server uses stdio and exposes workspace_search, workspace_read, workspace_files, git_status, git_diff, and git_log. Configure the client to run the project .venv/bin/python with workbench/mcp_server.py and --workspace followed by the absolute repository path. Tackhammer does not currently discover or connect to arbitrary third-party MCP servers.
+
+Tackhammer can read workspace conventions from .impulse/instructions.md or a root AGENTS.md. Store imported Markdown command prompts under .impulse/commands/<name>.md. Optional YAML front matter is skipped and $ARGUMENTS is substituted as text. Shell interpolation and installation hooks are not run. Use /studio to see current settings, /studio agents 0 through 3 to set the research count, and /studio engine auto, small or large to change the default. Settings persist locally. The thumbs mark outcomes in local history without automatically uploading or training on chats.
+
+## Python and notebooks
+
+The preview checks Python syntax without running the program. Attach a notebook cell as example.ipynb#cell=2. Notebook cell numbers start at 1. The patch replaces just the indicated source field and retains cell IDs, metadata and previously captured outputs. Existing outputs may become stale. Cells containing IPython magics may require a manual edit. The MCP read tool and Tackhammer /read accept the same selector. The corpus embeds notebook source only and uses cell-relative line references.
+
+## Routing and memory
+
+The memory-first Metal path remains the default. A single 0.6B base supports in-place loading and removal of the exact-edit, conversation, or tool-selection LoRA. Choose 0.6B chat LoRA to try the experimental chat adapter. /assist uses the optional tool classifier, with a limited read-only execution allowlist and explicit approvals for Bash and internet access. The adapter tests use generated examples and are too small to establish general tool competence.
+
+Automatic uses the Impulse chat tree. It keeps a warm 4B model for the first two otherwise-small requests to reduce swap overhead. The prefix cache can reuse exact 128-token boundaries within one session, checkpoint, adapter and precision configuration. Tackhammer caps it at 64 MiB and invalidates it on weight or adapter changes. The separate prototype measured eligible repeated prefixes. Retrieval and conversation changes may reduce the reuse rate.
+
+The embedder uses local Potion Base 8M assets under workbench/embedding. Fetch config.json, tokenizer.json, and model.safetensors from minishlab/potion-base-8M if rebuilding on another machine. The semantic search combines cosine-ranked static embeddings with SQLite BM25 and reciprocal-rank fusion. It includes path context, limits excerpts and retains no on-disk vector index. Keyword-only search remains available if the optional assets are absent. The fixed scope and limits are intentional on a 16 GB M1.
+
+You can also ask for supported tools in plain language. “Can you search the web?” asks for the topic, and only likely topic replies become queries. Tackhammer shows that exact query for approval. “Show me Git status,” “read settings.py,” and “search the workspace for invoice_total” use the installed read-only tools directly. Slash commands remain shortcuts. Conversational discovery covers Tackhammer's registered tools and does not automatically install external MCP servers.
+
+## Tackhammer workspace
+
+Use + or Command-U for files or project folders. A project can be a Git repository or a plain folder. Saved code blocks, exported patches and applied files appear under Changes → Files in the current session, with Quick Look and Finder actions. Markdown previews use project-relative local media on their own line. Media is previewed on the Mac. Qwen does not analyze pixels or audio. Generated code stays a proposal until saved or applied.
+
+Use + → Browser, or type “Open https://example.org”. For the current page, try “click Documentation”, “scroll down”, “summarize this page” or /browser with a goal. The private MCP connection between the local worker and the right-hand WebKit view supports snapshots, open, hover, click, type and scroll. Browser actions require individual approval. Preview only disables browsing. The agent sees bounded page text and control labels, and can only type text supplied in the goal. It cannot control the desktop cursor, access browser profiles, inspect arbitrary frames or run custom JavaScript. Some sites reject synthetic input. Up to three actions are possible per request. Closing or switching sessions releases the nonpersistent view. Browser history within a session and local chat transcripts are separate. Text from a browser response can persist as part of a saved chat.
+
+See [M1 study](M1-STUDY.md) for local comparisons and limitations.

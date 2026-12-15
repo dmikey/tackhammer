@@ -1,0 +1,52 @@
+{
+  "feature": "trace",
+  "threshold": 0.5,
+  "left": {
+    "feature": "stack",
+    "threshold": 5.5,
+    "left": {
+      "feature": "density",
+      "threshold": 0.20249999314546585,
+      "left": {
+        "probability": 0.0
+      },
+      "right": {
+        "probability": 0.07692307692307693
+      }
+    },
+    "right": {
+      "feature": "overlap",
+      "threshold": 5.0,
+      "left": {
+        "probability": 1.0
+      },
+      "right": {
+        "probability": 0.11764705882352941
+      }
+    }
+  },
+  "right": {
+    "feature": "overlap",
+    "threshold": 6.5,
+    "left": {
+      "feature": "body",
+      "threshold": 4.0,
+      "left": {
+        "probability": 0.5
+      },
+      "right": {
+        "probability": 1.0
+      }
+    },
+    "right": {
+      "feature": "symbol",
+      "threshold": 0.5,
+      "left": {
+        "probability": 0.3888888888888889
+      },
+      "right": {
+        "probability": 1.0
+      }
+    }
+  }
+}

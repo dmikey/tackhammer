@@ -1,0 +1,227 @@
+{
+  "candidate_id": "router.json",
+  "target": "correct_file",
+  "positive_class": 1,
+  "prediction_unit": "candidate row within task; decision is top-1 ranking",
+  "features": [
+    "title",
+    "overlap",
+    "symbol",
+    "named",
+    "path",
+    "trace",
+    "density",
+    "definition",
+    "body",
+    "symbols",
+    "stack",
+    "lexical",
+    "votes"
+  ],
+  "excluded_predictors": [
+    "task_id",
+    "correct_file"
+  ],
+  "source_sha256": "522bbf1ad1677b6f6b1d34e668c978cbb52674912a1687ee77da08a20a4d5732",
+  "model_sha256": "ca9c9c18344318550de95785c951ca169c1a928d5f8335110419cfc8ea9edfd7",
+  "model": {
+    "family": "DecisionTreeClassifier",
+    "max_depth": 3,
+    "random_state": 0,
+    "criterion": "gini",
+    "class_weight": null,
+    "actual_depth": 3,
+    "leaves": 8,
+    "preprocessing": "none; zero values retained",
+    "format": "tree root directly; internal feature, threshold, left, right; leaf probability numeric",
+    "branch_rule": "left <= threshold; right > threshold"
+  },
+  "validation": {
+    "method": "leave-one-task-out",
+    "tasks": 7,
+    "rows": 195,
+    "split_id": "6ac0f7203dfbf6309cc600fb20ad8d054137595307a9678b939355e80512a616",
+    "top1_accuracy": 0.5714285714285714,
+    "correct_selections": 4,
+    "wrong_selections": 3,
+    "baseline_top1_accuracy": 0.2857142857142857,
+    "baseline_correct_selections": 2,
+    "top1_accuracy_delta": 0.2857142857142857,
+    "ranking_baseline": "max symbols per task; ties in source order",
+    "tree_tie_policy": "source order",
+    "brier_score": 0.1766271930596404,
+    "baseline_brier_score": 0.2105177936533276,
+    "probability_baseline": "training-fold prevalence",
+    "paired_outcomes": {
+      "both_correct": 2,
+      "tree_only_correct": 2,
+      "baseline_only_correct": 0,
+      "both_wrong": 3
+    },
+    "per_task": [
+      {
+        "task_id": 0,
+        "candidate_count": 24,
+        "positive_count": 12,
+        "tree_selected_row_id": 0,
+        "baseline_selected_row_id": 0,
+        "tree_correct": 1,
+        "baseline_correct": 1,
+        "tree_max_probability_tie_count": 18
+      },
+      {
+        "task_id": 1,
+        "candidate_count": 25,
+        "positive_count": 10,
+        "tree_selected_row_id": 24,
+        "baseline_selected_row_id": 24,
+        "tree_correct": 0,
+        "baseline_correct": 0,
+        "tree_max_probability_tie_count": 5
+      },
+      {
+        "task_id": 2,
+        "candidate_count": 34,
+        "positive_count": 15,
+        "tree_selected_row_id": 50,
+        "baseline_selected_row_id": 49,
+        "tree_correct": 1,
+        "baseline_correct": 0,
+        "tree_max_probability_tie_count": 5
+      },
+      {
+        "task_id": 3,
+        "candidate_count": 32,
+        "positive_count": 1,
+        "tree_selected_row_id": 95,
+        "baseline_selected_row_id": 83,
+        "tree_correct": 0,
+        "baseline_correct": 0,
+        "tree_max_probability_tie_count": 7
+      },
+      {
+        "task_id": 4,
+        "candidate_count": 22,
+        "positive_count": 6,
+        "tree_selected_row_id": 115,
+        "baseline_selected_row_id": 115,
+        "tree_correct": 1,
+        "baseline_correct": 1,
+        "tree_max_probability_tie_count": 22
+      },
+      {
+        "task_id": 5,
+        "candidate_count": 27,
+        "positive_count": 0,
+        "tree_selected_row_id": 139,
+        "baseline_selected_row_id": 137,
+        "tree_correct": 0,
+        "baseline_correct": 0,
+        "tree_max_probability_tie_count": 7
+      },
+      {
+        "task_id": 6,
+        "candidate_count": 31,
+        "positive_count": 9,
+        "tree_selected_row_id": 176,
+        "baseline_selected_row_id": 164,
+        "tree_correct": 1,
+        "baseline_correct": 0,
+        "tree_max_probability_tie_count": 9
+      }
+    ],
+    "threshold_diagnostic": {
+      "threshold": 0.5,
+      "purpose": "descriptive, not used for top-1 selection",
+      "confusion_matrix": [
+        [
+          127,
+          15
+        ],
+        [
+          29,
+          24
+        ]
+      ],
+      "matrix_orientation": "rows actual [0,1], columns predicted [0,1]",
+      "precision": 0.6153846153846154,
+      "recall": 0.4528301886792453
+    }
+  },
+  "validation_diagnostics": {
+    "split_role": "validation",
+    "signed_error_definition": "not applicable; classification rates",
+    "error_slices": [
+      {
+        "slice_label": "positive candidate rows",
+        "support": 53,
+        "metrics": {
+          "recall": 0.4528301886792453,
+          "false_negative_rate": 0.5471698113207547
+        },
+        "denominator": "53 actual positive candidate rows; threshold 0.5",
+        "next_experiment_hypothesis": "Untested: collect additional independent tasks to test task-specific split instability."
+      },
+      {
+        "slice_label": "negative candidate rows",
+        "support": 142,
+        "metrics": {
+          "false_positive_rate": 0.1056338028169014
+        },
+        "denominator": "142 actual negative candidate rows; threshold 0.5",
+        "next_experiment_hypothesis": "Untested: audit feature provenance and hard-negative coverage on new tasks."
+      },
+      {
+        "slice_label": "tasks with at least one positive",
+        "support": 6,
+        "metrics": {
+          "top1_error_rate": 0.3333333333333333
+        },
+        "denominator": "six positive-containing tasks",
+        "next_experiment_hypothesis": "Untested: additional labeled tasks could test whether tied leaf scores limit candidate discrimination."
+      }
+    ]
+  },
+  "fit_accounting": {
+    "cv_fits": 7,
+    "all_development_fits": 1,
+    "total_fits": 8,
+    "failed_fits": 0,
+    "fit_seconds": null,
+    "timing_status": "Measured in original execution but not persisted before JSON serialization failed; unavailable after interpreter reset. No refit for timing.",
+    "monetary_cost": "unknown"
+  },
+  "export_verification": {
+    "reloaded": true,
+    "schema_validated": true,
+    "original_execution_parity_check": {
+      "rows": 195,
+      "tolerance": 1e-15,
+      "passed_before_serialization_failure": true
+    },
+    "repair_execution": "Reloaded router, validated structure, generated 195 finite predictions; no original estimator object retained for a second independent parity comparison.",
+    "inference_dependencies": "none",
+    "deployment": "not requested or performed"
+  },
+  "selection": {
+    "frozen": true,
+    "selected_artifact": "router.json",
+    "stop_reason": "Fixed single depth-3 tree requested; no search or extra fits. Repair is export-only.",
+    "usefulness": "Validation gain observed, but generalization usefulness not established.",
+    "holdout": "Unavailable; no final holdout outcomes or receipt."
+  },
+  "limitations": [
+    "Only seven development tasks; no independent test set, so generalization usefulness is unestablished.",
+    "One task has no positive candidates and remains in the denominator; top-1 ceiling on these labels is 6/7.",
+    "Feature definitions, extraction timing and label construction are undocumented; leakage-free retrieval cannot be certified.",
+    "No candidate-file identity was supplied; cross-task candidate overlap cannot be audited.",
+    "Leaf probabilities are empirical training frequencies, not proven calibrated.",
+    "Shallow-tree probability ties use original input order.",
+    "Finite numeric inputs required. Export parity was checked on supplied inputs only, not arbitrary numerical boundary values."
+  ],
+  "repair": {
+    "cause": "NumPy int64 tree property was not JSON serializable",
+    "change": "Recomputed metrics from saved predictions and converted scalar metadata to native JSON types. Preserved exact router bytes.",
+    "additional_fits": 0
+  }
+}
