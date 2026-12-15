@@ -1,0 +1,146 @@
+name: Tackhammer for Mac
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version without v (for example 0.1.0)'
+        required: true
+        type: string
+      draft:
+        description: 'Create a draft GitHub release after signing'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Compile the Apple Silicon app and VM helper
+        working-directory: workbench
+        run: |
+          test "$(uname -m)" = arm64
+          swiftc -parse-as-library EditLab.swift Transcript.swift Browser.swift -o "$RUNNER_TEMP/Tackhammer"
+          swiftc -parse-as-library VM.swift -o "$RUNNER_TEMP/ImpulseGuest"
+      - name: Test transcript and navigation
+        working-directory: workbench
+        run: |
+          swiftc -parse-as-library Transcript.swift TranscriptSmoke.swift -o "$RUNNER_TEMP/transcript"
+          "$RUNNER_TEMP/transcript"
+          sed '/^@main$/d' EditLab.swift > "$RUNNER_TEMP/EditLab.swift"
+          swiftc -parse-as-library "$RUNNER_TEMP/EditLab.swift" Transcript.swift Browser.swift NavigationSmoke.swift -o "$RUNNER_TEMP/nav"
+          "$RUNNER_TEMP/nav"
+
+  portable:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ inputs.version }}
+      PIP_NO_CACHE_DIR: '1'
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Prepare the pinned runtime
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          test -x /opt/homebrew/bin/python3.12 || brew install python@3.12
+          /opt/homebrew/bin/python3.12 -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt -r workbench/requirements.txt
+          .venv/bin/python -m pip install --only-binary=:all: --target .mcp-sdk mcp==2.3.0
+          .venv/bin/python workbench/setup_guest.py
+          .venv/bin/python setup_models.py
+      - name: Build and test the bundled interpreter
+        run: |
+          ./workbench/build.sh
+          info=Tackhammer.app/Contents/Info.plist
+          plutil -insert CFBundleShortVersionString -string "$VERSION" "$info"
+          plutil -insert CFBundleVersion -string "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" "$info"
+          rt=Tackhammer.app/Contents/Resources/Runtime
+          "$rt/.venv/bin/python" -IB -c 'import numpy, mlx.core, mlx_lm'
+          test -s "$rt/model/config.json" && test -s "$rt/model-fast/config.json" || exit 1
+          ditto -c -k --keepParent Tackhammer.app "$RUNNER_TEMP/unsigned.zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: unsigned
+          path: ${{ runner.temp }}/unsigned.zip
+          compression-level: 0
+          retention-days: 1
+
+  sign:
+    needs: portable
+    environment: release
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: unsigned
+          path: ${{ runner.temp }}
+      - run: ditto -x -k "$RUNNER_TEMP/unsigned.zip" .
+      - name: Sign nested binaries, guest and application
+        env:
+          MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+        run: bash .github/sign-mac.sh
+      - name: Check signed Python and package the app
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          Tackhammer.app/Contents/Resources/Runtime/.venv/bin/python -IB -c 'import numpy, mlx.core, mlx_lm'
+          name="Tackhammer-$VERSION-arm64.zip"
+          mkdir release
+          ditto -c -k --keepParent Tackhammer.app "$RUNNER_TEMP/$name"
+          cd release
+          if (( $(stat -f%z "$RUNNER_TEMP/$name") >= 2147483648 )); then
+            split -b 1900m "$RUNNER_TEMP/$name" "$name.part-"
+          else
+            mv "$RUNNER_TEMP/$name" .
+          fi
+          shasum -a 256 Tackhammer-* > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Tackhammer-${{ inputs.version }}-signed
+          path: release/
+          compression-level: 0
+          retention-days: 5
+
+  draft:
+    if: inputs.draft
+    needs: sign
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: Tackhammer-${{ inputs.version }}-signed
+          path: release
+      - name: Attach verified assets to a new draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        working-directory: release
+        run: |
+          sha256sum --check SHA256SUMS
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --draft --title "Tackhammer $VERSION" --notes-file - ./* <<'NOTES'
+          Apple Silicon. Developer ID signed, without Apple notarization.
+          Download all parts and SHA256SUMS into a clean directory. Run `shasum -a 256 -c SHA256SUMS`.
+          For a split archive, run `cat Tackhammer-*.zip.part-* > Tackhammer.zip` before opening the ZIP.
+          NOTES
