@@ -62,8 +62,10 @@ def replay(app):
         for item in [*runtime.glob('*.py'), runtime/'inference', runtime/'model-fast', runtime/'model']:
             (root/item.name).symlink_to(item)
         for item in (runtime/'workbench').iterdir():
-            if item.name != 'swe':
+            if item.name not in ('swe','guest_check.py'):
                 (work/item.name).symlink_to(item)
+        # Use the matching archive writer even when the installed app predates it.
+        shutil.copyfile(HERE.parent/'guest_check.py',work/'guest_check.py')
         (folder/'data').symlink_to(HERE/'data')
         for file in [*(x+'.py' for x in FILES), 'focus-tree.json', 'router.json', 'next-base.jsonl']:
             shutil.copyfile(HERE/file,folder/file)

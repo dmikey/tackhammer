@@ -1,6 +1,7 @@
 """Deliver one candidate to a stateless networkless Linux VM."""
 import argparse
 import gzip
+import shutil
 import os
 import hashlib
 from pathlib import Path
@@ -42,27 +43,80 @@ BASH_FILES={
  'libncursesw-6.6_p20261114-r0.apk':'33a6a5597ced274e2db7de049b19a186444e166b405037646bf69e2280caa170',
 }
 
+NETWORK_FILES = {
+    "af_packet.ko":"1bbda3064b8276c45af6e493d8d4a6e31dd5bff8ef8143303dad181819507a06",
+    'failover.ko':'cbaaaa5c2bea223675f32714bbae93c4c687231caffe28e0d8d2b6b801a4ce50',
+    'net_failover.ko':'e628d39f5cbe12ade95c1bc544f6f52c57cedb09ff14f031836d0f7c2227f479',
+    'virtio_net.ko':'536aa844f0481d4924166760ba27cb59408666e1a0f8d01ed96ef58f0e647b40',
+}
+NETWORK_BOOT = b"""
+network_error() {
+    echo TACK_NETWORK_FAILED
+    echo IMPULSE_GUEST_FAILED
+    poweroff -f
+    exit 1
+}
+mount -t sysfs sysfs /sys || network_error
+for driver in af_packet failover net_failover virtio_net; do
+    insmod /$driver.ko || network_error
+done
+ip link set lo up
+ip link set eth0 up || network_error
+timeout 10 udhcpc -n -q -i eth0 -t 4 -T 2 || network_error
+"""
+
+
+def network_files():
+    files = {}
+    for name, digest in NETWORK_FILES.items():
+        path = GUEST/name
+        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            raise ValueError('Missing or damaged VM network driver. Repair the runtime or select Offline.')
+        files[name] = path.read_bytes()
+    return files
+
+
+def _cpio_writer(out):
+    """Write one newc archive. Large tar members can be streamed from disk."""
+    offset=0
+    count=0
+    def pad():
+        nonlocal offset
+        n=(-offset)%4
+        out.write(bytes(n))
+        offset+=n
+    def entry(name,mode,data=b''):
+        nonlocal offset,count
+        count+=1
+        filename=name.encode()+b'\0'
+        size=data.stat().st_size if isinstance(data,Path) else len(data)
+        fields=[count,mode,0,0,1,0,size,0,0,0,0,len(filename),0]
+        header=('070701'+''.join(f'{part:08x}' for part in fields)).encode()
+        out.write(header+filename)
+        offset+=len(header)+len(filename)
+        pad()
+        if isinstance(data,Path):
+            with data.open('rb') as stream:
+                shutil.copyfileobj(stream,out,256*1024)
+        else:
+            out.write(data)
+        offset+=size
+        pad()
+    return entry
+
+
+def append_files(destination, files):
+    """Linux initramfs accepts consecutive, independent compressed archives."""
+    with gzip.open(destination,'ab',compresslevel=1) as out:
+        entry = _cpio_writer(out)
+        for name, contents in files.items():
+            entry(name,0o100644,contents)
+        entry('TRAILER!!!',0)
+
+
 def archive(candidate, shell, destination, *, bash=False, extra=None, boot=None, compression=1):
     with tarfile.open(GUEST/'rootfs.tar.gz') as root, gzip.open(destination,'wb',compresslevel=compression) as out:
-        offset=0
-        count=0
-        def pad():
-            nonlocal offset
-            n=(-offset)%4
-            out.write(bytes(n))
-            offset+=n
-        def entry(name,mode,data=b''):
-            nonlocal offset,count
-            count+=1
-            filename=name.encode()+b'\0'
-            fields=[count,mode,0,0,1,0,len(data),0,0,0,0,len(filename),0]
-            header=('070701'+''.join(f'{part:08x}' for part in fields)).encode()
-            out.write(header+filename)
-            offset+=len(header)+len(filename)
-            pad()
-            out.write(data)
-            offset+=len(data)
-            pad()
+        entry = _cpio_writer(out)
         for item in root:
             name=item.name.removeprefix('./').strip('/')
             if name in ('','init'): continue
@@ -88,7 +142,7 @@ def archive(candidate, shell, destination, *, bash=False, extra=None, boot=None,
         if shell: entry('shell',0o100644)
         entry('TRAILER!!!',0)
 
-def check(candidate,suffix,*,bash=False):
+def check(candidate,suffix,*,bash=False,network=False):
     if len(candidate)>64000: raise ValueError('Candidate exceeds VM input limit.')
     for name,digest in DIGESTS.items():
         if hashlib.sha256((GUEST/name).read_bytes()).hexdigest()!=digest:
@@ -97,9 +151,19 @@ def check(candidate,suffix,*,bash=False):
     with tempfile.TemporaryDirectory() as path:
         init=Path(path)/'initramfs.gz'
         log=Path(path)/'serial.log'
-        archive(candidate,suffix=='.sh',init,bash=bash)
-        process=subprocess.run([runner,GUEST/'Image',init,log],capture_output=True,text=True,timeout=38)
+        if network and not bash:
+            raise ValueError('Candidate verification always runs offline.')
+        args = [runner,GUEST/'Image',init,log]
+        if network:
+            boot = BASH_BOOT.replace(b'cd /tmp', b"mount -t proc proc /proc\nmount -t devtmpfs devtmpfs /dev\n" + NETWORK_BOOT + b'cd /tmp', 1)
+            archive(candidate,False,init,bash=True,boot=boot,extra=network_files())
+            args.append('--network')
+        else:
+            archive(candidate,suffix=='.sh',init,bash=bash)
+        process=subprocess.run(args,capture_output=True,text=True,timeout=38)
         if process.returncode:
+            if network and log.exists() and 'TACK_NETWORK_FAILED' in log.read_text(errors='replace'):
+                raise RuntimeError('VM network setup failed. Check your connection or choose Offline.')
             if log.exists() and 'IMPULSE_GUEST_FAILED' in log.read_text(errors='replace'):
                 raise ValueError('The offline guest rejected the file. Check its shell syntax.')
             raise RuntimeError(process.stderr.strip() or 'Guest failed.')
@@ -111,7 +175,7 @@ def check(candidate,suffix,*,bash=False):
                 raise RuntimeError('The Bash guest returned no command receipt.')
             if 'not found' in answer[1] and answer[2]=='127':
                 raise RuntimeError(answer[1])
-            return dict(answer=f'Exit {answer[2]}\n{answer[1].strip()}',route='Bash · offline Apple VM')
+            return dict(answer=f'Exit {answer[2]}\n{answer[1].strip()}',route='Bash · online Apple VM' if network else 'Bash · offline Apple VM')
     return 'Apple VM · shell syntax and digest' if suffix=='.sh' else 'Apple VM · content digest'
 
 if __name__=='__main__':

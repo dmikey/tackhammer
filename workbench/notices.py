@@ -42,6 +42,7 @@ MPL 2.0 · https://mozilla.org/MPL/2.0/
         fields={s[0]:s[2:] for s in entry.splitlines() if len(s)>1 and s[0] in 'PVLU'}
         if 'P' in fields:records.append(' · '.join(fields.get(k,'') for k in 'PVLU'))
     records.extend(sorted(f.name for f in guest.glob('*.apk')))
+    records.extend(f.name+' · Linux 7.3.7 virt · GPL-2.0-only · https://gitlab.alpinelinux.org/alpine/aports/-/tree/3.25-stable/main/linux-lts' for f in sorted(guest.glob('*.ko')))
     add('Alpine guest', '\n'.join(records))
     site=runtime/'.venv/lib/python3.12/site-packages'
     packages=sorted(distributions(path=[str(site),str(runtime/"MCP")]),key=lambda x:x.name.lower())

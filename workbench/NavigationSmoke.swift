@@ -10,6 +10,27 @@ struct NavigationSmoke {
         let b = EditSession(root:"/project-b", customTitle:"B")
         let c = EditSession(root:"/project-c", customTitle:"C")
         state.sessions = [a,b,c]
+        state.pinsOpen = false
+        state.pin(b)
+        precondition(state.pinsOpen && state.visibleSessions.first?.id == b.id)
+        let pinnedState = WorkbenchState(history: path)
+        pinnedState.restore(root: b.root)
+        precondition(pinnedState.active?.pinned == true && pinnedState.active?.root == b.root)
+        pinnedState.pin(b)
+        let reopened = WorkbenchState(history: path)
+        reopened.restore(root: b.root)
+        precondition(reopened.active?.id == b.id && reopened.active?.pinned == false)
+        let recent = EditSession(root:"", handoff:"Notes", customTitle:"Query planner")
+        let other = EditSession(root:"", customTitle:"Review")
+        reopened.sessions = [recent,other]
+        reopened.select(other)
+        precondition(reopened.contextForMentions(in:"Use the Query planner chat") == ["Query planner — Notes"])
+        reopened.pin(recent)
+        reopened.pin(recent)
+        precondition(reopened.visibleSessions.first?.pinned == false)
+        state.collapsed.insert(b.root)
+        state.pin(b)
+        precondition(!state.collapsed.contains(b.root) && state.visibleSessions.first?.id == a.id)
         state.select(a)
         state.instruction = "keep this"
         state.sideDraft = "side draft"
@@ -32,6 +53,9 @@ struct NavigationSmoke {
         precondition(state.backStack.isEmpty)
         state.start(root:"")
         let id = state.session
+        precondition(state.sideMode == "Automatic" && state.shareMain)
+        state.sideMode = "4B local"
+        state.shareMain = false
         state.sessions[0].sideTurns = [EditTurn(prompt:"follow up",path:"",result:EditResult(answer:"done"))]
         state.persist()
         let restored = WorkbenchState(history:path)
@@ -40,6 +64,11 @@ struct NavigationSmoke {
         precondition(restored.active?.turns.isEmpty == true)
         precondition(restored.active?.matches("FOLLOW UP") == true)
         precondition(restored.active?.matches("done") == true)
+        precondition(restored.active?.sideTitle == "follow up")
+        precondition(restored.sideMode == "4B local" && !restored.shareMain && restored.mode == "Automatic")
+        restored.instruction = "Main draft"
+        restored.resetSide()
+        precondition(restored.active?.sideTurns?.isEmpty == true && restored.instruction == "Main draft")
         precondition(a.matches("project-A"))
         var legacy = a
         legacy.outputs = ["/project-a/index.html"]

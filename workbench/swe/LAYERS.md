@@ -99,3 +99,7 @@ checkout code. No model weights or application files are changed.
 
 The earlier 9/12 solver also reproduced its prediction hash and all 12
 pass/fail decisions in 78.82 seconds.
+
+## Verifier cache on M1
+
+A paired replay of the same 12 inspected development predictions took 65.98 s for verification before caching and 61.91 s after caching. Peak verifier process RSS fell from 203 MB to 129 MB, excluding guest and prediction memory. Each patch still receives a clean offline guest, its own checkout overlay and all targeted upstream checks. Only the compressed boot and dependency archive is reused. A separate full replay took 71.09 s including prediction with 11 cache hits and 12 strict passes. These single runs measure development performance. The fresh first-pass result above remains unchanged. This replay uses the local SymPy solver, separate from the mini-SWE-agent selected-file workflow.

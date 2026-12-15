@@ -3,7 +3,8 @@ import base64,gzip,hashlib,io,json,os,re,subprocess,sys,tarfile,tempfile,time,zi
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent))
-from guest_check import GUEST,DIGESTS,archive
+from guest_check import GUEST,DIGESTS,archive,append_files
+from functools import lru_cache
 DATA=HERE/'data'
 DEV=['marshmallow-code__marshmallow-'+i for i in ['1359','1343']]+['pydicom__pydicom-'+i for i in ['1694','1413','901','1139','1256']]
 TEST=['sympy__sympy-'+i for i in ['21171','23262','21614','24909']]
@@ -94,7 +95,22 @@ status=pytest.main(['-c','/repo/empty.ini','--rootdir=/repo','--disable-warnings
 if status in (3,4):sys.stdout.flush();sys.stderr.flush();notes.append(open('/out').read()[-600:])
 with open('/receipt','w') as f:print(base64.b64encode(zlib.compress(json.dumps([int(status),results,notes]).encode())).decode(),file=f)
 """
-def guest(root,targets):
+@lru_cache(maxsize=1)
+def _runtime_image(runtime, identity, boot):
+    """Cache only the immutable VM prefix for this verifier process."""
+    with tempfile.TemporaryDirectory() as tmp:
+        image = Path(tmp)/'runtime.gz'
+        archive(b'',False,image,extra={'runtime.tar':runtime},boot=boot)
+        return image.read_bytes()
+
+
+def _identity(path):
+    stat = path.stat()
+    return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
+
+
+def guest(root,targets,*,timings=None):
+    start=time.perf_counter()
     packages()
     for n,d in DIGESTS.items():assert hashlib.sha256((GUEST/n).read_bytes()).hexdigest()==d
     helper=HERE.parents[1]/'Tackhammer.app/Contents/MacOS/ImpulseGuest'
@@ -107,20 +123,31 @@ def guest(root,targets):
                     tar.add(p,arcname=p.relative_to(root),recursive=False)
             tar.addfile(tarfile.TarInfo('empty.ini'))
         image=base/'init.gz'
-        archive(b'',False,image,extra={'runtime.tar':(DATA/'runtime2.tar').read_bytes(),'case.tar':case.read_bytes(),'check.py':CHECK,'targets':json.dumps(targets).encode()},boot=BOOT)
+        packed=time.perf_counter()
+        runtime = DATA/'runtime2.tar'
+        key = (_identity(runtime), _identity(GUEST/'rootfs.tar.gz'))
+        hits = _runtime_image.cache_info().hits
+        image.write_bytes(_runtime_image(runtime,key,BOOT))
+        cached = _runtime_image.cache_info().hits > hits
+        ready=time.perf_counter()
+        append_files(image,{'case.tar':case,'check.py':CHECK,'targets':json.dumps(targets).encode()})
+        launched=time.perf_counter()
         serial=base/'log'
         result=subprocess.run([helper,GUEST/'Image',image,serial],timeout=40,capture_output=True)
+        if timings is not None:
+            timings.update(pack_s=packed-start,runtime_s=ready-packed,runtime_cached=cached,
+                           overlay_s=launched-ready,vm_s=time.perf_counter()-launched)
         s=serial.read_text(errors='replace') if serial.exists() else ''
         m=re.search('START_RESULT\\s+([A-Za-z0-9+/=]+)\\s+END_RESULT',s)
         if not m: raise RuntimeError(result.stderr.decode()[-200:]+s[-1000:])
         return json.loads(zlib.decompress(base64.b64decode(m[1])))
 
-def evaluate(row,root,patch=''):
+def evaluate(row,root,patch='',*,timings=None):
     if patch:apply(root,patch)
     apply(root,row['test_patch'])
     files=re.findall(r'^\+\+\+ b/(.*\.py)$',row['test_patch'],re.M)
     assert files
-    status,results,notes=guest(root,files)
+    status,results,notes=guest(root,files,timings=timings)
     if row['repo']=='sympy/sympy':
         results={k.split('::')[-1]:v for k,v in results.items()}
     f,p=[json.loads(row[k]) for k in ('FAIL_TO_PASS','PASS_TO_PASS')]

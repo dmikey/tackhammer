@@ -7,7 +7,7 @@ from harness import extract,evaluate,HERE
 from cohort import cohort
 
 def fingerprint():
-    files=['trial.py','solve.py','train_repairs.py','mutations.py','focus.py','locate.py','focus-tree.json','cohort.py','harness.py','../engine.py','../lora-repair/adapter/adapters.safetensors']
+    files=['trial.py','solve.py','train_repairs.py','mutations.py','focus.py','locate.py','focus-tree.json','cohort.py','harness.py','../guest_check.py','../engine.py','../lora-repair/adapter/adapters.safetensors']
     return {p:hashlib.sha256((HERE/p).read_bytes()).hexdigest() for p in files}
 
 def predict(name, *, db=None, manifest=None):
@@ -55,15 +55,17 @@ def check(name, *, db=None, manifest=None, baseline='frozen-base.jsonl'):
         for key,r in db.items():
             t=time.perf_counter()
             receipt={}
+            phases={}
             if preds[key]:
                 with tempfile.TemporaryDirectory() as d:
                     try:
                         extract(r,Path(d))
-                        receipt=evaluate(r,Path(d),preds[key])
+                        phases['extract_s']=time.perf_counter()-t
+                        receipt=evaluate(r,Path(d),preds[key],timings=phases)
                     except Exception as e:receipt=dict(error=str(e)[:180])
             strict=base[key].get('baseline',False)
             ok=bool(strict and receipt.get('resolved') and receipt.get('status')==0)
             print(json.dumps(dict(id=key,strict=strict,passed=ok,patch=bool(preds[key]),
-                  check_s=time.perf_counter()-t,wall_s=time.perf_counter()-start,receipt=receipt)),file=out,flush=True)
+                  check_s=time.perf_counter()-t,wall_s=time.perf_counter()-start,receipt=receipt,phases=phases,verifier_rss_GB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e9)),file=out,flush=True)
 if __name__=='__main__':
     {'predict':predict,'check':check}[sys.argv[1]](sys.argv[2])

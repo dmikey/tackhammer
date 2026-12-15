@@ -5,7 +5,9 @@ import Virtualization
 struct GuestRunner {
     @MainActor static func main() async {
         do {
-            let arguments = Array(CommandLine.arguments.dropFirst())
+            var arguments = Array(CommandLine.arguments.dropFirst())
+            let network = arguments.last == "--network"
+            if network { arguments.removeLast() }
             let build = arguments.count == 4 && arguments.last == "--build"
             guard arguments.count == 3 || build else { throw CocoaError(.fileReadInvalidFileName) }
             let boot = VZLinuxBootLoader(kernelURL: URL(fileURLWithPath: arguments[0]))
@@ -15,6 +17,11 @@ struct GuestRunner {
             configuration.bootLoader = boot
             configuration.cpuCount = build ? 2 : 1
             configuration.memorySize = (build ? 2048 : 384) * 1024 * 1024
+            if network {
+                let nic = VZVirtioNetworkDeviceConfiguration()
+                nic.attachment = VZNATNetworkDeviceAttachment()
+                configuration.networkDevices = [nic]
+            }
             let serial = VZVirtioConsoleDeviceSerialPortConfiguration()
             let log = URL(fileURLWithPath: arguments[2])
             let attachment = try VZFileSerialPortAttachment(url: log, append: false)
@@ -28,7 +35,7 @@ struct GuestRunner {
                 let text = (try? String(contentsOf: log, encoding: .utf8)) ?? ""
                 if text.contains("IMPULSE_GUEST_OK") || text.contains("IMPULSE_GUEST_FAILED") {
                     if machine.canStop { try await machine.stop() }
-                    if text.contains("IMPULSE_GUEST_OK") { print("Offline Apple VM check passed."); return }
+                    if text.contains("IMPULSE_GUEST_OK") { print("Apple VM completed."); return }
                     throw CocoaError(.fileReadCorruptFile)
                 }
             }

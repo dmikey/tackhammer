@@ -19,12 +19,18 @@ class EditEnvironment:
         self.request=request
         self.provider=provider
         self.result=None
+        self.seen=set()
     def execute(self,action):
         try:
             request=dict(self.request,instruction=action['instruction'])
             self.result=change(**request,model_call=self.provider)
         except (SyntaxError, ValueError, RuntimeError) as error:
-            return {'error':str(error)}
+            # Keep only actionable, bounded feedback. Replaying identical
+            # validation failures with greedy decoding wastes a full pass.
+            feedback=str(error)[:320]
+            repeated=feedback in self.seen
+            self.seen.add(feedback)
+            return {'error':feedback,'repeated':repeated}
         return {'patch':self.result['patch']}
     def get_template_vars(self): return {}
     def serialize(self): return {'workspace_scope':'one selected file'}
@@ -41,6 +47,8 @@ class EditModel:
         output=outputs[0]
         if 'patch' in output:
             return [self.format_message('exit','Patch ready',extra={'exit_status':'Submitted','submission':output['patch']})]
+        if output['repeated']:
+            return [self.format_message('exit',output['error'],extra={'exit_status':'Stalled','submission':''})]
         return [self.format_message('tool',output['error'])]
     def get_template_vars(self): return {}
     def serialize(self): return {}
@@ -50,9 +58,10 @@ def run(request,provider=local_model):
     start=perf_counter()
     env=EditEnvironment(request,provider)
     agent=DefaultAgent(EditModel(),env,system_template='Reviewable local edits.',
-                       instance_template='{{task}}',step_limit=2,wall_time_limit_seconds=120)
+                       instance_template='{{task}}',step_limit=0,wall_time_limit_seconds=180)
     result=agent.run(request['instruction'])
     if result.get('exit_status')!='Submitted':
         failures=[x['content'] for x in agent.messages if x['role']=='tool']
-        raise ValueError(failures[-1] if failures else result.get('exit_status','Patch unavailable'))
+        reason={'Stalled':'Validation stopped improving','TimeExceeded':'Edit time budget reached'}.get(result.get('exit_status'),'Edit interrupted')
+        raise ValueError(reason+' · '+(failures[-1] if failures else result.get('exit_status','Patch unavailable')))
     return dict(env.result,seconds=perf_counter()-start,attempts=agent.n_calls)

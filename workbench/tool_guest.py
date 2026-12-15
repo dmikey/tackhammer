@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import tempfile
 
-from guest_check import GUEST, DIGESTS, archive
+from guest_check import GUEST, DIGESTS, archive, network_files, NETWORK_BOOT
 
 PACKAGES = {'rust':'cargo', 'python':'python3 py3-pytest', 'javascript':'nodejs', 'ruby':'ruby'}
 CACHE = Path.home()/'Library/Application Support/Tackhammer/Tools'
@@ -30,18 +30,25 @@ INDEX = 'APKINDEX.tar.gz'
 APK = re.compile(r'[a-zA-Z0-9_+.-]+-[0-9][a-zA-Z0-9._+-]*\.apk')
 
 
-def machine(boot, extra, build=False):
+def machine(boot, extra, build=False, *, network=False):
     for name, digest in DIGESTS.items():
         if hashlib.sha256((GUEST/name).read_bytes()).hexdigest() != digest:
             raise ValueError('Unexpected VM image digest for '+name)
     with tempfile.TemporaryDirectory() as tmp:
         image, log = Path(tmp)/'init.gz', Path(tmp)/'serial.log'
+        if network:
+            if not build or not boot.startswith(PRELUDE):
+                raise ValueError('Only build tasks may request internet access.')
+            boot = PRELUDE + NETWORK_BOOT + boot[len(PRELUDE):]
+            extra = {**extra, **network_files()}
         archive(b'', False, image, boot=boot, extra=extra, compression=0 if build else 1)
         runner = os.environ['TACKHAMMER_GUEST']
-        result = subprocess.run([runner,GUEST/'Image',image,log]+(['--build'] if build else []),
+        result = subprocess.run([runner,GUEST/'Image',image,log]+(['--build'] if build else [])+(['--network'] if network else []),
                                 capture_output=True,timeout=195 if build else 40)
         text = log.read_text(errors='replace').replace('\r','') if log.exists() else ''
         if result.returncode:
+            if network and 'TACK_NETWORK_FAILED' in text:
+                raise RuntimeError('VM network setup failed. Check your connection or choose Offline.')
             raise RuntimeError('VM failed. '+(text or result.stderr.decode(errors='replace'))[-1200:])
         return text
 
@@ -101,15 +108,19 @@ COMMANDS = {
 }
 
 
-def command(language, action, release_mode=False):
+def command(language, action, release_mode=False, *, network=False):
+    if action in ('build+test','check+test'):
+        return ' && '.join(command(language,step,release_mode,network=network) for step in action.split('+'))
     cmd = COMMANDS[language][action]
+    if language == 'rust' and network:
+        cmd = cmd.replace(' --offline', '')
     if language == 'rust' and release_mode:
         cmd += ' --release'
     return cmd
 
 
-def run(language, action, snapshot, progress, release_mode=False):
-    cmd = command(language, action, release_mode)
+def run(language, action, snapshot, progress, release_mode=False, *, network=False):
+    cmd = command(language, action, release_mode, network=network)
     info = manifest(language)
     hashes = json.loads(info.read_text())
     extra = {'project.tar':snapshot}
@@ -149,8 +160,10 @@ echo IMPULSE_GUEST_OK
 poweroff -f
 """
     extra['task'] = (cmd+'\n').encode()
-    progress('Running '+cmd+' · offline Apple VM')
-    text = machine(boot.replace(b'PACKAGES',PACKAGES[language].encode()),extra,True)
+    if network:
+        boot = boot.replace(b'CARGO_NET_OFFLINE=true',b'CARGO_NET_OFFLINE=false')
+    progress('Running '+cmd+(' · online Apple VM' if network else ' · offline Apple VM'))
+    text = machine(boot.replace(b'PACKAGES',PACKAGES[language].encode()),extra,True,network=network)
     match = re.search(r'TACK_RESULT\n(.*)\nTACK_EXIT=(\d+)\nIMPULSE_GUEST_OK',text,re.S)
     if not match:
         raise RuntimeError('VM tool setup failed. '+text[-1500:])

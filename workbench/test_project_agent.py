@@ -19,6 +19,7 @@ class ProjectActions(unittest.TestCase):
         self.addCleanup(home.stop)
 
     def chat(self,text,mode='Auto',**extra):
+        extra.setdefault("network_allowed",mode in ("Auto","Ask first"))
         return engine.handle(dict(operation='chat',root=str(self.root),instruction=text,
                                   permissions=mode,mode='Automatic',**extra))
 
@@ -94,3 +95,51 @@ class ProjectActions(unittest.TestCase):
         for text,count in [('hello',0),('review this code',1),('trace this implementation and its tests',2),
                            ('explain the implementation, tests and risks',3),('audit without agents',0)]:
             self.assertEqual(len(roles_for(text)),count)
+
+    def test_offline(self):
+        with patch('web_search.search') as search, patch('tool_guest.setup') as setup, patch('tool_guest.manifest',return_value=self.root/'missing'):
+            self.chat('/web rust docs',network_allowed=False)
+            self.chat('create a Rust project',network_allowed=False)
+            search.assert_not_called()
+            setup.assert_not_called()
+
+    def test_plan_rechecks_until_verified_or_stalled(self):
+        (self.root/'Cargo.toml').touch()
+        (self.root/'src').mkdir()
+        source=self.root/'src/main.rs'
+        original='fn main(){\nlet a=1\nlet b=2\n}'
+        source.write_text(original)
+        first=(1,'error: expected `;`\n --> src/main.rs:2:8')
+        second=(1,'error: expected `;`\n --> src/main.rs:3:8')
+        with patch('tool_guest.manifest',return_value=source), patch('tool_guest.run',side_effect=[first,second,(0,'ok'),first,first]) as run:
+            answer=self.chat('build and test this project',network_allowed=False)
+            self.assertEqual(answer.get('candidate'),original.replace('=1','=1;').replace('=2','=2;'),answer)
+            self.assertIn('cargo build --offline -j 1 && cargo test --offline -j 1',answer['validation'])
+            self.assertEqual(source.read_text(),original)
+            self.assertIn('stopped improving',self.chat('cargo build --offline')['answer'])
+            self.assertEqual(run.call_count,5)
+            self.assertTrue(all(c.kwargs['network']==False for c in run.call_args_list))
+
+    def test_bounded_feedback(self):
+        from mini_bridge import run
+        path=self.root/'config.py'
+        path.write_text("A=0\n")
+        request=dict(root=self.root,relative=path.name,mode='Automatic',instruction='Update config')
+        attempts=[]
+        def provider(original,instruction,*args):
+            attempts.append(instruction)
+            if len(attempts)<3:
+                raise ValueError('failure '+str(len(attempts)))
+            return 'A=1\n',dict(peak=0,tps=0,ttft_ms=0),'test'
+        self.assertEqual(run(request,provider)['attempts'],3)
+        self.assertIn('failure 2',attempts[-1])
+        def stuck(*args):
+            raise ValueError('unchanged')
+        with self.assertRaisesRegex(ValueError,'stopped improving'):
+            run(request,stuck)
+
+    def test_exact_route(self):
+        from routing import constant_edit
+        self.assertEqual(constant_edit('PORT = 8 # 8\nLIMIT=2','Set PORT to 90 and keep LIMIT unchanged.'),'PORT = 90 # 8\nLIMIT=2')
+        for text in ['PORT=1\nPORT=2','PORT=f()','def f(): return 8','PORT="8"']:
+            self.assertIsNone(constant_edit(text,'Set PORT to 90'))

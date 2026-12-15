@@ -62,7 +62,7 @@ def discover(message,pending=None):
 
 
 def inventory(has_workspace):
-    tools=['web search (asks for a query and approval)', 'offline Bash (requires explicit command and approval)']
+    tools=['web search (asks for a query and approval)', 'Bash in an Apple VM (requires an explicit command)']
     if has_workspace:
         tools += ['workspace search', 'source reads', 'Git status, diff and log', 'reviewable file patches']
     return '; '.join(tools)

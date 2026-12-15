@@ -32,7 +32,7 @@ Tackhammer runs Qwen on your Mac through MLX. The native SwiftUI app puts chat, 
 | Check your work | Run an offline check in a disposable Linux VM, then inspect `/diff` before committing. |
 | Try a different approach | Create a detached Git worktree. It shares history with your repo and can live on an external drive. |
 
-Use **⇧⌘F** in the sidebar to search sessions. Ask “Can you build this project?” with a project folder selected. The first build for each language needs a connection to cache its toolchain. Later builds run offline with locally available dependencies. [Project actions and permissions](workbench/README.md#project-actions) explains what Auto can run.
+Use **⇧⌘F** in the sidebar to search sessions. Ask “Can you build this project?” with a project folder selected. The first build for each language needs a connection to cache its toolchain. For later builds with locally available dependencies, turn on **Offline** in the permissions menu. [Project actions and permissions](workbench/README.md#project-actions) explains what Auto can run.
 
 Leave the effort control on **Medium** for automatic routing. Pick **Low** for quick replies or **High** for harder questions.
 
@@ -79,7 +79,7 @@ open Tackhammer.app
 
 **Work offline.** Move the complete `Tackhammer.app` to `~/Applications`. The bundle carries Python, MLX, models, adapters, the MCP SDK, and VM assets. This is a local build, unsigned for distribution.
 
-The VM has no network device. The Mac app runs with your usual file permissions. Browsing, web searches, remote MCP connections, and new downloads need a connection and can send data off your Mac. [Read about external tools and sign-in](workbench/MCP.md).
+Shell and build VMs have internet and local network access by default. Project code can transmit files. **Offline** removes the network device and disables downloads, web tools and MCP. Patch checks and benchmark guests always run offline. The Mac app runs with your usual file permissions. Browsing, web searches, remote MCP connections, and new downloads need a connection and can send data off your Mac. [Read about external tools and sign-in](workbench/MCP.md).
 
 ## Benchmarks
 
@@ -115,7 +115,7 @@ Then run this command with the network disconnected.
 .venv/bin/python workbench/swe/offline.py
 ```
 
-The default uses the 0.6B repair specialist. Pass `--fallback` to also use the local 4B model or `--check` to inspect the cache. The runner starts the solver and verification subprocesses under a macOS network-deny profile and tests it before inference. Each run writes its own folder under `workbench/swe/runs/`. The VM has no network device. The desktop app resolves weights offline but explicit web tools still require connectivity.
+The default uses the 0.6B repair specialist. Pass `--fallback` to also use the local 4B model or `--check` to inspect the cache. The runner starts the solver and verification subprocesses under a macOS network-deny profile and tests it before inference. Each run writes its own folder under `workbench/swe/runs/`. Shell and build VMs have internet and local network access by default. Project code can transmit files. **Offline** removes the network device and disables downloads, web tools and MCP. Patch checks and benchmark guests always run offline. The desktop app resolves weights offline but explicit web tools still require connectivity.
 
 [Full procedure and scoring limits](workbench/swe/OPERATORS.md)
 

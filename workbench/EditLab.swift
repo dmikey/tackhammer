@@ -21,6 +21,7 @@ struct EditRequest: Encodable, Sendable {
     var reviewed_patch: String? = nil
     var handoffs: [String]? = nil
     var online_approved: Bool? = nil
+    var network_allowed: Bool? = nil
     var session_id: String? = nil
     var pending_tool: String? = nil
     var steerable: Bool? = nil
@@ -62,6 +63,7 @@ struct EditResult: Codable, Sendable {
     var source_path: String?
     var outputs: [String]?
     var preview_url: String?
+    var truncated: Bool?
     var need_project: Bool?
     var created: [String]?
     var sources: [SourceReference]?
@@ -340,6 +342,12 @@ struct EditSession: Codable, Identifiable {
         }
     }
     var sideTurns: [EditTurn]?
+    var sideMode: String?
+    var shareMain: Bool?
+    var sideTitle: String {
+        guard let prompt = sideTurns?.first?.prompt else { return "Side chat" }
+        return String(prompt.prefix(68)).replacingOccurrences(of:"\n",with:" ")
+    }
     var hasMessages: Bool { !turns.isEmpty || sideTurns?.isEmpty == false }
 
     var family: UUID { group ?? id }
@@ -467,11 +475,35 @@ final class WorkbenchState: ObservableObject {
     @Published var hoverTool: String?
     @Published var projectsOpen = true
     @Published var pinsOpen = true
+    @Published var hoveredSession: UUID?
     @Published var inspector = false
     @Published var sideSelected = false
     @Published var sideOpen = false
     @Published var sideDraft = ""
     @Published var sideBusy = false
+    @Published var clearSide = false
+    var sideMode: String {
+        get { active?.sideMode ?? "Automatic" }
+        set {
+            guard let i = sessions.firstIndex(where: { $0.id == session }) else { return }
+            sessions[i].sideMode = newValue
+            persist()
+        }
+    }
+    var shareMain: Bool {
+        get { active?.shareMain ?? true }
+        set {
+            guard let i = sessions.firstIndex(where: { $0.id == session }) else { return }
+            sessions[i].shareMain = newValue
+            persist()
+        }
+    }
+    func resetSide() {
+        guard !busy, let i = sessions.firstIndex(where: { $0.id == session }) else { return }
+        sessions[i].sideTurns = []
+        sideDraft = ""
+        persist()
+    }
     @Published var showAdd = false
     @Published var fileSheet = false
     @Published var sample: InferenceSample?
@@ -548,7 +580,8 @@ final class WorkbenchState: ObservableObject {
         sideSelected = false
         sideOpen = false
         sideDraft = saved?.side ?? ""
-        collapsed.remove(item.root)
+        if item.pinned == true { pinsOpen = true }
+        else { collapsed.remove(item.root) }
         session = item.id
         result = item.turns.last?.result
         reviewPath = result?.source_path ?? item.turns.last?.path ?? ""
@@ -574,14 +607,15 @@ final class WorkbenchState: ObservableObject {
 
     func contextForMentions(in prompt: String) -> [String] {
         guard let at = sessions.firstIndex(where: { $0.id == session }) else { return [] }
-        let choices = sessions.filter { $0.id != session && $0.root == sessions[at].root && $0.title != "New session" }
+        let choices = sessions.filter { $0.archived != true && $0.id != session && $0.root == sessions[at].root && $0.title != "New session" }
         let groups = Dictionary(grouping: choices, by: { $0.title.lowercased() })
         let lower = prompt.lowercased()
         let matches = groups.values.compactMap { group -> EditSession? in
             guard group.count == 1, let item = group.first else { return nil }
             let title = item.title.lowercased()
             if lower.contains("@\""+title+"\"") || lower.contains("“"+title+"”") { return item }
-            guard title.count >= 7 && title.split(separator: " ").count >= 2 else { return nil }
+            let explicit = lower.contains("chat "+title) || lower.contains("session "+title) || lower.contains("\""+title+"\"")
+            guard explicit || title.count >= 7 else { return nil }
             let quoted = NSRegularExpression.escapedPattern(for: title)
             return lower.range(of: "(?<![\\p{L}\\p{N}_])"+quoted+"(?![\\p{L}\\p{N}_])", options: .regularExpression) != nil ? item : nil
         }.sorted { $0.title.count > $1.title.count }
@@ -611,7 +645,14 @@ final class WorkbenchState: ObservableObject {
 
     func pin(_ item: EditSession) {
         guard let index = sessions.firstIndex(where: { $0.id == item.id }) else { return }
-        sessions[index].pinned = item.pinned != true
+        guard sessions[index].archived != true else { return }
+        let pinning = sessions[index].pinned != true
+        sessions[index].pinned = pinning
+        if pinning { pinsOpen = true }
+        else if !item.root.isEmpty {
+            projectsOpen = true
+            collapsed.remove(item.root)
+        }
         persist()
     }
 
@@ -675,6 +716,9 @@ struct Workbench: View {
     @AppStorage("preferredEngine") private var preferredEngine = "Automatic"
     @AppStorage("excludedRoles") private var excludedRoles = ""
     @AppStorage("approvals") private var approvals = "Ask first"
+    @AppStorage("workOffline") private var offline = false
+    private var online: Bool { !offline && (approvals == "Ask first" || approvals == "Auto") }
+    private var vmLabel: String { online ? "Online VM" : "Offline VM" }
     @AppStorage("workspace") private var root = ""
     @AppStorage("worktreeFolder") private var worktreeFolder = ""
     private var bundledRuntime: URL {
@@ -742,6 +786,15 @@ struct Workbench: View {
         }
         .onChange(of:state.confirmWeb) { _, open in if !open { drainQueue() } }
         .onChange(of:state.confirmBash) { _, open in if !open { drainQueue() } }
+        .onChange(of:offline) { _, disabled in
+            if disabled {
+                state.webQuery = nil
+                state.confirmWeb = false
+                let preservePane = browser.shown && (state.sideOpen || state.terminalSelected)
+                browser.close()
+                if preservePane { browser.shown = true }
+            }
+        }
         .onChange(of:approvals) { _,new in
             if new == "Preview only" {
                 state.terminalSelected = false
@@ -751,6 +804,10 @@ struct Workbench: View {
             }
         }
         .task {
+            if approvals == "Allow offline checks" {
+                offline = true
+                approvals = "Ask first"
+            }
             let documents = FileManager.default.homeDirectoryForCurrentUser.path + "/Documents"
             func inDocuments(_ path: String) -> Bool {
                 path == documents || path.hasPrefix(documents + "/")
@@ -794,7 +851,7 @@ struct Workbench: View {
             Button("Search web") { searchWeb(query) }
             Button("Cancel", role: .cancel) { state.webQuery = nil }
         } message: { query in Text(query) }
-        .confirmationDialog("Run the command in the offline Apple VM?", isPresented: $state.confirmBash, presenting: state.bashCommand) { command in
+        .confirmationDialog(online ? "Run this command with internet access?" : "Run this command in the offline VM?", isPresented: $state.confirmBash, presenting: state.bashCommand) { command in
             Button("Run Bash") {
                 if state.terminalApproval { runTerminal(command) }
                 else { runBash(command) }
@@ -951,7 +1008,7 @@ struct Workbench: View {
             }.pickerStyle(.segmented).labelsHidden()
             if state.settingsSection == "General" { generalSettings }
             else {
-                ExtensionSettings(section:state.settingsSection,canUseTools:approvals != "Preview only",runtime:bundledRuntime,
+                ExtensionSettings(section:state.settingsSection,canUseTools:online,runtime:bundledRuntime,
                     install:{
                         state.settingsOpen = false
                         DispatchQueue.main.async { installProfile() }
@@ -991,7 +1048,7 @@ struct Workbench: View {
                 let adapters = ["exact-edit"] + ["chat","code","code-v2","intent","line","repair","tools","tools-v2"].map { "workbench/lora-" + $0 }
                 runtimeRow("LoRA specialists", "square.stack.3d.up", adapters.map { $0 + "/adapter/adapters.safetensors" }, count: true)
                 runtimeRow("Python 3.12 and MLX", "terminal", [".venv/bin/python", ".venv/lib/python3.12/site-packages/mlx/lib/mlx.metallib"], check: true)
-                runtimeRow("Offline Linux VM", "desktopcomputer", ["workbench/guest/Image","workbench/guest/rootfs.tar.gz"], check: true)
+                runtimeRow("Linux VM", "desktopcomputer", ["workbench/guest/Image","workbench/guest/rootfs.tar.gz"], check: true)
             }
             if !state.storageError.isEmpty { Text(state.storageError).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
         }
@@ -1053,54 +1110,85 @@ struct Workbench: View {
         let paths = ([root] + groups.keys.filter { $0 != root }.sorted()).filter { !$0.isEmpty }
         return ForEach(paths, id: \.self) { path in
             VStack(alignment: .leading, spacing: 2) {
-                HStack {
+                let closed = state.collapsed.contains(path)
+                let name = URL(fileURLWithPath:path).lastPathComponent
+                HStack(spacing: 0) {
                     Button {
                         if !state.collapsed.insert(path).inserted { state.collapsed.remove(path) }
                     } label: {
-                        Image(systemName: state.collapsed.contains(path) ? "chevron.right" : "chevron.down").frame(width: 12)
+                        HStack(spacing: 8) {
+                            Image(systemName: closed ? "folder" : "folder.fill")
+                                .foregroundStyle(.secondary).frame(width: 17)
+                            Text(name).lineLimit(1).truncationMode(.middle)
+                        }
+                        .padding(.leading, 8).frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
-                    Button {
-                        if let item = groups[path]?.first { root = path; state.select(item) }
-                        state.collapsed.remove(path)
-                    } label: {
-                        Label(URL(fileURLWithPath:path).lastPathComponent, systemImage:"folder").lineLimit(1)
-                    }.help(path).contextMenu { if path == root { projectActions } }
-                    Spacer()
+                    .accessibilityLabel((closed ? "Expand " : "Collapse ") + name)
+                    .help(path)
+                    .contextMenu {
+                        if let item = groups[path]?.first {
+                            Button("Open latest session") { root = path; state.select(item) }
+                        }
+                        if path == root { projectActions }
+                    }
                     Button {
                         root = path
                         state.collapsed.remove(path)
                         state.start(root: path)
                     } label: { sidebarPlus }.help("New session in this project")
-                }.buttonStyle(.plain).font(.callout.weight(.medium)).padding(.leading,7).padding(.vertical,2).disabled(state.busy)
+                }.buttonStyle(.plain).disabled(state.busy)
                 if !state.collapsed.contains(path) {
-                    ForEach((groups[path] ?? []).filter { $0.pinned != true }) { sessionRow($0).padding(.leading, 11) }
+                    ForEach((groups[path] ?? []).filter { $0.pinned != true }) { sessionRow($0, indent: 25) }
                 }
             }
         }
     }
 
-    private func sessionRow(_ item: EditSession) -> some View {
-        Button {
-            state.select(item)
-            root = item.root
-            if state.searchingSessions { closeSearch() }
-        } label: {
-            Text(item.title)
-                .lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
-                .padding(8).padding(.trailing, 26)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .overlay(alignment: .trailing) {
+    private func sessionRow(_ item: EditSession, indent: CGFloat = 0) -> some View {
+        let hovered = state.hoveredSession == item.id
+        let selected = item.id == state.session
+        let pinned = item.pinned == true
+        let pinLabel = pinned ? "Unpin session" : "Pin session"
+        return HStack(spacing: 0) {
+            Button {
+                state.select(item)
+                root = item.root
+                if state.searchingSessions { closeSearch() }
+            } label: {
+                Text(item.title).lineLimit(1)
+                    .padding(.leading, 8 + indent)
+                    .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+                    .contentShape(Rectangle())
+            }.disabled(state.busy).help(item.title)
+            if item.archived != true && (hovered || selected || pinned) {
+                Button {
+                    state.hoveredSession = nil
+                    state.pin(item)
+                } label: {
+                    Image(systemName: pinned ? "pin.fill" : "pin")
+                        .font(.system(size: 12)).foregroundStyle(pinned ? tint : Color.secondary)
+                        .frame(width: 24, height: 28).contentShape(Rectangle())
+                }.accessibilityLabel(pinLabel).help(pinLabel)
+            }
             Menu {
                 sessionActions(item)
             } label: {
                 Image(systemName: "ellipsis").frame(width: 26, height: 26).contentShape(Rectangle())
-            }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().accessibilityLabel("Session actions").help("Session actions")
+            }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                .accessibilityLabel("Session actions").help("Session actions").disabled(state.busy)
         }
-        .background(item.id == state.session ? tint.opacity(0.15) : .clear,in: RoundedRectangle(cornerRadius: 8))
-        .contextMenu { sessionActions(item) }
-        .disabled(state.busy)
+        .buttonStyle(.plain)
+        .background(selected ? tint.opacity(0.15) : Color.primary.opacity(hovered ? 0.055 : 0),
+                    in: RoundedRectangle(cornerRadius: 8))
+        .contentShape(Rectangle())
+        .onHover { inside in
+            if inside { state.hoveredSession = item.id }
+            else if hovered { state.hoveredSession = nil }
+        }
+        .contextMenu { sessionActions(item).disabled(state.busy) }
+        // Recreate the native menus when a row moves between sidebar sections.
+        .id(item.id.uuidString + (pinned ? "-pinned" : "-normal") + (item.archived == true ? "-archive" : ""))
     }
 
     @ViewBuilder private func sessionActions(_ item: EditSession) -> some View {
@@ -1108,7 +1196,12 @@ struct Workbench: View {
             state.renameText = item.title
             state.renameTarget = item
         }
-        Button(item.pinned == true ? "Unpin" : "Pin") { state.pin(item) }
+        if item.archived != true {
+            Button { state.pin(item) } label: {
+                Label(item.pinned == true ? "Unpin session" : "Pin session",
+                      systemImage: item.pinned == true ? "pin.slash" : "pin")
+            }
+        }
         Button(item.archived == true ? "Restore from archive" : "Archive") {
             state.archive(item)
             if let active = state.active { root = active.root }
@@ -1262,6 +1355,11 @@ struct Workbench: View {
                         } else {
                             TranscriptText(text: answer, root: root, canSave: approvals != "Preview only" && !state.busy, saved: { state.recordOutput($0,event:.created) })
                         }
+                        if result.truncated == true {
+                            Label("Reply reached the local context limit",systemImage:"text.append").font(.caption).foregroundStyle(.secondary)
+                            Button("Continue reply") { continueReply(turn, side: false) }
+                                .disabled(state.busy || state.active?.turns.last?.id != turn.id)
+                        }
                         if result.need_project == true {
                             Button("Choose folder and continue") {
                                 pickFolder { folder in
@@ -1281,7 +1379,7 @@ struct Workbench: View {
                         if let links = result.links {
                             ForEach(links, id: \.self) { link in
                                 if let url = URL(string: link.url), ["http","https"].contains(url.scheme ?? "") {
-                                    Button(link.title) { showBrowser(); browser.address = url.absoluteString; browser.go() }.buttonStyle(.link).font(.caption).disabled(state.busy || approvals == "Preview only")
+                                    Button(link.title) { showBrowser(); browser.address = url.absoluteString; browser.go() }.buttonStyle(.link).font(.caption).disabled(state.busy || !online)
                                 }
                             }
                         }
@@ -1336,7 +1434,7 @@ struct Workbench: View {
     }
 
     private func showBrowser() {
-        guard approvals != "Preview only" else { return }
+        guard online else { return }
         state.inspector = false
         state.terminalSelected = false
         state.sideSelected = false
@@ -1442,13 +1540,15 @@ struct Workbench: View {
                 addItem("Files and folders","paperclip","⌘U") { attachItem() }
                 if approvals != "Preview only" {
                     addItem("Install a skill or agent…","square.and.arrow.down","Use across projects") { installProfile() }
+                    if online {
                     addItem("Search the web","magnifyingglass",approvals == "Auto" ? "Send to Bing" : "Review before sending") { state.instruction = "/web " }
                     addItem("Open a website","globe","Beside this chat") { showBrowser() }
                     if browser.hasPage {
                         addItem("Ask about this page","cursorarrow") { showBrowser(); state.instruction = "/browser " }
                     }
+                    }
                     addItem("Plugins", "puzzlepiece.extension", "Manage MCP servers") { state.settingsSection = "Plugins"; state.settingsOpen = true }
-                    addItem("Terminal","terminal","Run a command offline") { openTerminal() }
+                    addItem("Terminal","terminal",vmLabel) { openTerminal() }
                 }
                 addItem("Skills","wand.and.stars") { submitChat("/skills",edit:false) }
                 addItem("Agents","person.2") { submitChat("/agents",edit:false) }
@@ -1457,8 +1557,8 @@ struct Workbench: View {
                     addItem("Open a project","folder","Use files and Git") { pickFolder { switchProject($0.path) } }
                 } else {
                     Text("Project").foregroundStyle(.secondary).padding(7)
-                    addItem("Build project","hammer","In the offline VM") { submitChat("/build",edit:false) }
-                    addItem("Run tests","checkmark.circle","In the offline VM") { submitChat("/test",edit:false) }
+                    addItem("Build project","hammer",vmLabel) { submitChat("/build",edit:false) }
+                    addItem("Run tests","checkmark.circle",vmLabel) { submitChat("/test",edit:false) }
                     addItem("Edit code or a notebook","doc.text") { state.fileSheet = true }
                     addItem("Preview media","photo") { pickMedia() }
                     addItem("List files","folder") { gitCommand("/files") }
@@ -1469,11 +1569,6 @@ struct Workbench: View {
                     addItem("Show changed files","arrow.triangle.branch") { gitCommand("/status") }
                     addItem("Compare changes","plusminus") { gitCommand("/diff") }
                     addItem("Recent commits","clock") { gitCommand("/log") }
-                }
-                let others = state.visibleSessions.filter { $0.id != state.session && $0.root == root && $0.title != "New session" }
-                if !others.isEmpty { Text("Mention a chat").foregroundStyle(.secondary).padding(7) }
-                ForEach(others.prefix(12)) { item in
-                    addItem(item.title,"text.bubble") { state.instruction += " @\""+item.title+"\"" }
                 }
             }.padding(8)
         }.frame(width:410).frame(maxHeight:360).fixedSize(horizontal:false,vertical:true)
@@ -1585,8 +1680,7 @@ struct Workbench: View {
     }
 
     private func permissionTitle(_ key:String) -> String {
-        // Keep the persisted value compatible with earlier builds.
-        key == "Allow offline checks" ? "Auto-check locally" : key
+        key
     }
 
     private var approvalPicker: some View {
@@ -1594,7 +1688,7 @@ struct Workbench: View {
         return Button { state.approvalOpen.toggle() } label: {
             HStack(spacing: 5) {
                 Image(systemName: symbol)
-                Text(permissionTitle(approvals)).lineLimit(1)
+                Text(offline && approvals != "Preview only" ? "Offline · " + approvals : approvals).lineLimit(1)
                 Image(systemName: "chevron.down").font(.caption2)
             }.font(.callout).foregroundStyle(tint).contentShape(Rectangle())
         }.buttonStyle(.plain).disabled(state.busy).help("Permissions")
@@ -1602,11 +1696,14 @@ struct Workbench: View {
                 VStack(alignment:.leading,spacing:3) {
                     Text("How should Tackhammer approve actions?").font(.callout).foregroundStyle(.secondary).padding(8)
                     approvalRow("Ask first","hand.raised","Review each plan, shell command and web search.")
-                    approvalRow("Auto","checkmark.shield","Run VM commands, download build tools, create starter files and send explicit web searches to Bing.")
-                    approvalRow("Allow offline checks","lock.shield","Run builds and tests automatically in the offline VM. Ask before web searches, downloads, shell commands or new files.")
+                    approvalRow("Auto","checkmark.shield","Run VM commands and create starter files. When online, allow tool downloads and explicit Bing searches.")
                     approvalRow("Preview only","eye","See plans and diffs without running them.")
                     Divider().padding(.horizontal,8)
-                    Text("The VM has no internet access in any mode. Review changes to existing files before applying them.")
+                    Toggle(isOn: $offline) {
+                        Label("Offline",systemImage:"wifi.slash")
+                    }.toggleStyle(.switch).controlSize(.small).padding(.horizontal,10).padding(.top,6)
+                        .disabled(approvals == "Preview only")
+                    Text(online ? "Shell and build VMs can reach the internet and local network. Project code can send files. Existing edits require review." : "No VM network, downloads, browsing, web search or MCP. Cached tools and local models remain available.")
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true).padding(8)
                 }.padding(8).frame(width:410)
                 .onDisappear { state.hoveredApproval = nil }
@@ -1730,7 +1827,7 @@ struct Workbench: View {
     private var pane: some View {
         let side = state.sideSelected && !state.inspector
         let terminal = state.terminalSelected && !state.inspector
-        let title = state.inspector ? "Changes" : terminal ? "Terminal" : side ? "Side chat" : browser.pageOpen ? browser.title : "New tab"
+        let title = state.inspector ? "Changes" : terminal ? "Terminal" : side ? (state.active?.sideTitle ?? "Side chat") : browser.pageOpen ? browser.title : "New tab"
         let icon = state.inspector ? "plusminus" : terminal ? "terminal" : side ? "bubble.left" : browser.pageOpen ? "globe" : "plus"
         return VStack(spacing:0) {
             HStack(spacing:6) {
@@ -1747,7 +1844,7 @@ struct Workbench: View {
                         Button { openSideChat() } label: { headerIcon("bubble.left") }.help("Side chat")
                     }
                     if approvals != "Preview only" {
-                        if side || terminal {
+                        if online && (side || terminal) {
                             Button { showBrowser() } label: { headerIcon("globe") }.help("Page")
                         }
                         if !terminal {
@@ -1784,12 +1881,12 @@ struct Workbench: View {
     private var terminalPane: some View {
         VStack(spacing:0) {
             HStack {
-                Label("Bash · Offline VM",systemImage:"lock.shield").foregroundStyle(tint)
+                Label("Bash · " + vmLabel,systemImage:online ? "globe" : "lock.shield").foregroundStyle(tint)
                 Spacer()
                 Button { state.terminalLog.removeAll() } label: { headerIcon("trash") }
                     .buttonStyle(.plain).disabled(state.busy || state.terminalLog.isEmpty).help("Clear output")
             }.font(.callout).padding(.horizontal,14).padding(.top,8)
-            Text("Each command runs in a fresh Linux VM without project files or network access.")
+            Text(online ? "Each command runs in a fresh VM with internet access and no project files." : "Each command runs in a fresh VM without network access or project files.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
                 .frame(maxWidth:.infinity,alignment:.leading).padding(.horizontal,14).padding(.vertical,8)
             Divider()
@@ -1851,18 +1948,34 @@ struct Workbench: View {
     private var sideConversation: some View {
         let turns = state.active?.sideTurns ?? []
         return VStack(spacing: 0) {
-            HStack {
-                Label(state.active?.title ?? "Main chat", systemImage: "link")
-                    .lineLimit(1).font(.callout).foregroundStyle(.secondary)
-                Spacer()
-            }.padding(14).help("Uses the latest main chat and project context")
+            HStack(spacing:8) {
+                Image(systemName:state.shareMain ? "link" : "link.badge.plus")
+                Text(state.shareMain ? state.active?.title ?? "Main chat" : "Main chat paused").lineLimit(1)
+                Spacer(minLength:4)
+                Menu {
+                    Toggle("Include main chat in new prompts",isOn:$state.shareMain)
+                    Divider()
+                    Button("Copy conversation") {
+                        let text = turns.map { $0.prompt + "\n\n" + ($0.result?.answer ?? "") }.joined(separator:"\n\n")
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(text,forType:.string)
+                    }.disabled(turns.isEmpty)
+                    Button("Clear side chat…",role:.destructive) { state.clearSide = true }
+                        .disabled(turns.isEmpty && state.sideDraft.isEmpty)
+                } label: { Image(systemName:"ellipsis").frame(width:26,height:24).contentShape(Rectangle()) }
+                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                .help("Side chat options").accessibilityLabel("Side chat options").disabled(state.busy)
+                .confirmationDialog("Clear side chat and its draft? The main chat stays intact.",isPresented:$state.clearSide) {
+                    Button("Clear side chat",role:.destructive) { state.resetSide() }
+                }
+            }.font(.callout).foregroundStyle(.secondary).padding(.horizontal,16).padding(.vertical,6)
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 16) {
                         if turns.isEmpty {
-                            Text("Ask about the main chat").font(.title3.weight(.semibold))
+                            Text(state.shareMain ? "Ask about the main chat" : "Start a side chat").font(.title3.weight(.semibold))
                                 .padding(.top, 32)
-                            Text("Follow up here without interrupting the conversation.")
+                            Text(state.shareMain ? "Follow up here without interrupting the conversation." : "New prompts omit the main conversation. Existing side messages and project context still apply.")
                                 .foregroundStyle(.secondary)
                         }
                         ForEach(turns) { turn in
@@ -1875,6 +1988,9 @@ struct Workbench: View {
                                 if let error = result.error { Text(error).foregroundStyle(.orange) }
                                 if let answer = result.answer {
                                     TranscriptText(text: answer, root: root, canSave: false)
+                                    if result.truncated == true && turns.last?.id == turn.id {
+                                        Button("Continue reply") { continueReply(turn, side: true) }.disabled(state.busy)
+                                    }
                                 }
                             } else if state.sideBusy {
                                 activityTrail(state.events, live: true)
@@ -1893,20 +2009,77 @@ struct Workbench: View {
             if let prompt = state.question, state.sideBusy {
                 questionCard(prompt).padding(.horizontal,14)
             }
-            HStack(alignment:.bottom,spacing:8) {
-                ZStack(alignment:.topLeading) {
-                    if state.sideDraft.isEmpty {
-                        Text("Ask a follow-up…").foregroundStyle(.secondary).padding(.leading,5).allowsHitTesting(false)
-                    }
-                    ComposerEditor(text:$state.sideDraft, send:sendSide)
-                }.frame(height:50)
+            sideComposer
+        }
+    }
+
+    private var sideComposer: some View {
+        let last = state.active?.sideTurns?.last?.result?.answer ?? ""
+        let main = state.active?.turns.last?.result?.answer ?? ""
+        let title = state.sideMode == "4B local" ? "High" : state.sideMode == "0.6B local" ? "Low" : "Medium"
+        return VStack(spacing:10) {
+            ZStack(alignment:.topLeading) {
+                if state.sideDraft.isEmpty {
+                    Text("Ask a follow-up…").foregroundStyle(.secondary).padding(.leading,5).allowsHitTesting(false)
+                }
+                ComposerEditor(text:$state.sideDraft,send:sendSide)
+            }.frame(height:46)
+            HStack(spacing:10) {
+                Menu {
+                    Button("Add latest main reply to draft") {
+                        state.sideDraft += (state.sideDraft.isEmpty ? "" : "\n\n") + main
+                    }.disabled(main.isEmpty)
+                    Button("Add side reply to main draft") {
+                        state.instruction += (state.instruction.isEmpty ? "" : "\n\n") + last
+                    }.disabled(last.isEmpty || state.mode == "Literal")
+                } label: { Image(systemName:"plus").font(.title3).frame(width:28,height:28).background(Color.primary.opacity(0.06),in:Circle()) }
+                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                .accessibilityLabel("Add to draft").help("Add to draft").disabled(state.busy)
+                Spacer(minLength:0)
+                Menu {
+                    Picker("Side chat effort",selection:$state.sideMode) {
+                        Text("Low").tag("0.6B local")
+                        Text("Medium").tag("Automatic")
+                        Text("High").tag("4B local")
+                    }.pickerStyle(.inline)
+                } label: {
+                    HStack(spacing:5) { Text(title); Image(systemName:"chevron.down").font(.caption2) }
+                }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                    .help("Side chat effort").disabled(state.busy)
                 if state.sideBusy { stopButton } else {
-                Button(action:sendSide) { Image(systemName:"arrow.up.circle.fill").font(.system(size:26)) }
-                    .buttonStyle(.plain).foregroundStyle(tint).accessibilityLabel("Send to side chat")
+                    Button(action:sendSide) {
+                        Image(systemName:"arrow.up").font(.system(size:16,weight:.semibold))
+                            .foregroundStyle(canvas).frame(width:32,height:32).background(tint,in:Circle())
+                    }.buttonStyle(.plain).accessibilityLabel("Send to side chat")
                     .disabled(state.busy || runtime.isEmpty || state.sideDraft.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty)
                 }
-            }.padding(12).background(canvas,in:RoundedRectangle(cornerRadius:16))
-                .overlay(RoundedRectangle(cornerRadius:16).strokeBorder(.primary.opacity(0.10))).padding(14)
+            }
+        }.padding(12).background(canvas,in:RoundedRectangle(cornerRadius:18))
+            .overlay(RoundedRectangle(cornerRadius:18).strokeBorder(.primary.opacity(0.10))).padding(12)
+    }
+
+    private func continueReply(_ previous: EditTurn, side: Bool) {
+        guard !state.busy, let text = previous.result?.answer else { return }
+        let prompt = "Continue from the last sentence without repeating earlier text."
+        let turn = EditTurn(prompt: "Continue reply",path:"")
+        let request = EditRequest(root: "",relative:"",instruction:prompt,mode:side ? state.sideMode : (state.mode == "Literal" ? "Automatic" : state.mode),
+            needle:"",replacement:"",operation:"side",
+            history:[ChatPair(user:String(previous.prompt.prefix(400)),assistant:String(text.suffix(1400)))],
+            session_id:state.session.uuidString + (side ? "-side" : ""),steerable:false)
+        if side {
+            guard let index = state.sessions.firstIndex(where: { $0.id == state.session }) else { return }
+            state.sessions[index].sideTurns?.append(turn)
+            state.sideBusy = true
+            perform(request) { response in
+                state.sideBusy = false
+                guard let i = state.sessions.firstIndex(where: { $0.id == state.session }),
+                      let j = state.sessions[i].sideTurns?.firstIndex(where: { $0.id == turn.id }) else { return }
+                state.sessions[i].sideTurns?[j].result = response
+                state.persist()
+            }
+        } else {
+            state.add(turn)
+            perform(request) { state.complete(turn.id,with:$0) }
         }
     }
 
@@ -1922,8 +2095,8 @@ struct Workbench: View {
         }
         let turn = EditTurn(prompt:text,path:"")
         let request = EditRequest(root:parent.root,relative:"",instruction:text,
-            mode:state.mode == "Literal" ? "Automatic" : state.mode,needle:"",replacement:"",
-            operation:"side",history:pairs(parent.sideTurns ?? []),main_history:pairs(parent.turns),
+            mode:state.sideMode,needle:"",replacement:"",
+            operation:"side",history:pairs(parent.sideTurns ?? []),main_history:state.shareMain ? pairs(parent.turns) : nil,
             session_id:parent.id.uuidString + "-side")
         state.sessions[index].sideTurns = (parent.sideTurns ?? []) + [turn]
         state.sideDraft = ""
@@ -1965,7 +2138,7 @@ struct Workbench: View {
                     LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:9),count:geo.size.width < 440 ? 2 : 4),spacing:9) {
                         tile("Side chat","bubble.left") { openSideChat() }
                         tile("Page","globe") { showBrowser() }
-                            .disabled(approvals == "Preview only").help("Open a blank browser")
+                            .disabled(!online).help("Open a blank browser")
                         tile("Changes","plusminus.square") { state.inspector = true }
                         tile("Terminal","terminal") { openTerminal() }
                             .disabled(approvals == "Preview only")
@@ -1986,7 +2159,7 @@ struct Workbench: View {
         let local = query.hasPrefix("localhost:") || query.hasPrefix("127.0.0.1:")
         let domain = query.range(of:#"(?i)^(?:[a-z0-9-]+\.)+(?:com|org|net|io|dev|app|ai|edu|gov|co|us|uk)(?:[/?].*)?$"#,options:.regularExpression) != nil
         if query.contains("://") || local || domain {
-            guard approvals != "Preview only" else { browser.status = "Web access is off in Preview only."; return }
+            guard online else { browser.status = "Web access is off."; return }
             browser.address = local ? "http://" + query : query
             browser.go()
         } else if !root.isEmpty {
@@ -2236,7 +2409,7 @@ struct Workbench: View {
         let directURL = lower.range(of: #"^(?:(?:could|can|would) you )?(?:please )?(?:open|visit|go to) (?:https?://|(?:[a-z0-9-]+\.)+[a-z]{2,}(?:[/? ]|$))"#,options:.regularExpression) != nil
         let browserIntent = browser.shown && browser.hasPage && !state.terminalSelected && !state.sideSelected && !state.inspector && !hasFile && lower.range(of: #"^(click |hover |scroll |type |summarize this page|what.s on this page)"#,options:.regularExpression) != nil
         if lower == "/browser" || lower.hasPrefix("/browser ") || directURL || browserIntent || lower == "open browser" {
-            guard approvals != "Preview only" else { state.error = "Browser is disabled in Preview only."; return }
+            guard online else { state.error = "Browser is disabled while internet access is off."; return }
             showBrowser()
             var goal = lower.hasPrefix("/browser") ? String(draft.dropFirst(8)).trimmingCharacters(in:.whitespaces) : draft
             if directURL {
@@ -2253,7 +2426,7 @@ struct Workbench: View {
             return
         }
         if draft == "/mcp" || draft.hasPrefix("/mcp ") {
-            guard approvals != "Preview only" else { state.error = "MCP is disabled in Preview only."; return }
+            guard online else { state.error = "MCP is disabled while internet access is off."; return }
             state.instruction = ""
             submitMCP(draft)
             return
@@ -2279,7 +2452,7 @@ struct Workbench: View {
     }
 
     private func submitMCP(_ draft:String) {
-        guard !state.busy, approvals != "Preview only" else { return }
+        guard !state.busy, online else { return }
         let turn = EditTurn(prompt: "/mcp " + String(draft.split(separator:" ").dropFirst(2).first ?? "help"),path:"")
         state.add(turn)
         perform(EditRequest(root:root,relative:"",instruction:draft,mode:"",needle:"",replacement:"",operation:"mcp")) {
@@ -2331,8 +2504,8 @@ struct Workbench: View {
                 return
             }
             if let query = response.web_query {
-                if approvals == "Preview only" {
-                    state.complete(turn.id, with: EditResult(answer: "Web search is disabled in Preview only.", route: "Tackhammer"))
+                if !online {
+                    state.complete(turn.id, with: EditResult(answer: "Internet access is off.", route: "Tackhammer"))
                 } else {
                     state.complete(turn.id, with: response)
                     state.webQuery = query
@@ -2347,7 +2520,7 @@ struct Workbench: View {
                 let file = URL(fileURLWithPath:request.root).appendingPathComponent(path)
                 if ProjectFiles.inside(file,root:request.root) { state.recordOutput(file,event:response.created?.contains(path) == true ? .created : .viewed) }
             }
-            if approvals != "Preview only", let address = response.preview_url,
+            if online, let address = response.preview_url,
                let url = URL(string:address), url.scheme == "http", url.host == "127.0.0.1" {
                 showBrowser()
                 browser.address = address
@@ -2379,7 +2552,7 @@ struct Workbench: View {
 
     private func runBash(_ command: String) {
         guard approvals != "Preview only", !state.busy else { return }
-        let turn = EditTurn(prompt: "Offline Bash · "+command, path: "")
+        let turn = EditTurn(prompt: vmLabel + " · Bash · "+command, path: "")
         state.add(turn)
         state.instruction = ""
         state.error = nil
@@ -2390,7 +2563,7 @@ struct Workbench: View {
     }
 
     private func searchWeb(_ query: String) {
-        guard approvals != "Preview only", !state.busy else { return }
+        guard online, !state.busy else { return }
         let turn = EditTurn(prompt: "Web search · "+query, path: "")
         state.add(turn)
         state.error = nil
@@ -2425,6 +2598,11 @@ struct Workbench: View {
     }
 
     func perform(_ request: EditRequest, receive: @escaping (EditResult) -> Void) {
+        var request = request
+        if let op = request.operation, ["chat","bash","web","mcp","browser","side","revise"].contains(op) {
+            request.network_allowed = online
+            request.permissions = approvals
+        }
         try? FileManager.default.removeItem(at:state.interrupt)
         let id = UUID()
         state.cancellableTurn = ["chat","side","revise","preview"].contains(request.operation ?? "preview") ? id : nil

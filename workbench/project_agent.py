@@ -125,6 +125,8 @@ def run(request, progress, ask, repair, release_model):
     root = Path(request['root']).resolve() if request.get('root') else None
     policy = request.get('permissions','Preview only')
     auto = policy == 'Auto'
+    network = request.get('network_allowed') is True and policy in ('Auto','Ask first') and '--offline' not in prompt
+    vm = 'an internet-connected VM' if network else 'the offline VM'
     def result(answer, **fields):
         return dict(answer=answer,route='Project agent',**fields)
     if task in ('/skills','/agents'):
@@ -150,7 +152,7 @@ def run(request, progress, ask, repair, release_model):
         progress('Plan · '+plan)
         if auto or (policy=='Allow offline checks' and not needs_access):return True
         return (policy=='Ask first' or policy=='Allow offline checks') and request.get('_interactive') and ask(
-            f'{root.name}\n{plan}\nThis approval covers verification and one isolated retry.',
+            f'{root.name}\n{plan}\nThis covers verification and isolated retries while compiler errors improve.',
             ['Run plan','Cancel'],source='Project agent',free=False)=='Run plan'
     def skipped(plan):
         return result(('Preview only' if policy=='Preview only' else 'Plan skipped')+' · '+plan)
@@ -220,17 +222,24 @@ def run(request, progress, ask, repair, release_model):
     if task not in tool_guest.COMMANDS[language]:
         return result(f'{language.title()} supports '+', '.join(tool_guest.COMMANDS[language])+'. No build was run.')
     release_mode = '--release' in prompt or 'release mode' in prompt or bool(re.search(r'(?m)^\s*`?cargo '+task+r' --release\b',notes))
-    cmd=tool_guest.command(language,task,release_mode)
+    if re.search(r'\b(?:build|compile|check) (?:and|then) test\b',prompt,re.I):
+        first = 'check' if re.search(r'\bcheck (?:and|then)',prompt,re.I) else 'build'
+        if first not in tool_guest.COMMANDS[language]:
+            return result(f'{language.title()} does not support {first}. No steps ran.')
+        task = first+'+test'
+    cmd=tool_guest.command(language,task,release_mode,network=network)
     missing=not tool_guest.manifest(language).is_file()
+    if missing and not network and policy!='Preview only':
+        return result(f'{language.title()} is not cached. Turn off Offline for the first toolchain download.')
     plan=('Download '+tool_guest.PACKAGES[language]+' and dependencies from Alpine. ' if missing else '')+(
-        'Stage Cargo.toml and src/main.rs, save only on success. ' if new else '')+f'Run {cmd} on a copy in the offline VM.'
+        'Stage Cargo.toml and src/main.rs, save only on success. ' if new else '')+f'Run {cmd} on a copy in {vm}.' + (' Project code can send files over the network.' if network else '')
     if not approve(plan,missing or bool(new)):return skipped(plan)
     release_model()
     if missing:tool_guest.setup(language,progress)
     files = dict(new) if new else project_files(root)
     progress(f'Snapshot · {len(files)} files')
     def execute():
-        return tool_guest.run(language,task,snapshot(files),progress,release_mode)
+        return tool_guest.run(language,task,snapshot(files),progress,release_mode,network=network)
     status,log=execute()
     progress(f'{task.title()} · exit {status}')
     def receipt():
@@ -239,25 +248,52 @@ def run(request, progress, ask, repair, release_model):
         if new:
             create(root,new)
             progress('Saved Cargo.toml and src/main.rs')
-        return result(('Created and tested a Rust starter.\n\n' if new else 'Verified in the offline VM.\n\n')+receipt(),outputs=list(new),created=list(new))
-    if 'no matching package' in log or 'failed to download' in log or 'offline mode' in log:
+        return result(('Created and tested a Rust starter.\n\n' if new else f'Verified in {vm}.\n\n')+receipt(),outputs=list(new),created=list(new))
+    if not network and ('no matching package' in log or 'failed to download' in log or 'offline mode' in log):
         return result('A dependency is unavailable offline. Vendor the dependencies in this project and retry.\n\n'+receipt())
-    # Diagnostics are data. Limit a corrective attempt to one source from the exact snapshot.
-    target = re.search(r'-->\s+((?:src/)[\w/.-]+\.rs):\d+',log)
-    if language=='rust' and not new and target and target[1] in files and len(files[target[1]])<=3500:
-        path=target[1]
-        progress('Proposing one compiler-guided repair · '+path)
+    # Keep a single reviewable diff. Continue only with new evidence on the
+    # same file, always re-running the full approved plan in a clean guest.
+    seen = set()
+    path = None
+    original = None
+    reason = 'No supported compiler diagnostic.'
+    while language == 'rust' and not new:
+        target = re.search(r'-->\s+(src/[\w/.-]+\.rs):(\d+):(\d+)',log)
+        if not target or target[1] not in files:
+            reason = 'No actionable Rust source location.'
+            break
+        if path and path != target[1]:
+            reason = 'The next error needs a second file. Only single-file repairs are supported.'
+            break
+        path = target[1]
+        if len(files[path]) > 3500:
+            reason = f'{path} exceeds the small-file repair budget.'
+            break
+        if original is None:
+            original = files[path]
+        errors = re.findall(r'^error(?:\[.*?\])?: (.+)',log,re.M)
+        diagnostic = (target.groups(),tuple(errors))
+        if diagnostic in seen or (seen and len(errors) >= previous_count and int(target[2]) <= previous_line):
+            reason = 'Compiler diagnostics stopped improving.'
+            break
+        seen.add(diagnostic)
+        previous_count,previous_line = len(errors),int(target[2])
+        progress(f'Repair {len(seen)} · {path}:{previous_line}')
         try:
-            patch=repair(root,path,log,files[path])
-            files[path]=patch['candidate'].encode()
+            patch=repair(root,path,log,original,files[path])
+            candidate=patch['candidate'].encode()
+            if candidate in (original,files[path]):
+                reason = 'No new source change.'
+                break
+            files[path]=candidate
             release_model()
-            retry,second=execute()
-            progress(f'Recheck · exit {retry}')
-            if retry==0:
-                patch['validation']='Passed '+cmd+' in the offline VM. Review before applying.'
-                patch['answer']='The original build failed. The proposed fix passed in the VM. Review the diff in Changes.'
+            status,log=execute()
+            progress(f'Recheck {len(seen)} · exit {status}')
+            if status==0:
+                patch['validation']='Passed '+cmd+f' in {vm}. Review before applying.'
+                patch['answer']='The proposed fix passed all planned checks. Review the diff in Changes.\n\n'+receipt()
                 return patch
-            log+='\nRetry failed · '+second[-1200:]
         except Exception as exc:
-            log+='\nRepair unavailable · '+str(exc)[:350]
-    return result('The VM check failed. No project files were changed.\n\n'+receipt())
+            reason='Repair unavailable · '+str(exc)[:350]
+            break
+    return result('The VM check failed. No project files were changed. '+reason+'\n\n'+receipt())

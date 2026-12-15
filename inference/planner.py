@@ -9,14 +9,19 @@ NAMES=['small',*FEATURES,'draft']
 
 @lru_cache(None)
 def tree():
-    return json.loads((ROOT/'length-schema.json').read_text())['policy']['tree']
+    def indexed(node):
+        if 'feature' not in node:
+            return node['value']
+        return (NAMES.index(node['feature']),node['threshold'],indexed(node['le']),indexed(node['gt']))
+    return indexed(json.loads((ROOT/'length-schema.json').read_text())['policy']['tree'])
 
 def expected(small,x,k):
     node=tree()
     row=[int(small),*x,k]
-    while 'feature' in node:
-        node=node['le' if row[NAMES.index(node['feature'])]<=node['threshold'] else 'gt']
-    return min(k,max(0,node['value']))
+    while isinstance(node,tuple):
+        index,threshold,left,right=node
+        node=left if row[index]<=threshold else right
+    return min(k,max(0,node))
 
 @lru_cache(None)
 def tables(small):
@@ -65,16 +70,17 @@ class Plan:
                 yield k,1+expected(self.small,x,k)
 
     def choose(self,x,available,n):
-        if self.fixed is not None:
+        guarded = self.mode in ('boost','lean','packed','stream')
+        if not available:
+            k=0
+        elif self.fixed is not None:
             k=min(available,self.fixed)
+        elif guarded and (x[0]>=4 or (x[0]>=2 and x[5] and x[6]>=4)):
+            k=min(7,available)
+        elif guarded and x[0]==1 and x[4]==1 and not x[5]:
+            k=0
         else:
             cost=self.costs(self.fp,self.bits,n)
             k=min(self.options(x,available),key=lambda item:cost[item[0]]/item[1])[0]
-        if self.mode in ('boost','lean','packed','stream') and available:
-            # Conservative guard for weak matches, override underprediction on long repeats.
-            if x[0]>=4 or (x[0]>=2 and x[5] and x[6]>=4):
-                k=min(7,available)
-            elif x[0]==1 and x[4]==1 and not x[5]:
-                k=0
         self.counts[k]+=1
         return k

@@ -135,6 +135,8 @@ async def main():
         if not line:break
         try:
             req=json.loads(line)
+            if req.get('network_allowed') is False:
+                raise PermissionError('Offline mode')
             with contextlib.redirect_stdout(sys.stderr):
                 answer=await asyncio.wait_for(execute(req['instruction'],req.get('root','')),240)
             reply=dict(answer='\x60\x60\x60json\n'+answer+'\n\x60\x60\x60',route='MCP')
