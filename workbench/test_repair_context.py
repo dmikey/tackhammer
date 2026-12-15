@@ -88,3 +88,51 @@ class ContextTests(unittest.TestCase):
             helper.write_text('class Helper:\n    pass\n')
             (self.root/'helper.py').symlink_to(helper)
             self.assertIsNone(inherited_layout(self.root,path.name,source,'Item has __dict__ despite __slots__'))
+
+    def test_scope_precondition_only_to_duplicate_return(self):
+        from repair_context import narrow_guard
+        src = """def pack(records, keys, valid):
+    if len(records) == len(keys) == 1:
+        return records[0]
+    if valid:
+        records = sorted(records)
+    else:
+        raise ValueError("invalid")
+    if len(records) == 1:
+        return records[0]
+    return records
+"""
+        change = src.replace('if valid:', 'if valid and len(keys) == 1:')
+        result = narrow_guard(src, change)
+        namespace = {}
+        exec(result, namespace)
+        pack = namespace['pack']
+        self.assertEqual(pack([2, 1], ['a','b'], True), [1, 2])
+        self.assertEqual(pack([2], ['a'], True), 2)
+        with self.assertRaises(ValueError):
+            pack([2], ['a','b'], True)
+        self.assertIsNone(narrow_guard(src, change.replace('valid and len(keys)', 'valid and len(records)')))
+        self.assertIsNone(narrow_guard(src, src))
+
+    def test_peer_validation_only_uses_project_predicates(self):
+        from repair_context import peer_checks
+        src = 'if any(broken(x) for x in files):\n    raise ValueError\n'
+        peer = 'if left.readable is False or right.readable is False:\n    raise OSError\n'
+        (self.root/'test_skip.py').write_text(peer)
+        with tempfile.TemporaryDirectory() as tmp:
+            outside = Path(tmp)/'other.py'
+            outside.write_text(peer)
+            (self.root/'link.py').symlink_to(outside)
+            self.assertIsNone(peer_checks(src, 2, self.root))
+        (self.root/'io_rules.py').write_text(peer)
+        self.assertEqual(peer_checks(src, 2, self.root)[2], ['if any(x.readable is False for x in files):'])
+        self.assertIsNone(peer_checks(src, 1, self.root))
+
+    def test_low_effort_fix_can_use_local_policy(self):
+        from engineering import use_focused
+        from unittest.mock import patch
+        with patch('routing.route', return_value='4B local'):
+            self.assertTrue(use_focused('example.py','def total(x): return x * x',
+                                        'Fix wrong multiplication', {'mode':'0.6B local'}))
+            self.assertFalse(use_focused('example.py','def total(x): return x * x',
+                                         'Rewrite everything', {'mode':'0.6B local'}))

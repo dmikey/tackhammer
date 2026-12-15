@@ -20,21 +20,32 @@ REDUCTIONS = {'sum','min','max','all','any','len'}
 
 
 class LocalPolicy:
-    def __init__(self, reuse=True, *, short_first=True):
+    def __init__(self, reuse=True, *, short_first=True, small=False):
+        self.small = small
+        self.label = "Qwen3 0.6B" if small else "Qwen3 4B"
         self.short_first = short_first
         self.reuse = reuse
         self.metrics = []
         self.masked = None
+        self.predicate = None
+        self.peers = None
 
     def __call__(self, messages):
         import engine
         from run import generate, mx
         from telemetry import decode_monitor
-        model, tok = engine.resident(False)
+        model, tok = engine.resident(self.small)
         from inference.collect import encode
         single = self.short_first and len(messages)==2
         masked = self.masked if single else None
-        if masked:
+        predicate = self.predicate if single else None
+        if predicate:
+            number, line, choices = predicate
+            messages = [dict(role="user", content="Python validation fails incorrectly. " +
+                messages[1]["content"].splitlines()[0][:160] + "\nFaulty line: " + line +
+                "\nSelect the best existing project check to reject invalid values. Return ONLY its number.\n" +
+                "\n".join(f"{i}. {v}" for i,v in enumerate(choices,1)))]
+        elif masked:
             number, line, original = masked
             quantity = specified_quantity(messages[1]['content'],line)
             if quantity:
@@ -57,19 +68,29 @@ class LocalPolicy:
                 messages.append(dict(role='user', content=
                     'Retry against the original code. You can also use READ N or EDIT N M followed by replacement lines.'))
         ids = encode(tok, messages)
-        if single and not masked:
+        if masked and self.small:
+            ids += tok.encode('The function is `', add_special_tokens=False)
+        if predicate:
+            ids += tok.encode('Best choice: ', add_special_tokens=False)
+        elif single and not masked:
             ids += tok.encode('Corrected line: ', add_special_tokens=False)
         if len(ids) > 3904:
             raise ValueError('Repair context is full. Narrow the request or select a smaller function.')
-        row = generate(model, tok, messages, 'stream', 8 if masked else 128, prompt_ids=ids,
-                       emit=decode_monitor('Qwen3 4B', mx),
+        row = generate(model, tok, messages, 'stream', 1 if predicate else 8 if masked else 128, prompt_ids=ids,
+                       emit=decode_monitor(self.label, mx),
                        prefix_stream=engine.prompt_prefix if self.reuse else None,
                        prefix_revision='mini-swe', stop_line=single)
         self.metrics.append(dict(generated=len(row['ids']), **{
             k: row[k] for k in ('prompt','ttft_ms','tps','seconds','peak','prefix_reused')}))
         text = engine.decoded(tok.decode(row['ids'])).strip()
+        if predicate:
+            if text.isdecimal() and 1 <= int(text) <= len(choices):
+                return f'{number}|{choices[int(text)-1]}'
+            return 'Invalid choice'
         if masked:
             name = text.strip('` ')
+            if self.small:
+                name = name.split('(',1)[0].strip()
             if name in REDUCTIONS and name!=original:
                 return str(number)+'|'+line.replace(original+'(',name+'(',1)
             return 'Invalid function'
@@ -139,7 +160,7 @@ class Workspace:
             if len(rows) >= 36:
                 break
             row = f'{i}|{self.lines[i-1].rstrip()}'
-            if sum(map(len, rows))+len(row)>1050:
+            if sum(map(len, rows))+len(row)>(700 if compact and len(rows)>=8 else 1050):
                 break
             self.visible.add(i)
             rows.append(row)
@@ -241,7 +262,16 @@ def repair(path, source, task, first, check, progress=lambda _:None, policy=None
     trace = trace_line(path,source,task)
     if trace:
         first = max(1,trace-7)
+    from repair_context import narrow_guard
     proposal = anchored_action(path,source,task)
+    if proposal and path.endswith('.py') and getattr(policy,'short_first',False):
+        try:
+            if diff := hunk(path,source,task):
+                scoped = narrow_guard(source,diff)
+                if scoped:
+                    proposal = replacement_action(source,scoped)
+        except SyntaxError:
+            pass
     if not proposal and suggestion:
         proposal = replacement_action(source,suggestion)
     if proposal:
@@ -264,6 +294,9 @@ def repair(path, source, task, first, check, progress=lambda _:None, policy=None
             calls = [name for name in re.findall(r'(?<![.\w])(\w+)\(',line) if name in REDUCTIONS]
             if isinstance(policy,LocalPolicy) and len(calls)==1:
                 policy.masked = parallel[0],line,calls[0]
+        if not proposal and isinstance(policy, LocalPolicy) and trace and trace-1 in env.visible:
+            from repair_context import peer_checks
+            policy.predicate = peer_checks(source,trace,policy.peers) if policy.peers else None
         request = brief(task) if getattr(policy,'short_first',False) else task[:1200]
         outcome = agent.run(f'{request}\n{path} ({len(env.lines)} lines)\n{view}')
         meta = dict(status=outcome['exit_status'], actions=env.calls, attempts=agent.n_calls,

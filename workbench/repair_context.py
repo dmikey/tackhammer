@@ -224,3 +224,91 @@ def specified_quantity(task, line):
         if lower in identifiers or upper in identifiers}
     if len(matches)==1:
         return matches.pop().replace('_',' ')
+
+
+def narrow_guard(source, proposed):
+    """Scope an added precondition to a repeated terminal branch.
+
+    If the original edit gates a shared calculation, look for an earlier
+    identical return already protected by the requested precondition.
+    """
+    import ast
+    before, after = source.splitlines(True), proposed.splitlines(True)
+    if len(before)!=len(after):
+        return
+    changes = [i for i,(a,b) in enumerate(zip(before,after),1) if a!=b]
+    if len(changes)!=1:
+        return
+    def same(a,b):
+        return ast.dump(a)==ast.dump(b)
+    def guard(tree):
+        return next((n for n in ast.walk(tree) if isinstance(n,ast.If) and n.lineno==changes[0]),None)
+    tree = ast.parse(source)
+    old,new = guard(tree),guard(ast.parse(proposed))
+    if not (old and new and len(old.orelse)==1 and isinstance(old.orelse[0],ast.Raise)
+            and isinstance(new.test,ast.BoolOp) and isinstance(new.test.op,ast.And)
+            and len(new.test.values)==2 and same(old.test,new.test.values[0])):
+        return
+    required = new.test.values[1]
+    for fn in ast.walk(tree):
+        if not isinstance(fn,ast.FunctionDef) or old not in fn.body:
+            continue
+        terminals = [n for n in fn.body if isinstance(n,ast.If) and not n.orelse
+                     and isinstance(n.body[-1],ast.Return)]
+        for a in terminals:
+            if a.lineno>=old.lineno or not isinstance(a.test,ast.Compare) or len(a.test.ops)!=2:
+                continue
+            suffix = ast.Compare(left=a.test.comparators[0],ops=a.test.ops[1:],comparators=a.test.comparators[1:])
+            if not same(suffix,required):
+                continue
+            for b in terminals:
+                if not isinstance(b.test,ast.Compare) or b.lineno<=old.end_lineno or not same(a.body[-1],b.body[-1]) or b.end_lineno!=b.lineno+1:
+                    continue
+                indent = before[b.lineno-1][:b.col_offset]
+                error = old.orelse[0]
+                body = before[error.lineno-1:error.end_lineno]
+                if error.col_offset!=b.col_offset+4 or not body[-1].endswith('\n'):
+                    continue
+                newline = '\r\n' if before[b.lineno-1].endswith('\r\n') else '\n'
+                guard = indent+'    if not ('+ast.unparse(required)+'):'+newline
+                nested = ['    '+body[0], *body[1:]]
+                return ''.join(before[:b.lineno]+[guard]+nested+before[b.lineno:])
+
+
+def peer_checks(source, failure, directory):
+    """Offer the model repeated validation predicates from nearby modules."""
+    import ast
+    rows = source.splitlines()
+    if failure < 2 or not rows[failure-1].lstrip().startswith('raise '):
+        return
+    line = rows[failure-2].strip()
+    m = re.fullmatch(r'if any\(.+ for (\w+) in (\w+)\):', line)
+    if not m:
+        return
+    name, collection = m.groups()
+    choices = set()
+    if directory.is_symlink():
+        return
+    for file in sorted(directory.glob('*.py'))[:32]:
+        if file.name.startswith(('.', 'test')) or file.is_symlink() or not file.is_file() or file.stat().st_size>250000:
+            continue
+        try:
+            tree = ast.parse(file.read_text())
+        except (OSError,SyntaxError,UnicodeError):
+            continue
+        for node in ast.walk(tree):
+            if not (isinstance(node,ast.If) and isinstance(node.body[0],ast.Raise)
+                    and isinstance(node.test,ast.BoolOp) and isinstance(node.test.op,ast.Or)):
+                continue
+            attrs = []
+            for test in node.test.values:
+                if (isinstance(test,ast.Compare) and isinstance(test.left,ast.Attribute)
+                        and isinstance(test.left.value,ast.Name) and len(test.ops)==1
+                        and isinstance(test.ops[0],ast.Is) and isinstance(test.comparators[0],ast.Constant)
+                        and isinstance(test.comparators[0].value,bool) and not test.left.attr.startswith('_')):
+                    attrs.append((test.left.attr,test.comparators[0].value))
+            if len(attrs)==len(node.test.values) and len(set(attrs))==1:
+                attr,flag = attrs[0]
+                choices.add(f'if any({name}.{attr} is {flag} for {name} in {collection}):')
+    if 1<=len(choices)<=6 and line not in choices:
+        return failure-1,line,sorted(choices)

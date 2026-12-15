@@ -148,7 +148,19 @@ def focused_edit(root, selected, source, instruction, request, progress, ask, *,
     from swe_agent import LocalPolicy, repair
     from repair_context import related_method, repeated_site
     short = bool(re.match(r'(?i)(?:fix|repair)\b',instruction))
-    policy = LocalPolicy(short_first=short)
+    class AutomaticPolicy(LocalPolicy):
+        def __call__(self, messages):
+            # Keep a warm 4B checkpoint. Only downsize cold, bounded choices.
+            self.small = (len(messages)==2 and bool(self.predicate or self.masked)
+                          and engine.active_checkpoint is not False)
+            self.label = 'Qwen3 0.6B' if self.small else 'Qwen3 4B'
+            return super().__call__(messages)
+
+    mode = request.get('mode','Automatic')
+    policy_type = AutomaticPolicy if mode == 'Automatic' else LocalPolicy
+    policy = policy_type(short_first=short, small=mode=='0.6B local')
+    if short and selected.endswith('.py'):
+        policy.peers = (root/selected).parent
     parallel = []
     if not suggestion and short and selected.endswith('.py'):
         try:
@@ -171,9 +183,9 @@ def focused_edit(root, selected, source, instruction, request, progress, ask, *,
             if current != source:
                 raise RuntimeError('Source changed during the repair. Retry with the current file.')
             if policy.metrics:
-                return candidate, policy.metrics[-1], 'mini-SWE-agent · Qwen3 4B'
+                return candidate, policy.metrics[-1], 'mini-SWE-agent · '+policy.label
             return candidate, dict(peak=0,tps=0,ttft_ms=0), 'mini-SWE-agent · source edit'
-        result = engine.change(root, selected, instruction, '4B local', model_call=propose)
+        result = engine.change(root, selected, instruction, '0.6B local' if policy.small else '4B local', model_call=propose)
         if verify:
             result['validation'] += ' + offline VM · '+verify(candidate)
         return result
@@ -185,7 +197,7 @@ def focused_edit(root, selected, source, instruction, request, progress, ask, *,
         reason = meta['failure'] or meta['status']
         # A small file can fit the original complete-file model. Never
         # bypass the same Git, source freshness and approved VM checks.
-        if meta['status'] != 'Stalled' or len(source)>3500 or 'CHECK' in meta['actions']:
+        if policy.small or meta['status'] != 'Stalled' or len(source)>3500 or 'CHECK' in meta['actions']:
             raise ValueError('Repair stopped without a validated patch. '+reason)
         progress('Retrying with the complete file')
         candidate, stats, _ = engine.local_model(source,instruction,selected,'4B local',root=root)
@@ -207,7 +219,9 @@ def use_focused(selected,source,instruction,request):
     from code_specialist import scope as code_scope
     mode = request.get('mode','Automatic')
     # Preserve exact edits, explicitly selected adapters and complete-file rewrites.
-    if (source.strip() and mode in ('Automatic','4B local') and not request.get('handoffs')
+    focused_mode = mode in ('Automatic','4B local') or (
+        mode == '0.6B local' and re.match(r'(?i)(?:fix|repair)\b', instruction))
+    if (source.strip() and focused_mode and not request.get('handoffs')
             and not instruction.lower().startswith('rewrite ') and not selected.endswith('.ipynb')
             and not (selected.endswith('.py') and constant_edit(source,instruction))
             and not scope(source,instruction,selected) and not code_scope(source,instruction,selected)

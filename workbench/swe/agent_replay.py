@@ -41,10 +41,10 @@ def ranked(root, issue):
     return path,start,end
 
 
-def propose(root, issue, action, tree):
+def propose(root, issue, action, tree, *, small=False):
     from repair_context import explicit_location, related_method, inherited_layout, repeated_site
     root = root.resolve()
-    from swe_agent import repair
+    from swe_agent import repair, LocalPolicy
     location = explicit_location(root,issue) or ranked(root,issue)
     if not location:
         return '',dict(status='No target')
@@ -66,19 +66,24 @@ def propose(root, issue, action, tree):
     def patch(candidate):
         return ''.join(difflib.unified_diff(source.splitlines(True), candidate.splitlines(True),
                                             'a/'+path, 'b/'+path))
-    result, meta = repair(path, source, issue, start, patch,suggestion=suggestion,parallel=parallel)
-    return result or '', dict(engine='mini-SWE-agent 4B' if meta['inference'] else 'mini-SWE-agent '+tool, location=[path,start,end], **meta)
+    policy = LocalPolicy(small=small)
+    policy.peers = (root/path).parent
+    result, meta = repair(path, source, issue, start, patch,policy=policy,suggestion=suggestion,parallel=parallel)
+    return result or '', dict(engine='mini-SWE-agent '+policy.label if meta['inference'] else 'mini-SWE-agent '+tool, location=[path,start,end], **meta)
 
 
-def main(stage, name):
+def main(stage, name, *, small=False):
+    from functools import partial
     files = ['agent_replay.py','trial.py','focus.py','locate.py','router.json','next_suite.py','cohort.py',
              'harness.py','evidence_edits.py','../guest_check.py','../swe_agent.py','../repair_context.py','../engine.py','../mini_bridge.py',
              '../../run.py','../../inference/metal_next_prefix.py','../../inference/planner.py']
     manifest = {p:digest(p) for p in files}
+    config = '../../'+('model-fast' if small else 'model')+'/config.json'
+    manifest[config] = digest(config)
     predictions = name+'-predictions.jsonl'
     stamp = Path(name+'-predictions.sha256')
     if stage == 'predict':
-        trial.predict(name, db=tasks(), manifest=manifest, agent=propose)
+        trial.predict(name, db=tasks(), manifest=manifest, agent=partial(propose,small=small))
         stamp.write_text(digest(predictions))
     elif stage == 'check':
         if stamp.read_text() != digest(predictions):
@@ -89,4 +94,4 @@ def main(stage, name):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:])
+    main(*sys.argv[1:3], small='--small' in sys.argv[3:])

@@ -44,7 +44,7 @@ def summary(folder, name):
                 predictions_sha256=digest, manifest=freeze, trace=trace, checks=checks)
 
 
-def replay(app, *, agent=False):
+def replay(app, *, agent=False, small=False):
     runtime = app/'Contents/Resources/Runtime'
     python = runtime/'.venv/bin/python'
     if not python.is_file() or not (app/'Contents/MacOS/ImpulseGuest').is_file():
@@ -84,7 +84,7 @@ def replay(app, *, agent=False):
                    HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1')
         env.pop('PYTHONPATH',None)
         for stage in ('predict','check'):
-            subprocess.run(['/usr/bin/sandbox-exec','-p',PROFILE,python,'agent_replay.py' if agent else 'diagnose.py',stage,'dev'],
+            subprocess.run(['/usr/bin/sandbox-exec','-p',PROFILE,python,'agent_replay.py' if agent else 'diagnose.py',stage,'dev',*(['--small'] if small else [])],
                            cwd=folder,env=env,check=True)
             for item in folder.glob('dev-*'):
                 shutil.copyfile(item,output/item.name)
@@ -97,5 +97,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--app',type=Path,default=Path.home()/'Applications/Tackhammer.app')
     parser.add_argument('--agent',action='store_true',help='Use the checkout mini-SWE-agent loop instead of the inspected operator baseline')
+    parser.add_argument('--small',action='store_true',help='Run mini-SWE-agent with Qwen3 0.6B')
     args = parser.parse_args()
-    replay(args.app.resolve(),agent=args.agent)
+    replay(args.app.resolve(),agent=args.agent or args.small,small=args.small)

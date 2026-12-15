@@ -101,13 +101,20 @@ Shell and build VMs have internet and local network access by default. Project c
 
 ## Benchmarks
 
-**The local mini-SWE-agent loop passed 4 of 12 known SymPy issues on the M1.** These are development cases used to improve retrieval and repair. One pass used a correction supplied in the issue, two reused patterns found in the checkout, and one used Qwen3 4B to choose a replacement function. The historical 12/12 used a separate solver with hand-written repair operators. Neither result is an official SWE-bench score.
+**The local mini-SWE-agent loop passed 6 of 12 known SymPy issues on the M1 with Qwen3 0.6B.** These development cases informed the repair heuristics. None of these runs is an official SWE-bench score. The older 12/12 used a separate hand-written operator solver.
 
-The [six development runs](workbench/swe/evidence/mini-agent-impulse-m1.json) ended at 77.67 seconds for prediction and verification combined, down from 130.91 seconds in the [1/12 baseline](workbench/swe/evidence/mini-agent-m1.json). Peak MLX allocation fell from 2.50 to 2.42 GB. Peak predictor RSS stayed near 2.67 GB. The final run reused 3,456 prompt tokens across retries. These timings include changes in the work performed and do not measure raw decoder speed.
+| Development run | Strict passes | Total time | Peak MLX | Peak predictor RSS |
+| --- | ---: | ---: | ---: | ---: |
+| [Initial agent](workbench/swe/evidence/mini-agent-m1.json) | 1/12 | 130.91 s | 2.50 GB | 2.67 GB |
+| [Previous 4B](workbench/swe/evidence/mini-agent-impulse-m1.json) | 4/12 | 77.67 s | 2.42 GB | 2.67 GB |
+| [Experimental 4B](workbench/swe/evidence/mini-agent-small-m1.json) | 4/12 | 90.84 s | 2.44 GB | 1.13 GB |
+| [Small model and revised repair tools](workbench/swe/evidence/mini-agent-small-m1.json) | 6/12 | 59.01 s | 0.45 GB | 0.72 GB |
+
+The small run spent 25.55 seconds predicting and 33.46 seconds verifying. The six passes included two with issue-provided edits, two from project structure, and two model selections from constrained choices. One issue edit needed a narrower guard and one model selection had just one candidate. Five other tasks produced no patch and one failed verification. The model and repair tools both changed, so these timings cannot isolate decoder speed. Memory figures exclude guest VMs. Automatic chat keeps a warm 4B model and can use 0.6B for constrained decisions on a cold start. It uses 4B for open-ended model edits in this loop.
 
 The predictor receives issue text and a checkout. It uses benchmark-specific repository retrieval and Impulse ranking with the [mini-SWE-agent repair loop](workbench/swe_agent.py) shared by chat edits. Predictions are frozen before targeted upstream tests run in offline VMs. Evaluation tests are withheld during repair. Chat can run available project tests on a proposed edit inside an offline VM.
 
-With the 12-case cache and installed runtime available, run `python3 workbench/swe/replay_bundled.py --agent`. Omit `--agent` to reproduce the separate operator baseline.
+With the 12-case cache and installed runtime available, run `python3 workbench/swe/replay_bundled.py --agent --small`. Remove `--small` for the 4B loop. Omit both flags for the separate operator baseline.
 
 **M1 prompt reuse.** On four related Qwen3 4B prompts of about 1,000 tokens, all greedy outputs matched with and without reuse. The three repeat prompts reused 768 tokens each. Median prefill fell from 4.50 to 1.17 seconds. The retained prefix used 60.2 MB under a 64 MiB cap. This small paired test measures prefill only. Reproduce with `PYTHONPATH=. .venv/bin/python experiments/metal_next_bench_prefix.py --sizes 42 --cache-mib 64`.
 
