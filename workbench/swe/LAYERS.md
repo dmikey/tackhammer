@@ -39,3 +39,54 @@ From this directory with all local assets available and networking disabled, run
 `../../.venv/bin/python diagnose.py check NAME` with the same unused run name.
 The diagnostic processes untrusted issue snippets as text. Only the isolated VM
 should execute candidates. Keep the diagnostic separate from application editing.
+
+## Structural repair replay
+
+The [refined run](evidence/refined12.json) passed 9 of 12 strict checks on
+the same inspected SymPy issues as the [earlier run](evidence/development12.json).
+The first structural pass reached 7. The next pass fixed two-line vector labels
+and subscripts on symbolic root indices. These are development results from
+targeted upstream tests in offline Apple VMs. The issue text and diagnostics
+were used to design the rules, so this is not a held-out or official score.
+
+| Development run | Proposed | Strict passes | Predict | Verify | Repairs/s | Repairs/s per GB of prediction RSS |
+|---|---:|---:|---:|---:|---:|---:|
+| Earlier | 5 | 3 | 16.60 s | 25.54 s | 0.071 | 0.098 |
+| Refined | 12 | 9 | 13.42 s | 64.23 s | 0.116 | 0.160 |
+
+Peak RSS during prediction was 726 MB and peak MLX allocation was 393 MB.
+Do not sum these overlapping measurements. VM memory and preparation of
+the cached failing baselines are excluded. Additional VM checks cost about
+39 seconds. This comparison uses one timed run per row.
+
+All earlier passes remained. Six more passed with source transformations.
+
+| Task | Change |
+|---|---|
+| 20590 | Follow imported base classes to find the unslotted mixin |
+| 20639 | Restrict radical notation and render symbolic indices with the pretty printer |
+| 21612 | Parenthesize a reciprocal in a denominator |
+| 22005 | Reject an underdetermined polynomial basis before returning partial solutions |
+| 22714 | Use a realness predicate when evaluation is disabled |
+| 23191 | Attach the vector label to the outer delimiter only once |
+
+Three strict failures remain. The Unicode parser still interprets a function
+as multiplication on 24102. The empty-array target on 23117 passes, but
+another test in that file fails with a tuple-index error. The symbolic
+assumption guard on 21627 did not stop recursion. These experimental
+operators are confined to the development solver. They bypass some adapter
+decisions and do not establish a gain from training or general coding accuracy.
+
+### Reproduce on an Apple Silicon Mac
+
+With the 12 source archives, test metadata, runtime2.tar and next-base.jsonl
+already cached, run `python3 -B replay_bundled.py` in this directory.
+The default installation is ~/Applications/Tackhammer.app. Use `--app PATH`
+for another installation. The runner links the existing bundled model files
+into a temporary directory. Both prediction and verification run with
+networking denied. It stores predictions, hashes, traces, checks and a
+report under a unique runs/development-* directory. Only the VM runs
+checkout code. No model weights or application files are changed.
+
+A second run through the bundled runner reproduced the same prediction hash
+and all 12 pass/fail decisions in 78.82 seconds.

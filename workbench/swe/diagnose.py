@@ -5,6 +5,11 @@ from pathlib import Path
 
 def propose(root,issue,action,tree):
     from evidence_edits import marked_edit, equivalent_edit
+    import structural
+    ranked = layers.focus.rank(root,issue,tree) if '__slots__' in issue else []
+    proposal = structural.propose(root,issue,ranked)
+    if proposal:
+        return patch(proposal[0],root,*proposal[1:])
     if re.search(r'#\s*(?:added|modified|changed)|\bequivalent\b',issue,re.I):
         files=set(re.findall(r'\b(\w+\.py)\b',issue))
         for name in sorted(files):
@@ -49,5 +54,5 @@ if __name__=='__main__':
     original=layers.propose
     layers.propose=propose
     base=trial.fingerprint
-    trial.fingerprint=lambda:{**base(),**{f:next_trial.digest(f) for f in ('diagnose.py','evidence_edits.py')}}
+    trial.fingerprint=lambda:{**base(),**{f:next_trial.digest(f) for f in ('diagnose.py','evidence_edits.py','structural.py')}}
     next_trial.run(sys.argv[1],sys.argv[2] if len(sys.argv)>2 else 'replay12',False,True)
