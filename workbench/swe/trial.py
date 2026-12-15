@@ -10,9 +10,15 @@ def fingerprint():
     files=['trial.py','solve.py','train_repairs.py','mutations.py','focus.py','locate.py','focus-tree.json','cohort.py','harness.py','../guest_check.py','../engine.py','../lora-repair/adapter/adapters.safetensors']
     return {p:hashlib.sha256((HERE/p).read_bytes()).hexdigest() for p in files}
 
-def predict(name, *, db=None, manifest=None):
-    from solve import operate,propose,mx
-    tree=json.loads((HERE/'focus-tree.json').read_text())
+def predict(name, *, db=None, manifest=None, agent=None):
+    if agent:
+        import engine
+        from run import mx
+        propose,tree=agent,None
+        def operate(issue): return 'mini-SWE-agent'
+    else:
+        from solve import operate,propose,mx
+        tree=json.loads((HERE/'focus-tree.json').read_text())
     db=db or cohort()
     info=dict(hashes=manifest or fingerprint(),cases=list(db))
     with open(name+'-freeze.json','x') as out:json.dump(info,out,indent=2)
@@ -36,7 +42,7 @@ def predict(name, *, db=None, manifest=None):
             if meta.get('engine')=='4B' and meta.get('invalid')=='ValueError' and manifest:
                 meta['engine']='abstain'
                 del meta['invalid']
-            print(json.dumps(dict(instance_id=key,model_name_or_path='Tackhammer-operator',model_patch=patch)),file=out,flush=True)
+            print(json.dumps(dict(instance_id=key,model_name_or_path='Tackhammer-mini-SWE-agent' if agent else 'Tackhammer-operator',model_patch=patch)),file=out,flush=True)
             print(json.dumps(dict(id=key,selection_s=selection,proposal_s=time.perf_counter()-t,
                 wall_s=time.perf_counter()-start,mlx_GB=mx.get_peak_memory()/1e9,
                 rss_GB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e9,**meta)),file=log,flush=True)

@@ -350,7 +350,8 @@ def local_chat(request):
     if findings:
         brief='\n'.join(f"{f['role']}: {f['summary'][:330]}" for f in findings if f['status']=='Done')
         messages[-1]['content']+='\n\nAgent findings (check against sources)\n'+brief
-    if len(encode(tok,messages))>3000:
+    prompt_ids=encode(tok,messages)
+    if len(prompt_ids)>3000:
         messages[-1]['content']=prompt+messages[-1]['content'][len(prompt):len(prompt)+1800]
     from intent import relevant_history
     history=relevant_history(prompt,request.get('history') or [])
@@ -376,10 +377,11 @@ def local_chat(request):
         if len(encode(tok,messages[:history_at]+prefix+messages[history_at:]))>3000:
             break
         messages=messages[:history_at]+prefix+messages[history_at:]
-    if len(encode(tok,messages))>3000:
+    prompt_ids=encode(tok,messages)
+    if len(prompt_ids)>3000:
         raise ValueError('Shorten the message to fit the local chat context.')
     mx.reset_peak_memory()
-    publish(stage='Reading conversation',model=name,live=mx.get_active_memory(),prompt_tokens=len(encode(tok,messages)))
+    publish(stage='Reading conversation',model=name,live=mx.get_active_memory(),prompt_tokens=len(prompt_ids))
     revision=request.get('session_id') if isinstance(request.get('session_id'),str) else None
     destination=os.environ.get('IMPULSE_STUDIO_TELEMETRY')
     interrupt=Path(destination+'.steer') if destination and request.get('steerable') else None
@@ -398,11 +400,11 @@ def local_chat(request):
 
     # Grow the packed KV cache only as the model writes. Preserve a bounded
     # total window and expose exhaustion separately from a natural end token.
-    reply_budget = 4096 - len(encode(tok,messages))
+    reply_budget = 4096 - len(prompt_ids)
     try:
         row=generate(model,tok,messages,'stream',reply_budget,emit=decode_monitor(name,mx,render=preview),
                      prefix_stream=prompt_prefix if revision else None,
-                     prefix_revision=(request.get('root'),revision))
+                     prefix_revision=(request.get('root'),revision),prompt_ids=prompt_ids)
     except Redirected:
         prompt_prefix.prefix.clear()
         return dict(route='Redirected')
@@ -476,7 +478,7 @@ def workspace_answer(request,command):
 def discover_tool(request):
     from tool_discovery import discover
     text=request.get('instruction','')
-    if re.fullmatch(r'\s*(?:hello|hi|hey)(?: there)?[!,.? ]*',text,re.I):
+    if re.fullmatch(r'\s*(?:hello|hi|hey)(?: there)?(?:[,! ]+test(?:ing)?(?: 1[ ,]*2[ ,]*3)?)?[!,.? ]*',text,re.I):
         return dict(answer='Hi! What would you like to work on?',route='Tackhammer')
     choice=discover(text,request.get('pending_tool'))
     if choice is None:
@@ -638,6 +640,17 @@ def handle(request, *, synthesize=False):
         request.pop('session_id',None)
         if request['mode']=='Literal':
             return change(**request)
+        if operation=='preview' and not handoffs and '#cell=' not in request['relative']:
+            from engineering import use_focused, focused_edit
+            from questions import ask
+            import workspace
+            root = Path(request['root']).resolve(strict=True)
+            path = request['relative']
+            if Path(path).suffix in workspace.EXTENSIONS and not path.endswith('.ipynb'):
+                source = workspace.read(root,path,16000)
+                if use_focused(path,source,request['instruction'],request):
+                    return focused_edit(root,path,source,request['instruction'],
+                                        dict(request,permissions='Preview only'),lambda label:activity(request,label),ask)
         from mini_bridge import run
         return run(request,lambda *args:local_model(*args,root=request['root'],handoffs=handoffs))
     except Exception as exc:

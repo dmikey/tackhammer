@@ -101,7 +101,13 @@ Shell and build VMs have internet and local network access by default. Project c
 
 ## Benchmarks
 
-**Tackhammer passed 12 of 12 known SymPy issues twice on an M1.** The experimental solver initially solved **0 of those 12**. We inspected the failures and designed repair rules for them. We have no official SWE-bench score or fresh-task result for the revised solver.
+**The local mini-SWE-agent loop passed 1 of 12 known SymPy issues on the M1.** The first run proposed no valid patches. The second applied a correction marked in the issue itself. None of the independently generated 4B repairs passed. The historical 12/12 result belongs to a separate experimental solver tuned on these issues. Neither result is an official SWE-bench score.
+
+For the [agent replay](workbench/swe/evidence/mini-agent-m1.json), the predictor receives issue text and a checkout. It ranks Python locations, runs the same [mini-SWE-agent repair loop](workbench/swe_agent.py) as general chat edits, then freezes predictions before running targeted upstream tests. The second run took 130.91 seconds and peaked at 2.50 GB of MLX allocation. The benchmark uses its own repository retrieval and withholds evaluation tests during repair. Chat can run available project tests on a proposed edit inside an offline VM.
+
+With the 12-case cache and installed runtime available, run `python3 workbench/swe/replay_bundled.py --agent`. Omit `--agent` to reproduce the separate operator baseline.
+
+**M1 prompt reuse.** On four related Qwen3 4B prompts of about 1,000 tokens, all greedy outputs matched with and without reuse. The three repeat prompts reused 768 tokens each. Median prefill fell from 4.50 to 1.17 seconds. The retained prefix used 60.2 MB under a 64 MiB cap. This small paired test measures prefill only. Reproduce with `PYTHONPATH=. .venv/bin/python experiments/metal_next_bench_prefix.py --sizes 42 --cache-mib 64`.
 
 | Selected SWE-bench Lite issues | Strict passes | What the run measured |
 | --- | ---: | --- |

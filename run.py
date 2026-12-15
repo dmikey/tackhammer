@@ -19,9 +19,9 @@ def bounded_prefill(model,tokens,cache,interval=6,*,pipelined=False):
 
 usage = [0, 0]
 
-def generate(model,tok,q,mode,limit,emit=None,policy=None,*,prefix_stream=None,prefix_revision=None):
+def generate(model,tok,q,mode,limit,emit=None,policy=None,*,prefix_stream=None,prefix_revision=None,prompt_ids=None):
     start=time.perf_counter()
-    ids=encode(tok,q)
+    ids=encode(tok,q) if prompt_ids is None else prompt_ids
     plan=None
     if mode in ('joint','boost','compact','lean','packed','stream') or mode.startswith('fixed-'):
         plan=Plan(len(model.layers)==28,ids,mode)

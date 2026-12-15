@@ -44,7 +44,7 @@ def summary(folder, name):
                 predictions_sha256=digest, manifest=freeze, trace=trace, checks=checks)
 
 
-def replay(app):
+def replay(app, *, agent=False):
     runtime = app/'Contents/Resources/Runtime'
     python = runtime/'.venv/bin/python'
     if not python.is_file() or not (app/'Contents/MacOS/ImpulseGuest').is_file():
@@ -66,6 +66,17 @@ def replay(app):
                 (work/item.name).symlink_to(item)
         # Use the matching archive writer even when the installed app predates it.
         shutil.copyfile(HERE.parent/'guest_check.py',work/'guest_check.py')
+        if agent:
+            # Run current checkout code with the installed interpreter and local weights.
+            for source in (HERE.parent/'swe_agent.py', HERE.parent/'mini_bridge.py', HERE.parent/'engine.py',
+                           HERE/'agent_replay.py', HERE.parent.parent/'run.py'):
+                target = root/source.relative_to(HERE.parent.parent)
+                if target.is_symlink():
+                    target.unlink()
+                shutil.copyfile(source, target)
+            (root/'inference').unlink()
+            shutil.copytree(runtime/'inference', root/'inference')
+            shutil.copyfile(HERE.parent.parent/'inference/metal_next_prefix.py',root/'inference/metal_next_prefix.py')
         (folder/'data').symlink_to(HERE/'data')
         for file in [*(x+'.py' for x in FILES), 'focus-tree.json', 'router.json', 'next-base.jsonl']:
             shutil.copyfile(HERE/file,folder/file)
@@ -73,7 +84,7 @@ def replay(app):
                    HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1')
         env.pop('PYTHONPATH',None)
         for stage in ('predict','check'):
-            subprocess.run(['/usr/bin/sandbox-exec','-p',PROFILE,python,'diagnose.py',stage,'dev'],
+            subprocess.run(['/usr/bin/sandbox-exec','-p',PROFILE,python,'agent_replay.py' if agent else 'diagnose.py',stage,'dev'],
                            cwd=folder,env=env,check=True)
             for item in folder.glob('dev-*'):
                 shutil.copyfile(item,output/item.name)
@@ -85,4 +96,6 @@ def replay(app):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--app',type=Path,default=Path.home()/'Applications/Tackhammer.app')
-    replay(parser.parse_args().app.resolve())
+    parser.add_argument('--agent',action='store_true',help='Use the checkout mini-SWE-agent loop instead of the inspected operator baseline')
+    args = parser.parse_args()
+    replay(args.app.resolve(),agent=args.agent)

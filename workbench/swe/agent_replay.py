@@ -1,0 +1,68 @@
+"""Frozen mini-SWE-agent predictions. Evaluator tests run only after prediction."""
+import difflib
+import json
+import re
+import sys
+from pathlib import Path
+import trial
+from next_suite import tasks
+from next_trial import digest
+
+
+def propose(root, issue, action, tree):
+    from focus import rank, prior
+    import locate
+    from swe_agent import repair
+    locations = rank(root, issue, None)
+    if not locations:
+        return '', dict(status='No target')
+    tree = json.loads(Path('router.json').read_text())
+    paths = {root/p for (p,_,_),_ in locations[:8]}
+    blocks = locate.candidates(root,issue,paths)
+    def relevance(item):
+        (p,a,b), features = item
+        confidence = max((locate.score(tree,f) for (file,i,_),f in blocks.items()
+                          if p==file and a<=i<=b), default=0)
+        return prior(features) + 15*confidence + 40*features['title_name']
+    (path, start, end), _ = max(locations,key=relevance)
+    signatures = re.findall(r'(?m)^ *def (\w+)\(', issue)
+    if len(signatures)==1:
+        matches = [(p,a,b) for (p,a,b),_ in locations
+                   if re.match(r' *def '+re.escape(signatures[0])+r'\(', (root/p).read_text().splitlines()[a-1])]
+        if len(matches)==1:
+            path,start,end = matches[0]
+    source = (root/path).read_text()
+    # Center the view on executable lines nearest issue identifiers.
+    words = locate.terms(issue.splitlines()[0])
+    lines = source.splitlines()
+    indices = range(start-1,min(end,len(lines)))
+    if indices:
+        best = max(indices, key=lambda i:len(words & locate.terms(lines[i])))
+        start = max(start,best-5)
+    def patch(candidate):
+        return ''.join(difflib.unified_diff(source.splitlines(True), candidate.splitlines(True),
+                                            'a/'+path, 'b/'+path))
+    result, meta = repair(path, source, issue, start, patch)
+    return result or '', dict(engine='mini-SWE-agent 4B' if meta['inference'] else 'mini-SWE-agent anchored', location=[path,start,end], **meta)
+
+
+def main(stage, name):
+    files = ['agent_replay.py','trial.py','focus.py','locate.py','router.json','next_suite.py','cohort.py',
+             'harness.py','evidence_edits.py','../guest_check.py','../swe_agent.py','../engine.py','../mini_bridge.py',
+             '../../run.py','../../inference/metal_next_prefix.py','../../inference/planner.py']
+    manifest = {p:digest(p) for p in files}
+    predictions = name+'-predictions.jsonl'
+    stamp = Path(name+'-predictions.sha256')
+    if stage == 'predict':
+        trial.predict(name, db=tasks(), manifest=manifest, agent=propose)
+        stamp.write_text(digest(predictions))
+    elif stage == 'check':
+        if stamp.read_text() != digest(predictions):
+            raise ValueError('Predictions changed')
+        trial.check(name,db=tasks(),manifest=manifest,baseline='next-base.jsonl')
+    else:
+        raise ValueError(stage)
+
+
+if __name__ == '__main__':
+    main(*sys.argv[1:])

@@ -57,11 +57,13 @@ def edit(request, progress, ask, provider, context):
         if selected not in targets[:5]: return note('Edit skipped.')
     else:
         selected = targets[0]
-    workspace.read(root,selected,16000)
+    source = workspace.read(root,selected,16000)
     instruction = text[action.start('verb'):].rstrip('?.')
     if len(paths)==1:
         instruction = re.sub(r'\s+(?:in|inside|within)\s+[`"]?'+re.escape(paths[0])+r'[`"]?$','',instruction,flags=re.I)
     progress('Plan · edit '+selected+' with mini-SWE, validate and show the diff')
+    if use_focused(selected,source,instruction,request):
+        return focused_edit(root,selected,source,instruction,request,progress,ask)
     from mini_bridge import run
     result = run(dict(root=str(root),relative=selected,mode=request.get('mode','Automatic'),instruction=instruction),
                  lambda *args:provider(*args,root=str(root),handoffs=request.get('handoffs')))
@@ -90,3 +92,101 @@ def new_file(root,name,text,request,progress,ask,provider):
         progress('Created '+name)
     return dict(answer=('Created' if approved else 'Preview only · did not save')+' `'+name+'`.\n\n```'+path.suffix[1:]+'\n'+result['candidate']+'\n```',
                 route='mini-SWE · new file', outputs=[name] if approved else [],created=[name] if approved else [])
+
+
+def offline_test(root, selected, request, progress, ask):
+    """One permission decision for repeated offline checks of the same file."""
+    from project_agent import project_files, snapshot
+    import tool_guest
+    language = {'.py':'python','.js':'javascript','.mjs':'javascript','.rs':'rust',
+                '.go':'go','.ex':'elixir','.exs':'elixir','.rb':'ruby'}.get(Path(selected).suffix)
+    mode = request.get('permissions')
+    if not language or mode not in ('Auto','Allow offline checks','Ask first'):
+        return
+    if not tool_guest.manifest(language).is_file():
+        progress('Tests skipped · '+language+' is not cached')
+        return
+    if mode == 'Ask first' and (not request.get('_interactive') or ask(
+            f'Run {language} tests on proposed edits to {selected} in an offline VM until this repair ends?',
+            ['Run tests','Skip'],source='Project agent',free=False) != 'Run tests'):
+        return
+    try:
+        files = project_files(root)
+    except ValueError as exc:
+        progress('Tests skipped · '+str(exc))
+        return
+    if selected not in files or not any(
+            re.search(r'(^|/)(tests?|spec)/|(^|/)test_|[._](test|spec)\.|_test\.',name)
+            or name in ('Cargo.toml','mix.exs') for name in files):
+        return
+
+    def verify(candidate):
+        files[selected] = candidate.encode()
+        status, log = tool_guest.run(language,'test',snapshot(files),progress,network=False)
+        progress(f'Offline VM · test exit {status}')
+        if status:
+            raise ValueError('Tests failed. Diagnostic data: '+log[-480:])
+        return tool_guest.command(language,'test',network=False)
+    return verify
+
+
+def focused_edit(root, selected, source, instruction, request, progress, ask):
+    import engine
+    import profiles
+    from swe_agent import LocalPolicy, repair
+    policy = LocalPolicy()
+    verify = offline_test(root, selected, request, progress, ask)
+    terms = set(workspace.terms(instruction))
+    lines = source.splitlines()
+    focus = max(range(len(lines)), key=lambda i:len(terms.intersection(workspace.terms(lines[i]))))
+    task = instruction
+    guidance = profiles.context(root, instruction, selected)[0]
+    if guidance:
+        task += '\nProject guidance (text only): '+guidance[:500]
+
+    def check(candidate):
+        def propose(current, *_):
+            if current != source:
+                raise RuntimeError('Source changed during the repair. Retry with the current file.')
+            if policy.metrics:
+                return candidate, policy.metrics[-1], 'mini-SWE-agent · Qwen3 4B'
+            return candidate, dict(peak=0,tps=0,ttft_ms=0), 'mini-SWE-agent · anchored edit'
+        result = engine.change(root, selected, instruction, '4B local', model_call=propose)
+        if verify:
+            result['validation'] += ' + offline VM · '+verify(candidate)
+        return result
+
+    result, meta = repair(selected, source, task, max(1,focus-6), check, progress, policy)
+    if result is None:
+        reason = meta['failure'] or meta['status']
+        # A small file can fit the original complete-file model. Never
+        # bypass the same Git, source freshness and approved VM checks.
+        if meta['status'] != 'Stalled' or len(source)>3500 or 'CHECK' in meta['actions']:
+            raise ValueError('Repair stopped without a validated patch. '+reason)
+        progress('Retrying with the complete file')
+        candidate, stats, _ = engine.local_model(source,instruction,selected,'4B local',root=root)
+        policy.metrics.append(stats)
+        result = check(candidate)
+        meta['attempts'] += 1
+        meta['seconds'] += stats.get('seconds',0)
+    result.update(attempts=meta['attempts'],seconds=meta['seconds'])
+    result['answer'] = f"Prepared a patch for `{selected}`. {result['validation']} passed. "
+    if not verify:
+        result['answer'] += 'Project tests were not run. '
+    result['answer'] += 'Review it before applying.'
+    return result
+
+
+def use_focused(selected,source,instruction,request):
+    from routing import constant_edit, route
+    from web_specialist import scope
+    from code_specialist import scope as code_scope
+    mode = request.get('mode','Automatic')
+    # Preserve exact edits, explicitly selected adapters and complete-file rewrites.
+    if (source.strip() and mode in ('Automatic','4B local') and not request.get('handoffs')
+            and not instruction.lower().startswith('rewrite ') and not selected.endswith('.ipynb')
+            and not (selected.endswith('.py') and constant_edit(source,instruction))
+            and not scope(source,instruction,selected) and not code_scope(source,instruction,selected)
+            and route(source,instruction) == '4B local'):
+        return True
+    return False

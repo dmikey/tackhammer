@@ -53,11 +53,13 @@ def run(model, tok, ids, strategy, is_small):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--small", action="store_true")
+    parser.add_argument("--cache-mib", type=int, default=64)
+    parser.add_argument("--sizes", type=int, nargs="+", default=[12,22,42])
     args = parser.parse_args()
     model, tok = load(str(ROOT / ("model-fast" if args.small else "model")))
-    warm, cold = ReuseStream(), ReuseStream(retain_bytes=0)
+    warm, cold = ReuseStream(args.cache_mib*1024**2), ReuseStream(retain_bytes=0)
     pairs = []
-    sizes = (12, 22)
+    sizes = args.sizes
     for size in sizes:
         for i, messages in enumerate(cases(size)):
             ids = encode(tok, messages)
@@ -65,6 +67,7 @@ def main():
             two = {name:run(model,tok,ids,strategy,args.small)
                    for strategy in strategies for name in ["warm" if strategy is warm else "cold"]}
             assert two["warm"]["tokens"] == two["cold"]["tokens"], two
+            assert two["warm"]["retained"] <= args.cache_mib*1024**2
             item = dict(size=size, prompt_tokens=len(ids), **two)
             if two["warm"]["reused"]:
                 pairs.append(item)

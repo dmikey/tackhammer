@@ -19,6 +19,17 @@ class Engineering(unittest.TestCase):
             return engine.handle(dict(operation='chat',root=str(self.root),mode='Automatic',
                                       instruction=text,permissions=mode,network_allowed=False))
 
+    def test_greeting_does_not_resume_old_work(self):
+        with patch('engine.local_chat',side_effect=AssertionError('Loaded the model')), \
+                patch('tool_guest.run',side_effect=AssertionError('Ran a command')):
+            reply = engine.handle(dict(operation='chat', root=str(self.root), mode='Automatic',
+                                       instruction='Hello test', permissions='Auto', network_allowed=False,
+                                       history=[dict(user='Create a Node.js app',assistant='Created it.')]))
+            self.assertEqual(reply['route'],'Tackhammer')
+            self.assertNotIn('Node',reply['answer'])
+            self.assertFalse(reply.get('created'))
+            self.assertIsNone(engine.discover_tool(dict(instruction='Hello test the parser')))
+
     def test_web_project(self):
         prompt = 'create me a tanstack app, that says hello world, and show me in the browser'
         with patch('tool_guest.manifest',return_value=self.root/'missing'):

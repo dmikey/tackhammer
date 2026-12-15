@@ -1,6 +1,6 @@
 """One-entry, bounded 8-bit prompt-prefix reuse for the MLX stream path.
 
-Kept outside the Studio runtime until the guarded benchmark checks output and memory.
+Retain complete blocks only. Never share the cache between model revisions.
 """
 
 from collections.abc import Sequence
@@ -53,8 +53,24 @@ class PrefixCache:
 
     def retain(self, key, ids, cache):
         self.clear()
-        if len(ids) <= CHUNK or sum(layer.nbytes for layer in cache) > self.retain_bytes:
+        if len(ids) <= CHUNK:
             return
+        size = sum(layer.nbytes for layer in cache)
+        if size > self.retain_bytes:
+            # Packed buffers include generated tokens and spare capacity. Copy
+            # only reusable prompt blocks so slices cannot pin a larger buffer.
+            if not cache or any(getattr(c, 'storage_bits', None) != 8 for c in cache):
+                return
+            capacity = cache[0].data[0].shape[2]
+            keep = min(len(ids), capacity*self.retain_bytes//size)//CHUNK*CHUNK
+            if not keep:
+                return
+            from inference.collect import mx
+            for layer in cache:
+                layer.data = tuple(mx.array(x[:, :, :keep, :]) for x in layer.data)
+                layer.offset = keep
+            mx.eval([layer.data for layer in cache])
+            ids = ids[:keep]
         self.key, self.tokens, self.cache = key, tuple(ids), cache
 
 
