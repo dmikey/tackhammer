@@ -56,7 +56,7 @@ def generate(model,tok,q,mode,limit,emit=None,policy=None,*,prefix_stream=None,p
     ready=time.perf_counter()
     out=[]
     proposed=accepted=calls=0
-    lookup=Lookup(ids)
+    lookup=plan.prompt_index if plan and plan.prompt_index is not None else Lookup(ids)
     new=[first]
     while True:
         stop=False

@@ -59,7 +59,7 @@ class Plan(unittest.TestCase):
                      network_allowed=False,instruction='Make sure this works')
             with patch('tool_guest.manifest',return_value=config),patch('tool_guest.run',return_value=(0,'ok')) as run:
                 result=engine.handle(req.copy())
-                self.assertEqual([call.args[1] for call in run.call_args_list],['check','test'],result)
+                self.assertEqual([call.args[1] for call in run.call_args_list],['check+test'],result)
                 run.reset_mock()
                 run.return_value=(1,'syntax error')
                 result=engine.handle(req.copy())

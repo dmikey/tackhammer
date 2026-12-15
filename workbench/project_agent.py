@@ -33,7 +33,7 @@ def intent(text):
         return 'new-web'
     if re.fullmatch(r'(?:run )?(?:the )?(?:build|compile|build and test|test|check)(?: (?:the |this |my |our )?(?:app|code|project|repo|workspace|package))?(?: (?:for me|now|please))?',text):
         return 'test' if 'test' in text and 'build' not in text else 'check' if 'check' in text else 'build'
-    if re.fullmatch(r'/(?:build|check|test|run)(?: (?:rust|python|ruby|javascript|go|elixir))?',text):
+    if re.fullmatch(r'/(?:(?:build|check)(?:\+test)?|test|run)(?: (?:rust|python|ruby|javascript|go|elixir))?',text):
         return text[1:].split()[0]
     if re.fullmatch(r'(?:run )?cargo (build|check|test)(?: --(?:offline|release))*', text):
         return text.split('cargo ')[1].split()[0]
@@ -338,7 +338,7 @@ def run(request, progress, ask, repair, release_model):
     if language == 'javascript' and task == 'build' and all((root/name).is_file() for name in ('vendor.js','app.js')):
         task = 'starter'
     if language=='javascript' and task=='build':task='check'
-    if task not in tool_guest.COMMANDS[language]:
+    if not all(step in tool_guest.COMMANDS[language] for step in task.split('+')):
         return result(f'{language.title()} supports '+', '.join(tool_guest.COMMANDS[language])+'. No build was run.')
     release_mode = '--release' in prompt or 'release mode' in prompt or bool(re.search(r'(?m)^\s*`?cargo '+task+r' --release\b',notes))
     if re.search(r'\b(?:build|compile|check) (?:and|then) test\b',prompt,re.I):

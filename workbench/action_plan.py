@@ -79,7 +79,9 @@ def readiness(request,progress,run_project):
         tasks=['test'] if 'test' in commands else []
         if 'build' in commands:tasks.insert(0,'build')
         elif 'check' in commands:tasks.insert(0,'check')
-        for task in tasks:
+        # Share the same snapshot and guest for dependent checks. The fixed
+        # command uses &&, so a failed build still prevents test execution.
+        for task in ['+'.join(tasks)] if tasks else []:
             progress('Selected '+language+' '+task)
             result=run_project(dict(request,instruction='/'+task+' '+language))
             notes.append(result.get('answer') or result.get('error') or 'Review required.')

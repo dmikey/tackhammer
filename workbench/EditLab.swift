@@ -710,6 +710,35 @@ final class WorkbenchState: ObservableObject {
         persist()
     }
 
+    // Folder continuation resumes the blocked turn. Starting a project from
+    // the sidebar remains a separate action.
+    func resumeInFolder(_ path: String, turn: UUID) -> EditTurn? {
+        guard !busy, !path.isEmpty,
+              let i = sessions.firstIndex(where: { $0.id == session }),
+              let last = sessions[i].turns.last, last.id == turn,
+              last.result?.need_project == true else { return nil }
+        if sessions[i].root != path {
+            sessions[i].root = path
+            sessions[i].outputs = nil
+            sessions[i].fileEvents = nil
+            terminalApproval = false
+            sharedFolder = nil
+            useProjectCopy = false
+            relative = ""
+            reviewPath = ""
+            gitStatus = nil
+            branch = ""
+        }
+        collapsed.remove(path)
+        projectsOpen = true
+        persist() // A restart during verification can still resume the prompt.
+        let retry = EditTurn(id:last.id, prompt:last.prompt, path:"")
+        let j = sessions[i].turns.count - 1
+        sessions[i].turns[j] = retry
+        result = nil
+        return retry
+    }
+
     func start(root: String) {
         let empty = sessions.filter {
             !$0.hasMessages && $0.customTitle == nil && $0.pinned != true && $0.archived != true &&
@@ -1059,7 +1088,7 @@ struct Workbench: View {
             if let item = state.deleteTarget {
                 ActionConfirmation(title:"Delete this session?",
                     message:"“\(item.title)” and its local history will be permanently deleted.",
-                    action:"Delete session") {
+                    action:"Delete Session") {
                     state.delete(item)
                     if let active = state.active { root = active.root }
                 }
@@ -1619,11 +1648,13 @@ struct Workbench: View {
                             Button("Continue reply") { continueReply(turn, side: false) }
                                 .disabled(state.busy || state.active?.turns.last?.id != turn.id)
                         }
-                        if result.need_project == true {
+                        if result.need_project == true && state.active?.turns.last?.id == turn.id {
                             Button("Choose folder and continue") {
                                 pickFolder { folder in
-                                    switchProject(folder.path)
-                                    submitChat(turn.prompt,edit:false)
+                                    let path = folder.resolvingSymlinksInPath().path
+                                    guard let retry = state.resumeInFolder(path,turn:turn.id) else { return }
+                                    root = path
+                                    submitChat(retry.prompt,edit:false,resuming:retry,folder:path)
                                 }
                             }.disabled(state.busy)
                         }
@@ -2822,7 +2853,7 @@ struct Workbench: View {
         }
     }
 
-    private func submitChat(_ message: String, edit: Bool) {
+    private func submitChat(_ message: String, edit: Bool, resuming: EditTurn? = nil, folder: String? = nil) {
         let history: [ChatPair] = (state.active?.turns ?? []).suffix(32).compactMap { turn in
             guard let answer = turn.result?.answer else { return nil }
             guard !turn.prompt.hasPrefix("![Preview](") else { return nil }
@@ -2830,7 +2861,7 @@ struct Workbench: View {
         }
         let previous = state.active?.turns.last?.result
         let pending = edit ? nil : previous?.pending_tool
-        let request = EditRequest(root: root, relative: edit ? state.relative.trimmingCharacters(in: .whitespaces) : "",
+        let request = EditRequest(root: folder ?? root, relative: edit ? state.relative.trimmingCharacters(in: .whitespaces) : "",
                                   instruction: message, mode: edit && state.mode.hasPrefix("0.6B") ? "0.6B adapter" : state.mode,
                                   needle: state.needle, replacement: state.replacement,
                                   operation: edit ? nil : "chat", history: edit ? nil : history,
@@ -2840,8 +2871,8 @@ struct Workbench: View {
                                   permissions: edit ? nil : approvals,
                                   excluded_roles: edit ? nil : excludedRoles.split(separator:",").map(String.init))
         let prompt = request.mode == "Literal" ? "Replace “\(request.needle)” with “\(request.replacement)”" : request.instruction
-        let turn = EditTurn(prompt: prompt, path: request.relative)
-        state.add(turn)
+        let turn = resuming ?? EditTurn(prompt: prompt, path: request.relative)
+        if resuming == nil { state.add(turn) }
         state.error = nil
         state.vmStatus = nil
         state.needle = ""
@@ -3090,6 +3121,20 @@ struct Workbench: View {
     }
 }
 
+private struct ConfirmationStyle: ButtonStyle {
+    let destructive: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.font(.body.weight(.medium))
+            .foregroundStyle(destructive ? Color.white : Color.primary)
+            .padding(.horizontal,14).frame(minWidth:88,minHeight:30)
+            .background(destructive ? Color(red:0.70,green:0.12,blue:0.15) : Color.primary.opacity(0.1),
+                        in:RoundedRectangle(cornerRadius:7))
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.75 : 1)
+    }
+}
+
 private struct ActionConfirmation: View {
     @Environment(\.dismiss) private var dismiss
     let title: String
@@ -3102,19 +3147,13 @@ private struct ActionConfirmation: View {
         VStack(alignment:.leading,spacing:14) {
             Text(title).font(.title3.bold()).foregroundStyle(.primary)
             Text(message).font(.body).foregroundStyle(.primary).fixedSize(horizontal:false,vertical:true)
-            HStack(spacing:12) {
+            HStack(spacing:8) {
                 Spacer()
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                if permanent {
-                    Button(role:.destructive) { dismiss(); confirm() } label: {
-                        Text(action).fontWeight(.medium).foregroundStyle(.white)
-                            .padding(.horizontal,14).frame(height:30)
-                            .background(Color(red:0.70,green:0.12,blue:0.15),in:Capsule())
-                            .contentShape(Capsule())
-                    }.buttonStyle(.plain)
-                } else {
-                    Button(action) { dismiss(); confirm() }.buttonStyle(.bordered)
-                }
+                Button("Cancel") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                    .buttonStyle(ConfirmationStyle(destructive:false))
+                Button(action, role:permanent ? .destructive : nil) { dismiss(); confirm() }
+                    .buttonStyle(ConfirmationStyle(destructive:permanent))
             }.padding(.top,4)
         }.padding(24).frame(width:400)
     }

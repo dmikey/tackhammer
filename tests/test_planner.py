@@ -25,6 +25,16 @@ class TestPlanner(unittest.TestCase):
                     self.assertTrue(0<=k<=remaining)
                     if mode=='boost': self.assertEqual(k,remaining)
 
+    def test_prompt_index_including_unsampled_tail(self):
+        for length in (1,48,49,191,4096):
+            ids=[i%13 for i in range(length)]
+            plan=Plan(True,ids,'stream')
+            lookup=Lookup(ids)
+            for token in (1,2,3,8,0):
+                lookup.extend([token])
+                plan.prompt_index.extend([token])
+                self.assertEqual(lookup.propose(),plan.prompt_index.propose())
+
     def test_replay(self):
         for small,name in enumerate(('traces.json','fast-traces.json')):
             sizes=set()

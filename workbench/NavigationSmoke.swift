@@ -24,6 +24,23 @@ struct NavigationSmoke {
         history.turns = [EditTurn(prompt:"side",path:"")]
         precondition(history.move(older:true,draft:"") == "side")
         precondition(history.move(older:true,draft:"edited") == nil)
+        let continuation = WorkbenchState(history:path)
+        continuation.start(root:"")
+        let sessionID = continuation.session
+        let blocked = EditTurn(prompt:"Create an app",path:"")
+        continuation.add(blocked)
+        continuation.complete(blocked.id,with:EditResult(need_project:true))
+        continuation.instruction = "unsent draft"
+        let retry = continuation.resumeInFolder("/tmp/project",turn:blocked.id)
+        precondition(retry?.id == blocked.id && continuation.session == sessionID)
+        precondition(continuation.resumeInFolder("/tmp/project",turn:blocked.id) == nil)
+        precondition(continuation.instruction == "unsent draft")
+        continuation.complete(blocked.id,with:EditResult(answer:"Verified"))
+        let resumedState = WorkbenchState(history:path)
+        resumedState.restore(root:"/tmp/project")
+        precondition(resumedState.sessions.count == 1 && resumedState.session == sessionID)
+        precondition(resumedState.active?.turns.count == 1 && resumedState.active?.turns.first?.result?.answer == "Verified")
+        try FileManager.default.removeItem(at:path)
         let state = WorkbenchState(history: path)
         state.start(root:"")
         state.openTab(.terminal)

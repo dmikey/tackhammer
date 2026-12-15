@@ -31,6 +31,7 @@ def tables(small):
 
 class Plan:
     def __init__(self,small,ids,mode):
+        self.prompt_index=None
         self.small=small
         self.mode=mode
         self.counts=[0]*8
@@ -46,11 +47,17 @@ class Plan:
         state=Lookup([])
         samples=[]
         stride=max(1,math.ceil(len(ids)/48))
-        for i,t in enumerate(ids):
-            state.extend([t])
-            if i%stride==0:
-                draft,x=state.propose()
-                samples.append(list(self.options(x,len(draft))))
+        start=0
+        for end in range(1,len(ids)+1,stride):
+            state.extend(ids[start:end])
+            start=end
+            draft,x=state.propose()
+            samples.append(list(self.options(x,len(draft))))
+        # Planning deliberately scores with boundary zero. Decoding needs
+        # the complete index and the actual prompt/output boundary.
+        state.extend(ids[start:])
+        state.boundary=len(ids)
+        self.prompt_index=state
         def score(config):
             fp,bits=config
             costs=self.costs(fp,bits,len(ids)+32)
