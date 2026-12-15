@@ -31,7 +31,15 @@ struct BrowserSmoke {
             print("Status",browser.status,browser.address)
             return answer.answer ?? answer.error ?? ""
         }
-        let body = try await ask(CommandLine.arguments[1])
+        let prompt = "Can you open the browser and navigate to " + CommandLine.arguments[1]
+        let request = EditRequest(root:"",relative:"",instruction:prompt,mode:"Automatic",needle:"",replacement:"",operation:"chat",browser_page:false,network_allowed:true,permissions:"Ask first")
+        let routed = try await Worker.shared.run(request,id:UUID(),runtime:runtime,telemetry:FileManager.default.temporaryDirectory.appendingPathComponent("th-browser-test.json"),browser:nil,interaction:{ _ in nil },progress:{ _ in })
+        guard let goal = routed.browser_goal, goal == CommandLine.arguments[1] else {
+            print("Route mismatch",routed.browser_goal ?? routed.answer ?? routed.error ?? "unknown")
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        print("Chat routed to browser",goal)
+        let body = try await ask(goal)
         guard body.contains("Toggle test"), !body.contains("hiddenPassword") else { throw CocoaError(.fileReadCorruptFile) }
         let original = browser.web
         browser.shown = false
