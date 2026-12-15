@@ -36,3 +36,11 @@ $PY summarize_runs.py
 Each run emits local predictions in SWE-bench JSONL format. The reporting script requires every listed regression and failing test to pass, a clean pytest exit and a reproduced baseline. Keep development output separate from test runs. The existing router.json is frozen. Reproducing inference does not require an Impulse account.
 
 For the follow-up M1 experiment with a repair LoRA, see the [operator study](OPERATORS.md).
+
+### Cross-repository verification
+
+The 12 fixed Lite cases in `evidence/unseen-12.json` use separate prediction and check processes. On a Mac with the base runtime, guest and Lite metadata already installed, populate the public dependency cache from this directory with `python3 guest_profiles.py` and the checkouts with `python3 unseen.py fetch`. Run `python3 replay_bundled.py --small --unseen` or `python3 replay_bundled.py --agent --unseen`. Both use the local Impulse planner. Each output directory contains a prediction fingerprint and per-case receipts.
+
+To recheck frozen files with a different guest environment, use the bundled Python interpreter to run `regrade.py RUN_DIRECTORY NEW_REPORT.jsonl dev` here. The last argument is the prediction basename. The verifier checks the saved membership and prediction digest before it opens the evaluation fields. It reuses the compressed dependency image within a process and starts a fresh offline VM per checkout. The large guest profile has a 2 GiB limit. The original SymPy compact suite uses 256 MiB guests.
+
+A valid baseline requires every expected failure and all passing controls. Missing, skipped and already passing target tests cannot establish a repair. Truncated test IDs retain exact matching. The latest regrade reproduced xarray, Sphinx, SymPy, pytest, Pylint and Seaborn. Requests timed out offline, Django had a target that already passed, Flask had incomplete parameter IDs, and scikit-learn, Matplotlib and Astropy need compatible native builds. This local adapter does not implement the official Docker evaluation.

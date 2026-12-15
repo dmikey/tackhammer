@@ -118,11 +118,18 @@ def _identity(path):
     return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
 
 
-def compact_runtime(runtime, prefix):
+def compact_runtime(runtime, prefix, *, project=None):
     """Mount the runtime directly from initramfs without a second in-guest copy."""
     from guest_check import _cpio_writer
     boot = BOOT.replace(b'tar xf /runtime.tar\nrm /runtime.tar\n',b'')
     boot = boot.replace(b'mkdir /repo\ncd /repo\ntar xf /case.tar\nrm /case.tar',b'cd /repo || exit 1')
+    if project:
+        boot=boot.replace(b'/repo:/repo/src:/deps',b'/repo:/repo/src:/repo/lib:/extra:/deps')
+        if project in ('sphinx','pytest'):
+            boot=boot.replace(b'python3 /check.py',b'/usr/bin/python3.8 /check.py')
+        if project == 'django':
+            boot=boot.replace(b'timeout 22',b'export PYTHONPATH=/repo/tests:$PYTHONPATH DJANGO_SETTINGS_MODULE=test_sqlite\ntimeout 22')
+        boot=boot.replace(b'timeout 22',b'export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MPLBACKEND=Agg LC_ALL=C.UTF-8\ntimeout 100')
     archive(b'',False,prefix,boot=boot)
     with tarfile.open(runtime) as tar, gzip.open(prefix,'ab',compresslevel=1) as out:
         entry = _cpio_writer(out)
@@ -144,7 +151,21 @@ def compact_runtime(runtime, prefix):
         entry('TRAILER!!!',0)
 
 
-def guest(root,targets,*,timings=None,script=CHECK, prefix=None, compact=False):
+@lru_cache(maxsize=1)
+def environment_cache():
+    return tempfile.TemporaryDirectory(prefix='tackhammer-verifier-')
+
+@lru_cache(maxsize=16)
+def environment(project):
+    # Only the read-only boot layer is reused. Each checkout and VM stays isolated.
+    from guest_profiles import layer
+    with tempfile.NamedTemporaryFile(dir=environment_cache().name,delete=False) as f:
+        image=Path(f.name)
+    compact_runtime(DATA/'runtime2.tar',image,project=project)
+    layer(project,image)
+    return image
+
+def guest(root,targets,*,timings=None,script=CHECK, prefix=None, compact=False, project=None):
     start=time.perf_counter()
     packages()
     for n,d in DIGESTS.items():
@@ -152,8 +173,12 @@ def guest(root,targets,*,timings=None,script=CHECK, prefix=None, compact=False):
             if hashlib.file_digest(stream,'sha256').hexdigest()!=d:
                 raise ValueError('Unexpected guest image digest')
     helper=HERE.parents[1]/'Tackhammer.app/Contents/MacOS/ImpulseGuest'
+    if not helper.exists():helper=Path.home()/'Applications/Tackhammer.app/Contents/MacOS/ImpulseGuest'
     with tempfile.TemporaryDirectory() as d:
         base=Path(d)
+        if project:
+            compact=True
+            prefix=environment(project)
         case=base/'case.tar'
         if not compact:
             with tarfile.open(case,'w') as tar:
@@ -205,7 +230,7 @@ def guest(root,targets,*,timings=None,script=CHECK, prefix=None, compact=False):
             append_files(image,{'case.tar':case,'check.py':script,'targets':json.dumps(targets).encode()})
         launched=time.perf_counter()
         serial=base/'log'
-        result=subprocess.run([helper,GUEST/'Image',image,serial]+(['--verify-compact'] if compact else []),timeout=40,capture_output=True)
+        result=subprocess.run([helper,GUEST/'Image',image,serial]+(['--build'] if project else ['--verify-compact'] if compact else []),timeout=175 if project else 40,capture_output=True)
         if timings is not None:
             timings.update(pack_s=packed-start,runtime_s=ready-packed,runtime_cached=cached,
                            overlay_s=launched-ready,vm_s=time.perf_counter()-launched)
@@ -223,7 +248,23 @@ def evaluate(row,root,patch='',*,timings=None,prefix=None,compact=False):
     apply(root,row['test_patch'])
     files=re.findall(r'^\+\+\+ b/(.*\.py)$',row['test_patch'],re.M)
     assert files
-    status,results,notes=guest(root,files,timings=timings,prefix=prefix,compact=compact)
+    from guest_profiles import profiles
+    project=row['repo'].split('/')[-1]
+    script=CHECK
+    if project=='django':
+        script=script.replace(b'os.chdir',b'import django; django.setup()\nos.chdir')
+    if project=='pytest':
+        script=script.replace(b'pytest.main([',b'pytest.main(["-p","pytester",')
+        version=root/'src/_pytest/_version.py'
+        if version.parent.exists() and not version.exists():
+            version.write_text('version = '+repr(row['version'])+'\n')
+    status,results,notes=guest(root,files,script=script,timings=timings,prefix=prefix,compact=compact,
+                               project=project if project in profiles else None)
+    if project=='django':
+        def label(node):
+            module,cls,method=node.split('::')
+            return f"{method} ({module.removeprefix('tests/')[:-3].replace('/','.')}.{cls})"
+        results={label(k):v for k,v in results.items() if k.count('::')==2}
     if row['repo']=='sympy/sympy':
         results={k.split('::')[-1]:v for k,v in results.items()}
     f,p=[json.loads(row[k]) for k in ('FAIL_TO_PASS','PASS_TO_PASS')]

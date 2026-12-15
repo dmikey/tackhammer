@@ -115,6 +115,8 @@ def replay(app, *, agent=False, small=False, parallel=False, compact=False, unse
             (folder/'evidence').mkdir()
             for item in ('unseen.py','evidence/unseen-12.json'):
                 shutil.copyfile(HERE/item,folder/item)
+        for item in ('guest_profiles.py','linux-packages.json'):
+            shutil.copyfile(HERE/item,folder/item)
         (folder/'data').symlink_to(HERE/'data')
         for file in [*(x+'.py' for x in FILES), 'focus-tree.json', 'router.json', 'next-base.jsonl']:
             shutil.copyfile(HERE/file,folder/file)

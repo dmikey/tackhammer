@@ -35,6 +35,10 @@ struct NavigationSmoke {
         precondition(ActivitySummary.current("Running cargo test · offline Apple VM") == "Running commands in the local VM")
         let plan = ["Plan · Check Git and run tests", "Preview only"]
         precondition(ActivitySummary.describe(plan,result:EditResult()).title == "Prepared a plan")
+        var consoleReceipt = EditResult(verified:true, answer:"Created main.js in /tmp/example.\n\nVerified `node main.js` in the offline VM. Output follows.\n\n    hello world", route:"Project agent",outputs:["main.js"],created:["main.js"])
+        precondition(consoleReceipt.hasDetails && consoleReceipt.visibleAnswer!.contains("hello world") && !consoleReceipt.visibleAnswer!.contains("/tmp"))
+        consoleReceipt.error = "Verification failed"
+        precondition(consoleReceipt.visibleAnswer == consoleReceipt.answer)
         let done = ["Checked Git status","Checked Git diff","Read file","Command exited · 0"]
         precondition(ActivitySummary.describe(done,result:EditResult()).title == "Checked Git, read files, ran commands")
         precondition(ActivitySummary.describe(done,result:EditResult(route:"Stopped")).title == "Stopped")

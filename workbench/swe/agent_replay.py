@@ -125,7 +125,7 @@ def propose(root, issue, action, tree, *, small=False, pending=None):
 
 def main(stage, name, *, small=False, workers=1, unseen=False):
     from functools import partial
-    files = ['agent_replay.py','trial.py','focus.py','locate.py','router.json','next_suite.py','cohort.py',
+    files = ['guest_profiles.py','linux-packages.json','agent_replay.py','trial.py','focus.py','locate.py','router.json','next_suite.py','cohort.py',
              'harness.py','evidence_edits.py','../guest_check.py','../swe_agent.py','../repair_context.py','../engine.py','../mini_bridge.py',
              '../../run.py','../../inference/metal_next_prefix.py','../../inference/planner.py','../../inference/lookup.py']
     if unseen:

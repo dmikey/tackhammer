@@ -82,3 +82,12 @@ class RepairTests(unittest.TestCase):
         value, meta = repair('a.py',source,issue,1,lambda s:s,policy=self.fail)
         self.assertEqual(value,source.replace('1','2'))
         self.assertEqual(meta['actions'],['READ','EDIT','CHECK'])
+
+
+class WorkspaceReadTests(unittest.TestCase):
+    def test_plain_read_avoids_syntax_tree(self):
+        from swe_agent import Workspace
+        env=Workspace('a.py','"""docs"""\nx = 1\n',lambda s:s,lambda _:None)
+        self.assertIn('docs',env.read(1))
+        self.assertIsNone(env.ignored)
+        self.assertEqual(env.read(1,compact=True),'2|x = 1')

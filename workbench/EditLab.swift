@@ -1707,10 +1707,10 @@ struct Workbench: View {
                 }.padding(13).background(tint.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
             }
             if let result = turn.result {
-                if let events = result.activity, !events.isEmpty { activityTrail(events,result:result) }
+                if result.hasDetails { activityTrail(result.activity ?? [],result:result) }
                 if let error = result.error {
                     Label(error, systemImage: "exclamationmark.circle").foregroundStyle(.orange).textSelection(.enabled)
-                } else if let answer = result.answer {
+                } else if let answer = result.visibleAnswer {
                     VStack(alignment: .leading, spacing: 8) {
                         if result.route == "Browser · MCP" {
                             Text(verbatim:answer).textSelection(.enabled).fixedSize(horizontal:false,vertical:true)
@@ -1734,14 +1734,6 @@ struct Workbench: View {
                                 }
                             }.disabled(state.busy)
                         }
-                        ForEach(result.outputs ?? [], id: \.self) { path in
-                            Button {
-                                let file = URL(fileURLWithPath:root).appendingPathComponent(path)
-                                if ProjectFiles.inside(file,root:root) {
-                                    NSWorkspace.shared.activateFileViewerSelecting([file])
-                                }
-                            } label: { Label(path,systemImage:"doc.text") }.buttonStyle(.link)
-                        }
                         if let links = result.links {
                             ForEach(links, id: \.self) { link in
                                 if let url = URL(string: link.url), ["http","https"].contains(url.scheme ?? "") {
@@ -1749,8 +1741,8 @@ struct Workbench: View {
                                 }
                             }
                         }
-                        HStack {
-                            if let route = result.route { Label(route.replacingOccurrences(of: "Studio", with: "Tackhammer").replacingOccurrences(of: "ImpulseAI", with: "Tackhammer"), systemImage: "cpu").font(.caption).foregroundStyle(.secondary) }
+                        if !result.hasDetails, let route = result.route {
+                            Label(route,systemImage:"cpu").font(.caption).foregroundStyle(.secondary)
                         }
                     }
                 }
@@ -1792,7 +1784,7 @@ struct Workbench: View {
 
     @ViewBuilder
     private func replyActions(_ turn:EditTurn,result:EditResult,side:Bool) -> some View {
-        let text = [result.answer,result.patch,result.error].compactMap { $0 }.joined(separator:"\n\n")
+        let text = [result.visibleAnswer,result.patch,result.error].compactMap { $0 }.joined(separator:"\n\n")
         if !text.isEmpty {
             HStack(spacing:6) {
                 Button {
@@ -1902,6 +1894,21 @@ struct Workbench: View {
                         Text(String(i+1)).font(.caption.monospacedDigit()).frame(width:19,alignment:.trailing)
                         Text(verbatim:items[i]).textSelection(.enabled).fixedSize(horizontal:false,vertical:true)
                     }
+                }
+                if let result {
+                    if result.answer != result.visibleAnswer, let receipt = result.answer {
+                        Divider()
+                        Text(verbatim:receipt).textSelection(.enabled).fixedSize(horizontal:false,vertical:true)
+                    }
+                    ForEach(result.outputs ?? [], id: \.self) { path in
+                        Button {
+                            let file = URL(fileURLWithPath:root).appendingPathComponent(path)
+                            if ProjectFiles.inside(file,root:root) {
+                                NSWorkspace.shared.activateFileViewerSelecting([file])
+                            }
+                        } label: { Label(path,systemImage:"doc.text") }.buttonStyle(.link)
+                    }
+                    if let route = result.route { Label(route,systemImage:"cpu").font(.caption) }
                 }
             }.frame(maxWidth:.infinity,alignment:.leading).padding(.vertical,7)
         } label: {
@@ -2460,9 +2467,9 @@ struct Workbench: View {
                                     .padding(11).background(tint.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
                             }
                             if let result = turn.result {
-                                if let events = result.activity, !events.isEmpty { activityTrail(events,result:result) }
+                                if result.hasDetails { activityTrail(result.activity ?? [],result:result) }
                                 if let error = result.error { Text(error).foregroundStyle(.orange) }
-                                if let answer = result.answer {
+                                if let answer = result.visibleAnswer {
                                     TranscriptText(text: answer, root: root, canSave: false)
                                     ForEach(result.links ?? [],id:\.self) { link in
                                         Button(link.title) { showBrowser(); browser.address = link.url; browser.go() }
@@ -3287,5 +3294,29 @@ struct TokenTotals: Codable {
         }
         return Self(lifetime:lifetime+n, month:count(.month,month), week:count(.weekOfYear,week),
                     day:count(.day,day), date:now)
+    }
+}
+
+extension EditResult {
+    var hasDetails: Bool {
+        !(activity ?? []).isEmpty || !(outputs ?? []).isEmpty || route == "Project agent"
+    }
+
+    // Retain original receipts for saved sessions and the expandable activity log.
+    var visibleAnswer: String? {
+        guard route == "Project agent", let answer, error == nil,
+              let created, !created.isEmpty else { return answer }
+        let prefix = "Created " + created.joined(separator:", ") + " in "
+        if answer.hasPrefix(prefix), let marker = answer.range(of:" in the offline VM. Output follows.\n\n    "),
+           verified == true {
+            let output = answer[marker.upperBound...].trimmingCharacters(in:.whitespacesAndNewlines)
+            return "Created and verified the app." + (output.isEmpty ? "" : "\n\n```text\n" + output + "\n```")
+        }
+        if answer.hasPrefix(prefix), let warning = answer.range(of:" Unverified.") {
+            return "Saved the project." + answer[warning.lowerBound...]
+        }
+        if answer.hasPrefix("Created a React and TanStack Query app."),
+           let git = answer.range(of:"\n\n```text\n") { return String(answer[..<git.lowerBound]) }
+        return answer
     }
 }

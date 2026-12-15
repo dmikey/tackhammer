@@ -137,34 +137,41 @@ class Workspace:
         self.check, self.progress = check, progress
         self.calls, self.visible, self.seen = [], set(), set()
         self.failure = ''
+        self.result = None
+        self.parallel = ()
+        self.bundle = None
+        self.ignored = None
+
+    def _ignored_lines(self):
         self.ignored = set()
-        if path.endswith('.py'):
+        if self.path.endswith('.py'):
             try:
-                for node in ast.walk(ast.parse(source)):
+                for node in ast.walk(ast.parse(self.source)):
                     if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value,str):
                         self.ignored.update(range(node.lineno,node.end_lineno+1))
             except SyntaxError:
                 pass
-        self.result = None
-        self.parallel = ()
-        self.bundle = None
 
     def read(self, start, *, compact=False):
         if not 1 <= start <= len(self.lines):
             raise ValueError('Choose a line in the file.')
         self.calls.append('READ')
         self.progress(f'Reading {self.path} · line {start}')
+        if compact and self.ignored is None:
+            self._ignored_lines()
         rows = []
+        used = 0
         for i in range(start, len(self.lines)+1):
             if compact and (i in self.ignored or not self.lines[i-1].strip()):
                 continue
             if len(rows) >= 36:
                 break
             row = f'{i}|{self.lines[i-1].rstrip()}'
-            if sum(map(len, rows))+len(row)>(700 if compact and len(rows)>=8 else 1050):
+            if used+len(row)>(700 if compact and len(rows)>=8 else 1050):
                 break
             self.visible.add(i)
             rows.append(row)
+            used += len(row)
         if not rows:
             raise ValueError('Line too long for a focused edit.')
         return '\n'.join(rows)

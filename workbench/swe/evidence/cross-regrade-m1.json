@@ -1,0 +1,165 @@
+{
+  "scope": "Regrade of the original locked Lite cohort, no replacements. Both model trials include the experimental extra retry. Local VM evaluation only.",
+  "verifier": {
+    "harness.py": "3236b07f976b375d6b4fcfec42c4bf41afc0af5774c23aa7e75de9e15dbd1dd2",
+    "guest_profiles.py": "6d998e571a21aac9d8740234aa41d550c194b9d9d2e2556fdf852d47ce4026b9",
+    "linux-packages.json": "dc87aba4b13fce4cba37a1f9ed8a184edbf6615f3a7741cf9b0d588d9dfe434e",
+    "regrade.py": "e2dc6aa0c87c12ed3f2adac250cd59b1130f98521ad4114f9d0d8e3edb898091",
+    "unseen.py": "5e7214ef54de776f9644c105763d5aebb3eaccbcc983d645f002a65247f1ec1f",
+    "../guest_check.py": "0fc812b7685031e6dcd0c3c976a31a91ef0bfe2eeb82ce69939e25488ec5b15e"
+  },
+  "valid_baselines": 6,
+  "seconds": 135.36760896013584,
+  "trials": {
+    "repeat12": {
+      "predictions_sha256": "2f21f9dac029d408b8717d0b84cd770771de79db218c9a7c6774488b4e1b347b",
+      "prediction_s": 33.20463929197285,
+      "peak_mlx_GB": 0.444055692,
+      "rss_GB": 0.73302016,
+      "submitted": 4,
+      "passed": 0
+    },
+    "full12": {
+      "predictions_sha256": "4cb071d4ed49bcc7324c7cdc14f3152b163ed4a52ef1ee9a47e2006ae86e2c47",
+      "prediction_s": 59.537476792000234,
+      "peak_mlx_GB": 2.411939352,
+      "rss_GB": 1.07552768,
+      "submitted": 5,
+      "passed": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "pydata__xarray-3364",
+      "baseline": true,
+      "tests": 113,
+      "missing": false,
+      "regressions": 0,
+      "repeat12": "no patch",
+      "full12": "no patch"
+    },
+    {
+      "id": "psf__requests-2674",
+      "baseline": false,
+      "tests": null,
+      "missing": false,
+      "regressions": null,
+      "repeat12": "no patch",
+      "full12": "invalid baseline"
+    },
+    {
+      "id": "django__django-11848",
+      "baseline": false,
+      "tests": 45,
+      "missing": false,
+      "regressions": 0,
+      "repeat12": "no patch",
+      "full12": "invalid baseline"
+    },
+    {
+      "id": "sphinx-doc__sphinx-8435",
+      "baseline": true,
+      "tests": 17,
+      "missing": false,
+      "regressions": 0,
+      "repeat12": "no patch",
+      "full12": "failed"
+    },
+    {
+      "id": "sympy__sympy-18621",
+      "baseline": true,
+      "tests": 17,
+      "missing": false,
+      "regressions": 0,
+      "repeat12": "no patch",
+      "full12": "no patch"
+    },
+    {
+      "id": "pytest-dev__pytest-7220",
+      "baseline": true,
+      "tests": 12,
+      "missing": false,
+      "regressions": 0,
+      "repeat12": "no patch",
+      "full12": "no patch"
+    },
+    {
+      "id": "scikit-learn__scikit-learn-13584",
+      "baseline": false,
+      "tests": 0,
+      "missing": true,
+      "regressions": 3,
+      "repeat12": "invalid baseline",
+      "full12": "invalid baseline"
+    },
+    {
+      "id": "pylint-dev__pylint-7993",
+      "baseline": true,
+      "tests": 11,
+      "missing": false,
+      "regressions": 0,
+      "repeat12": "no patch",
+      "full12": "no patch"
+    },
+    {
+      "id": "matplotlib__matplotlib-25311",
+      "baseline": false,
+      "tests": 0,
+      "missing": true,
+      "regressions": 181,
+      "repeat12": "invalid baseline",
+      "full12": "no patch"
+    },
+    {
+      "id": "astropy__astropy-6938",
+      "baseline": false,
+      "tests": null,
+      "missing": false,
+      "regressions": null,
+      "repeat12": "no patch",
+      "full12": "no patch"
+    },
+    {
+      "id": "mwaskom__seaborn-3010",
+      "baseline": true,
+      "tests": 3,
+      "missing": false,
+      "regressions": 0,
+      "repeat12": "failed",
+      "full12": "failed"
+    },
+    {
+      "id": "pallets__flask-5063",
+      "baseline": false,
+      "tests": 57,
+      "missing": true,
+      "regressions": 2,
+      "repeat12": "invalid baseline",
+      "full12": "no patch"
+    }
+  ],
+  "release_development": [
+    {
+      "concurrent_evaluations": true,
+      "prediction_s": 35.442889207974076,
+      "check_s": 31.267053958028555,
+      "seconds": 66.70994316600263,
+      "passed": 12,
+      "proposed": 12,
+      "mlx_GB": 0.377241984,
+      "prediction_rss_GB": 0.740278272,
+      "predictions_sha256": "81cf63e8f6dbf9288ab252efca4c43e966708804fa7a1fa0d98346fe33643923"
+    },
+    {
+      "concurrent_evaluations": false,
+      "prediction_s": 13.5780173339881,
+      "check_s": 22.827142957947217,
+      "seconds": 36.40516029193532,
+      "passed": 12,
+      "proposed": 12,
+      "mlx_GB": 0.384352646,
+      "prediction_rss_GB": 0.741834752,
+      "predictions_sha256": "81cf63e8f6dbf9288ab252efca4c43e966708804fa7a1fa0d98346fe33643923"
+    }
+  ]
+}
