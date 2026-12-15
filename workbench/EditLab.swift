@@ -16,6 +16,7 @@ struct EditRequest: Encodable, Sendable {
     var replacement: String
     var operation: String? = nil
     var history: [ChatPair]? = nil
+    var main_history: [ChatPair]? = nil
     var source_hash: String? = nil
     var reviewed_patch: String? = nil
     var agents: Int? = nil
@@ -277,12 +278,14 @@ struct EditSession: Codable, Identifiable {
     var references: [UUID]?
     var outputs: [String]?
     var turns: [EditTurn] = []
+    var sideTurns: [EditTurn]?
+    var hasMessages: Bool { !turns.isEmpty || sideTurns?.isEmpty == false }
 
     var family: UUID { group ?? id }
 
     var title: String {
         if let customTitle { return customTitle }
-        return turns.first.map { String($0.prompt.split(separator: "\n").first?.prefix(60) ?? "New session") } ?? "New session"
+        return (turns.first ?? sideTurns?.first).map { String($0.prompt.split(separator: "\n").first?.prefix(60) ?? "New session") } ?? "New session"
     }
 }
 
@@ -314,6 +317,30 @@ final class WorkbenchState: ObservableObject {
     @Published var error: String?
     @Published var sessions: [EditSession] = []
     @Published var session = UUID()
+    @Published private(set) var backStack: [UUID] = []
+    @Published private(set) var forwardStack: [UUID] = []
+    private struct Draft {
+        let message, side, file, find, replacement: String
+    }
+    private var drafts: [UUID: Draft] = [:]
+
+    private func forget(_ id: UUID) {
+        backStack.removeAll { $0 == id }
+        forwardStack.removeAll { $0 == id }
+        drafts[id] = nil
+    }
+
+    func navigate(back: Bool) {
+        guard !busy else { return }
+        while let id = back ? backStack.popLast() : forwardStack.popLast() {
+            guard id != session, let target = sessions.first(where: { $0.id == id && $0.archived != true }) else { continue }
+            if let active, active.archived != true {
+                if back { forwardStack.append(session) } else { backStack.append(session) }
+            }
+            select(target, recording: false)
+            return
+        }
+    }
     @Published var narrow = false
     @Published var narrowSidebar = false
     @Published var question: StudioQuestion?
@@ -356,6 +383,10 @@ final class WorkbenchState: ObservableObject {
     @Published var projectsOpen = true
     @Published var pinsOpen = true
     @Published var inspector = false
+    @Published var sideSelected = false
+    @Published var sideOpen = false
+    @Published var sideDraft = ""
+    @Published var sideBusy = false
     @Published var showAdd = false
     @Published var fileSheet = false
     @Published var sample: InferenceSample?
@@ -391,7 +422,7 @@ final class WorkbenchState: ObservableObject {
     }
 
     func persist() {
-        let saved = sessions.filter { !$0.turns.isEmpty || $0.customTitle != nil || $0.pinned == true || $0.archived == true }
+        let saved = sessions.filter { $0.hasMessages || $0.customTitle != nil || $0.pinned == true || $0.archived == true }
         do {
             try FileManager.default.createDirectory(at: history.deletingLastPathComponent(), withIntermediateDirectories: true)
             try JSONEncoder().encode(saved).write(to: history, options: .atomic)
@@ -401,23 +432,43 @@ final class WorkbenchState: ObservableObject {
     }
 
     func start(root: String) {
-        sessions.removeAll { $0.turns.isEmpty && $0.customTitle == nil && $0.pinned != true && $0.archived != true }
+        let empty = sessions.filter {
+            !$0.hasMessages && $0.customTitle == nil && $0.pinned != true && $0.archived != true &&
+            ($0.id == session ? instruction.isEmpty && sideDraft.isEmpty && relative.isEmpty : drafts[$0.id] == nil)
+        }.map(\.id)
+        for id in empty { forget(id) }
+        sessions.removeAll { empty.contains($0.id) }
         let next = EditSession(root: root)
         sessions.insert(next, at: 0)
         select(next)
     }
 
-    func select(_ item: EditSession) {
+    func select(_ item: EditSession, recording: Bool = true) {
+        guard session != item.id else { return }
+        if let current = active, current.archived != true {
+            if recording {
+                backStack.append(session)
+                if backStack.count > 100 { backStack.removeFirst() }
+            }
+            if !instruction.isEmpty || !sideDraft.isEmpty || !relative.isEmpty || !needle.isEmpty || !replacement.isEmpty {
+                drafts[session] = Draft(message: instruction, side: sideDraft, file: relative, find: needle, replacement: replacement)
+            }
+        }
+        if recording { forwardStack.removeAll() }
+        let saved = drafts.removeValue(forKey: item.id)
+        sideSelected = false
+        sideOpen = false
+        sideDraft = saved?.side ?? ""
         collapsed.remove(item.root)
         session = item.id
         result = item.turns.last?.result
         reviewPath = item.turns.last?.path ?? ""
         gitStatus = nil
         handoffStatus = nil
-        relative = item.turns.last?.path ?? ""
-        instruction = ""
-        needle = ""
-        replacement = ""
+        relative = saved?.file ?? item.turns.last?.path ?? ""
+        instruction = saved?.message ?? ""
+        needle = saved?.find ?? ""
+        replacement = saved?.replacement ?? ""
         vmStatus = nil
         error = nil
         inspector = false
@@ -478,11 +529,13 @@ final class WorkbenchState: ObservableObject {
     func archive(_ item: EditSession) {
         guard let index = sessions.firstIndex(where: { $0.id == item.id }) else { return }
         sessions[index].archived = item.archived != true
+        if item.archived != true { forget(item.id) }
         if session == item.id && item.archived != true { pickRemaining(root: item.root) }
         persist()
     }
 
     func delete(_ item: EditSession) {
+        forget(item.id)
         sessions.removeAll { $0.id == item.id }
         for index in sessions.indices { sessions[index].references?.removeAll { $0 == item.id } }
         if session == item.id { pickRemaining(root: item.root) }
@@ -588,8 +641,17 @@ struct Workbench: View {
         }
         .background(Button("Attach"){ attachItem() }.keyboardShortcut("u",modifiers:.command).disabled(state.busy).hidden())
         .tint(tint)
-        .onChange(of:state.session) { _,_ in browser.close() }
-        .onChange(of:approvals) { _,new in if new == "Preview only" { browser.close() } }
+        .onChange(of:state.session) { _,_ in
+            if let active = state.active { root = active.root }
+            browser.close()
+        }
+        .onChange(of:approvals) { _,new in
+            if new == "Preview only" {
+                let keepSide = state.sideOpen && browser.shown
+                browser.close()
+                if keepSide { openSideChat() }
+            }
+        }
         .task {
             let documents = FileManager.default.homeDirectoryForCurrentUser.path + "/Documents"
             func inDocuments(_ path: String) -> Bool {
@@ -875,6 +937,16 @@ struct Workbench: View {
         HStack(spacing: 6) {
             Button { if state.narrow { state.narrowSidebar.toggle() } else { state.sidebar.toggle() } } label: { headerIcon("sidebar.left") }
                 .buttonStyle(.borderless).help("Toggle sessions")
+            HStack(spacing: 0) {
+                Button { state.navigate(back: true) } label: { headerIcon("chevron.left") }
+                    .disabled(state.busy || state.backStack.isEmpty)
+                    .keyboardShortcut("[", modifiers: .command)
+                    .accessibilityLabel("Back to previous session").help("Back to previous session (⌘[)")
+                Button { state.navigate(back: false) } label: { headerIcon("chevron.right") }
+                    .disabled(state.busy || state.forwardStack.isEmpty)
+                    .keyboardShortcut("]", modifiers: .command)
+                    .accessibilityLabel("Forward to next session").help("Forward to next session (⌘])")
+            }.buttonStyle(.plain).foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 3) {
                 Text(state.active?.title ?? "New session").font(.headline).lineLimit(1)
                 if !root.isEmpty {
@@ -1067,6 +1139,8 @@ struct Workbench: View {
     private func showBrowser() {
         guard approvals != "Preview only" else { return }
         state.inspector = false
+        state.sideSelected = false
+        browser.pageOpen = true
         browser.shown = true
     }
 
@@ -1316,6 +1390,11 @@ struct Workbench: View {
                     HStack { Text("Changes"); Image(systemName:"chevron.right").font(.caption); Spacer() }
                 }.buttonStyle(.plain)
                 Divider()
+            if state.active?.sideTurns?.isEmpty == false {
+                Button { state.details = false; openSideChat() } label: {
+                    Label("Resume side chat", systemImage: "bubble.left")
+                }.buttonStyle(.link)
+            }
             if !state.linked.isEmpty {
                 Text("Side chats").font(.subheadline.weight(.semibold))
                 ForEach(state.linked.prefix(5)) { item in
@@ -1364,19 +1443,51 @@ struct Workbench: View {
         browser.expanded = false; browser.shown = false; state.inspector = false
     }
 
+    private func openSideChat() {
+        state.sideOpen = true
+        state.sideSelected = true
+        state.inspector = false
+        browser.shown = true
+    }
+
+    private func closeTab() {
+        if state.inspector {
+            state.inspector = false
+            if !browser.shown { browser.expanded = false }
+        } else if state.sideSelected {
+            state.sideOpen = false
+            state.sideSelected = false
+        } else if browser.pageOpen {
+            let expanded = browser.expanded
+            browser.close()
+            browser.shown = true
+            browser.expanded = expanded
+            state.sideSelected = state.sideOpen
+        } else { collapsePane() }
+    }
+
     private var pane: some View {
-        VStack(spacing:0) {
+        let side = state.sideSelected && !state.inspector
+        let title = state.inspector ? "Changes" : side ? "Side chat" : browser.pageOpen ? browser.title : "New tab"
+        let icon = state.inspector ? "plusminus" : side ? "bubble.left" : browser.pageOpen ? "globe" : "plus"
+        return VStack(spacing:0) {
             HStack(spacing:6) {
                 HStack {
-                    Image(systemName:state.inspector ? "plusminus" : browser.hasPage ? "globe" : "plus")
-                    Text(state.inspector ? "Changes" : browser.hasPage ? browser.title : "New tab").lineLimit(1)
-                    Spacer()
+                    Image(systemName:icon)
+                    Text(title).lineLimit(1)
+                    Spacer(minLength: 0)
                     Button {
-                        if state.inspector { state.inspector = false; if !browser.shown { browser.expanded = false } }
-                        else if browser.hasPage { browser.close(); browser.shown = true }
-                        else { collapsePane() }
+                        closeTab()
                     } label: { Image(systemName:"xmark").font(.caption).foregroundStyle(.secondary) }.help("Close tab").disabled(state.busy)
                 }.padding(.horizontal,11).frame(maxWidth:255,minHeight:headerControl,maxHeight:headerControl).background(Color.primary.opacity(0.055),in:RoundedRectangle(cornerRadius:9))
+                if !state.inspector && (side || browser.pageOpen) {
+                    if side && approvals != "Preview only" {
+                        Button { showBrowser() } label: { headerIcon(browser.pageOpen ? "globe" : "plus") }
+                            .help(browser.pageOpen ? "Show page" : "Open blank page")
+                    } else if !side {
+                        Button { openSideChat() } label: { headerIcon("bubble.left") }.help("Show side chat")
+                    }
+                }
                 Spacer(minLength:0)
                 Button { browser.expanded.toggle() } label: {
                     headerIcon(browser.expanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
@@ -1385,10 +1496,95 @@ struct Workbench: View {
             }.buttonStyle(.plain).padding(.horizontal,10).frame(height:headerHeight)
             Divider()
             if state.inspector { inspector }
-            else if browser.hasPage {
+            else if side { sideConversation }
+            else if browser.pageOpen {
                 WebPane(browser:browser,busy:state.busy) { browser.expanded = false; state.instruction = "/browser " }
             } else { launcher }
         }.background(surface)
+    }
+
+    private var sideConversation: some View {
+        let turns = state.active?.sideTurns ?? []
+        return VStack(spacing: 0) {
+            HStack {
+                Label(state.active?.title ?? "Main chat", systemImage: "link")
+                    .lineLimit(1).font(.callout).foregroundStyle(.secondary)
+                Spacer()
+            }.padding(14).help("Uses the latest main chat and project context")
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 16) {
+                        if turns.isEmpty {
+                            Text("Ask about the main chat").font(.title3.weight(.semibold))
+                                .padding(.top, 32)
+                            Text("Follow up here without interrupting the conversation.")
+                                .foregroundStyle(.secondary)
+                        }
+                        ForEach(turns) { turn in
+                            HStack {
+                                Spacer(minLength: 16)
+                                Text(verbatim: turn.prompt).textSelection(.enabled)
+                                    .padding(11).background(tint.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
+                            }
+                            if let result = turn.result {
+                                if let error = result.error { Text(error).foregroundStyle(.orange) }
+                                if let answer = result.answer {
+                                    TranscriptText(text: answer, root: root, canSave: false)
+                                }
+                            } else if state.sideBusy {
+                                activityTrail(state.events, live: true)
+                                if let partial = state.sample?.partial {
+                                    TranscriptText(text: partial, root: root, streaming: true)
+                                }
+                            }
+                        }
+                        Color.clear.frame(height: 1).id("side-end")
+                    }.frame(maxWidth: .infinity, alignment: .leading).padding(16)
+                }
+                .onAppear { proxy.scrollTo("side-end",anchor:.bottom) }
+                .onChange(of: turns.count) { _,_ in proxy.scrollTo("side-end", anchor:.bottom) }
+                .onChange(of: state.sideBusy) { _,_ in proxy.scrollTo("side-end", anchor:.bottom) }
+            }
+            HStack(alignment:.bottom,spacing:8) {
+                ZStack(alignment:.topLeading) {
+                    if state.sideDraft.isEmpty {
+                        Text("Ask a follow-up…").foregroundStyle(.secondary).padding(.leading,5).allowsHitTesting(false)
+                    }
+                    ComposerEditor(text:$state.sideDraft, send:sendSide)
+                }.frame(height:50)
+                Button(action:sendSide) { Image(systemName:"arrow.up.circle.fill").font(.system(size:26)) }
+                    .buttonStyle(.plain).foregroundStyle(tint).accessibilityLabel("Send to side chat")
+                    .disabled(state.busy || runtime.isEmpty || state.sideDraft.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty)
+            }.padding(12).background(canvas,in:RoundedRectangle(cornerRadius:16))
+                .overlay(RoundedRectangle(cornerRadius:16).strokeBorder(.primary.opacity(0.10))).padding(14)
+        }
+    }
+
+    private func sendSide() {
+        let text = state.sideDraft.trimmingCharacters(in:.whitespacesAndNewlines)
+        guard !text.isEmpty, !state.busy, !runtime.isEmpty, let parent = state.active,
+              let index = state.sessions.firstIndex(where: { $0.id == parent.id }) else { return }
+        func pairs(_ items: [EditTurn]) -> [ChatPair] {
+            items.suffix(32).compactMap { turn in
+                guard let result = turn.result, let answer = result.answer ?? result.patch ?? result.validation else { return nil }
+                return ChatPair(user:String(turn.prompt.prefix(1200)),assistant:String(answer.prefix(2400)),outcome:turn.outcome)
+            }
+        }
+        let turn = EditTurn(prompt:text,path:"")
+        let request = EditRequest(root:parent.root,relative:"",instruction:text,
+            mode:state.mode == "Literal" ? "Automatic" : state.mode,needle:"",replacement:"",
+            operation:"side",history:pairs(parent.sideTurns ?? []),main_history:pairs(parent.turns),
+            session_id:parent.id.uuidString + "-side")
+        state.sessions[index].sideTurns = (parent.sideTurns ?? []) + [turn]
+        state.sideDraft = ""
+        state.sideBusy = true
+        perform(request) { response in
+            state.sideBusy = false
+            guard let i = state.sessions.firstIndex(where: { $0.id == parent.id }),
+                  let j = state.sessions[i].sideTurns?.firstIndex(where: { $0.id == turn.id }) else { return }
+            state.sessions[i].sideTurns?[j].result = response
+            state.persist()
+        }
     }
 
     private func tile(_ title:String,_ icon:String,_ action:@escaping ()->Void) -> some View {
@@ -1417,12 +1613,9 @@ struct Workbench: View {
                     }
                     Text("Open").foregroundStyle(.secondary).padding(.top,18)
                     LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:9),count:geo.size.width < 440 ? 2 : 4),spacing:9) {
-                        tile("Side chat","bubble.left") {
-                            let family = state.active?.family
-                            state.start(root:root)
-                            state.sessions[0].group = family
-                        }.disabled(state.active?.turns.isEmpty != false || !state.instruction.isEmpty)
-                        tile("Page","doc.text") { browser.expanded = false; attachItem() }.help("Open a local file")
+                        tile("Side chat","bubble.left") { openSideChat() }
+                        tile("Page","globe") { showBrowser() }
+                            .disabled(approvals == "Preview only").help("Open a blank browser")
                         tile("Changes","plusminus.square") { state.inspector = true }
                         tile("Terminal","terminal") { collapsePane(); state.instruction = "/bash " }
                             .disabled(approvals == "Preview only")
@@ -1589,7 +1782,7 @@ struct Workbench: View {
         let draft = state.instruction.trimmingCharacters(in: .whitespacesAndNewlines)
         let lower = draft.lowercased()
         let directURL = lower.range(of: #"^(?:(?:could|can|would) you )?(?:please )?(?:open|visit|go to) (?:https?://|(?:[a-z0-9-]+\.)+[a-z]{2,}(?:[/? ]|$))"#,options:.regularExpression) != nil
-        let browserIntent = browser.shown && browser.hasPage && !state.inspector && !hasFile && lower.range(of: #"^(click |hover |scroll |type |summarize this page|what.s on this page)"#,options:.regularExpression) != nil
+        let browserIntent = browser.shown && browser.hasPage && !state.sideSelected && !state.inspector && !hasFile && lower.range(of: #"^(click |hover |scroll |type |summarize this page|what.s on this page)"#,options:.regularExpression) != nil
         if lower == "/browser" || lower.hasPrefix("/browser ") || directURL || browserIntent || lower == "open browser" {
             guard approvals != "Preview only" else { state.error = "Browser is disabled in Preview only."; return }
             showBrowser()

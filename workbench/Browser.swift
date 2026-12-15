@@ -5,6 +5,7 @@ import WebKit
 class Browser: NSObject, ObservableObject, WKNavigationDelegate {
     @Published var shown = false
     @Published var hasPage = false
+    @Published var pageOpen = false
     @Published var expanded = false
     @Published var query = ""
     @Published var matches: [String] = []
@@ -32,7 +33,7 @@ class Browser: NSObject, ObservableObject, WKNavigationDelegate {
         instance?.stopLoading()
         instance?.navigationDelegate = nil
         instance = nil
-        shown = false; hasPage = false; expanded = false; query = ""; matches = []
+        shown = false; pageOpen = false; hasPage = false; expanded = false; query = ""; matches = []
         snapshotURL = nil
         labels.removeAll()
         status = ""; address = ""; title = "Browser"; activity = ""; loading = false
@@ -47,6 +48,7 @@ class Browser: NSObject, ObservableObject, WKNavigationDelegate {
             status = "Enter an HTTPS or localhost URL."; return
         }
         status = ""
+        pageOpen = true
         hasPage = true
         web.load(URLRequest(url: url, timeoutInterval: 20))
     }
@@ -190,20 +192,22 @@ struct WebPane: View {
     @ObservedObject var browser: Browser
     let busy: Bool
     let ask: () -> Void
+    @FocusState private var focusAddress: Bool
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing:12) {
                 Button { browser.web.goBack() } label: { Image(systemName:"chevron.left") }.disabled(!browser.web.canGoBack)
                 Button { browser.web.goForward() } label: { Image(systemName:"chevron.right") }.disabled(!browser.web.canGoForward)
                 Button { if browser.loading { browser.web.stopLoading() } else { browser.web.reload() } } label: { Image(systemName: browser.loading ? "xmark" : "arrow.clockwise") }
-                TextField("Website or localhost URL",text:$browser.address).textFieldStyle(.roundedBorder).onSubmit { browser.go() }
-                Button(action:ask) { Image(systemName:"sparkles") }.help("Ask about this page")
+                TextField("Website or localhost URL",text:$browser.address).textFieldStyle(.roundedBorder).focused($focusAddress)
+                    .onAppear { focusAddress = !browser.hasPage }.onSubmit { browser.go() }
+                Button(action:ask) { Image(systemName:"sparkles") }.disabled(!browser.hasPage).help("Ask about this page")
             }.disabled(busy).padding(10)
             if browser.loading { ProgressView().progressViewStyle(.linear) }
             if !browser.status.isEmpty { Text(browser.status).foregroundStyle(.red).padding(8) }
             if !browser.activity.isEmpty { Text("MCP · "+browser.activity).font(.caption).padding(5) }
             Divider()
-            WebSurface(browser:browser)
+            if browser.hasPage { WebSurface(browser:browser) } else { Color(nsColor:.textBackgroundColor) }
         }.buttonStyle(.borderless)
     }
 }
