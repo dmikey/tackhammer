@@ -483,6 +483,35 @@ def apply_reviewed(request):
     return dict(answer=f'Applied the reviewed patch to {relative}.',route='Git apply')
 
 
+def workspace_choice(text, load):
+    """Select only bounded read operations after the project and edit planners decline."""
+    if not text or len(text)>400 or text.startswith('/') or '\n' in text:
+        return
+    if not re.search(r'(?i)\b(git|work(?:ing)?tree|working tree|staged?|unstaged|dirty|commits?|committed|branch|patch|changes|diff|history|files|repo(?:sitory)?|directory|folders?)\b',text):
+        return
+    if re.search(r"(?i)\b(how|explain|don't|do not|never|without|avoid|tutorial)\b",text):
+        return
+    from run import generate
+    model,tok=load()
+    prompt="""Classify the request for this user's local project. Choose ONE word.
+CHAT for general questions, explanations, instructions, or unrelated requests.
+STATUS for branch, staged or dirty state.
+DIFF for actual changed lines.
+LOG for recent commits.
+FILES for listing the project tree.
+Examples:
+Is anything uncommitted? STATUS
+Display the latest revisions LOG
+Which lines did we change? DIFF
+Show the directory contents FILES
+Explain what staging means CHAT
+Output a single label."""
+    result=generate(model,tok,[dict(role='system',content=prompt),dict(role='user',content=text)],'stream',4)
+    answer=tok.decode(result['ids']).strip().upper()
+    if answer in ('STATUS','DIFF','LOG','FILES'):
+        return '/'+answer.lower()
+
+
 def workspace_answer(request,command):
     from workspace import tools
     if not request.get('root'):
@@ -582,6 +611,15 @@ def handle(request, *, synthesize=False):
             request.pop('network_allowed',None)
         stages={'preview':'Preparing edit','verify':'Checking in offline VM','worktree':'Creating worktree','bash':'Executing in online VM' if network else 'Executing in offline VM','web':'Searching approved web query'}
         publish(stage=stages.get(operation,'Working'))
+        if (operation=='chat' and request.get('browser_page') is not None
+                and not request.get('pending_tool') and request.get('mode')!='Literal'):
+            from browser_agent import select_browser
+            goal=select_browser(request['instruction'].strip(),request['browser_page'],
+                                lambda _:resident(request.get('mode')=='0.6B local' or (request.get('mode')!='4B local' and active_checkpoint is not False)))
+            if goal:
+                if not network:
+                    return dict(answer='Enable internet access to use the built-in browser.',route='Tackhammer')
+                return dict(browser_goal=goal,route='Browser · MCP')
         if operation=='lookup' or (operation in ('chat','side') and request.get('mode')!='Literal'):
             from live_skills import dispatch
             response=dispatch(dict(request,operation=operation),network,lambda label:activity(request,label))
@@ -647,6 +685,15 @@ def handle(request, *, synthesize=False):
             from engineering import edit
             answer = edit(request, lambda label: activity(request,label), ask, local_model, chat_context)
             if answer is not None: return answer
+            # Preserve the SWE and explicit tool paths. Spend a short 4B decode
+            # only on unresolved local workspace questions in the foreground.
+            if (request.get('root') and request.get('browser_page') is not None
+                    and request.get('mode') in ('Automatic','4B local')
+                    and not request.get('pending_tool')):
+                command=workspace_choice(request['instruction'].strip(),lambda:resident(False))
+                if command:
+                    activity(request,'Selected '+command[1:]+' with local Qwen')
+                    return workspace_answer(request,command)
         request.pop('pending_tool',None)
         if operation=='chat':
             request.pop('_fixture_hits',None)

@@ -107,3 +107,41 @@ def browse(task,loader,client=None):
     changes=[line for line in page['text'].splitlines() if line.strip() and line not in previous.splitlines()]
     report='New page text · '+' '.join(changes)[:450] if changes else 'No new visible text detected. Check the page before continuing.'
     return dict(answer='\n'.join(log+[report]),route='Browser · MCP')
+
+# Only addresses from the current user message are eligible. The model selects
+# a capability, never a URL or executable action.
+def select_browser(text, page, loader):
+    if len(text)>800 or text.startswith('/') or '\n' in text:
+        return
+    addresses=re.findall(r'(?i)(?<![\w@./:-])(?:https?://)?(?:localhost|(?:[a-z0-9-]+\.)+[a-z]{2,}|127\.0\.0\.1)(?::\d+)?(?:[/?#][^\s<>"]*)?(?![\w@-])',text)
+    if len(addresses)>1 or not addresses and not page:
+        return
+    if re.search(r"(?i)\b(?:do not|don't|don’t|never|avoid|without|how (?:can|do) i)\b",text):
+        return
+    if not addresses and not re.search(r'(?i)\b(page|site|website|webpage|tab|browser|link|button|screen|form|scroll|click|heading|article|video|player|menu)\b',text):
+        return
+    if addresses and re.fullmatch(r'(?i)[\w.-]+\.(py|js|tsx?|jsx|rs|swift|json|md|css|html|go|cpp|java|exs?|toml|yaml|txt)',addresses[0]):
+        return
+    from run import generate
+    model,tok=loader(True)
+    context=[dict(role='system',content="""Choose ONE tool for the user's intent. Output just one word.
+OPEN = user asks you to visit or display a website.
+PAGE = user wants to interact with or read the current browser page.
+OTHER = coding, explanation, general chat, files, search or anything else.
+Examples:
+Bring up sample.org -> OPEN
+Create a script to open sample.org -> OTHER
+Show me the contact link on this page -> PAGE
+Run the project -> OTHER"""),dict(role='user',content=text)]
+    if not addresses:
+        context[0]['content']="""A webpage is currently visible. Does the user want you to interact with, read, summarize, click, or locate something on this webpage? For project tasks, general chat, or coding answer NO. Examples: Read the heading on this website = YES. Locate a link on this site = YES. Explain my code = NO. Answer YES or NO only."""
+    result=generate(model,tok,context,'stream',5)
+    choice=tok.decode(result['ids']).strip().upper().split()
+    if not choice:return
+    if choice[0]=='OPEN' and addresses:
+        address=addresses[0].rstrip('.,!?')
+        url=address if '://' in address else 'https://'+address
+        more=re.split(r'(?i)\s+(?:and then|and|then)\s+',text[text.index(address)+len(address):],maxsplit=1)
+        return url+(' '+more[1] if len(more)>1 else '')
+    if choice[0].rstrip('.')=='YES' and page and not addresses:
+        return text

@@ -90,6 +90,17 @@ struct NavigationSmoke {
 
     @MainActor static func main() throws {
         try checkSchedules()
+        let browsers = SessionBrowsers(), firstPage = UUID(), nextPage = UUID()
+        let originalPage = browsers.page(firstPage)
+        originalPage.hasPage = true
+        precondition(originalPage !== browsers.page(nextPage))
+        browsers.prune([firstPage,nextPage],active:nextPage)
+        precondition(browsers.page(firstPage) === originalPage)
+        browsers.closeOthers(nextPage)
+        precondition(!originalPage.hasPage && browsers.page(firstPage) !== originalPage)
+        precondition(Browser.allowed(URL(string:"https://example.org")!))
+        precondition(!Browser.allowed(URL(string:"file:///tmp/example")!))
+        precondition(!Browser.allowed(URL(string:"https://user:secret@example.org")!))
         let path = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: path) }
         var calendar = Calendar(identifier:.iso8601)

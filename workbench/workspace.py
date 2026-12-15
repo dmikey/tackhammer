@@ -50,6 +50,8 @@ def tools(root, request):
         staged=git(root,'diff','--cached','--no-ext-diff','--no-textconv','--no-color',limit=18000)
         return '\n\n'.join(s for s in (f'Unstaged\n{unstaged}' if unstaged else '',f'Staged\n{staged}' if staged else '') if s) or 'No staged or unstaged changes.'
     if command=='/log':
+        if not git(root,'rev-parse','--verify','--quiet','HEAD',accepted=(0,1)).strip():
+            return 'This repository has no commits yet.'
         return git(root,'log','-8','--format=%h  %ad  %s','--date=short',limit=9000)
     if command=='/read':
         if not argument: raise ValueError('Enter /read followed by a project-relative path.')

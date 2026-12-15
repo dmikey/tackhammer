@@ -16,6 +16,7 @@ struct EditRequest: Encodable, Sendable {
     var replacement: String
     var operation: String? = nil
     var history: [ChatPair]? = nil
+    var browser_page: Bool? = nil
     var main_history: [ChatPair]? = nil
     var source_hash: String? = nil
     var reviewed_patch: String? = nil
@@ -50,6 +51,7 @@ struct WebLink: Codable, Sendable, Hashable {
 }
 
 struct EditResult: Codable, Sendable {
+    var browser_goal: String?
     var usage_input: Int?
     var usage_output: Int?
     var receivedAt: Date?
@@ -1027,7 +1029,8 @@ struct Workbench: View {
     @Environment(\.colorScheme) private var scheme
     @StateObject private var shell = TerminalSession()
     @StateObject private var files = ProjectBrowser.BrowserState()
-    @StateObject private var browser = Browser()
+    @StateObject private var browsers = SessionBrowsers()
+    private var browser:Browser { browsers.page(state.session) }
     @StateObject private var state = WorkbenchState()
 
     private var tint: Color { scheme == .dark ? Color(red: 0.57, green: 0.86, blue: 0.72) : Color(red: 0.10, green: 0.39, blue: 0.32) }
@@ -1085,7 +1088,11 @@ struct Workbench: View {
             if let active = state.active { root = active.root }
             shell.end()
             files.reset()
-            browser.close()
+            if browser.hasPage { state.openTab(.web) }
+            browsers.prune(Set(state.sessions.filter { $0.archived != true }.map(\.id)),active:state.session)
+        }
+        .onChange(of:state.sessions.filter { $0.archived != true }.map { $0.id }) { _,ids in
+            browsers.prune(Set(ids),active:state.session)
         }
         .onChange(of:root) { _,_ in endTerminal(); files.reset() }
         .onChange(of:state.confirmWeb) { _, open in if !open { drainQueue() } }
@@ -1095,6 +1102,7 @@ struct Workbench: View {
             if disabled {
                 cancelLookup()
                 state.confirmWeb = false
+                browsers.closeOthers(state.session)
                 closeWeb()
             }
         }
@@ -1102,6 +1110,7 @@ struct Workbench: View {
             endTerminal()
             if new == "Preview only" {
                 state.closeTab(.terminal)
+                browsers.closeOthers(state.session)
                 closeWeb()
             }
         }
@@ -1133,6 +1142,7 @@ struct Workbench: View {
             while !Task.isCancelled {
                 if Date() >= nextTimerCheck {
                     nextTimerCheck = Date().addingTimeInterval(1)
+                    browsers.refresh()
                     deliverScheduled()
                 }
                 if state.busy, state.question == nil, let data = try? Data(contentsOf: state.telemetry),
@@ -1283,17 +1293,38 @@ struct Workbench: View {
         }.background(rail)
     }
 
+    @ViewBuilder private var audioMenu: some View {
+        let audible = state.sessions.filter { browsers.sounding($0.id) != nil }
+        if !audible.isEmpty {
+            Menu {
+                ForEach(audible) { chat in
+                    if let page = browsers.sounding(chat.id) {
+                        Button { page.toggleMute() } label: {
+                            Label((page.muted ? "Unmute " : "Mute ") + chat.title,
+                                  systemImage:page.muted ? "speaker.slash" : "speaker.wave.2")
+                        }
+                    }
+                }
+            } label: {
+                Image(systemName:audible.allSatisfy { browsers.sounding($0.id)?.muted == true } ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                    .foregroundStyle(tint).frame(width:24,height:26)
+            }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                .help("Browser audio by chat").accessibilityLabel("Browser audio by chat")
+        }
+    }
+
     private var sidebarContent: some View {
-        VStack(alignment:.leading,spacing:16) {
+        VStack(alignment:.leading,spacing:5) {
             if state.searchingSessions {
                 sessionSearch
             } else {
                 HStack(spacing:4) {
                     Button { root = ""; state.start(root:"") } label: {
-                        Label("New session",systemImage:"plus.square")
-                            .frame(maxWidth:.infinity,alignment:.leading).padding(9)
-                            .background(surface.opacity(0.78),in:RoundedRectangle(cornerRadius:8))
+                        Label("New chat",systemImage:"square.and.pencil")
+                            .frame(maxWidth:.infinity,alignment:.leading).padding(.horizontal,9)
+                            .frame(height:32).contentShape(Rectangle())
                     }.buttonStyle(.plain).keyboardShortcut("n",modifiers:[.command,.shift]).disabled(state.busy)
+                    audioMenu
                     Button { state.searchingSessions = true } label: {
                         Image(systemName:"magnifyingglass").frame(width:26,height:26).contentShape(Rectangle())
                     }.buttonStyle(.plain).foregroundStyle(.secondary).help("Search sessions (⇧⌘F)")
@@ -1306,6 +1337,7 @@ struct Workbench: View {
                     .frame(height:28).contentShape(Rectangle())
             }.buttonStyle(.plain).help("Manage scheduled follow-ups")
                 .keyboardShortcut("j",modifiers:[.command,.shift])
+            Divider().padding(.vertical,6)
             ScrollView {
                 if state.searchingSessions && !state.sessionQuery.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty {
                     sessionResults
@@ -1520,6 +1552,7 @@ struct Workbench: View {
                     .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
                     .contentShape(Rectangle())
             }.disabled(state.busy).help(item.title)
+            if let page = browsers.sounding(item.id) { page.audioButton }
             if item.id == (state.scheduledOwner ?? state.session) && state.busy {
                 ProgressView().controlSize(.small).frame(width:26,height:28)
                     .accessibilityLabel(state.sideBusy ? "Side chat working" : "Chat working")
@@ -2331,7 +2364,7 @@ struct Workbench: View {
             case .changes: inspector
             case .terminal: terminalPane
             case .web:
-                WebPane(browser:browser,busy:state.busy) { browser.expanded = false; state.instruction = "/browser " }
+                WebPane(browser:browser,busy:state.busy) { browser.expanded = false; state.instruction = "/browser " }.id(state.session)
             case .files:
                 if root.isEmpty {
                     Button("Open a project…") { pickFolder { folder in
@@ -2650,7 +2683,7 @@ struct Workbench: View {
                 VStack(alignment:.leading,spacing:16) {
                     HStack(spacing:10) {
                         Image(systemName:"magnifyingglass").foregroundStyle(.secondary)
-                        TextField("Search files or enter a URL",text:$browser.query).textFieldStyle(.plain)
+                        TextField("Search files or enter a URL",text:Binding(get:{ browser.query },set:{ browser.query = $0 })).textFieldStyle(.plain)
                             .onSubmit { openQuery() }.disabled(state.busy)
                     }.padding(17).background(surface,in:Capsule())
                         .overlay(Capsule().stroke(Color.secondary.opacity(0.15))).shadow(color:.black.opacity(0.06),radius:10,y:3)
@@ -3026,6 +3059,7 @@ struct Workbench: View {
                                   instruction: message, mode: edit && state.mode.hasPrefix("0.6B") ? "0.6B adapter" : state.mode,
                                   needle: state.needle, replacement: state.replacement,
                                   operation: edit ? nil : "chat", history: edit ? nil : history,
+                                  browser_page: edit || resuming != nil ? nil : (browser.hasPage && browser.shown && state.tab == .web),
                                   handoffs: state.contextForMentions(in: message),
                                   session_id: state.session.uuidString,
                                   pending_tool: pending, steerable: edit ? nil : !message.trimmingCharacters(in:.whitespacesAndNewlines).hasPrefix("/"),
@@ -3062,6 +3096,17 @@ struct Workbench: View {
     }
 
     private func finishTurn(_ response: EditResult, request: EditRequest, turn: EditTurn) {
+        if let goal = response.browser_goal, request.browser_page != nil {
+            guard online, request.session_id == state.session.uuidString else {
+                state.complete(turn.id,with:EditResult(answer:"Browser session unavailable.",route:"Tackhammer"))
+                return
+            }
+            showBrowser()
+            perform(EditRequest(root:"",relative:"",instruction:goal,mode:"Automatic",needle:"",replacement:"",operation:"browser")) {
+                state.complete(turn.id,with:$0)
+            }
+            return
+        }
         if let query = response.web_query {
             if !online {
                 state.complete(turn.id, with: EditResult(answer: "Internet access is off.", route: "Tackhammer"))

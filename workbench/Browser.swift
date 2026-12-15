@@ -1,5 +1,31 @@
 import SwiftUI
 import WebKit
+import Combine
+
+@MainActor
+final class SessionBrowsers: ObservableObject {
+    private var pages = [UUID:Browser]()
+    private var subscriptions = [UUID:AnyCancellable]()
+    func page(_ id:UUID) -> Browser {
+        if let page = pages[id] { return page }
+        let page = Browser()
+        pages[id] = page
+        subscriptions[id] = page.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }
+        return page
+    }
+    func sounding(_ id:UUID) -> Browser? {
+        guard let page = pages[id], page.playing || page.muted else { return nil }
+        return page
+    }
+    func refresh() { for page in pages.values { page.checkPlayback() } }
+    func prune(_ ids:Set<UUID>, active:UUID) {
+        for id in Array(pages.keys) where id != active && (!ids.contains(id) || pages[id]?.hasPage != true) {
+            subscriptions[id] = nil
+            pages.removeValue(forKey:id)?.close()
+        }
+    }
+    func closeOthers(_ active:UUID) { prune([],active:active) }
+}
 
 @MainActor
 class Browser: NSObject, ObservableObject, WKNavigationDelegate {
@@ -14,6 +40,33 @@ class Browser: NSObject, ObservableObject, WKNavigationDelegate {
     @Published var title = "Browser"
     @Published var loading = false
     @Published var activity = ""
+    @Published private(set) var playing = false
+    @Published private(set) var muted = false
+    private var checkingPlayback = false
+    func checkPlayback() {
+        guard hasPage, !checkingPlayback, !muted, let view = instance else { return }
+        checkingPlayback = true
+        view.requestMediaPlaybackState { [weak self,weak view] playback in
+            guard let self, let view, self.instance === view else { return }
+            self.checkingPlayback = false
+            let active = playback == .playing
+            if active != self.playing { self.playing = active }
+        }
+    }
+    func toggleMute() {
+        guard let view = instance else { return }
+        muted.toggle()
+        // WebKit suspension covers nested players and Web Audio too.
+        view.setAllMediaPlaybackSuspended(muted, completionHandler:nil)
+    }
+    var audioButton: some View {
+        Button { self.toggleMute() } label: {
+            Image(systemName:muted ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                .foregroundStyle(muted ? Color.secondary : Color.accentColor)
+                .frame(width:24,height:26).contentShape(Rectangle())
+        }.buttonStyle(.plain).help((muted ? "Unmute and resume " : "Mute and pause ") + title)
+            .accessibilityLabel((muted ? "Unmute " : "Mute ") + title)
+    }
     private var titleObservation: NSKeyValueObservation?
     private var instance: WKWebView?
     private var snapshotURL: URL?
@@ -37,6 +90,8 @@ class Browser: NSObject, ObservableObject, WKNavigationDelegate {
         return view
     }
     func close() {
+        instance?.pauseAllMediaPlayback(completionHandler:nil)
+        playing = false; muted = false; checkingPlayback = false
         instance?.stopLoading()
         instance?.navigationDelegate = nil
         titleObservation = nil
@@ -209,6 +264,7 @@ struct WebPane: View {
                 Button { if browser.loading { browser.web.stopLoading() } else { browser.web.reload() } } label: { Image(systemName: browser.loading ? "xmark" : "arrow.clockwise") }
                 TextField("Website or localhost URL",text:$browser.address).textFieldStyle(.roundedBorder).focused($focusAddress)
                     .onAppear { focusAddress = !browser.hasPage }.onSubmit { browser.go() }
+                if browser.playing || browser.muted { browser.audioButton }
                 Button(action:ask) { Image(systemName:"sparkles") }.disabled(!browser.hasPage).help("Ask about this page")
             }.disabled(busy).padding(10)
             if browser.loading { ProgressView().progressViewStyle(.linear) }

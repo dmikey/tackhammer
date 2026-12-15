@@ -48,6 +48,14 @@ On the current branch, use **+** in the right pane to open Side chat, Terminal, 
 
 **Settings → Accessibility** adjusts text size, line spacing and weight with a live preview.
 
+### Browser and local tool selection
+
+In a main chat, try “Could you bring up example.org?” The local model can choose to open a site named in the message or work with a visible page. WebKit checks the address and asks before navigating. Offline Mode closes open web pages. The model runs on the Mac, but visiting an external website requires a network connection.
+
+Open pages can stay active when you switch chats. Click the speaker beside a session or use the audio menu beside New chat to pause and resume its media. The indicator reflects WebKit playback, which can include silent media.
+
+For unresolved project questions in Automatic or 4B mode, the model can select a read-only Git status, diff, history or file listing. Existing project workflows handle build, test and edit requests first.
+
 ### Scheduled follow-ups
 
 Open **Scheduled** in the sidebar (⇧⌘J) to search, add, edit, pause or remove recurring tasks. Choose the main chat, follow-up message, interval and optional first run. You can also type “Check the build every 15 minutes” or `/schedule every hour run tests` directly in that chat. Use `/schedule list` to find task IDs, then `/schedule edit ID every 2 hours`, `/schedule pause ID`, `/schedule resume ID` or `/schedule remove ID`.
