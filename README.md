@@ -9,7 +9,7 @@
 A free, open-source coding studio for Apple Silicon.<br>
 No account. No subscription. No internet needed after setup.
 
-**[Download for Apple Silicon](#download-for-apple-silicon)**
+**[Download for Apple Silicon ↓](#download-for-apple-silicon)** · v0.1.0 preview · 2.7 GB
 
 [Build from source](#build-from-source) · [User guide](workbench/README.md) · [Model weights](https://huggingface.co/dmikey/tackhammer) · [Benchmarks](#benchmarks)
 
@@ -38,34 +38,23 @@ Leave the effort control on **Medium** for automatic routing. Pick **Low** for q
 
 ## Download for Apple Silicon
 
-**[Check GitHub Releases for signed builds →](https://github.com/dmikey/tackhammer/releases)**
+**[Tackhammer 0.1.0](https://github.com/dmikey/tackhammer/releases/tag/v0.1.0)** · Developer ID signed · 2.7 GB
 
-Look for a release marked **Developer ID signed**. If the list is empty, the first public build is still pending. You can [build from source](#build-from-source) in the meantime.
+Python, Qwen, and the Linux VM come bundled. No account, Xcode, or Homebrew required. This preview predates the project automation and extension settings on `main`.
 
-The app includes Python, the local models, and the Linux VM. You don’t need a GitHub account, Xcode, or Homebrew to use a published build.
+**1. Download all three files** into a new folder. GitHub’s file size limit means the app comes in two parts.
 
-1. Under **Assets**, download the **arm64** ZIP and `SHA256SUMS` into a new folder. If the ZIP is split, download **every** `.zip.part-*` file instead of a single ZIP. Skip GitHub’s **Source code** archives.
-2. Verify the download and join any parts using the instructions below, then double-click the ZIP in Finder.
-3. Drag **Tackhammer.app** into **Applications** and open it. Choose a project with **+** to get started.
+[Part 1 · 1.99 GB](https://github.com/dmikey/tackhammer/releases/download/v0.1.0/Tackhammer-0.1.0-arm64.zip.part-aa) · [Part 2 · 704 MB](https://github.com/dmikey/tackhammer/releases/download/v0.1.0/Tackhammer-0.1.0-arm64.zip.part-ab) · [SHA256SUMS](https://github.com/dmikey/tackhammer/releases/download/v0.1.0/SHA256SUMS)
 
-> **About the signature** — The signing identity is **Developer ID Application: Derek Anderson (2GTL2L66E7)**. These builds are signed without Apple notarization, so macOS may display a warning on first launch.
-
-<details>
-<summary><strong>Verify the download</strong></summary>
-
-Open Terminal in the folder containing only the downloaded assets. This checks the files against the release checksums and joins split archives into `Tackhammer.zip` only if verification succeeds.
+**2. Verify and join the parts.** In Finder, right-click the folder and choose **New Terminal at Folder**. Run this command.
 
 ```sh
-if shasum -a 256 -c SHA256SUMS; then
-  if grep -q '\.zip\.part-' SHA256SUMS; then
-    cat Tackhammer-*.zip.part-* > Tackhammer.zip
-  fi
-fi
+shasum -a 256 -c SHA256SUMS && cat Tackhammer-0.1.0-arm64.zip.part-aa Tackhammer-0.1.0-arm64.zip.part-ab > Tackhammer.zip
 ```
 
-If any check fails, download the affected file again before opening the app.
+**3. Install.** Once both parts report `OK`, double-click `Tackhammer.zip` and drag **Tackhammer.app** into **Applications**. If verification fails, download the affected part again.
 
-</details>
+> Signed by **Developer ID Application: Derek Anderson (2GTL2L66E7)**. This preview is not notarized by Apple. macOS may display a warning on first launch.
 
 <a name="get-started"></a>
 
