@@ -4,10 +4,12 @@
 
 # Tackhammer
 
-**Local AI that does big things.**
+**Open-source alternative to OpenAI Codex**
 
-A free, open-source coding studio for Apple Silicon.<br>
+A free, local AI coding studio for Apple Silicon.<br>
 Designed for Macs with **8 GB of memory**, including the **MacBook Neo**.
+
+**Subagents** · **[Scheduled Tasks](#scheduled-follow-ups)** · **Integrated Web Browser**
 
 Search your code, draft a fix, and review the diff right on your Mac.<br>
 No account. No subscription. No internet needed after setup.
@@ -56,6 +58,10 @@ Tackhammer runs Bash in a local Linux VM using [Apple’s Virtualization framewo
 - **+ → Share a folder…** turns on Offline Mode and exposes one local folder to Terminal and `/bash` at `/shared` using [VirtioFS](https://developer.apple.com/documentation/virtualization/vzvirtiofilesystemdeviceconfiguration). Reads are live, with no project copy. The guest cannot write back. Choose a narrow folder because hidden files are visible and command output can remain in chat history.
 - **Local VM → Stop sharing and end session** revokes the share. Closing the terminal, switching sessions or turning off Offline Mode also ends sharing. Offline Mode stays on until you switch it off.
 - For temporary edits, choose **Local VM → Use a project copy** before starting the terminal. Changes to that copy disappear when the session ends. Agent Bash commands run separately.
+
+### Scheduled follow-ups
+
+**In development.** Scheduled Tasks will let you set recurring follow-ups in a chat while Tackhammer is open. The 0.1.0 preview includes subagents and the integrated browser.
 
 ## Download for Apple Silicon
 
