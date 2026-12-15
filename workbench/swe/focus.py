@@ -1,9 +1,24 @@
 """Rank Python functions without executing the checkout or importing model weights."""
-import re,json,heapq
+import re,json,heapq,os
 from pathlib import Path
 from locate import terms,score
 
 _ENTRY = re.compile(r'^( *)(?:async )?(def|class) (\w+)\b').match
+
+def sources(root):
+    """Stream candidates in path order without visiting excluded subtrees."""
+    with os.scandir(root) as entries:
+        children = sorted(entries, key=lambda entry: entry.name)
+    for entry in children:
+        name = entry.name
+        if name.startswith(('.', 'test')) or name in ('examples','doc','venv','build'):
+            continue
+        if entry.is_dir(follow_symlinks=False):
+            yield from sources(Path(entry.path))
+        elif (name.endswith('.py') and entry.is_file(follow_symlinks=False)
+              and entry.stat(follow_symlinks=False).st_size <= 1500000):
+            yield Path(entry.path)
+
 
 def functions(root,issue,anchors_only=False):
     title=issue.splitlines()[0]
@@ -14,10 +29,10 @@ def functions(root,issue,anchors_only=False):
     stack=set(re.findall(r'in (\w+)\s*\n',issue.lower()))
     paths=set(re.findall(r'(\w+\.py)',issue.lower()))
     anchors = re.findall(r'(\w+)\s*\(\)',title) if anchors_only else ()
-    for p in sorted(root.rglob('*.py')):
-        rel=p.relative_to(root)
-        if any(part.startswith(('.','test')) or part in ('examples','doc','venv','build') for part in rel.parts):continue
-        if p.is_symlink() or p.stat().st_size>1500000:continue
+    for p in sources(root):
+        rel = str(p.relative_to(root))
+        trace = int(p.name.lower() in paths)
+        module = int(p.stem.lower() in words)
         src=p.read_text(errors='replace')
         if anchors_only and not any('def '+n+'(' in src or 'class '+n in src for n in anchors):continue
         lines=src.splitlines()
@@ -36,12 +51,12 @@ def functions(root,issue,anchors_only=False):
             if not shared and name not in calls:continue
             parts=set(name.split('_'))-{''}
             f=dict(qualified=int((container,name) in qualified),call=int(name in calls),title_name=int(name in primary),mention=int(name in words),
-                   trace=int(p.name.lower() in paths),frame=int(name in stack),
-                   module=int(p.stem.lower() in words),owner=int(container in words),
+                   trace=trace,frame=int(name in stack),
+                   module=module,owner=int(container in words),
                    partial=len(parts&primary),body_title=len(tok&primary),shared=len(shared),
                    freq=min(10,lower.count(name)),density=round(len(shared)/max(len(tok),1),3),
                    size=min(200,b-a),is_class=int(m[2]=='class'))
-            yield (str(rel),a,b-1),f
+            yield (rel,a,b-1),f
 
 def prior(f):
     return (60*f.get('qualified',0)+50*f['call']+18*f['title_name']+8*f['frame']+5*f['trace']+3*f['module']+
