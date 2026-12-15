@@ -1,0 +1,532 @@
+{
+  "scope": "Development replay only, issue text inspected",
+  "predictions_sha256": "019cb4520893335895430c2e832f6fd4a40f93a03adefc3663f1aa785168d7b9",
+  "manifest": {
+    "hashes": {
+      "trial.py": "5b6a5e58b47d1c793a618ea8a6f9ceb75812335a99c1a4c146301ae1ec791336",
+      "solve.py": "3b2c69a32b23d2891c7fe0c13217f2874062515ae39c101fa596bba447d2884b",
+      "train_repairs.py": "a6b2336cfcdc26970c97ebe378196d0ade9fde0ea35a509f95233c73e2b64f4f",
+      "mutations.py": "ce4720e9f9dd53053c12da3a3853a95fae524a05a0bc62ef57cd1c448576f7b6",
+      "focus.py": "d3d17f11a70d03d11526c7d8a612892ec061985702e1c81ba67c13637d5c9491",
+      "locate.py": "3924f1add1ff62c0e43ff13e8d2fa57a530800d819794f06c1f87d1debf21262",
+      "focus-tree.json": "77bc1fa46a159def67b35917863b96616639f504fe8241ebb1ca4336a61ba160",
+      "cohort.py": "073efa657044d725fae03b01d9f119e042f498922e3e2d87f9a9b97d530801a6",
+      "harness.py": "704e9d95705916c4c5bdce90e870d80d4c290ae3464bcc874e3443e3c0bba3d8",
+      "../engine.py": "a44896065d2c41da576b5ee0aced2865afbac0ee59a8982f461da64bc4e08fcb",
+      "../lora-repair/adapter/adapters.safetensors": "7fca8752752f8a609c6845c01ff2b4999c7ff762157f63752c780e8f7a533a77",
+      "diagnose.py": "2fbfe0ec8a626038ce91ee8094dde4b01f4d292ef60e9152cfc9f7724884e6a3",
+      "evidence_edits.py": "bacff3695add08c7abdbfeaddc2fad2a91cec56ddfd58aa89dbcb9f1a5568216",
+      "next_suite.py": "fe493a72b965b8ab12e39ac6aa821fb36cd0e07e3ba23f3b55c49319eee29325",
+      "next_trial.py": "9a40905eca437c03d78bd852c43d5ee25975d25ae21d7041c7e29b237a280465",
+      "ablate.py": "ee6bc5ad9d8c1f21a9730d58551859a01237c14b7e9577b9787cccb266889de7",
+      "../../run.py": "8e9ff6f7541cc4e8d3c9711d4fceebc8338e220cea32ea779492a93bfaff17e6",
+      "../../adapter_bank.py": "a58eafd1b7406b7e1987e3422b3c280b907461dfcf5cc50c0182ce668774739f",
+      "layers.py": "09303ec95a1cb5f1cfb9f2cd596c7106e8604e90d3bc0e6a123d15c902e652c5",
+      "specialist_data.py": "8a6c122d9ae2bd1eb6c564fea41e6f663062c778a8a11fd36f7a36b7deb295af",
+      "router.json": "ca9c9c18344318550de95785c951ca169c1a928d5f8335110419cfc8ea9edfd7",
+      "../lora-intent/adapter/adapters.safetensors": "c641ace7111525e0c75f85fd83f3af71ccfb144a693de1abbfb84cf783b594d8",
+      "../lora-line/adapter/adapters.safetensors": "c0bb731400da0eb3f88d13df36c481628bd391cc4e6374720b213d510379d4a9"
+    },
+    "cases": [
+      "sympy__sympy-24213",
+      "sympy__sympy-24152",
+      "sympy__sympy-24102",
+      "sympy__sympy-23191",
+      "sympy__sympy-23117",
+      "sympy__sympy-22714",
+      "sympy__sympy-22005",
+      "sympy__sympy-21847",
+      "sympy__sympy-21627",
+      "sympy__sympy-21612",
+      "sympy__sympy-20639",
+      "sympy__sympy-20590"
+    ]
+  },
+  "checks": [
+    {
+      "id": "sympy__sympy-24213",
+      "strict": true,
+      "passed": true,
+      "patch": true,
+      "check_s": 4.882377124973573,
+      "wall_s": 6.927769707981497,
+      "receipt": {
+        "nonpassing": [],
+        "status": 0,
+        "n": 34,
+        "fail": [
+          "passed"
+        ],
+        "regression": 0,
+        "p": 31,
+        "missing": [],
+        "notes": [],
+        "baseline": false,
+        "resolved": true
+      }
+    },
+    {
+      "id": "sympy__sympy-24152",
+      "strict": true,
+      "passed": true,
+      "patch": true,
+      "check_s": 4.779211333952844,
+      "wall_s": 11.707069624913856,
+      "receipt": {
+        "nonpassing": [],
+        "status": 0,
+        "n": 8,
+        "fail": [
+          "passed"
+        ],
+        "regression": 0,
+        "p": 6,
+        "missing": [],
+        "notes": [],
+        "baseline": false,
+        "resolved": true
+      }
+    },
+    {
+      "id": "sympy__sympy-24102",
+      "strict": true,
+      "passed": false,
+      "patch": true,
+      "check_s": 4.600499541964382,
+      "wall_s": 16.30763874994591,
+      "receipt": {
+        "nonpassing": [],
+        "status": 1,
+        "n": 3,
+        "fail": [
+          "failed",
+          "passed"
+        ],
+        "regression": 0,
+        "p": 0,
+        "missing": [],
+        "notes": [
+          "sympy/parsing/tests/test_mathematica.py:74: in test_mathematica\n    assert parse_mathematica(e) == sympify(d[e])\nE   AssertionError: assert Cos*\u03c0/2 == Cos(\u03c0/2)\nE    +  where Cos*\u03c0/2 = parse_mathematica('Cos(1/2 * \u03c0)')\nE    +  and   Cos(\u03c0/2) = sympify('Cos(\u03c0/2)')"
+        ],
+        "baseline": false,
+        "resolved": false
+      }
+    },
+    {
+      "id": "sympy__sympy-23191",
+      "strict": true,
+      "passed": false,
+      "patch": false,
+      "check_s": 1.5409896150231361e-06,
+      "wall_s": 16.30771941691637,
+      "receipt": {}
+    },
+    {
+      "id": "sympy__sympy-23117",
+      "strict": true,
+      "passed": false,
+      "patch": true,
+      "check_s": 4.736582417041063,
+      "wall_s": 21.044318749918602,
+      "receipt": {
+        "nonpassing": [],
+        "status": 1,
+        "n": 5,
+        "fail": [
+          "passed"
+        ],
+        "regression": 0,
+        "p": 3,
+        "missing": [],
+        "notes": [
+          "sympy/tensor/array/tests/test_ndim_array.py:72: in test_issue_and_18715\n    A[0] += 5\nsympy/tensor/array/dense_ndim_array.py:199: in __setitem__\n    index = self._parse_index(index)\nsympy/tensor/array/ndim_array.py:148: in _parse_index\n    raise ValueError(\"Only a tuple index is accepted\")\nE   ValueError: Only a tuple index is accepted"
+        ],
+        "baseline": false,
+        "resolved": true
+      }
+    },
+    {
+      "id": "sympy__sympy-22714",
+      "strict": true,
+      "passed": false,
+      "patch": false,
+      "check_s": 1.7080456018447876e-06,
+      "wall_s": 21.04439412499778,
+      "receipt": {}
+    },
+    {
+      "id": "sympy__sympy-22005",
+      "strict": true,
+      "passed": false,
+      "patch": false,
+      "check_s": 1.0409858077764511e-06,
+      "wall_s": 21.044410625007004,
+      "receipt": {}
+    },
+    {
+      "id": "sympy__sympy-21847",
+      "strict": true,
+      "passed": true,
+      "patch": true,
+      "check_s": 4.496134291985072,
+      "wall_s": 25.54055554198567,
+      "receipt": {
+        "nonpassing": [],
+        "status": 0,
+        "n": 11,
+        "fail": [
+          "passed"
+        ],
+        "regression": 0,
+        "p": 9,
+        "missing": [],
+        "notes": [],
+        "baseline": false,
+        "resolved": true
+      }
+    },
+    {
+      "id": "sympy__sympy-21627",
+      "strict": true,
+      "passed": false,
+      "patch": false,
+      "check_s": 1.7499551177024841e-06,
+      "wall_s": 25.540625124936923,
+      "receipt": {}
+    },
+    {
+      "id": "sympy__sympy-21612",
+      "strict": true,
+      "passed": false,
+      "patch": false,
+      "check_s": 7.079215720295906e-07,
+      "wall_s": 25.54064112494234,
+      "receipt": {}
+    },
+    {
+      "id": "sympy__sympy-20639",
+      "strict": true,
+      "passed": false,
+      "patch": false,
+      "check_s": 5.84055669605732e-07,
+      "wall_s": 25.540651957970113,
+      "receipt": {}
+    },
+    {
+      "id": "sympy__sympy-20590",
+      "strict": true,
+      "passed": false,
+      "patch": false,
+      "check_s": 6.25033862888813e-07,
+      "wall_s": 25.540661791921593,
+      "receipt": {}
+    }
+  ],
+  "trace": [
+    {
+      "id": "sympy__sympy-24213",
+      "selection_s": 0.950625833007507,
+      "proposal_s": 0.484293167013675,
+      "wall_s": 4.468234166968614,
+      "mlx_GB": 0.393373818,
+      "rss_GB": 0.726204416,
+      "action": "equivalence",
+      "engine": "operator"
+    },
+    {
+      "id": "sympy__sympy-24152",
+      "selection_s": 0.06930512492544949,
+      "proposal_s": 0.4698713750112802,
+      "wall_s": 4.938147791894153,
+      "mlx_GB": 0.393373818,
+      "rss_GB": 0.726204416,
+      "action": "marked",
+      "engine": "operator"
+    },
+    {
+      "id": "sympy__sympy-24102",
+      "selection_s": 0.07248199998866767,
+      "proposal_s": 1.5951261250302196,
+      "wall_s": 6.533304999931715,
+      "mlx_GB": 0.393373818,
+      "rss_GB": 0.726204416,
+      "action": "text",
+      "engine": "operator"
+    },
+    {
+      "id": "sympy__sympy-23191",
+      "selection_s": 0.07392491702921689,
+      "proposal_s": 1.3578847500029951,
+      "wall_s": 7.89123191696126,
+      "mlx_GB": 0.393373818,
+      "rss_GB": 0.726204416,
+      "action": "other",
+      "operation": "other",
+      "locations": [
+        [
+          "sympy/physics/vector/vector.py",
+          14,
+          30
+        ],
+        [
+          "sympy/vector/vector.py",
+          18,
+          36
+        ],
+        [
+          "sympy/printing/pretty/pretty.py",
+          2859,
+          2906
+        ]
+      ],
+      "impulse": {
+        "sympy/printing/pretty/pretty.py": 0.11764705882352941,
+        "sympy/physics/vector/vector.py": 1.0,
+        "sympy/vector/vector.py": 0.11764705882352941,
+        "sympy/categories/baseclasses.py": 0,
+        "sympy/codegen/ast.py": 0
+      },
+      "generated": 0,
+      "attempts": 0
+    },
+    {
+      "id": "sympy__sympy-22714",
+      "selection_s": 0.07805999997071922,
+      "proposal_s": 1.2867114999098703,
+      "wall_s": 9.177984791924246,
+      "mlx_GB": 0.393373818,
+      "rss_GB": 0.726204416,
+      "action": "other",
+      "operation": "other",
+      "locations": [
+        [
+          "sympy/core/parameters.py",
+          71,
+          105
+        ],
+        [
+          "sympy/polys/fields.py",
+          607,
+          617
+        ],
+        [
+          "sympy/polys/rings.py",
+          2291,
+          2334
+        ]
+      ],
+      "impulse": {
+        "sympy/geometry/point.py": 1.0,
+        "sympy/polys/rings.py": 0,
+        "sympy/core/parameters.py": 0,
+        "sympy/polys/fields.py": 0
+      },
+      "generated": 0,
+      "attempts": 0
+    },
+    {
+      "id": "sympy__sympy-22005",
+      "selection_s": 0.07440479099750519,
+      "proposal_s": 0.44549587497022003,
+      "wall_s": 9.623519083950669,
+      "mlx_GB": 0.393373818,
+      "rss_GB": 0.726204416,
+      "action": "set",
+      "engine": "abstain"
+    },
+    {
+      "id": "sympy__sympy-21847",
+      "selection_s": 0.06894679192919284,
+      "proposal_s": 1.508531833998859,
+      "wall_s": 11.13208104192745,
+      "mlx_GB": 0.393373818,
+      "rss_GB": 0.726204416,
+      "action": "sum",
+      "operation": "sum",
+      "locations": [
+        [
+          "sympy/polys/monomials.py",
+          15,
+          153
+        ],
+        [
+          "sympy/logic/boolalg.py",
+          250,
+          333
+        ],
+        [
+          "sympy/physics/quantum/commutator.py",
+          26,
+          92
+        ]
+      ],
+      "impulse": {
+        "sympy/polys/monomials.py": 0.11764705882352941,
+        "sympy/logic/boolalg.py": 0,
+        "sympy/physics/quantum/commutator.py": 0,
+        "sympy/codegen/cxxnodes.py": 0,
+        "sympy/utilities/codegen.py": 0.07692307692307693
+      },
+      "generated": 2,
+      "attempts": 2,
+      "target": [
+        "sympy/polys/monomials.py",
+        15,
+        152
+      ]
+    },
+    {
+      "id": "sympy__sympy-21627",
+      "selection_s": 0.07017479196656495,
+      "proposal_s": 1.2713961671106517,
+      "wall_s": 12.403518041945063,
+      "mlx_GB": 0.393373818,
+      "rss_GB": 0.726204416,
+      "action": "other",
+      "operation": "other",
+      "locations": [
+        [
+          "sympy/logic/boolalg.py",
+          250,
+          333
+        ],
+        [
+          "sympy/logic/boolalg.py",
+          367,
+          401
+        ],
+        [
+          "sympy/functions/elementary/hyperbolic.py",
+          273,
+          292
+        ]
+      ],
+      "impulse": {
+        "sympy/logic/boolalg.py": 1.0,
+        "release/github_release.py": 0.07692307692307693,
+        "sympy/calculus/util.py": 1.0,
+        "sympy/functions/elementary/hyperbolic.py": 1.0,
+        "sympy/polys/domains/expressiondomain.py": 0.07692307692307693
+      },
+      "generated": 0,
+      "attempts": 0
+    },
+    {
+      "id": "sympy__sympy-21612",
+      "selection_s": 0.07004370901267976,
+      "proposal_s": 1.2972679999656975,
+      "wall_s": 13.70082933397498,
+      "mlx_GB": 0.393373818,
+      "rss_GB": 0.726204416,
+      "action": "group",
+      "operation": "group",
+      "locations": [
+        [
+          "sympy/printing/latex.py",
+          2745,
+          2950
+        ],
+        [
+          "sympy/polys/domains/expressiondomain.py",
+          20,
+          24
+        ],
+        [
+          "sympy/printing/latex.py",
+          276,
+          298
+        ]
+      ],
+      "impulse": {
+        "sympy/printing/latex.py": 1.0,
+        "sympy/polys/domains/expressiondomain.py": 0.07692307692307693,
+        "sympy/parsing/latex/__init__.py": 0,
+        "sympy/parsing/latex/_parse_latex_antlr.py": 0.07692307692307693,
+        "sympy/printing/python.py": 0
+      },
+      "generated": 0,
+      "attempts": 0
+    },
+    {
+      "id": "sympy__sympy-20639",
+      "selection_s": 0.07060720806475729,
+      "proposal_s": 1.1857812500093132,
+      "wall_s": 14.88665374997072,
+      "mlx_GB": 0.393373818,
+      "rss_GB": 0.726204416,
+      "action": "other",
+      "operation": "other",
+      "locations": [
+        [
+          "sympy/printing/pretty/pretty.py",
+          2718,
+          2735
+        ],
+        [
+          "sympy/interactive/printing.py",
+          339,
+          573
+        ],
+        [
+          "sympy/interactive/printing.py",
+          180,
+          197
+        ]
+      ],
+      "impulse": {
+        "sympy/printing/latex.py": 0,
+        "sympy/interactive/printing.py": 1.0,
+        "sympy/printing/pretty/pretty.py": 1.0,
+        "sympy/codegen/ast.py": 0
+      },
+      "generated": 0,
+      "attempts": 0
+    },
+    {
+      "id": "sympy__sympy-20590",
+      "selection_s": 0.07088929205201566,
+      "proposal_s": 1.2695155419642106,
+      "wall_s": 16.156218041898683,
+      "mlx_GB": 0.393373818,
+      "rss_GB": 0.726204416,
+      "action": "slots",
+      "operation": "slots",
+      "locations": [
+        [
+          "sympy/core/symbol.py",
+          182,
+          208
+        ],
+        [
+          "sympy/parsing/latex/_antlr/latexparser.py",
+          1971,
+          1973
+        ],
+        [
+          "sympy/parsing/latex/_antlr/latexparser.py",
+          2631,
+          2633
+        ]
+      ],
+      "impulse": {
+        "sympy/core/symbol.py": 1.0,
+        "sympy/assumptions/handlers/calculus.py": 0,
+        "sympy/assumptions/handlers/common.py": 0,
+        "sympy/parsing/latex/_antlr/latexparser.py": 0.07692307692307693,
+        "sympy/physics/secondquant.py": 0
+      },
+      "generated": 0,
+      "attempts": 0
+    },
+    {
+      "id": "sympy__sympy-23117",
+      "selection_s": 0.07484170794487,
+      "proposal_s": 0.4438110840274021,
+      "wall_s": 16.600068792002276,
+      "mlx_GB": 0.393373818,
+      "rss_GB": 0.726204416,
+      "action": "empty",
+      "engine": "operator"
+    }
+  ]
+}

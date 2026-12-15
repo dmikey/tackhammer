@@ -4,6 +4,17 @@ from next_suite import tasks
 from pathlib import Path
 
 def propose(root,issue,action,tree):
+    from evidence_edits import marked_edit, equivalent_edit
+    if re.search(r'#\s*(?:added|modified|changed)|\bequivalent\b',issue,re.I):
+        files=set(re.findall(r'\b(\w+\.py)\b',issue))
+        for name in sorted(files):
+            paths=[p for p in root.rglob(name) if not p.is_symlink() and not any(x.startswith(('test','.')) for x in p.relative_to(root).parts)]
+            if len(paths)!=1:continue
+            p=paths[0]
+            source=p.read_text()
+            peers=(peer.read_text() for peer in sorted(p.parent.glob('*.py')) if not peer.is_symlink() and peer.stat().st_size<500000)
+            for kind,new in [('marked',marked_edit(source,issue)),('equivalence',equivalent_edit(source,issue,peers))]:
+                if new:return patch(p,root,source,new,kind)
     if re.search(r'total[ _]degree',issue,re.I):
         action='sum'
     if action=='empty' and 'zip(*' in issue:
@@ -24,7 +35,7 @@ def propose(root,issue,action,tree):
             source=p.read_text()
             pat='[A-Za-z][A-Za-z0-9]*'
             if source.count(pat)==1 and 'r"'+pat+'"' in source:
-                return patch(p,root,source,source.replace(pat,r'[^\W\d_]\w*'),action)
+                return patch(p,root,source,source.replace(pat,r'[^\W\d_][^\W_]*'),action)
     if action=='set' and not re.search(r'duplicat|order|unique|\bset\b',issue,re.I):
         return '',dict(action=action,engine='abstain')
     return original(root,issue,action,tree)
@@ -38,5 +49,5 @@ if __name__=='__main__':
     original=layers.propose
     layers.propose=propose
     base=trial.fingerprint
-    trial.fingerprint=lambda:{**base(),'diagnose.py':next_trial.digest('diagnose.py')}
-    next_trial.run(sys.argv[1],'replay12',False,True)
+    trial.fingerprint=lambda:{**base(),**{f:next_trial.digest(f) for f in ('diagnose.py','evidence_edits.py')}}
+    next_trial.run(sys.argv[1],sys.argv[2] if len(sys.argv)>2 else 'replay12',False,True)
