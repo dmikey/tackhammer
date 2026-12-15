@@ -9,7 +9,9 @@
 A free, open-source coding studio for Apple Silicon.<br>
 No account. No subscription. No internet needed after setup.
 
-[Get started](#get-started) · [User guide](workbench/README.md) · [Model weights](https://huggingface.co/dmikey/tackhammer) · [Benchmarks](#benchmarks)
+**[Download for Apple Silicon](#download-for-apple-silicon)**
+
+[Build from source](#build-from-source) · [User guide](workbench/README.md) · [Model weights](https://huggingface.co/dmikey/tackhammer) · [Benchmarks](#benchmarks)
 
 </div>
 
@@ -34,7 +36,41 @@ Use **⇧⌘F** in the sidebar to search sessions. Ask “Can you build this pro
 
 Leave the effort control on **Medium** for automatic routing. Pick **Low** for quick replies or **High** for harder questions.
 
-## Get started
+## Download for Apple Silicon
+
+**[Check GitHub Releases for signed builds →](https://github.com/dmikey/tackhammer/releases)**
+
+Look for a release marked **Developer ID signed**. If the list is empty, the first public build is still pending. You can [build from source](#build-from-source) in the meantime.
+
+The app includes Python, the local models, and the Linux VM. You don’t need a GitHub account, Xcode, or Homebrew to use a published build.
+
+1. Under **Assets**, download the **arm64** ZIP and `SHA256SUMS` into a new folder. If the ZIP is split, download **every** `.zip.part-*` file instead of a single ZIP. Skip GitHub’s **Source code** archives.
+2. Verify the download and join any parts using the instructions below, then double-click the ZIP in Finder.
+3. Drag **Tackhammer.app** into **Applications** and open it. Choose a project with **+** to get started.
+
+> **About the signature** — The signing identity is **Developer ID Application: Derek Anderson (2GTL2L66E7)**. These builds are signed without Apple notarization, so macOS may display a warning on first launch.
+
+<details>
+<summary><strong>Verify the download</strong></summary>
+
+Open Terminal in the folder containing only the downloaded assets. This checks the files against the release checksums and joins split archives into `Tackhammer.zip` only if verification succeeds.
+
+```sh
+if shasum -a 256 -c SHA256SUMS; then
+  if grep -q '\.zip\.part-' SHA256SUMS; then
+    cat Tackhammer-*.zip.part-* > Tackhammer.zip
+  fi
+fi
+```
+
+If any check fails, download the affected file again before opening the app.
+
+</details>
+
+<a name="get-started"></a>
+
+
+## Build from source
 
 You'll need an Apple Silicon Mac, Xcode Command Line Tools, a current macOS SDK, and Homebrew Python 3.12 under `/opt/homebrew`. Keep the checkout on a local disk. Allow about 2.7 GB for the models, plus room for Python, the VM, and the app bundle.
 
@@ -104,12 +140,6 @@ Start with the [contributor guide](CONTRIBUTING.md) for the source layout and of
 [GitHub Actions](https://github.com/dmikey/tackhammer/actions/workflows/mac.yml) compiles the app and VM helper and tests navigation and chat formatting on Apple Silicon. To build a signed copy, a maintainer can choose **Run workflow** on `main`, enter a version such as `0.1.0`, and optionally select **Create a draft GitHub release**.
 
 Review the commit and approve the `release` environment to sign. The workflow checks the Developer ID signature and VM entitlement and produces a signed artifact. Drafts stay unpublished until a maintainer tests and publishes them. These builds do not include Apple notarization.
-
-For a split release, download every part and `SHA256SUMS` into a new folder. In that folder, run the following before opening the app.
-
-```sh
-shasum -a 256 -c SHA256SUMS && cat Tackhammer-*.zip.part-* > Tackhammer.zip
-```
 
 ## Open source
 
