@@ -2126,7 +2126,7 @@ struct Workbench: View {
 
     private var effortPicker: some View {
         let level = state.mode == "4B local" ? 2 : state.mode.hasPrefix("0.6B") ? 0 : 1
-        let title = state.mode == "Literal" ? "Replace" : ["Low","Medium","High"][level]
+        let title = state.mode == "Literal" ? "Replace" : ["Lite","Medium","Heavy"][level]
         return Button { state.effortOpen.toggle() } label: {
             HStack(spacing:5) { Text(title); Image(systemName:"chevron.down").font(.caption2) }
         }.buttonStyle(.plain).disabled(state.busy).help("Effort")
@@ -2145,12 +2145,12 @@ struct Workbench: View {
                             .help("Reset to Medium")
                             .accessibilityLabel("Reset to Medium")
                         }
-                    Text(state.mode == "Literal" ? "Find and replace text" : ["Fastest replies","Automatic for each task","More depth for harder tasks"][level])
+                    Text(state.mode == "Literal" ? "Find and replace text" : ["Qwen3 0.6B · Low memory","Qwen3.5 0.8B or 4B · Automatic","Qwen3.5 4B · Complex tasks"][level])
                         .font(.callout).foregroundStyle(.secondary)
                     Slider(value:Binding(get:{ Double(level) },set:{ value in
                         state.mode = ["0.6B local","Automatic","4B local"][Int(value.rounded())]; preferredEngine = state.mode
                     }),in:0...2,step:1).accessibilityLabel("Effort").accessibilityValue(title)
-                    HStack { Text("Low"); Spacer(); Text("Medium"); Spacer(); Text("High") }.font(.caption).foregroundStyle(.secondary)
+                    HStack { Text("Lite"); Spacer(); Text("Medium"); Spacer(); Text("Heavy") }.font(.caption).foregroundStyle(.secondary)
                     if hasFile {
                         Divider()
                         Button(state.mode == "Literal" ? "Describe an edit" : "Find and replace…") {
@@ -2572,7 +2572,7 @@ struct Workbench: View {
     private var sideComposer: some View {
         let last = state.active?.sideTurns?.last?.result?.answer ?? ""
         let main = state.active?.turns.last?.result?.answer ?? ""
-        let title = state.sideMode == "4B local" ? "High" : state.sideMode == "0.6B local" ? "Low" : "Medium"
+        let title = state.sideMode == "4B local" ? "Heavy" : state.sideMode == "0.6B local" ? "Lite" : "Medium"
         return VStack(spacing:10) {
             ZStack(alignment:.topLeading) {
                 if state.sideDraft.isEmpty {
@@ -2594,9 +2594,9 @@ struct Workbench: View {
                 Spacer(minLength:0)
                 Menu {
                     Picker("Side chat effort",selection:$state.sideMode) {
-                        Text("Low").tag("0.6B local")
+                        Text("Lite").tag("0.6B local")
                         Text("Medium").tag("Automatic")
-                        Text("High").tag("4B local")
+                        Text("Heavy").tag("4B local")
                     }.pickerStyle(.inline)
                 } label: {
                     HStack(spacing:5) { Text(title); Image(systemName:"chevron.down").font(.caption2) }

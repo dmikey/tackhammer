@@ -10,8 +10,10 @@ def render(result, resident, small, progress):
     try:
         from run import generate
         name = 'Qwen3 '+('0.6B' if small else '4B')
-        progress('Writing from verified data · '+name)
         model,tok = resident(small)
+        if getattr(model,'model_type',None)=='qwen3_5':
+            name = 'Qwen3.5 0.8B' if small else 'Qwen3.5 4B'
+        progress('Writing from verified data · '+name)
         prompt = ('Put a short conversational introduction before the reading. For example, '
                   '"It is Monday at 09:15 UTC." or "Current conditions: Clear 20°C." '
                   'Copy the reading exactly. No other facts or advice.\nSource: '+result['route']+'\nReading: '+reading)

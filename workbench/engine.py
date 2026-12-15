@@ -194,6 +194,7 @@ def local_model(original,instruction,relative,mode,*,root=None,handoffs=None):
         guidance = context(root,instruction,relative)[0]
         if guidance:
             instruction += '\nProject guidance (text only):\n'+guidance
+    lite = mode in ('0.6B adapter','0.6B local')
     if mode in ('Automatic','0.6B adapter','4B local') and not handoffs and '\nPrevious attempt failed validation:' not in instruction:
         from web_specialist import propose as web_edit
         small_web = mode=='0.6B adapter' or (mode=='Automatic' and active_checkpoint is not False)
@@ -214,12 +215,14 @@ def local_model(original,instruction,relative,mode,*,root=None,handoffs=None):
             if focused: return focused
         from routing import route
         mode=route(original,instruction.split('\nPrevious attempt failed validation:',1)[0])
-    small = mode == '0.6B adapter' and '\nPrevious attempt failed validation:' not in instruction
+    small = lite or (mode == '0.6B adapter' and '\nPrevious attempt failed validation:' not in instruction)
     from telemetry import publish,decode_monitor
     name='0.6B exact-edit adapter' if small else 'Qwen3 4B'
     publish(stage='Loading model',model=name)
     clock = time.perf_counter()
-    model,tok = resident(small,adapter="edit" if small else None)
+    model,tok = resident(small,adapter="edit" if small else None,coding=not small)
+    if not small:
+        name=base_name(False,getattr(model,'model_type',None)=='qwen3_5')
     query = (instruction + '\nPreserve the rest of the file. Return only the complete edited file, without Markdown.'
              +'\n\n'+original)
     task, retry, failure=instruction.partition('\nPrevious attempt failed validation:')
@@ -264,7 +267,7 @@ def local_model(original,instruction,relative,mode,*,root=None,handoffs=None):
     if original.endswith('\n') and not updated.endswith('\n'):
         updated+='\n'
     row['ttft_ms'] += (time.perf_counter()-clock-row['seconds'])*1000
-    return updated,row,'0.6B exact-edit adapter' if small else 'Qwen3 4B'
+    return updated,row,name
 
 def chat_context(request):
     from workspace import index
@@ -310,9 +313,23 @@ def tool_assist(root,question,mode='Automatic'):
                 route=label+' · '+action+' suggestion')
 
 
+def base_name(small, hybrid):
+    if hybrid:
+        return 'Qwen3.5 0.8B' if small else 'Qwen3.5 4B'
+    return 'Qwen3 0.6B' if small else 'Qwen3 4B'
+
+
+def medium_large(row, history):
+    # The old tree was fitted for Qwen3 and escalated every short prompt.
+    # Keep lightweight requests on 0.8B and budget for multi-turn context.
+    return bool(row['has_code'] or row['reasoning'] or row['change_terms']
+                or row['symbols'] or row['context_files'] or row['words'] >= 24
+                or sum(len(str(turn)) for turn in history[-3:]) > 1200)
+
+
 def local_chat(request):
     from telemetry import decode_monitor,publish
-    from chat_router import features,use_large
+    from chat_router import features
 
     from project_prompts import expand
     prompt=request['instruction']
@@ -336,7 +353,7 @@ def local_chat(request):
             return dict(answer=literal,route='Source literal',sources=[{k:hits[0][k] for k in ('path','start','end')}])
     chat_adapter=request['mode']=='0.6B chat LoRA'
     small=request['mode']!='4B local' and (request['mode']!='Automatic' or
-          not use_large(features(prompt,bool(request.get('root')),hits)))
+          not medium_large(features(prompt,bool(request.get('root')),hits), request.get('history') or []))
     global small_streak
     if request['mode']=='Automatic':
         small_streak=small_streak+1 if small else 0
@@ -345,7 +362,8 @@ def local_chat(request):
             small=False
     else:
         small_streak=0
-    name=('Qwen3 0.6B + chat LoRA' if chat_adapter else 'Qwen3 0.6B') if small else 'Qwen3 4B'
+    hybrid = request['mode'] in ('Automatic', '4B local')
+    name = 'Qwen3 0.6B + chat LoRA' if chat_adapter else base_name(small, hybrid and coding_path(small))
     if re.fullmatch(r'\s*(what model(?: are you| is this)?|which model(?: are you| is this)?)\s*[?.!]*\s*',prompt,re.I):
         return dict(answer=f'This request is routed to {name}, running locally on this Mac.',route='Tackhammer')
     if re.fullmatch(r'\s*((?:hello|hey|hi)[ !,.]*)?(does this (?:really )?work|can you (read|see) this|can i see if you can read this|what can you do)\s*[?.!]*\s*',prompt,re.I):
@@ -377,7 +395,9 @@ def local_chat(request):
             except (OSError,ValueError,RuntimeError,subprocess.SubprocessError):
                 activity(request,'Specialist research unavailable')
     publish(stage='Loading model',model=name)
-    model,tok=resident(small,adapter='chat' if chat_adapter else None)
+    model,tok=resident(small,adapter='chat' if chat_adapter else None, coding=hybrid)
+    if not chat_adapter:
+        name = base_name(small, getattr(model, 'model_type', None) == 'qwen3_5')
     from profiles import context
     project_instructions,names,_=context(request.get('root'),prompt)
     if names: activity(request,'Guidance · '+', '.join(names))
@@ -671,7 +691,7 @@ def handle(request, *, synthesize=False):
                     from tool_answer import render
                     mode=request.get('mode')
                     small=mode=='0.6B local' or (mode!='4B local' and active_checkpoint is not False)
-                    return render(response,resident,small,lambda label:activity(request,label))
+                    return render(response,lambda size:resident(size,coding=mode in ("Automatic","4B local")),small,lambda label:activity(request,label))
                 return response
         if operation in ('side','revise'):
             request['_interactive']=True

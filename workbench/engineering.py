@@ -183,21 +183,15 @@ def offline_test(root, selected, request, progress, ask, *, group=None):
 def focused_edit(root, selected, source, instruction, request, progress, ask, *, suggestion=None, site=None, joint=False):
     import engine
     import profiles
-    from swe_agent import LocalPolicy, repair
+    from swe_agent import LocalPolicy, MediumPolicy, repair
     from repair_context import related_method, repeated_site
     short = bool(re.match(r'(?i)(?:fix|repair)\b',instruction))
-    class AutomaticPolicy(LocalPolicy):
-        def __call__(self, messages):
-            # Keep a warm 4B checkpoint. Only downsize cold, bounded choices.
-            self.small = (len(messages)==2 and bool(self.predicate or self.masked or self.focused_line)
-                          and engine.active_checkpoint is not False)
-            self.label = 'Qwen3 0.6B' if self.small else 'Qwen3 4B'
-            return super().__call__(messages)
-
     mode = request.get('mode','Automatic')
-    policy_type = AutomaticPolicy if mode == 'Automatic' else LocalPolicy
-    policy = policy_type(short_first=short, small=mode in ('Automatic','0.6B local'))
-    policy.use_coding_base = True
+    if mode == 'Automatic':
+        policy = MediumPolicy(short_first=short)
+    else:
+        policy = LocalPolicy(short_first=short, small=mode=='0.6B local')
+        policy.use_coding_base = mode == '4B local'
     if short and selected.endswith('.py'):
         policy.peers = (root/selected).parent
     parallel = []

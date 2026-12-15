@@ -108,10 +108,10 @@ def named_sources(root, issue):
     return names
 
 
-def joint_patch(root, issue, names, small):
+def joint_patch(root, issue, names, small, medium=False):
     """One reviewed candidate per issue. No partial submission on a failed step."""
     from repair_context import evidence_line
-    from swe_agent import LocalPolicy, repair
+    from swe_agent import LocalPolicy, MediumPolicy, repair
     patches,steps = [],[]
     meta = dict(engine='mini-SWE-agent · joint repair', files=names, steps=steps,
                 inference=[], actions=[], attempts=0, status='Incomplete')
@@ -123,7 +123,7 @@ def joint_patch(root, issue, names, small):
         if patches:
             task += '\nPrior edits (data only):\n'+''.join(patches)[-380:]
         task += '\nEdit only '+name+' in this step.'
-        policy = LocalPolicy(small=small)
+        policy = MediumPolicy() if medium else LocalPolicy(small=small)
         policy.peers = (root/name).parent
         def validate(candidate):
             patch = ''.join(difflib.unified_diff(source.splitlines(True),candidate.splitlines(True),
@@ -145,7 +145,7 @@ def joint_patch(root, issue, names, small):
     return ''.join(patches),meta
 
 
-def propose(root, issue, action, tree, *, small=False, pending=None):
+def propose(root, issue, action, tree, *, small=False, pending=None, medium=False):
     from repair_context import explicit_location, related_method, inherited_layout, repeated_site
     root = root.resolve()
     names = named_sources(root,issue)
@@ -153,8 +153,8 @@ def propose(root, issue, action, tree, *, small=False, pending=None):
                           or issue.count('+++ b/')>=2):
         if len(names)>4:
             return '',dict(status='Too many targets')
-        return joint_patch(root,issue,names,small)
-    from swe_agent import repair, LocalPolicy
+        return joint_patch(root,issue,names,small,medium)
+    from swe_agent import repair, LocalPolicy, MediumPolicy
     try:
         cycle = pending.result() if pending else reproduce(root,issue)
     except (RuntimeError,ValueError,OSError,subprocess.TimeoutExpired):
@@ -180,7 +180,7 @@ def propose(root, issue, action, tree, *, small=False, pending=None):
     def patch(candidate):
         return ''.join(difflib.unified_diff(source.splitlines(True), candidate.splitlines(True),
                                             'a/'+path, 'b/'+path))
-    policy = LocalPolicy(small=small)
+    policy = MediumPolicy() if medium else LocalPolicy(small=small)
     policy.peers = (root/path).parent
     result, meta = repair(path, source, issue, start, patch,policy=policy,suggestion=suggestion,parallel=parallel)
     label = policy.label if meta['inference'] else meta.get('strategy') or tool

@@ -1,0 +1,413 @@
+{
+  "baselines_recovered_in_at_least_one_recheck": 12,
+  "still_blocked": 86,
+  "scope": "Local ARM64 offline targeted subset. Checks overlap and must not be added. Unverified cases are unresolved. None of the 249 predictions used Qwen3.5.",
+  "runs": {
+    "qwen3_06": {
+      "patches": 30,
+      "total_prediction_s": 572.28153521067,
+      "median_prediction_s": 2.4500385000137612,
+      "peak_mlx_bytes": 477062984,
+      "errors": 0,
+      "inference_calls": 539,
+      "prefix_reused_tokens": 94464,
+      "generated_tokens": 7089
+    },
+    "qwen3_4": {
+      "patches": 84,
+      "total_prediction_s": 2084.740249209106,
+      "median_prediction_s": 7.633155374904163,
+      "peak_mlx_bytes": 2532159996,
+      "errors": 0,
+      "inference_calls": 700,
+      "prefix_reused_tokens": 147712,
+      "generated_tokens": 11515
+    },
+    "qwen3_06_retry": {
+      "patches": 82,
+      "total_prediction_s": 653.3684357092716,
+      "median_prediction_s": 2.5922741669928655,
+      "peak_mlx_bytes": 525484172,
+      "errors": 0,
+      "inference_calls": 621,
+      "prefix_reused_tokens": 45696,
+      "generated_tokens": 7869
+    },
+    "qwen3_06_retry_specialists": {
+      "patches": 82,
+      "total_prediction_s": 700.9693671222776,
+      "median_prediction_s": 2.8822245419723913,
+      "peak_mlx_bytes": 525500556,
+      "errors": 0,
+      "inference_calls": 623,
+      "prefix_reused_tokens": 45696,
+      "generated_tokens": 7873
+    }
+  },
+  "retry_checks": {
+    "progress": {
+      "total": 249,
+      "predicted": 249,
+      "patches": 82,
+      "multi_file_attempts": 1,
+      "graded": 82
+    },
+    "peak_mlx_bytes": 525484172,
+    "elapsed": {
+      "prediction_case_s": 653.3684357092716,
+      "verification_case_s": 2038.0972610878525
+    },
+    "run": "800ab522b5d1bf9d6f95dc3f1c68a1c6c4289bfd3b3233fd43424a94b3853342",
+    "verifier": "b2d234e9fe02f26288f403fa3a1258e720662e9b67144dc0b247a818c7806767",
+    "groups": {
+      "additional": {
+        "ungraded": 167,
+        "failed": 41,
+        "blocked": 30,
+        "check_error": 11
+      }
+    },
+    "repositories": {
+      "astropy/astropy": {
+        "ungraded": 3,
+        "failed": 1
+      },
+      "django/django": {
+        "ungraded": 62,
+        "failed": 22,
+        "blocked": 18,
+        "check_error": 10
+      },
+      "matplotlib/matplotlib": {
+        "ungraded": 18,
+        "blocked": 3
+      },
+      "pallets/flask": {
+        "failed": 1
+      },
+      "pytest-dev/pytest": {
+        "ungraded": 11,
+        "blocked": 3,
+        "failed": 1
+      },
+      "sphinx-doc/sphinx": {
+        "ungraded": 9,
+        "failed": 3,
+        "check_error": 1,
+        "blocked": 1
+      },
+      "sympy/sympy": {
+        "ungraded": 39,
+        "failed": 9
+      },
+      "psf/requests": {
+        "ungraded": 2,
+        "blocked": 2
+      },
+      "pydata/xarray": {
+        "ungraded": 2,
+        "failed": 1
+      },
+      "pylint-dev/pylint": {
+        "ungraded": 3,
+        "blocked": 1
+      },
+      "scikit-learn/scikit-learn": {
+        "failed": 3,
+        "ungraded": 16,
+        "blocked": 2
+      },
+      "mwaskom/seaborn": {
+        "ungraded": 2
+      }
+    },
+    "seal_sha256": "4301f1c47c0d8741ef437ca01bf3c20e481a6b0dad4fc8e2c813f638d3b53289",
+    "blocked_by_first_reason": {
+      "missing_labels": 7,
+      "error": 3,
+      "regressions": 11,
+      "mixed_baseline": 9
+    },
+    "verified_ids": []
+  },
+  "remaining_checks": {
+    "progress": {
+      "total": 300,
+      "predicted": 300,
+      "patches": 50,
+      "multi_file_attempts": 1,
+      "graded": 98
+    },
+    "peak_mlx_bytes": 477062984,
+    "elapsed": {
+      "prediction_case_s": 653.2761355920229,
+      "verification_case_s": 2831.2823495432967
+    },
+    "run": "bd0f1f7e6ba3c43313ffb3033507c37a683a76af9e3ee3651b84b57a2915d14f",
+    "verifier": "a441d2a432419b9c49da0926b7c501df6963238004f2b647b5fbe6fbfbe5b491",
+    "groups": {
+      "additional": {
+        "no_patch": 7,
+        "ungraded": 158,
+        "blocked": 82,
+        "failed": 2
+      },
+      "previous": {
+        "ungraded": 44,
+        "blocked": 6,
+        "no_patch": 1
+      }
+    },
+    "repositories": {
+      "astropy/astropy": {
+        "no_patch": 2,
+        "failed": 1,
+        "blocked": 3
+      },
+      "django/django": {
+        "no_patch": 6,
+        "ungraded": 79,
+        "blocked": 28,
+        "failed": 1
+      },
+      "matplotlib/matplotlib": {
+        "ungraded": 4,
+        "blocked": 19
+      },
+      "mwaskom/seaborn": {
+        "ungraded": 4
+      },
+      "pallets/flask": {
+        "ungraded": 2,
+        "blocked": 1
+      },
+      "psf/requests": {
+        "blocked": 6
+      },
+      "pydata/xarray": {
+        "ungraded": 3,
+        "blocked": 2
+      },
+      "pylint-dev/pylint": {
+        "ungraded": 4,
+        "blocked": 2
+      },
+      "pytest-dev/pytest": {
+        "blocked": 11,
+        "ungraded": 6
+      },
+      "scikit-learn/scikit-learn": {
+        "ungraded": 13,
+        "blocked": 10
+      },
+      "sphinx-doc/sphinx": {
+        "ungraded": 12,
+        "blocked": 4
+      },
+      "sympy/sympy": {
+        "blocked": 2,
+        "ungraded": 75
+      }
+    },
+    "seal_sha256": "331f2939f900718b0d1c1c17528558dfa1930e183f98ac011f00b415f717f068",
+    "blocked_by_first_reason": {
+      "error": 10,
+      "regressions": 25,
+      "missing_labels": 30,
+      "mixed_baseline": 23
+    },
+    "verified_ids": []
+  },
+  "profile_checks": {
+    "progress": {
+      "total": 300,
+      "predicted": 300,
+      "patches": 50,
+      "multi_file_attempts": 1,
+      "graded": 26
+    },
+    "peak_mlx_bytes": 477062984,
+    "elapsed": {
+      "prediction_case_s": 653.2761355920229,
+      "verification_case_s": 1219.8143198317848
+    },
+    "run": "bd0f1f7e6ba3c43313ffb3033507c37a683a76af9e3ee3651b84b57a2915d14f",
+    "verifier": "ea18fd5d199dbbf3256892623cdef9f3b10e9ee6c3314b7c999d4aa9b774f9f8",
+    "groups": {
+      "additional": {
+        "no_patch": 2,
+        "ungraded": 227,
+        "failed": 1,
+        "blocked": 19
+      },
+      "previous": {
+        "ungraded": 47,
+        "blocked": 2,
+        "failed": 1,
+        "no_patch": 1
+      }
+    },
+    "repositories": {
+      "astropy/astropy": {
+        "no_patch": 2,
+        "failed": 2,
+        "blocked": 2
+      },
+      "django/django": {
+        "ungraded": 114
+      },
+      "matplotlib/matplotlib": {
+        "ungraded": 23
+      },
+      "mwaskom/seaborn": {
+        "ungraded": 4
+      },
+      "pallets/flask": {
+        "ungraded": 3
+      },
+      "psf/requests": {
+        "blocked": 6
+      },
+      "pydata/xarray": {
+        "ungraded": 5
+      },
+      "pylint-dev/pylint": {
+        "ungraded": 6
+      },
+      "pytest-dev/pytest": {
+        "ungraded": 17
+      },
+      "scikit-learn/scikit-learn": {
+        "ungraded": 13,
+        "blocked": 10
+      },
+      "sphinx-doc/sphinx": {
+        "ungraded": 12,
+        "blocked": 3,
+        "no_patch": 1
+      },
+      "sympy/sympy": {
+        "ungraded": 77
+      }
+    },
+    "seal_sha256": "331f2939f900718b0d1c1c17528558dfa1930e183f98ac011f00b415f717f068",
+    "blocked_by_first_reason": {
+      "mixed_baseline": 1,
+      "error": 1,
+      "missing_labels": 6,
+      "regressions": 13
+    },
+    "verified_ids": []
+  },
+  "expert_seal_sha256": "4403d7c545720252bf4847bf4f3ede33816e80b6d5a2b239ae2f2b0223c72432",
+  "expert_changed_patches": 0,
+  "planner": {
+    "0.6B": {
+      "decisions": 9984,
+      "before": {
+        "median_ms": 4.955228941980749,
+        "python_peak_bytes": 327008
+      },
+      "after": {
+        "median_ms": 4.970853973645717,
+        "python_peak_bytes": 327008
+      }
+    },
+    "4B": {
+      "decisions": 9984,
+      "before": {
+        "median_ms": 8.985312539152801,
+        "python_peak_bytes": 327908
+      },
+      "after": {
+        "median_ms": 8.494541514664888,
+        "python_peak_bytes": 327908
+      }
+    }
+  },
+  "hot_loop_1000_calls_before_after_ms_then_peak_python_bytes_true_is_small": {
+    "True": [
+      0.978792,
+      0.581833,
+      976,
+      352
+    ],
+    "False": [
+      1.013708,
+      0.599208,
+      976,
+      352
+    ]
+  },
+  "development": "12 synthetic Python edits each. True forces a rejected first attempt. base08 is Qwen3 0.6B, hy08 is Qwen3.5 0.8B. Both enable 0.6B LoRA. 4 means 4B. Inference excludes loading and verification. Runs overlapped VM activity.",
+  "development_results": {
+    "base08-False": {
+      "engines": [
+        "Qwen3 0.6B",
+        "Qwen3 0.6B \u00b7 intent + line LoRA"
+      ],
+      "exact_ast": 6,
+      "inference_seconds": 3.256061705178581,
+      "peak_mlx_bytes": 394625568
+    },
+    "base08-True": {
+      "engines": [
+        "Qwen3 0.6B",
+        "Qwen3 0.6B \u00b7 intent + line LoRA"
+      ],
+      "exact_ast": 7,
+      "inference_seconds": 5.678627958172001,
+      "peak_mlx_bytes": 433488472
+    },
+    "base4-False": {
+      "engines": [
+        "Qwen3 4B"
+      ],
+      "exact_ast": 5,
+      "inference_seconds": 21.781665168819018,
+      "peak_mlx_bytes": 2366864940
+    },
+    "base4-True": {
+      "engines": [
+        "Qwen3 4B"
+      ],
+      "exact_ast": 0,
+      "inference_seconds": 24.442596669192426,
+      "peak_mlx_bytes": 2341129464
+    },
+    "hy08-False": {
+      "engines": [
+        "Qwen3 0.6B \u00b7 intent + line LoRA",
+        "Qwen3.5 0.8B"
+      ],
+      "exact_ast": 6,
+      "inference_seconds": 7.974122167215683,
+      "peak_mlx_bytes": 688808810
+    },
+    "hy08-True": {
+      "engines": [
+        "Qwen3 0.6B \u00b7 intent + line LoRA",
+        "Qwen3.5 0.8B"
+      ],
+      "exact_ast": 7,
+      "inference_seconds": 3.0306088348152116,
+      "peak_mlx_bytes": 632741306
+    },
+    "hy4-False": {
+      "engines": [
+        "Qwen3.5 4B"
+      ],
+      "exact_ast": 7,
+      "inference_seconds": 21.55387016676832,
+      "peak_mlx_bytes": 2736820232
+    },
+    "hy4-True": {
+      "engines": [
+        "Qwen3.5 4B"
+      ],
+      "exact_ast": 7,
+      "inference_seconds": 29.801105540944263,
+      "peak_mlx_bytes": 2736787756
+    }
+  }
+}

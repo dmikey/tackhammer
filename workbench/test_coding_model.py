@@ -35,3 +35,25 @@ class CodingModelTest(unittest.TestCase):
             self.assertIsNone(engine.coding_path(False))
             manifest.write_text('broken')
             self.assertIsNone(engine.coding_path(False))
+
+    def test_medium_escalates_after_failed_edit(self):
+        from swe_agent import LocalPolicy, MediumPolicy
+        policy = MediumPolicy()
+        with patch.object(LocalPolicy, '__call__', return_value='test'):
+            policy([{}, {}])
+            self.assertFalse(policy.small)
+            policy.focused_line = (1, 'return result')
+            policy([{}, {}])
+            self.assertTrue(policy.small)
+            self.assertTrue(policy.use_coding_base)
+            policy([{}, {}, {}, {}])
+            self.assertFalse(policy.small)
+            self.assertTrue(policy.use_coding_base)
+
+    def test_medium_chat_budget(self):
+        from chat_router import features
+        plain = features('Say hello', False, [])
+        self.assertFalse(engine.medium_large(plain, []))
+        self.assertTrue(engine.medium_large(plain, ['a' * 1300]))
+        self.assertTrue(engine.medium_large(features('Trace this bug', False, []), []))
+        self.assertTrue(engine.medium_large(features('Summarize', True, [dict(path='src/a')]), []))

@@ -88,6 +88,7 @@ def recheck_directory(out, digest):
 
 
 def run_suite(args):
+    medium = getattr(args, 'medium', False)
     out = args.folder.resolve()
     harness.DATA = unseen.DATA = cohort.DATA = out/'data'
     db = unseen.rows()
@@ -109,12 +110,21 @@ def run_suite(args):
         known = set(harness.TEST) | set(cohort.cohort()) | set(tasks())
         for name in ('unseen-12', 'replication-12'):
             known.update(read(Path('evidence')/(name+'.json')))
-        model = Path('../../model-fast' if args.small else '../../model')
+        model = Path('../../model-fast' if args.small or medium else '../../model')
         code = [p for root in (Path('.'), Path('..')) for p in root.glob('*.py') if not p.name.startswith('test')]
         code += [p for p in Path('../../inference').glob('*.py') if not p.name.startswith('baseline')] + [Path('../../run.py'), Path('router.json'),
                 Path('linux-packages.json'), harness.DATA/'runtime2.tar']
         code += list(model.glob('*.safetensors')) + list(model.glob('*.json'))
-        if args.small:
+        if medium:
+            import engine
+            config = Path('../../coding-model.json')
+            code.append(config)
+            for small in (True, False):
+                directory = engine.coding_path(small)
+                if not directory:
+                    raise ValueError('Medium requires both verified Qwen3.5 checkpoints')
+                code.extend(directory.iterdir())
+        if args.small or medium:
             for name in ('intent','line'):
                 adapter = Path('..')/('lora-'+name)/'adapter'
                 code.extend(adapter/f for f in ('adapter_config.json','adapters.safetensors'))
@@ -141,7 +151,12 @@ def run_suite(args):
             raise ValueError('--verifier is for reporting a separate recheck')
         grades = recheck_directory(out, args.verifier)
     if args.stage == 'predict':
-        import agent_replay, engine
+        # A verifier snapshot may also contain an older run.py.
+        import sys
+        sys.path.insert(0, str(Path('../..').resolve()))
+        import agent_replay, engine, run as decoder
+        if Path(decoder.__file__).resolve() != Path('../../run.py').resolve():
+            raise RuntimeError('Prediction requires the frozen runtime decoder')
         from run import mx
     if args.stage in ('check','recheck'):
         if args.stage == 'recheck':
@@ -198,7 +213,7 @@ def run_suite(args):
                 with tempfile.TemporaryDirectory() as tmp:
                     harness.extract(clean, Path(tmp))
                     result['patch'], result['trace'] = agent_replay.propose(
-                        Path(tmp), clean['problem_statement'], 'mini-SWE-agent', None, small=args.small)
+                        Path(tmp), clean['problem_statement'], 'mini-SWE-agent', None, small=args.small, medium=medium)
             except Exception as exc:
                 result['error'] = repr(exc)[:300]
             result.update(seconds=time.monotonic()-start, mlx_peak_bytes=mx.get_peak_memory())
@@ -256,7 +271,9 @@ if __name__ == '__main__':
     cli.add_argument('--blocked-only',action='store_true')
     cli.add_argument('--patches-only',action='store_true')
     cli.add_argument('--additional', action='store_true')
-    cli.add_argument('--small', action='store_true')
+    modes = cli.add_mutually_exclusive_group()
+    modes.add_argument('--small', action='store_true')
+    modes.add_argument('--medium', action='store_true', help='Studio 0.8B/4B policy with Qwen3 specialists')
     cli.add_argument('--verifier', help='Report only this recheck digest, with other cases ungraded')
     cli.add_argument('--repo', help='Restrict recheck to one repository')
     cli.add_argument('--limit', type=int)

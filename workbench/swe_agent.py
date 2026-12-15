@@ -177,7 +177,7 @@ class LocalPolicy:
                 messages.append(dict(role='user', content=
                     'The previous answer failed. Return a DIFFERENT correction as NUMBER|new code. No explanation or fences. To inspect more context reply READ followed by the line number. For multiple lines use EDIT first last followed by a newline and replacement code. STAGE first last queues a related edit.'))
         self.label = 'Qwen3 0.6B' if self.small else 'Qwen3 4B'
-        model, tok = engine.resident(self.small, coding=self.use_coding_base and not self.small)
+        model, tok = engine.resident(self.small, coding=self.use_coding_base)
         if getattr(model, 'model_type', None) == 'qwen3_5':
             self.label = 'Qwen3.5 0.8B' if self.small else 'Qwen3.5 4B'
         ids = encode(tok, messages)
@@ -193,7 +193,7 @@ class LocalPolicy:
                        emit=decode_monitor(self.label, mx),
                        prefix_stream=engine.prompt_prefix if self.reuse and not (predicate or masked) else None,
                        prefix_revision='mini-swe', stop_line='action' if self.short_first else False)
-        self.metrics.append(dict(generated=len(row['ids']), **{
+        self.metrics.append(dict(model=self.label, generated=len(row['ids']), **{
             k: row[k] for k in ('prompt','ttft_ms','tps','seconds','peak','prefix_reused')}))
         text = engine.decoded(tok.decode(row['ids'])).strip()
         if retry and len(row['ids'])<128:
@@ -218,6 +218,18 @@ class LocalPolicy:
         if len(row['ids']) >= 128:
             return 'Incomplete action'
         return text
+
+
+class MediumPolicy(LocalPolicy):
+    """Try bounded repairs on the small base, escalating broad or rejected edits."""
+    def __init__(self, *, short_first=True):
+        super().__init__(short_first=short_first, small=True)
+        self.use_coding_base = True
+
+    def __call__(self, messages):
+        bounded = self.predicate or self.masked or self.focused_line
+        self.small = bool(len(messages)==2 and bounded)
+        return super().__call__(messages)
 
 
 class Model:
