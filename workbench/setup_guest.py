@@ -3,7 +3,7 @@ import hashlib,subprocess,zlib
 from guest_check import GUEST,DIGESTS,BASH_FILES,NETWORK_FILES,SHARE_FILES
 base='https://dl-cdn.alpinelinux.org/alpine/v3.25/'
 arm=base+'releases/aarch64/'
-urls={'Image':arm+'netboot/vmlinuz-virt','rootfs.tar.gz':arm+'alpine-minirootfs-3.25.0-aarch64.tar.gz'}
+urls={'Image':arm+'netboot-3.25.0/vmlinuz-virt','rootfs.tar.gz':arm+'alpine-minirootfs-3.25.0-aarch64.tar.gz'}
 GUEST.mkdir(exist_ok=True)
 for name,expected in {**DIGESTS,**BASH_FILES}.items():
     target=GUEST/name
@@ -17,7 +17,7 @@ for name,expected in {**DIGESTS,**BASH_FILES}.items():
 # The Alpine virt kernel ships its guest driver separately.
 if any(not (GUEST/name).is_file() or hashlib.sha256((GUEST/name).read_bytes()).hexdigest()!=digest
        for name,digest in {**NETWORK_FILES,**SHARE_FILES}.items()):
-    raw=subprocess.check_output(['curl','-fsSL','--max-time','90',arm+'netboot/initramfs-virt'])
+    raw=subprocess.check_output(['curl','-fsSL','--max-time','90',arm+'netboot-3.25.0/initramfs-virt'])
     if hashlib.sha256(raw).hexdigest()!='65ae5fdda5e87a355b0f7636aca3d0ca386e43947a64c8dd37230ac28e16f819':
         raise RuntimeError('Unexpected Alpine network image digest')
     for name,digest in {**NETWORK_FILES,**SHARE_FILES}.items():
