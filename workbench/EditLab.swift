@@ -1093,7 +1093,7 @@ struct Workbench: View {
         .onChange(of:offline) { _, disabled in
             if disabled { shell.end() } else { endTerminal() }
             if disabled {
-                state.webQuery = nil
+                cancelLookup()
                 state.confirmWeb = false
                 closeWeb()
             }
