@@ -392,11 +392,14 @@ def local_chat(request):
     chat_adapter=request['mode']=='0.6B chat LoRA'
     small=request['mode']!='4B local' and (request['mode']!='Automatic' or
           not medium_large(features(prompt,bool(request.get('root')),hits), request.get('history') or []))
+    revision=request.get('session_id') if isinstance(request.get('session_id'),str) else None
     global small_streak
     if request['mode']=='Automatic':
         small_streak=small_streak+1 if small else 0
-        # A warm 4B call is cheaper than swapping weights for one short turn.
-        if small and active_checkpoint is False and active_runtime is not None and small_streak<=2:
+        # Keep a large model for short follow-ups only in its own chat.
+        if (small and revision and active_checkpoint is False and active_runtime is not None
+                and small_streak <= 2 and prompt_prefix.prefix.warm_for(
+                    active_runtime[0], (request.get('root'), revision))):
             small=False
     else:
         small_streak=0
@@ -484,7 +487,6 @@ def local_chat(request):
         raise ValueError('Shorten the message to fit the local chat context.')
     mx.reset_peak_memory()
     publish(stage='Reading conversation',model=name,live=mx.get_active_memory(),prompt_tokens=len(prompt_ids))
-    revision=request.get('session_id') if isinstance(request.get('session_id'),str) else None
     destination=os.environ.get('IMPULSE_STUDIO_TELEMETRY')
     interrupt=Path(destination+'.steer') if destination and request.get('steerable') else None
 
@@ -503,14 +505,31 @@ def local_chat(request):
     # Grow the packed KV cache only as the model writes. Preserve a bounded
     # total window and expose exhaustion separately from a natural end token.
     reply_budget = 4096 - len(prompt_ids)
-    try:
-        row=generate(model,tok,messages,'stream',reply_budget,emit=decode_monitor(name,mx,render=preview),
-                     prefix_stream=prompt_prefix if revision else None,
-                     prefix_revision=(request.get('root'),revision),prompt_ids=prompt_ids)
-    except Redirected:
-        prompt_prefix.prefix.clear()
-        return dict(route='Redirected')
-    answer=tok.decode(row['ids']).strip()
+    from inference.prose_loop import ProseMonitor
+    for attempt in range(2):
+        monitor = ProseMonitor(prompt, tok.decode, decode_monitor(name,mx,render=preview))
+        try:
+            row=generate(model,tok,messages,'stream',reply_budget,emit=monitor,
+                         prefix_stream=prompt_prefix if revision else None,
+                         prefix_revision=(request.get('root'),revision),prompt_ids=prompt_ids)
+        except Redirected:
+            prompt_prefix.prefix.clear()
+            return dict(route='Redirected')
+        if monitor.prefix is None:
+            answer=tok.decode(row['ids']).strip()
+            break
+        if interrupt and interrupt.exists():
+            return dict(route='Redirected')
+        answer = monitor.prefix
+        if not attempt and len(answer) < 80:
+            messages[0]['content'] += '\nAnswer in one short paragraph. Avoid lists and repeated phrases.'
+            prompt_ids = encode(tok,messages)
+            reply_budget = min(256, 4096-len(prompt_ids))
+            if reply_budget > 0:
+                publish(stage='Retrying after repetition', model=name, partial='')
+                continue
+        answer = (answer + '\n\n' if answer else '') + 'Generation stopped because the response was repeating.'
+        break
     if answer.startswith('ASK_USER'):
         lines=[line.strip() for line in answer[8:].splitlines() if line.strip()]
         if allow_choice and 3<=len(lines)<=7 and len(set(lines))==len(lines):
@@ -666,6 +685,9 @@ def discover_tool(request):
 
 
 def release_model():
+    global small_streak,active_directory
+    small_streak=0
+    active_directory=None
     global active_runtime,active_bank,active_checkpoint,active_adapter
     if active_runtime is not None:
         from run import mx

@@ -30,11 +30,17 @@ class PrefixCache:
         self.key = None
         self.tokens = ()
         self.cache = None
+        self.hybrid = None
 
     def clear(self):
         self.key = None
         self.tokens = ()
         self.cache = None
+        self.hybrid = None
+
+    def warm_for(self, model, revision):
+        return (self.hybrid is not None and self.hybrid[0]() is model
+                and self.hybrid[1] == revision)
 
     def take(self, key, ids):
         if self.cache is None:

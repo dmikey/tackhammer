@@ -24,22 +24,23 @@ def multiline_action(text):
     return text.lstrip().startswith(('EDIT ', 'STAGE ', '```'))
 
 
-def hybrid_generate(model, tok, ids, limit, emit, stop_line, start):
-    # Gated DeltaNet has recurrent state. KV rollback and the Qwen3 packed
-    # prefix cache cannot restore it. Use MLX's native, bounded prefill.
+def hybrid_generate(model, tok, ids, limit, emit, stop_line, start, stream, revision):
     from mlx_lm.generate import generate_step
-    cache = make_prompt_cache(model)
+    from inference.hybrid_prefix import HybridPrefill
+    prefill = HybridPrefill(model, ids, stream, revision, stop_line)
+    cache = prefill.cache
     out = []
     ready = None
-    for token, _ in generate_step(mx.array(ids), model, prompt_cache=cache,
-                                  max_tokens=limit, prefill_step_size=96 if stop_line else 128):
+    for token, _ in generate_step(mx.array(ids[prefill.reused:]), model, prompt_cache=cache,
+                                  prompt_progress_callback=prefill.progress,
+                                  max_tokens=limit, prefill_step_size=prefill.step):
         if ready is None:
             ready = time.perf_counter()
         if token in tok.eos_token_ids:
             break
         out.append(token)
-        if emit:
-            emit(out)
+        if emit and emit(out) is False:
+            break
         if stop_line and '\n' in tok.decode([token]):
             if stop_line != 'action' or not multiline_action(tok.decode(out)):
                 break
@@ -47,7 +48,8 @@ def hybrid_generate(model, tok, ids, limit, emit, stop_line, start):
     ready = ready or end
     usage[0] += len(ids)
     usage[1] += len(out)
-    return dict(prefix_reused=0, mode='hybrid', prompt=len(ids), ttft_ms=(ready-start)*1000,
+    prefill.commit()
+    return dict(prefix_reused=prefill.reused, prefill_step=prefill.step, mode='hybrid', prompt=len(ids), ttft_ms=(ready-start)*1000,
                 tps=max(0,len(out)-1)/max(1e-9,end-ready), seconds=end-start, ids=out,
                 proposed=0, accepted=0, calls=len(out), fp=0, bits=16, lengths=[],
                 kv=sum(c.nbytes for c in cache), live=mx.get_active_memory(), peak=mx.get_peak_memory())
@@ -57,7 +59,7 @@ def generate(model,tok,q,mode,limit,emit=None,policy=None,*,prefix_stream=None,p
     start=time.perf_counter()
     ids=encode(tok,q) if prompt_ids is None else prompt_ids
     if getattr(model, 'model_type', None) == 'qwen3_5':
-        return hybrid_generate(model, tok, ids, limit, emit, stop_line, start)
+        return hybrid_generate(model, tok, ids, limit, emit, stop_line, start, prefix_stream, prefix_revision)
     plan=None
     if mode in ('joint','boost','compact','lean','packed','stream') or mode.startswith('fixed-'):
         plan=Plan(len(model.layers)==28,ids,mode)
@@ -106,7 +108,7 @@ def generate(model,tok,q,mode,limit,emit=None,policy=None,*,prefix_stream=None,p
                     continue
                 stop=True
                 break
-        if emit: emit(out)
+        if emit and emit(out) is False: break
         if stop or len(out)>=limit: break
         draft=[]
         if mode!='serial':
