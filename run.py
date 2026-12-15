@@ -90,6 +90,7 @@ def generate(model,tok,q,mode,limit,emit=None,policy=None,*,prefix_stream=None,p
         proposed+=len(draft)
         logits=model(mx.array([[out[-1],*draft]]),cache=cache)
         predictions=mx.argmax(logits,axis=-1).tolist()[0]
+        del logits  # Drop the full vocabulary before scheduling another draft.
         calls+=1
         n=0
         for a,b in zip(draft,predictions):

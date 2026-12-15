@@ -78,7 +78,7 @@ class LocalPolicy:
             raise ValueError('Repair context is full. Narrow the request or select a smaller function.')
         row = generate(model, tok, messages, 'stream', 1 if predicate else 8 if masked else 128, prompt_ids=ids,
                        emit=decode_monitor(self.label, mx),
-                       prefix_stream=engine.prompt_prefix if self.reuse else None,
+                       prefix_stream=engine.prompt_prefix if self.reuse and not (predicate or masked) else None,
                        prefix_revision='mini-swe', stop_line=single or ('action' if self.short_first else False))
         self.metrics.append(dict(generated=len(row['ids']), **{
             k: row[k] for k in ('prompt','ttft_ms','tps','seconds','peak','prefix_reused')}))
@@ -192,6 +192,12 @@ class Workspace:
             if not edit:
                 raise ValueError('Use EDIT first last followed by a newline and code, or READ N.')
             a,b = int(edit[1]),int(edit[2])
+            if 1 <= a <= b <= len(self.lines) and a not in self.visible and not self.parallel:
+                # Never apply a blind edit. Show the requested source once, then
+                # require a fresh action against the actual numbered lines.
+                view = self.read(a,compact=True)
+                if a in self.visible:
+                    return None, 'Unseen location. Check the original source before editing.\n'+view
             if not 1 <= a <= b <= len(self.lines) or not all(i in self.visible for i in range(a,b+1)):
                 raise ValueError('READ those lines before editing them.')
             body = edit[3].strip('\n')

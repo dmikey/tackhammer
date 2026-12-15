@@ -191,3 +191,60 @@ class Scanner:
         file.write_text(source)
         engine.apply_reviewed(request)
         self.assertEqual(file.read_text(),result['candidate'])
+
+
+class RecursionTests(unittest.TestCase):
+    source = """class Engine:
+    @classmethod
+    def convert(cls, obj):
+        if obj.disabled:
+            return
+        if obj.ready:
+            pass
+        if not obj.disabled:
+            return step(obj)
+
+def step(v):
+    if v.ready:
+        v = Engine.convert(v)
+    return v
+
+class Item:
+    disabled = False
+    ready = True
+"""
+    frames = [['demo.py','convert',9],['demo.py','step',13]] * 4
+
+    def test_cycle_requires_repeated_dispatch_and_shared_predicate(self):
+        from repair_context import cycle_edit
+        path,line,updated = cycle_edit(self.frames,lambda _:self.source)
+        self.assertEqual((path,line),('demo.py',9))
+        self.assertIn('if obj.ready:\n                return\n',updated)
+        compile(updated,path,'exec')
+        self.assertIsNone(cycle_edit(self.frames[:4],lambda _:self.source))
+        self.assertIsNone(cycle_edit(self.frames,lambda _:self.source.replace('v.ready','v.other')))
+
+    def test_untrusted_trace_and_ambiguous_examples(self):
+        from repair_context import cycle_edit, recursion_example
+        self.assertIsNone(cycle_edit([['../escape.py','f',3]]*8,self.fail))
+        self.assertIsNone(cycle_edit([None]*8,self.fail))
+        example = 'RecursionError\n```python\nf()\n```'
+        self.assertIsNone(recursion_example(example*2,['lib/__init__.py']))
+        self.assertIsNone(recursion_example(example,['a/__init__.py','b/__init__.py']))
+        self.assertEqual(recursion_example(example,['lib/__init__.py']),'from lib import f\nf()')
+
+    def test_blind_action_reads_before_editing(self):
+        from swe_agent import Workspace
+        src = 'x = 1\n' * 60
+        env = Workspace('sample.py',src,lambda result:result,lambda _:None)
+        env.read(1)
+        action = {'text':'60|x = 2'}
+        status,feedback = env.execute(action)
+        self.assertIsNone(status)
+        self.assertIn('60|x = 1',feedback)
+        self.assertIsNone(env.result)
+        self.assertEqual(env.calls,['READ','READ'])
+        self.assertEqual(env.execute(action)[0],'Stalled')
+        self.assertIsNone(env.result)
+        self.assertEqual(env.execute({'text':'60|x = 3'})[0],'Submitted')
+        self.assertTrue(env.result.endswith('x = 3\n'))

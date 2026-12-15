@@ -45,10 +45,15 @@ def edit(request, progress, ask, provider, context):
             if not matches and create and len(paths)==1:
                 return new_file(root,name,text,request,progress,ask,provider)
             targets.extend(matches)
+    cycle = None
+    if not paths and verb in ('fix','repair') and 'RecursionError' in text:
+        cycle = diagnose_recursion(root,text,request,progress,ask)
     site = None
     if not paths:
         progress('Ranking project symbols and code')
-        if verb in ('fix','repair'):
+        if cycle:
+            site = cycle[:2]
+        elif verb in ('fix','repair'):
             from repair_context import operator_sites, notation_sites
             paths_in_project = (root/p for p in workspace.source_paths(root) if p.endswith('.py'))
             sites = operator_sites(root,text,paths_in_project) or notation_sites(root,text)
@@ -72,8 +77,8 @@ def edit(request, progress, ask, provider, context):
         instruction = re.sub(r'\s+(?:in|inside|within)\s+[`"]?'+re.escape(paths[0])+r'[`"]?$','',instruction,flags=re.I)
     progress('Plan · edit '+selected+' with mini-SWE, validate and show the diff')
     if use_focused(selected,source,instruction,request):
-        suggestion = None
-        if not paths and selected.endswith('.py') and len(targets)==1:
+        suggestion = cycle[2] if cycle and cycle[3]==source else None
+        if not suggestion and not paths and selected.endswith('.py') and len(targets)==1:
             from repair_context import inherited_layout
             try:
                 parent = inherited_layout(root,selected,source,instruction)
@@ -237,3 +242,45 @@ def use_focused(selected,source,instruction,request):
             and route(source,instruction) == '4B local'):
         return True
     return False
+
+
+def diagnose_recursion(root, text, request, progress, ask):
+    """Try a user-supplied example twice, in separate offline snapshots."""
+    import json
+    from project_agent import project_files, snapshot
+    from repair_context import recursion_example, cycle_edit, CYCLE_PROBE
+    import tool_guest
+    mode = request.get('permissions')
+    if mode not in ('Auto','Allow offline checks','Ask first') or not tool_guest.manifest('python').is_file():
+        return
+    try:
+        files = project_files(root)
+        if 'main.py' in files:
+            return
+        example = recursion_example(text,files)
+        if not example:
+            return
+        if mode=='Ask first' and (not request.get('_interactive') or ask(
+                'Run the Python example before and after the proposed fix in offline VMs?\n'+example,
+                ['Run example','Skip'],source='Project agent',free=False)!='Run example'):
+            return
+        def run():
+            script = CYCLE_PROBE+'\nprint("TRACE=" + json.dumps(probe('+repr(example)+')))\n'
+            status,output = tool_guest.run('python','run',snapshot({**files,'main.py':script.encode()}),
+                                           progress,network=False)
+            if status or not output.splitlines() or not output.splitlines()[-1].startswith('TRACE='):
+                return None
+            return json.loads(output.splitlines()[-1][6:])
+        progress('Reproducing recursive calls in an offline VM')
+        edit = cycle_edit(run(),lambda path:files.get(path,b'').decode())
+        if not edit:
+            return
+        path,line,candidate = edit
+        original = files[path].decode()
+        files[path] = candidate.encode()
+        progress('Checking the same example with the proposed change')
+        if run()==[] and workspace.read(root,path,128000)==original:
+            progress('The example completed without recursion')
+            return path,line,candidate,original
+    except (OSError,ValueError,SyntaxError,RuntimeError):
+        progress('No verified recursion repair from the example')

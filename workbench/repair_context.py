@@ -448,3 +448,109 @@ def tokenizer_guard(source, issue):
         row = rows[test.lineno-1].encode()
         rows[test.lineno-1] = (row[:test.end_col_offset]+b' and '+extra.encode()+row[test.end_col_offset:]).decode()
         return ''.join(rows)
+
+
+def recursion_example(issue, files):
+    """Resolve a single Python reproducer against public package exports."""
+    import ast
+    if 'RecursionError' not in issue:
+        return
+    blocks = re.findall(r'```(?:python|py)?[ \t]*\r?\n(.*?)```',issue,re.S)
+    if len(blocks)!=1 or len(blocks[0])>2048:
+        return
+    try:
+        tree = ast.parse(blocks[0].strip())
+    except SyntaxError:
+        return
+    if not tree.body or not isinstance(tree.body[-1],ast.Expr):
+        return
+    if not all(isinstance(s,(ast.Import,ast.ImportFrom,ast.Assign,ast.Expr)) for s in tree.body):
+        return
+    prefix = ''
+    if not any(isinstance(s,(ast.Import,ast.ImportFrom)) for s in tree.body):
+        calls = {n.func.id for n in ast.walk(tree) if isinstance(n,ast.Call) and isinstance(n.func,ast.Name)}
+        packages = [p.split('/')[0] for p in files if re.fullmatch(r'[A-Za-z]\w*/__init__\.py',p)
+                    and not p.startswith('test')]
+        if not calls or len(packages)!=1:
+            return
+        prefix = f"from {packages[0]} import {', '.join(sorted(calls))}\n"
+    return prefix+blocks[0].strip()
+
+
+# Executed only by the isolated offline guest. Report paths relative to its checkout.
+CYCLE_PROBE = """
+import json, os, traceback
+def probe(example):
+    try:
+        exec(compile(example, '<example>', 'exec'), {})
+    except RecursionError as exc:
+        stack = traceback.extract_tb(exc.__traceback__)
+        return [[os.path.relpath(f.filename),f.name,f.lineno] for f in stack[-64:]]
+    return []
+"""
+
+
+def cycle_edit(frames, read):
+    """Decline a cyclic class dispatch when a downstream rewrite recurs on its input."""
+    import ast
+    import collections
+    if not isinstance(frames,list) or not 6<=len(frames)<=160:
+        return
+    for row in frames:
+        if not (isinstance(row,list) and len(row)==3 and isinstance(row[0],str)
+                and isinstance(row[1],str) and isinstance(row[2],int)):
+            return
+    counts = collections.Counter(map(tuple,frames))
+    trees = {}
+    def enclosing(path, name, line):
+        if not re.fullmatch(r'(?:\w+/)*\w+\.py',path) or any(x.startswith('test') for x in path.split('/')):
+            return
+        if path not in trees:
+            source = read(path)
+            if not source or len(source)>128000:
+                return
+            trees[path] = (source,ast.parse(source))
+        return next((n for n in ast.walk(trees[path][1]) if isinstance(n,ast.FunctionDef)
+                     and n.name==name and n.lineno<=line<=n.end_lineno),None)
+    predicates, dispatches = set(), []
+    for (path,name,line),count in counts.most_common():
+        if count<3:
+            continue
+        try:
+            fn = enclosing(path,name,line)
+        except (OSError,ValueError,SyntaxError,RecursionError):
+            continue
+        if not fn:
+            continue
+        for branch in ast.walk(fn):
+            if not isinstance(branch,ast.If) or not isinstance(branch.test,ast.Attribute):
+                continue
+            value = branch.test.value
+            if not isinstance(value,ast.Name):
+                continue
+            for stmt in branch.body:
+                if (isinstance(stmt,ast.Assign) and stmt.lineno==line and len(stmt.targets)==1
+                        and isinstance(stmt.targets[0],ast.Name) and stmt.targets[0].id==value.id
+                        and isinstance(stmt.value,ast.Call) and len(stmt.value.args)==1
+                        and isinstance(stmt.value.args[0],ast.Name) and stmt.value.args[0].id==value.id):
+                    predicates.add(branch.test.attr)
+        if len(fn.args.args)!=2 or not any(isinstance(d,ast.Name) and d.id=='classmethod'
+                                          for d in fn.decorator_list):
+            continue
+        returns = [n for n in ast.walk(fn) if isinstance(n,ast.Return)]
+        if any(n.value is None for n in returns) and any(
+                n.lineno==line and isinstance(n.value,ast.Call) for n in returns):
+            dispatches.append((path,line,fn))
+    options = set()
+    for path,line,fn in dispatches:
+        attrs = {n.attr for n in ast.walk(fn) if isinstance(n,ast.Attribute)}
+        rows = trees[path][0].splitlines(True)
+        row = rows[line-1]
+        indent = row[:len(row)-len(row.lstrip())]
+        if not row.lstrip().startswith('return ') or len(indent)<=fn.col_offset+4:
+            continue
+        for attr in predicates & attrs:
+            guard = f'{indent}if {fn.args.args[1].arg}.{attr}:\n{indent}    return\n'
+            options.add((path,line,''.join(rows[:line-1])+guard+''.join(rows[line-1:])))
+    if len(options)==1:
+        return options.pop()

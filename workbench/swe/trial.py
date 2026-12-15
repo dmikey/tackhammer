@@ -10,7 +10,7 @@ def fingerprint():
     files=['trial.py','solve.py','train_repairs.py','mutations.py','focus.py','locate.py','focus-tree.json','cohort.py','harness.py','../guest_check.py','../engine.py','../lora-repair/adapter/adapters.safetensors']
     return {p:hashlib.sha256((HERE/p).read_bytes()).hexdigest() for p in files}
 
-def predict(name, *, db=None, manifest=None, agent=None):
+def predict(name, *, db=None, manifest=None, agent=None, probes=None):
     if agent:
         import engine
         from run import mx
@@ -36,7 +36,8 @@ def predict(name, *, db=None, manifest=None, agent=None):
                 root=Path(d)
                 try:
                     extract(r,root)
-                    patch,meta=propose(root,r['problem_statement'],action,tree)
+                    kwargs = {'pending':probes[key]} if probes and key in probes else {}
+                    patch,meta=propose(root,r['problem_statement'],action,tree,**kwargs)
                 except Exception as exc:
                     patch,meta='',dict(action=action,error=repr(exc)[:180])
             if meta.get('engine')=='4B' and meta.get('invalid')=='ValueError' and manifest:

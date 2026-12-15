@@ -111,7 +111,7 @@ def resident(small, *, adapter=None):
         active_bank=None
         prompt_prefix.prefix.clear()
         mx.clear_cache()
-        mx.set_cache_limit((32 if small else 128)*1024**2)
+        mx.set_cache_limit((16 if small else 128)*1024**2)
         model,tok=load(str(HOME/('model-fast' if small else 'model')))
         active_bank=AdapterBank(model)
         if small:

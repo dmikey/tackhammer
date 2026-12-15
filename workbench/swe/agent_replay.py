@@ -3,6 +3,7 @@ import difflib
 import json
 import re
 import sys
+import subprocess
 from pathlib import Path
 import trial
 from next_suite import tasks
@@ -47,18 +48,61 @@ def ranked(root, issue):
     return path,start,end
 
 
-def propose(root, issue, action, tree, *, small=False):
+def reproduce(root, issue, prefix=None):
+    from repair_context import recursion_example, cycle_edit, CYCLE_PROBE
+    from harness import guest, CHECK
+    example = recursion_example(issue, (str(p.relative_to(root)) for p in root.glob('*/__init__.py')))
+    if not example:
+        return
+    script = CHECK.split(b'os.chdir')[0]+CYCLE_PROBE.encode()+b"""
+result = probe(json.load(open('/targets')))
+with open('/receipt','w') as f:
+    print(base64.b64encode(zlib.compress(json.dumps(result).encode())).decode(),file=f)
+"""
+    def read(path):
+        file = root/path
+        if file.resolve()==file and file.is_file() and file.stat().st_size<=128000:
+            return file.read_text()
+    frames = guest(root,example,script=script,prefix=prefix)
+    edit = cycle_edit(frames,read)
+    if edit:
+        path,line,updated = edit
+        source = read(path)
+        try:
+            (root/path).write_text(updated)
+            if guest(root,example,script=script,prefix=prefix)==[]:
+                return edit
+        finally:
+            (root/path).write_text(source)
+
+
+def probe_snapshot(key, commit, issue):
+    import tempfile
+    from harness import extract
+    with tempfile.TemporaryDirectory() as d:
+        base = Path(d).resolve()
+        root = base/'repo'
+        root.mkdir()
+        extract(dict(instance_id=key,base_commit=commit),root)
+        return reproduce(root,issue,base/'runtime.gz')
+
+
+def propose(root, issue, action, tree, *, small=False, pending=None):
     from repair_context import explicit_location, related_method, inherited_layout, repeated_site
     root = root.resolve()
     from swe_agent import repair, LocalPolicy
-    location = explicit_location(root,issue) or ranked(root,issue)
+    try:
+        cycle = pending.result() if pending else reproduce(root,issue)
+    except (RuntimeError,ValueError,OSError,subprocess.TimeoutExpired):
+        cycle = None
+    location = (cycle[0],cycle[1],cycle[1]) if cycle else explicit_location(root,issue) or ranked(root,issue)
     if not location:
         return '',dict(status='No target')
     path,start,end = location
     source = (root/path).read_text()
-    tool = 'issue'
-    suggestion = related_method(root,path,source,issue)
-    if suggestion:
+    tool = 'verified cycle' if cycle else 'issue'
+    suggestion = cycle[2] if cycle else related_method(root,path,source,issue)
+    if suggestion and not cycle:
         tool = 'project method'
     inherited = inherited_layout(root,path,source,issue)
     if inherited:
@@ -90,7 +134,16 @@ def main(stage, name, *, small=False, workers=1):
     predictions = name+'-predictions.jsonl'
     stamp = Path(name+'-predictions.sha256')
     if stage == 'predict':
-        trial.predict(name, db=tasks(), manifest=manifest, agent=partial(propose,small=small))
+        from concurrent.futures import ThreadPoolExecutor
+        db = tasks()
+        # One isolated diagnostic guest can overlap independent predictions.
+        with ThreadPoolExecutor(max_workers=1) as worker:
+            probes = {}
+            for key,row in db.items():
+                issue = row['problem_statement']
+                if 'RecursionError' in issue:
+                    probes[key] = worker.submit(probe_snapshot,key,row['base_commit'],issue)
+            trial.predict(name, db=db, manifest=manifest, agent=partial(propose,small=small), probes=probes)
         stamp.write_text(digest(predictions))
     elif stage == 'check':
         if stamp.read_text() != digest(predictions):

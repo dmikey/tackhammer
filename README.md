@@ -101,7 +101,7 @@ Shell and build VMs have internet and local network access by default. Project c
 
 ## Benchmarks
 
-**The local mini-SWE-agent loop passed 7 of 12 known SymPy issues on the M1 with Qwen3 0.6B.** These development cases informed the repair heuristics. None of these runs is an official SWE-bench score. The older 12/12 used a separate hand-written operator solver.
+**The local mini-SWE-agent loop passed 8 of 12 known SymPy issues on the M1 with Qwen3 0.6B.** These development cases informed the repair heuristics. None of these runs is an official SWE-bench score. The older 12/12 used a separate hand-written operator solver.
 
 | Development run | Strict passes | Total time | Peak MLX | Peak predictor RSS |
 | --- | ---: | ---: | ---: | ---: |
@@ -110,11 +110,14 @@ Shell and build VMs have internet and local network access by default. Project c
 | [Experimental 4B](workbench/swe/evidence/mini-agent-small-m1.json) | 4/12 | 90.84 s | 2.44 GB | 1.13 GB |
 | [Small model and revised repair tools](workbench/swe/evidence/mini-agent-small-m1.json) | 6/12 | 59.01 s | 0.45 GB | 0.72 GB |
 | [Parallel verification experiment](workbench/swe/evidence/mini-agent-coverage-m1.json) | 6/12 | 46.24 s | 0.43 GB | 0.74 GB |
-| [Current small model with parallel verification](workbench/swe/evidence/mini-agent-coverage-m1.json) | 7/12 | 38.80 s | 0.45 GB | 0.72 GB |
+| [Small model with parallel verification](workbench/swe/evidence/mini-agent-coverage-m1.json) | 7/12 | 38.80 s | 0.45 GB | 0.72 GB |
+| [Offline recursion diagnostics and parallel verification](workbench/swe/evidence/mini-agent-cycle-m1.json) | 8/12 | 37.52 s | 0.45 GB | 0.74 GB |
 
-The latest run spent 18.66 seconds predicting and 20.15 seconds verifying. Seven patches passed their full targeted test files. The other five tasks produced no patch. Two passes used edits supplied in the issue, two reused project structure, two involved constrained model choices and one inferred an input guard for a tokenizer. The changes were developed on this cohort. Independent generalization remains unmeasured.
+Prediction took 17.43 seconds and verification took 20.09 seconds. All eight proposed patches passed the full targeted test files. Two reused edits from the issue, two reused project structure, two used constrained model choices, one inferred a tokenizer guard and one used a repeated call trace. The four remaining tasks stalled on vector display, empty arrays, LaTeX parsing and power formatting. Independent generalization remains unmeasured.
 
-Compared with the 59.01-second run, the predictor generated 94 tokens instead of 394. Shorter actions, retrieval and verification concurrency all changed. These timings do not isolate decoder throughput. Peak MLX allocation went from 449 MB to 445 MB. Predictor RSS was about 0.72 GB in both runs. The last two comparisons used up to two offline guests with 384 MiB each. Guest memory is excluded from both predictor metrics. Serial verification remains the default for lower memory use.
+For a Python recursion error with a single fenced reproducer, the agent can run the example in an offline VM, infer a guard from repeated calls and check the proposal in a fresh VM. Finishing the example alone cannot establish correctness. Review the diff and the test results. The replay overlaps one diagnostic VM with other predictions and freezes all patches before running evaluator tests.
+
+Compared with the 7/12 run, generated tokens fell from 94 to 69 and summed generation time fell from 3.75 to 3.03 seconds. These runs used different actions and do not isolate decoder speed. MLX peaked at about 445 MB in both runs. Peak predictor RSS increased from 717 to 742 MB. These numbers exclude VM memory. Parallel verification uses up to two guests with 384 MiB each. Serial verification remains the default.
 
 Automatic chat keeps a warm 4B model and can use 0.6B for constrained decisions on a cold start. It uses 4B for open-ended model edits in this loop. Focused Python edits can read files up to 128,000 bytes and send a numbered excerpt to the model. Applying a patch still requires the reviewed diff and a matching source hash.
 

@@ -5,6 +5,7 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent))
 from guest_check import GUEST,DIGESTS,archive,append_files
 from functools import lru_cache
+import shutil
 DATA=HERE/'data'
 DEV=['marshmallow-code__marshmallow-'+i for i in ['1359','1343']]+['pydicom__pydicom-'+i for i in ['1694','1413','901','1139','1256']]
 TEST=['sympy__sympy-'+i for i in ['21171','23262','21614','24909']]
@@ -16,6 +17,7 @@ def rows():
                 assert not entry['truncated_cells']
                 yield row
 def extract(row,root):
+    created=set()
     with tarfile.open(DATA/(row['instance_id']+'.tgz')) as tar:
         for entry in tar:
             if not entry.isfile(): continue
@@ -23,7 +25,9 @@ def extract(row,root):
             assert base.endswith(row['base_commit']) and name and '..' not in Path(name).parts and not name.startswith('/')
             if '.git' in Path(name).parts: continue
             path=root/name
-            path.parent.mkdir(parents=True,exist_ok=True)
+            if path.parent not in created:
+                path.parent.mkdir(parents=True,exist_ok=True)
+                created.add(path.parent)
             path.write_bytes(tar.extractfile(entry).read())
 
 def apply(root,patch):
@@ -109,28 +113,47 @@ def _identity(path):
     return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
 
 
-def guest(root,targets,*,timings=None):
+def guest(root,targets,*,timings=None,script=CHECK, prefix=None):
     start=time.perf_counter()
     packages()
-    for n,d in DIGESTS.items():assert hashlib.sha256((GUEST/n).read_bytes()).hexdigest()==d
+    for n,d in DIGESTS.items():
+        with (GUEST/n).open('rb') as stream:
+            if hashlib.file_digest(stream,'sha256').hexdigest()!=d:
+                raise ValueError('Unexpected guest image digest')
     helper=HERE.parents[1]/'Tackhammer.app/Contents/MacOS/ImpulseGuest'
     with tempfile.TemporaryDirectory() as d:
         base=Path(d)
         case=base/'case.tar'
         with tarfile.open(case,'w') as tar:
-            for p in root.rglob('*'):
-                if p.is_file() and not p.is_symlink() and '.git' not in p.parts:
-                    tar.add(p,arcname=p.relative_to(root),recursive=False)
+            for folder,dirs,names in os.walk(root):
+                dirs[:] = [d for d in dirs if d!='.git']
+                relative = os.path.relpath(folder,root)
+                for name in names:
+                    if name=='.git':
+                        continue
+                    path = os.path.join(folder,name)
+                    arcname = name if relative=='.' else os.path.join(relative,name)
+                    info = tar.gettarinfo(path,arcname)
+                    if info and info.isfile():
+                        with open(path,'rb') as stream:
+                            tar.addfile(info,stream)
             tar.addfile(tarfile.TarInfo('empty.ini'))
         image=base/'init.gz'
         packed=time.perf_counter()
         runtime = DATA/'runtime2.tar'
         key = (_identity(runtime), _identity(GUEST/'rootfs.tar.gz'))
         hits = _runtime_image.cache_info().hits
-        image.write_bytes(_runtime_image(runtime,key,BOOT))
-        cached = _runtime_image.cache_info().hits > hits
+        if prefix is None:
+            image.write_bytes(_runtime_image(runtime,key,BOOT))
+            cached = _runtime_image.cache_info().hits > hits
+        else:
+            # Keep the probe image on disk while model weights are resident.
+            cached = prefix.exists()
+            if not cached:
+                archive(b'',False,prefix,extra={'runtime.tar':runtime},boot=BOOT)
+            shutil.copyfile(prefix,image)
         ready=time.perf_counter()
-        append_files(image,{'case.tar':case,'check.py':CHECK,'targets':json.dumps(targets).encode()})
+        append_files(image,{'case.tar':case,'check.py':script,'targets':json.dumps(targets).encode()})
         launched=time.perf_counter()
         serial=base/'log'
         result=subprocess.run([helper,GUEST/'Image',image,serial],timeout=40,capture_output=True)
@@ -140,7 +163,11 @@ def guest(root,targets,*,timings=None):
         s=serial.read_text(errors='replace') if serial.exists() else ''
         m=re.search('START_RESULT\\s+([A-Za-z0-9+/=]+)\\s+END_RESULT',s)
         if not m: raise RuntimeError(result.stderr.decode()[-200:]+s[-1000:])
-        return json.loads(zlib.decompress(base64.b64decode(m[1])))
+        decoder = zlib.decompressobj()
+        data = decoder.decompress(base64.b64decode(m[1]), 8*1024*1024)
+        if not decoder.eof:
+            raise ValueError('Invalid or oversized VM receipt')
+        return json.loads(data)
 
 def evaluate(row,root,patch='',*,timings=None):
     if patch:apply(root,patch)
