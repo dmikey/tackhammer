@@ -38,6 +38,7 @@ def execute(request, progress, run_project):
         try:
             if command.startswith('/'):
                 answer=tools(Path(request['root']).resolve(),command)
+                progress('Listed files' if command=='/files' else 'Checked Git '+label)
                 ok=True
             else:
                 result=run_project(dict(request,instruction=command))
@@ -71,6 +72,7 @@ def readiness(request,progress,run_project):
     if (root/'.git').exists():
         progress('Reading Git status')
         notes.append('**Git status**\n'+tools(root,'/status'))
+        progress('Checked Git status')
     languages=[lang for lang,files in MANIFESTS.items() if any((root/f).is_file() and not (root/f).is_symlink() for f in files)]
     if not languages:
         notes.append('No supported build manifest found. No checks ran.')

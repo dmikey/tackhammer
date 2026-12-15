@@ -54,6 +54,8 @@ struct EditResult: Codable, Sendable {
     var usage_output: Int?
     var receivedAt: Date?
     var activity: [String]?
+    var activitySeconds: Double?
+    var verified: Bool?
     var patch: String?
     var answer: String?
     var route: String?
@@ -324,6 +326,69 @@ struct ComposerEditor: NSViewRepresentable {
     }
 }
 
+enum ActivitySummary {
+    static func current(_ stage: String) -> String {
+        switch stage {
+        case "Starting · chat", "Starting · side", "Starting", "Working": return "Thinking"
+        case "Reading conversation", "Reading main conversation", "Reading prompt": return "Reading context"
+        case "Decoding": return "Writing"
+        case "Response ready": return "Finishing"
+        default:
+            if stage.hasPrefix("Plan · ") { return "Planning" }
+            if stage.hasPrefix("Running "), stage.contains("Apple VM") { return "Running commands in the local VM" }
+            if stage.hasPrefix("Cached ") { return "Preparing tools · " + stage.dropFirst(7).prefix { $0 != " " } }
+            return stage
+        }
+    }
+
+    static func describe(_ events: [String], result: EditResult) -> (icon:String, title:String) {
+        func has(_ prefix:String) -> Bool { events.contains { $0.hasPrefix(prefix) } }
+        if result.route == "Stopped" { return ("stop.circle","Stopped") }
+        if result.error != nil { return ("exclamationmark.circle","Action failed") }
+        if result.need_project == true { return ("folder","Waiting for a folder") }
+        if result.web_query != nil { return ("globe","Waiting for approval") }
+        if result.pending_tool != nil { return ("questionmark.circle","Needs more information") }
+        if has("Plan skipped") || has("Skipped") { return ("minus.circle","Skipped") }
+        if has("Preview only") { return ("list.bullet","Prepared a plan") }
+        var actions: [String] = []
+        if has("Guidance · ") { actions.append("read instructions") }
+        if has("Checked Git") || has("Git status · ") { actions.append("checked Git") }
+        if has("Searched workspace") { actions.append("searched workspace") }
+        if has("Listed files") { actions.append("listed files") }
+        if has("Read file") || !(result.sources ?? []).isEmpty { actions.append("read files") }
+        if has("Received results from System clock") { actions.append("checked the clock") }
+        if has("Received results from Bing") || has("Searched the web") { actions.append("searched the web") }
+        if let provider = events.first(where: { $0.hasPrefix("Received results from ") }),
+           !provider.hasSuffix("System clock"), !provider.hasSuffix("Bing") {
+            actions.append("checked " + provider.dropFirst("Received results from ".count))
+        }
+        if has("MCP · call") { actions.append("called a tool") }
+        else if has("MCP · ") { actions.append("queried MCP") }
+        if result.route?.hasPrefix("Bash · ") == true { actions.append("ran a command") }
+        if has("Cached ") { actions.append("cached tools") }
+        if has("Command exited") || events.contains(where:{ $0.range(of:#"^[A-Za-z+ ]+ · exit [0-9]+$"#,options:.regularExpression) != nil }) { actions.append("ran commands") }
+        if has("Verified console output") { actions.append("verified output") }
+        if let count = result.created?.count, count > 0 { actions.append("created \(count) " + (count == 1 ? "file" : "files")) }
+        if result.patch != nil { actions.append("prepared a diff") }
+        if result.preview_url != nil { actions.append("opened a preview") }
+        if has("Subagent · ") { actions.append("consulted subagents") }
+        let failed = has("Verification failed") || has("Lookup failed") ||
+            (result.verified == false && has("Command exited"))
+        if result.verified == false && !failed { actions.append("verification skipped") }
+        if failed { actions.insert("check failed",at:0) }
+        if actions.isEmpty {
+            if result.verified == true { return ("checkmark.circle","Verified") }
+            if has("Plan · ") { return ("list.bullet","Reviewed plan") }
+            if result.route?.hasPrefix("Qwen") == true {
+                return ("sparkles",(result.activitySeconds ?? 0) >= 1 ? "Thought for" : "Answered locally")
+            }
+            return ("list.bullet","Activity")
+        }
+        let text = actions.joined(separator:", ")
+        return (failed ? "exclamationmark.circle" : "wrench",text.prefix(1).uppercased() + text.dropFirst())
+    }
+}
+
 struct InferenceSample: Codable {
     var stage: String
     var model: String?
@@ -568,11 +633,22 @@ final class WorkbenchState: ObservableObject {
     @Published var question: StudioQuestion?
     @Published var response = ""
     @Published var events: [String] = []
+    var activityStart = Date()
+    var lastTelemetryStage = ""
+
+    func recordStage(_ stage:String) {
+        guard stage != lastTelemetryStage else { return }
+        lastTelemetryStage = stage
+        if stage != "Working" && stage != "Starting" && !stopping && question == nil { record(stage) }
+    }
     var waiting: CheckedContinuation<String?, Never>?
 
     func record(_ text: String) {
-        if events.last != text {
-            events.append(String(text.prefix(180)))
+        let label = String(text.prefix(240))
+        if label.hasPrefix("Cached "), events.last?.hasPrefix("Cached ") == true {
+            events[events.count - 1] = label
+        } else if events.last != label {
+            events.append(label)
             if events.count > 40 { events.removeFirst() }
         }
     }
@@ -1047,7 +1123,7 @@ struct Workbench: View {
                 if state.busy, state.question == nil, let data = try? Data(contentsOf: state.telemetry),
                    let sample = try? JSONDecoder().decode(InferenceSample.self, from: data) {
                     state.sample = sample
-                    if sample.stage != "Working" { state.record(sample.stage) }
+                    state.recordStage(sample.stage)
                 }
                 try? await Task.sleep(for: .milliseconds(220))
             }
@@ -1537,7 +1613,7 @@ struct Workbench: View {
         } label: {
             HStack(spacing: 7) {
                 Image(systemName: "waveform.path").foregroundStyle(tint)
-                Text(state.busy ? state.sample?.stage ?? "Working" : "Idle")
+                Text(state.busy ? ActivitySummary.current(state.events.last ?? "Working") : "Idle")
                     .font(.caption.weight(.medium)).lineLimit(1)
                 if !compact, let rate = state.sample?.tps, state.busy {
                     Text("\(Int(rate)) tok/s").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
@@ -1551,7 +1627,7 @@ struct Workbench: View {
         .popover(isPresented: $state.showMonitor, arrowEdge: .bottom) {
             VStack(alignment: .leading, spacing: 10) {
                 Label("Inference monitor", systemImage: "waveform.path").font(.headline)
-                monitorRow("Activity", state.busy ? state.sample?.stage ?? "Starting" : "Idle")
+                monitorRow("Activity", state.busy ? ActivitySummary.current(state.events.last ?? "Starting") : "Idle")
                 if let sample = state.busy ? state.sample : state.lastInference {
                     if let model = sample.model { monitorRow("Engine", model) }
                     if let prompt = sample.prompt_tokens { monitorRow("Prompt tokens", "\(prompt)") }
@@ -1631,7 +1707,7 @@ struct Workbench: View {
                 }.padding(13).background(tint.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
             }
             if let result = turn.result {
-                if let events = result.activity, !events.isEmpty { activityTrail(events,live:false) }
+                if let events = result.activity, !events.isEmpty { activityTrail(events,result:result) }
                 if let error = result.error {
                     Label(error, systemImage: "exclamationmark.circle").foregroundStyle(.orange).textSelection(.enabled)
                 } else if let answer = result.answer {
@@ -1705,11 +1781,11 @@ struct Workbench: View {
                         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.primary.opacity(0.09)))
                 }
                 replyActions(turn,result:result,side:false)
-            } else if state.busy {
+            } else if state.busy && !state.sideBusy && state.active?.turns.last?.id == turn.id {
                 if turn.path.isEmpty, let partial = state.sample?.partial, !partial.isEmpty {
                     TranscriptText(text: partial, root: root, streaming: true)
                 }
-                activityTrail(state.events,live:true)
+                activityTrail(state.events)
             }
         }
     }
@@ -1816,16 +1892,33 @@ struct Workbench: View {
             .shadow(color:.black.opacity(0.09),radius:8,y:3)
     }
 
-    private func activityTrail(_ items: [String], live: Bool) -> some View {
-        DisclosureGroup {
-            VStack(alignment:.leading,spacing:6) {
+    private func activityTrail(_ items: [String], result: EditResult? = nil) -> some View {
+        let summary = result.map { ActivitySummary.describe(items,result:$0) }
+        let current = ActivitySummary.current(items.last ?? "Starting")
+        return DisclosureGroup {
+            VStack(alignment:.leading,spacing:7) {
                 ForEach(items.indices,id:\.self) { i in
-                    Text(verbatim:items[i]).textSelection(.enabled)
+                    HStack(alignment:.firstTextBaseline,spacing:9) {
+                        Text(String(i+1)).font(.caption.monospacedDigit()).frame(width:19,alignment:.trailing)
+                        Text(verbatim:items[i]).textSelection(.enabled).fixedSize(horizontal:false,vertical:true)
+                    }
                 }
-            }.frame(maxWidth:.infinity,alignment:.leading).padding(.vertical,5)
+            }.frame(maxWidth:.infinity,alignment:.leading).padding(.vertical,7)
         } label: {
-            Label(live ? items.last ?? "Starting" : "Activity · \(items.count) steps", systemImage:"list.bullet.rectangle")
-                .lineLimit(1)
+            HStack(spacing:8) {
+                if let summary {
+                    Image(systemName:summary.icon)
+                    Text(summary.title).lineLimit(2).help(summary.title).fixedSize(horizontal:false,vertical:true)
+                    if let seconds = result?.activitySeconds, seconds >= 1 {
+                        Text(Duration.seconds(seconds.rounded()).formatted(.units(allowed:[.minutes,.seconds],width:.narrow)))
+                            .font(.caption.monospacedDigit()).fixedSize()
+                    }
+                } else {
+                    ProgressView().controlSize(.small).accessibilityHidden(true)
+                    Text(current).lineLimit(1).help(current)
+                    Text(state.activityStart,style:.timer).font(.caption.monospacedDigit()).fixedSize()
+                }
+            }
         }.font(.callout).foregroundStyle(.secondary)
     }
 
@@ -2367,6 +2460,7 @@ struct Workbench: View {
                                     .padding(11).background(tint.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
                             }
                             if let result = turn.result {
+                                if let events = result.activity, !events.isEmpty { activityTrail(events,result:result) }
                                 if let error = result.error { Text(error).foregroundStyle(.orange) }
                                 if let answer = result.answer {
                                     TranscriptText(text: answer, root: root, canSave: false)
@@ -2379,8 +2473,8 @@ struct Workbench: View {
                                     }
                                 }
                                 replyActions(turn,result:result,side:true)
-                            } else if state.sideBusy {
-                                activityTrail(state.events, live: true)
+                            } else if state.sideBusy && turns.last?.id == turn.id {
+                                activityTrail(state.events)
                                 if let partial = state.sample?.partial {
                                     TranscriptText(text: partial, root: root, streaming: true)
                                 }
@@ -3040,6 +3134,8 @@ struct Workbench: View {
         state.liveAgents = []
         state.busy = true
         try? FileManager.default.removeItem(at: state.telemetry)
+        state.activityStart = Date()
+        state.lastTelemetryStage = ""
         state.events = [request.operation == "mcp" ? "Preparing MCP request" : "Starting · " + (request.operation ?? "edit")]
         state.sample = InferenceSample(stage: "Starting")
         let runtimeURL = URL(fileURLWithPath: runtime, isDirectory: true)
@@ -3069,7 +3165,7 @@ struct Workbench: View {
                 state.sample = sample
                 if sample.model != nil { state.lastInference = sample }
             }
-            if let stage = state.sample?.stage, stage != "Starting" { state.record(stage) }
+            if let stage = state.sample?.stage { state.recordStage(stage) }
             if let paths = response.sources { for hit in paths { state.record("Read " + hit.path) } }
             if state.stopping && response.outputs == nil {
                 let partial = state.sample?.partial ?? ""
@@ -3085,6 +3181,7 @@ struct Workbench: View {
                 estimatedAPIUSD += Self.estimatedCost(input:input,output:output)
             }
             response.receivedAt = Date()
+            response.activitySeconds = max(0,Date().timeIntervalSince(state.activityStart))
             response.activity = state.events
             state.busy = false
             receive(response)

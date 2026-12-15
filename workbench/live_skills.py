@@ -75,6 +75,7 @@ def dispatch(request,network,progress):
     try:
         result=skill.run(query)
     except (OSError,ValueError,KeyError,TypeError):
+        progress('Lookup failed')
         return dict(answer=skill.provider+' lookup failed. No result was verified.',route=skill.provider)
     if (not skill.local and not result.get('links')) or not result.get('answer'):
         progress('No verified result · waiting for clarification')

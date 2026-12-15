@@ -202,6 +202,7 @@ def run(request, progress, ask, repair, release_model):
             f'{"Private session folder" if scratch else root.name}\n{plan}\nThis covers verification and isolated retries while compiler errors improve.',
             ['Run plan','Cancel'],source='Project agent',free=False)=='Run plan'
     def skipped(plan):
+        progress('Preview only' if policy=='Preview only' else 'Plan skipped')
         return result(('Preview only' if policy=='Preview only' else 'Plan skipped')+' · '+plan)
     if task == 'new-console':
         # Preserve the original case and punctuation of the requested output.
@@ -249,7 +250,9 @@ def run(request, progress, ask, repair, release_model):
         if checked:
             release_model()
             status, log = tool_guest.run('javascript','starter',snapshot(files),progress,network=False)
-            if status: return result('Node rejected the starter. Nothing saved.\n'+log[-800:])
+            if status:
+                progress('Verification failed')
+                return result('Node rejected the starter. Nothing saved.\n'+log[-800:])
             progress('Node syntax checks passed')
         create(root,files)
         progress('Created '+', '.join(files))
@@ -415,4 +418,5 @@ def run(request, progress, ask, repair, release_model):
         except Exception as exc:
             reason='Repair unavailable · '+str(exc)[:350]
             break
+    progress('Verification failed')
     return result('The VM check failed. No project files were changed. '+reason+'\n\n'+receipt())

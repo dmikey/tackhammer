@@ -25,6 +25,20 @@ struct NavigationSmoke {
         precondition(history.move(older:true,draft:"") == "side")
         precondition(history.move(older:true,draft:"edited") == nil)
         let continuation = WorkbenchState(history:path)
+        continuation.recordStage("Loading model")
+        continuation.record("Reading file")
+        continuation.recordStage("Loading model")
+        precondition(continuation.events.last == "Reading file")
+        for i in 1...50 { continuation.record("Cached \(i)/50 · package") }
+        precondition(continuation.events.count == 3)
+        precondition(ActivitySummary.current("Starting · chat") == "Thinking")
+        precondition(ActivitySummary.current("Running cargo test · offline Apple VM") == "Running commands in the local VM")
+        let plan = ["Plan · Check Git and run tests", "Preview only"]
+        precondition(ActivitySummary.describe(plan,result:EditResult()).title == "Prepared a plan")
+        let done = ["Checked Git status","Checked Git diff","Read file","Command exited · 0"]
+        precondition(ActivitySummary.describe(done,result:EditResult()).title == "Checked Git, read files, ran commands")
+        precondition(ActivitySummary.describe(done,result:EditResult(route:"Stopped")).title == "Stopped")
+        precondition(ActivitySummary.describe(["Command exited · 1"],result:EditResult(verified:false)).title == "Check failed, ran commands")
         continuation.start(root:"")
         let sessionID = continuation.session
         let blocked = EditTurn(prompt:"Create an app",path:"")

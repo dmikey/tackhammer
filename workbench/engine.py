@@ -281,7 +281,7 @@ def local_chat(request):
         prompt=expanded
     if requested.startswith('/') and not expanded:
         return workspace_answer(request,requested)
-    publish(stage='Searching workspace')
+    if request.get('root'):publish(stage='Searching workspace')
     hits=request.get('_fixture_hits')
     if hits is None:
         hits=chat_context(dict(request,instruction=prompt))
@@ -457,7 +457,20 @@ def workspace_answer(request,command):
     from workspace import tools
     if not request.get('root'):
         return dict(answer='Choose a project folder and I can run that workspace tool.',route='Tackhammer')
-    return dict(answer=tools(Path(request['root']).resolve(),command),route='Local workspace tool')
+    verb = command.partition(' ')[0].lower()
+    stages = {
+        '/status': ('Checking Git status','Checked Git status'),
+        '/log': ('Reading Git history','Checked Git history'),
+        '/diff': ('Inspecting changes','Checked Git diff'),
+        '/read': ('Reading file','Read file'),
+        '/search': ('Searching workspace','Searched workspace'),
+        '/files': ('Listing files','Listed files'),
+        '/findfile': ('Finding files','Listed files'),
+    }
+    if verb in stages:activity(request,stages[verb][0])
+    answer = tools(Path(request['root']).resolve(),command)
+    if verb in stages:activity(request,stages[verb][1])
+    return dict(answer=answer,route='Local workspace tool')
 
 
 def discover_tool(request):
@@ -567,7 +580,9 @@ def handle(request, *, synthesize=False):
             if request.get('online_approved') is not True:
                 raise ValueError('Approve the web search in Tackhammer first.')
             from web_search import search
-            return search(request['instruction'])
+            result=search(request['instruction'])
+            activity(request,'Searched the web')
+            return result
         if operation=='chat' and request.get('mode')!='Literal':
             from project_agent import run as run_project
             from questions import ask
@@ -586,7 +601,9 @@ def handle(request, *, synthesize=False):
                 if explicit and (explicit[1].strip()==answer['web_query'] or explicit[1].rstrip('?.! ')==answer['web_query']):
                     from web_search import search
                     activity(request,'Searching Bing')
-                    return search(answer['web_query'])
+                    result=search(answer['web_query'])
+                    activity(request,'Searched the web')
+                    return result
             if answer is not None:
                 if request.get('_interactive') and answer.get('pending_tool') in ('web','search'):
                     from questions import ask
@@ -645,7 +662,7 @@ if __name__ == '__main__':
             if not line: break
             with contextlib.redirect_stdout(sys.stderr):
                 request=json.loads(line)
-                if request.get('operation')=='chat':request['_interactive']=True
+                if request.get('operation') in ('chat','side','lookup','web'):request['_interactive']=True
                 if 'run' in sys.modules:
                     sys.modules['run'].usage[:] = [0,0]
                 response=handle(request,synthesize=True)

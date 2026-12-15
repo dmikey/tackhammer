@@ -193,4 +193,5 @@ poweroff -f
     match = re.search(r'TACK_RESULT\n(.*)\nTACK_EXIT=(\d+)\nIMPULSE_GUEST_OK',text,re.S)
     if not match:
         raise RuntimeError('VM tool setup failed. '+text[-1500:])
+    progress('Command exited · '+match[2])
     return int(match[2]), match[1].strip()
