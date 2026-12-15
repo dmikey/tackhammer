@@ -1,8 +1,9 @@
 """Pinned Linux aarch64 packages for offline project checks. No repository code runs on the host."""
 from pathlib import Path
+import os
 import concurrent.futures, hashlib, json, subprocess, sys
 
-CACHE = Path(__file__).resolve().parent/'data'/'wheels'
+CACHE = Path(os.environ.get('TACKHAMMER_WHEEL_CACHE', Path(__file__).resolve().parent/'data'/'wheels'))
 web = 'markupsafe==2.1.5 jinja2==3.1.2 click==8.1.7 itsdangerous==2.1.2 werkzeug==2.3.7 blinker==1.6.3'
 science = 'tzdata==2024.1'
 plots = 'pillow==10.3.0 kiwisolver==1.4.5 contourpy==1.2.1 cycler==0.12.1 fonttools==4.51.0 pyparsing==3.1.2'
@@ -16,14 +17,16 @@ profiles = {
  'seaborn':science+' '+plots,
  'matplotlib':science+' '+plots,
  'scikit-learn':'joblib==1.3.2 threadpoolctl==3.4.0',
- 'astropy':''
+ 'astropy':'',
+ 'requests':'blinker==1.6.3 httpbin==0.7.0 flask==2.0.3 werkzeug==2.0.3 decorator==5.1.1 six==1.16.0 raven==6.10.0 itsdangerous==2.0.1 click==8.1.7 jinja2==3.0.3 markupsafe==2.1.5'
 }
 
 import gzip,tarfile,zipfile,shutil
 common = 'py3-numpy libgcc libstdc++ libgfortran libgomp openblas'
 graphics = common+' py3-pandas py3-matplotlib freetype libpng brotli-libs qhull'
 legacy = 'legacy-python3 legacy-libffi legacy-gdbm legacy-libssl1.1 legacy-libcrypto1.1'
-native = {'pytest':legacy,'sphinx':legacy,'seaborn':graphics,'matplotlib':graphics,'scikit-learn':common+' py3-scipy py3-scikit-learn',
+compiler = ' gcc g++ binutils musl-dev python-headers python3-dev cython py3-numpy-dev py3-setuptools gmp isl25 mpc1 mpfr4 libatomic libstdc++-dev'
+native = {'requests':'py3-brotli brotli-libs libgcc libstdc++','pytest':legacy,'sphinx':legacy,'seaborn':graphics,'matplotlib':graphics,'scikit-learn':common+' py3-scipy'+compiler,
           'astropy':common,'xarray':common+' py3-pandas'}
 LOCK = Path(__file__).with_name('linux-packages.json')
 
@@ -32,6 +35,13 @@ def packages(project):
     names=profiles[project].split()+native.get(project,'').split()
     return [db[key] for key in names]
 
+def checksum(path):
+    with path.open('rb') as stream:
+        sha = hashlib.sha256()
+        for block in iter(lambda: stream.read(262144),b''):
+            sha.update(block)
+        return sha.hexdigest()
+
 def fetch(item):
     url,name,digest=item
     if not url.startswith(('https://files.pythonhosted.org/','https://dl-cdn.alpinelinux.org/')) or Path(name).name!=name:
@@ -39,7 +49,7 @@ def fetch(item):
     target=CACHE/name
     if not target.exists():
         subprocess.run(['curl','-fsSL','--max-time','120','--retry','2',url,'-o',target],check=True)
-    if hashlib.sha256(target.read_bytes()).hexdigest()!=digest:
+    if checksum(target)!=digest:
         raise ValueError('Package checksum mismatch '+name)
     return name
 
@@ -58,7 +68,7 @@ def layer(project, image):
             entry(str(path),mode,data)
         for _,name,digest in packages(project):
             package=CACHE/name
-            if hashlib.sha256(package.read_bytes()).hexdigest()!=digest:raise ValueError(name)
+            if checksum(package)!=digest:raise ValueError(name)
             if name.endswith('.whl'):
                 with zipfile.ZipFile(package) as wheel:
                     for f in wheel.namelist():
@@ -67,8 +77,9 @@ def layer(project, image):
                 with tarfile.open(package,'r:gz',ignore_zeros=True) as tar:
                     for obj in tar:
                         f=obj.name
-                        if not f.startswith(('usr/lib/','lib/','usr/bin/python3.8')) or '__pycache__' in f:continue
-                        if obj.isfile():put(f,0o100000|obj.mode,tar.extractfile(obj).read())
+                        if name.startswith('python3-3.10.') and not f.startswith('usr/include/'):continue
+                        if not f.startswith(('usr/lib/','lib/','usr/bin/','usr/include/','usr/libexec/')) or '__pycache__' in f:continue
+                        if obj.isfile() or obj.islnk():put(f,0o100000|(tar.getmember(obj.linkname).mode if obj.islnk() else obj.mode),tar.extractfile(obj).read())
                         elif obj.issym():put(f,0o120777,obj.linkname.encode())
         entry('TRAILER!!!',0)
 

@@ -38,3 +38,24 @@ class SealedTests(unittest.TestCase):
             path.write_text(path.read_text()+'\n')
             with self.assertRaisesRegex(ValueError,'digest'):
                 read_sealed(folder,'arm')
+
+class LayerCacheTests(unittest.TestCase):
+    def test_sealed_prefix_hit_and_rebuild(self):
+        import harness
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp)/'private'
+            runtime = Path(tmp)/'runtime'
+            runtime.write_bytes(b'first')
+            def build(runtime,out,project):
+                out.write_bytes(runtime.read_bytes())
+            with patch.object(harness,'compact_runtime',side_effect=build) as make, patch.object(profiles,'layer'):
+                def load():
+                    return harness.persistent_layer('django',runtime,cache)
+                image=load()
+                self.assertEqual(load(),image)
+                self.assertEqual(make.call_count,1)
+                image.write_bytes(b'bad')
+                self.assertEqual(load().read_bytes(),b'first')
+                runtime.write_bytes(b'second')
+                self.assertNotEqual(load(),image)
+                self.assertEqual(make.call_count,3)

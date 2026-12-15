@@ -407,3 +407,11 @@ class RepairInferenceTests(unittest.TestCase):
             self.assertEqual(grouping_sites(root,'Subclass '+issue),[('child.py',3,3)])
             (root/'child.py').write_text(source.replace('Writer:', 'Other:'))
             self.assertEqual(len(grouping_sites(root,issue)),2)
+
+class EvidenceTests(unittest.TestCase):
+    def test_literal_diagnostic_precedes_named_method(self):
+        from repair_context import evidence_line
+        rows = ['# convert(x)', 'async def convert(x):','    raise ValueError("bad input [x]")']
+        self.assertEqual(evidence_line(rows,'convert(x) failed'),2)
+        self.assertEqual(evidence_line(rows,'convert(x) failed\nValueError: bad input [x]'),3)
+        self.assertIsNone(evidence_line(rows,'Something broke'))

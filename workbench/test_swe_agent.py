@@ -91,3 +91,83 @@ class WorkspaceReadTests(unittest.TestCase):
         self.assertIn('docs',env.read(1))
         self.assertIsNone(env.ignored)
         self.assertEqual(env.read(1,compact=True),'2|x = 1')
+
+class StagingTests(unittest.TestCase):
+    def test_find_then_combine_against_original_numbers(self):
+        source = 'left = 0\n' + '# filler\n'*50 + 'right = 0\n'
+        turns = iter(['STAGE 1 1\nx = 1\nleft = x', 'FIND right', '52|right = left'])
+        checked = []
+        def validate(candidate):
+            checked.append(candidate)
+            return candidate
+        result,meta = repair('pair.py',source,'Fix both',1,validate,policy=lambda _:next(turns))
+        self.assertEqual(checked,[source.replace('left = 0','x = 1\nleft = x').replace('right = 0','right = left')])
+        self.assertEqual(result,checked[0])
+        self.assertIn('STAGE',meta['actions'])
+
+    def test_unseen_stage_and_overlaps_rejected(self):
+        from swe_agent import Workspace
+        w = Workspace('f.py','a=1\nb=2\nc=3\n', self.fail,lambda _:None)
+        w.execute({'text':'STAGE 1 1\na=2'})
+        self.assertFalse(w.staged)
+        w.read(1)
+        w.execute({'text':'STAGE 1 2\na=b=2'})
+        self.assertIn('exact original',w.execute({'text':'EDIT 2 3\nc=4'})[1])
+
+class GroupTests(unittest.TestCase):
+    def test_review_entire_group_and_detect_drift(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            for name in ('left.py','right.py'):
+                (root/name).write_text('value = 0\n')
+            (root/'test_values.py').write_text('from left import value\nassert value == 1\n')
+            request=dict(operation='chat',mode='Automatic',permissions='Auto',root=str(root),
+                         instruction='Fix both left.py and right.py to set value to 1')
+            with patch('swe_agent.LocalPolicy.__call__',return_value='1|value = 1'), \
+                 patch('tool_guest.manifest',return_value=root/'left.py'), \
+                 patch('tool_guest.run',return_value=(0,'passed')) as vm:
+                reply=engine.handle(request)
+                self.assertEqual(vm.call_count,1,reply)
+                self.assertIs(vm.call_args.kwargs['network'],False)
+            self.assertEqual(reply['patch'].count('diff --git'),2)
+            apply=dict(root=str(root),instruction=reply['candidate'],relative=reply['source_path'],
+                       source_hash=reply['source_hash'],reviewed_patch=reply['patch'])
+            with self.assertRaises(ValueError):
+                engine.apply_reviewed(dict(apply,reviewed_patch=''))
+            (root/'right.py').write_text('value = 3\n')
+            with self.assertRaises(ValueError):
+                engine.apply_reviewed(apply)
+            self.assertEqual((root/'left.py').read_text(),'value = 0\n')
+            (root/'right.py').write_text('value = 0\n')
+            engine.apply_reviewed(apply)
+            for name in ('left.py','right.py'):
+                self.assertEqual((root/name).read_text(),'value = 1\n')
+
+class BoundaryRouting(unittest.TestCase):
+    def test_compatible_languages_and_ambiguous_input(self):
+        from code_specialist import scope
+        for name in ('main.go','limits.ex','limits.exs'):
+            query='Allow at least 20.'
+            self.assertEqual(scope('age > 20',query,name)[2],'>=')
+            for text in ('# age > 20','// age > 20','"age > 20"','not age > 20','age > 20 and tax > 20'):
+                self.assertIsNone(scope(text,query,name))
+
+class ImpulseLookupTests(unittest.TestCase):
+    def test_latest_longest_suffix_with_bounded_history(self):
+        import random
+        from inference.lookup import Lookup
+        rng=random.Random(17)
+        for vocabulary in (3,37,4096):
+            state=Lookup([])
+            for token in [rng.randrange(vocabulary) for _ in range(300)]+[1]*70:
+                state.extend([token])
+                h=state.history
+                matches=[i for i in range(1,len(h)) if h[i-1]==token][-32:]
+                draft,features=state.propose()
+                if not matches:
+                    self.assertEqual((draft,features),([],None))
+                    continue
+                size,end=max((n,i) for i in matches for n in range(1,min(i,16)+1)
+                             if h[i-n:i]==h[-n:])
+                self.assertEqual(draft,h[end:end+7])
+                self.assertEqual(features[:4],[size,len(draft),len(h)-end,len(matches)])

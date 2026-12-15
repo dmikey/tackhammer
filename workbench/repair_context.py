@@ -995,3 +995,28 @@ def grouping_sites(root,issue,paths=None):
         if len(bases)==1:
             return bases
     return sites
+
+
+def evidence_line(lines, issue, start=1, end=None):
+    """Locate executable evidence in a selected region, ignoring example comments."""
+    # Use literal diagnostics and calls, never interpret the report as a pattern.
+    hints = set(re.findall(r"(?:Error|Exception|Warning): ([^\n]{8,150})", issue))
+    calls = set(re.findall(r"\b([A-Za-z_]\w{2,})\(", issue))
+    names = set(re.findall(r"`([A-Za-z_]\w{2,})`", issue)) | calls
+    if not hints and not names:
+        return
+    best = 0
+    found = None
+    for n in range(start, min(end or len(lines),len(lines))+1):
+        row = lines[n-1].strip()
+        if not row or row.startswith(('#','"""',"'''")):
+            continue
+        score = 12 * any(h in row for h in hints)
+        if names:
+            score += len(names.intersection(re.findall(r'\w+',row)))
+            match = re.match(r'(?:async )?def (\w+)\(',row)
+            if match and match[1] in names:
+                score += 4
+        if score > best:
+            best,found = score,n
+    return found

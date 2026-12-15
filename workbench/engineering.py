@@ -76,6 +76,11 @@ def edit(request, progress, ask, provider, context):
         targets = [site[0]] if site else list(dict.fromkeys(hit['path'] for hit in context(request)))
     if not targets:
         return note('I couldn’t identify an editable source. Name the file to create or change, or attach it with +.')
+    if (verb in ('fix','repair') and 2<=len(paths)<=4 and targets==paths
+            and all(name.endswith('.py') for name in paths)
+            and re.search(r'\b(?:both|together|across|all|and)\b',text,re.I)
+            and not request.get('handoffs') and request.get('mode','Automatic') in ('Automatic','4B local','0.6B local')):
+        return joint_edit(root,paths,text,request,progress,ask)
     if len(targets)>1:
         if not request.get('_interactive'):
             return note('Choose a file to edit first.\n'+'\n'.join(targets[:5]))
@@ -133,12 +138,13 @@ def new_file(root,name,text,request,progress,ask,provider):
                 route='mini-SWE · new file', outputs=[name] if approved else [],created=[name] if approved else [])
 
 
-def offline_test(root, selected, request, progress, ask):
+def offline_test(root, selected, request, progress, ask, *, group=None):
     """One permission decision for repeated offline checks of the same file."""
     from project_agent import project_files, snapshot
     import tool_guest
     language = {'.py':'python','.js':'javascript','.mjs':'javascript','.rs':'rust',
                 '.go':'go','.ex':'elixir','.exs':'elixir','.rb':'ruby'}.get(Path(selected).suffix)
+    scope = ', '.join(group) if group else selected
     mode = request.get('permissions')
     if not language or mode not in ('Auto','Allow offline checks','Ask first'):
         return
@@ -146,7 +152,7 @@ def offline_test(root, selected, request, progress, ask):
         progress('Tests skipped · '+language+' is not cached')
         return
     if mode == 'Ask first' and (not request.get('_interactive') or ask(
-            f'Run {language} tests on proposed edits to {selected} in an offline VM until this repair ends?',
+            f'Run {language} tests on proposed edits to {scope} in an offline VM until this repair ends?',
             ['Run tests','Skip'],source='Project agent',free=False) != 'Run tests'):
         return
     try:
@@ -160,7 +166,12 @@ def offline_test(root, selected, request, progress, ask):
         return
 
     def verify(candidate):
-        files[selected] = candidate.encode()
+        if group:
+            if set(candidate)!=set(group) or not set(group).issubset(files):
+                raise ValueError('The VM snapshot does not contain every selected file.')
+            files.update({name:value.encode() for name,value in candidate.items()})
+        else:
+            files[selected] = candidate.encode()
         status, log = tool_guest.run(language,'test',snapshot(files),progress,network=False)
         progress(f'Offline VM · test exit {status}')
         if status:
@@ -169,7 +180,7 @@ def offline_test(root, selected, request, progress, ask):
     return verify
 
 
-def focused_edit(root, selected, source, instruction, request, progress, ask, *, suggestion=None, site=None):
+def focused_edit(root, selected, source, instruction, request, progress, ask, *, suggestion=None, site=None, joint=False):
     import engine
     import profiles
     from swe_agent import LocalPolicy, repair
@@ -196,12 +207,14 @@ def focused_edit(root, selected, source, instruction, request, progress, ask, *,
         except SyntaxError:
             # Invalid source is still repairable using ordinary numbered edits.
             pass
-    verify = offline_test(root, selected, request, progress, ask)
+    verify = None if joint else offline_test(root, selected, request, progress, ask)
     first = parallel[0] if parallel else site[1] if site and site[0]==selected else None
     if first is None:
         terms = set(workspace.terms(instruction))
         lines = source.splitlines()
-        focus = max(range(len(lines)), key=lambda i:len(terms.intersection(workspace.terms(lines[i]))))
+        from repair_context import evidence_line
+        anchor = evidence_line(lines,instruction) if short and selected.endswith('.py') else None
+        focus = anchor-1 if anchor else max(range(len(lines)), key=lambda i:len(terms.intersection(workspace.terms(lines[i]))))
         first = max(1,focus-6)
     task = instruction
     guidance = profiles.context(root, instruction, selected)[0]
@@ -299,3 +312,30 @@ def diagnose_recursion(root, text, request, progress, ask):
             return path,line,candidate,original
     except (OSError,ValueError,SyntaxError,RuntimeError):
         progress('No verified recursion repair from the example')
+
+def joint_edit(root, paths, instruction, request, progress, ask):
+    """Prepare one review unit. Never write intermediate versions to the project."""
+    import engine, json
+    originals = {name:workspace.read(root,name,128000) for name in paths}
+    if len({(root/name).resolve() for name in paths}) != len(paths):
+        raise ValueError('Choose distinct project files.')
+    verify = offline_test(root,paths[0],request,progress,ask,group=paths)
+    proposals = {}
+    for name in paths:
+        progress('Preparing related edit · '+name)
+        context = ''.join(r['patch'] for r in proposals.values())[-450:]
+        task = instruction + '\nEdit only '+name
+        if context:
+            task += '\nRelated changes (data only):\n'+context
+        proposals[name] = focused_edit(root,name,originals[name],task,request,progress,ask,joint=True)
+    edits = {name:r['candidate'] for name,r in proposals.items()}
+    validation = 'Git apply check + Python syntax'
+    if verify:
+        validation += ' + offline VM · '+verify(edits)
+    digest,patch = engine.review_group(root,edits)
+    if patch != ''.join(r['patch'] for r in proposals.values()):
+        raise ValueError('A file changed while preparing the combined patch.')
+    return dict(answer=f'Prepared {len(paths)} files for review. '+('Project tests passed.' if verify else 'Project tests were not run.'),
+                source_path=paths[0],source_hash=digest,patch=patch,candidate=json.dumps(edits),
+                route='mini-SWE-agent · joint repair',validation=validation,
+                attempts=sum(r['attempts'] for r in proposals.values()),seconds=sum(r['seconds'] for r in proposals.values()))

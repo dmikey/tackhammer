@@ -17,6 +17,16 @@ class Packed:
         if self.offset>self.data[0].shape[2]:
             extra=self.offset-self.data[0].shape[2]
             grow=((extra+self.step-1)//self.step)*self.step
+            if pos>=512 and pos==self.data[0].shape[2]:
+                # Include the new quantized rows in the allocation directly.
+                padding=grow-extra
+                def extend(x,block):
+                    parts=[x,block]
+                    if padding:
+                        parts.append(mx.zeros((*x.shape[:2],padding,x.shape[-1]),dtype=x.dtype))
+                    return mx.concatenate(parts,axis=2)
+                self.data=tuple(map(extend,self.data,q))
+                return
             self.data=tuple(mx.concatenate([x,mx.zeros((*x.shape[:2],grow,x.shape[-1]),dtype=x.dtype)],axis=2) for x in self.data)
         for v,block in zip(self.data,q):
             v[:,:,pos:self.offset,:]=block

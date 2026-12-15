@@ -46,14 +46,14 @@ def summary(folder, name):
                 predictions_sha256=digest, manifest=freeze, trace=trace, checks=checks)
 
 
-def cross_summary(folder, name):
+def cross_summary(folder, name, lock='evidence/unseen-12.json'):
     def rows(kind):
         return [json.loads(line) for line in (folder/f'{name}-{kind}.jsonl').read_text().splitlines()]
     freeze = json.loads((folder/f'{name}-freeze.json').read_text())
     digest = hashlib.sha256((folder/f'{name}-predictions.jsonl').read_bytes()).hexdigest()
     if digest != (folder/f'{name}-predictions.sha256').read_text().strip():
         raise ValueError('Prediction fingerprint changed')
-    keys = list(json.loads((HERE/'evidence/unseen-12.json').read_text()))
+    keys = list(json.loads((HERE/lock).read_text()))
     trace, checks, base, predictions = map(rows, ('trace','checks','base','predictions'))
     if freeze['cases'] != keys or any([r['id'] for r in records] != keys for records in (trace,checks,base)) or [r['instance_id'] for r in predictions] != keys:
         raise ValueError('Incomplete or reordered cross-repository cohort')
@@ -77,7 +77,9 @@ def cross_summary(folder, name):
                 passed=sum(r['passed'] for r in checks),outcomes=outcomes)
 
 
-def replay(app, *, agent=False, small=False, parallel=False, compact=False, unseen=False):
+def replay(app, *, agent=False, small=False, parallel=False, compact=False, unseen=False, replication=False):
+    unseen = unseen or replication
+    lock = 'evidence/replication-12.json' if replication else 'evidence/unseen-12.json'
     runtime = app/'Contents/Resources/Runtime'
     python = runtime/'.venv/bin/python'
     if not python.is_file() or not (app/'Contents/MacOS/ImpulseGuest').is_file():
@@ -109,12 +111,12 @@ def replay(app, *, agent=False, small=False, parallel=False, compact=False, unse
                 shutil.copyfile(source, target)
             (root/'inference').unlink()
             shutil.copytree(runtime/'inference', root/'inference')
-            for module in ('metal_next_prefix.py','lookup.py','planner.py'):
+            for module in ('metal_next_prefix.py','lookup.py','planner.py','packed.py'):
                 shutil.copyfile(HERE.parent.parent/'inference'/module,root/'inference'/module)
         if unseen:
             (folder/'evidence').mkdir()
-            for item in ('unseen.py','evidence/unseen-12.json'):
-                shutil.copyfile(HERE/item,folder/item)
+            shutil.copyfile(HERE/'unseen.py',folder/'unseen.py')
+            shutil.copyfile(HERE/lock,folder/'evidence/unseen-12.json')
         for item in ('guest_profiles.py','linux-packages.json'):
             shutil.copyfile(HERE/item,folder/item)
         (folder/'data').symlink_to(HERE/'data')
@@ -130,7 +132,7 @@ def replay(app, *, agent=False, small=False, parallel=False, compact=False, unse
                            cwd=folder,env=env,check=True)
             for item in folder.glob('dev-*'):
                 shutil.copyfile(item,output/item.name)
-        report = (cross_summary if unseen else summary)(output,'dev')
+        report = cross_summary(output,'dev',lock) if unseen else summary(output,'dev')
         (output/'report.json').write_text(json.dumps(report, indent=2)+'\n')
         if unseen:
             print(json.dumps(report['outcomes'],indent=2))
@@ -146,11 +148,14 @@ if __name__ == '__main__':
     parser.add_argument('--parallel',action='store_true',help='Use two 384 MiB verification VMs for agent replay')
     parser.add_argument('--compact',action='store_true',help='Use three offline 256 MiB verification VMs with the updated helper')
     parser.add_argument('--unseen',action='store_true',help='Replay the frozen cross-repository cohort')
+    parser.add_argument('--replication',action='store_true',help='Use the second frozen twelve-repository cohort')
     args = parser.parse_args()
+    if args.replication and (args.unseen or not (args.agent or args.small)):
+        parser.error('Choose --replication with --agent or --small and omit --unseen')
     if args.unseen and not (args.agent or args.small):
         parser.error('--unseen requires --agent or --small')
     if args.compact and (args.parallel or not (args.small or args.agent)):
         parser.error('Use --compact with --agent or --small and omit --parallel')
     if args.parallel and not (args.small or args.agent):
         parser.error('--parallel requires --agent or --small')
-    replay(args.app.resolve(),agent=args.agent or args.small,small=args.small,parallel=args.parallel,compact=args.compact,unseen=args.unseen)
+    replay(args.app.resolve(),agent=args.agent or args.small,small=args.small,parallel=args.parallel,compact=args.compact,unseen=args.unseen,replication=args.replication)

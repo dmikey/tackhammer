@@ -1,4 +1,4 @@
-"""Single-file editing backend with Git-compatible patch output."""
+"""Reviewed editing backend with Git-compatible patch output."""
 import os
 # Model resolution stays local, independent of explicitly approved web tools.
 os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1")
@@ -436,17 +436,44 @@ def local_chat(request):
     return dict(answer=answer,truncated=len(row["ids"])>=reply_budget,route=name,seconds=time.perf_counter()-started,peak=row['peak'],tps=row['tps'],sources=[{k:h[k] for k in ('path','start','end')} for h in hits],agents=findings)
 
 
+def review_group(root, edits):
+    """Regenerate every diff from direct project files before allowing one Git apply."""
+    from workspace import read
+    if not isinstance(edits,dict) or not 2<=len(edits)<=4:
+        raise ValueError('Invalid review group.')
+    hashes,patches = [],[]
+    for name,candidate in edits.items():
+        if (not name.endswith('.py') or not isinstance(candidate,str) or
+                len(candidate.encode())>128000 or str(Path(name))!=name):
+            raise ValueError('Invalid Python edit.')
+        read(root,name,128000)
+        item = change(root,name,'','Reviewed',model_call=lambda *_:(candidate,
+            dict(peak=0,tps=0,ttft_ms=0),'Reviewed patch'))
+        hashes.append((name,item['source_hash']))
+        patches.append(item['patch'])
+    patch = ''.join(patches)
+    subprocess.run(['/usr/bin/git','apply','--check','-'],cwd=root,input=patch,text=True,check=True,capture_output=True)
+    return 'group:'+hashlib.sha256(json.dumps(hashes).encode()).hexdigest(),patch
+
+
 def apply_reviewed(request):
     from workspace import read
     root=Path(request['root']).resolve(strict=True)
     relative=request['relative']
-    original=read(root,relative,128000 if relative.endswith(('.ipynb','.py')) else 16000).encode('utf-8')
-    if hashlib.sha256(original).hexdigest()!=request.get('source_hash'):
-        raise ValueError('The source changed since preview. Generate a new patch.')
-    candidate=request['instruction']
-    result=change(str(root),relative,'','Reviewed',model_call=lambda *_:(candidate,
-        dict(peak=0,tps=0,ttft_ms=0),'Reviewed patch'))
-    patch=result['patch']
+    if (request.get('source_hash') or '').startswith('group:'):
+        edits = json.loads(request['instruction'])
+        digest,patch = review_group(root,edits)
+        if relative!=next(iter(edits)) or digest!=request['source_hash']:
+            raise ValueError('The source changed since preview. Generate a new patch.')
+        relative = ', '.join(edits)
+    else:
+        original=read(root,relative,128000 if relative.endswith(('.ipynb','.py')) else 16000).encode('utf-8')
+        if hashlib.sha256(original).hexdigest()!=request.get('source_hash'):
+            raise ValueError('The source changed since preview. Generate a new patch.')
+        candidate=request['instruction']
+        result=change(str(root),relative,'','Reviewed',model_call=lambda *_:(candidate,
+            dict(peak=0,tps=0,ttft_ms=0),'Reviewed patch'))
+        patch=result['patch']
     if patch!=request.get('reviewed_patch'):
         raise ValueError('The patch differs from the reviewed preview.')
     process=subprocess.run(['/usr/bin/git','-c','core.hooksPath=/dev/null','apply','-'],

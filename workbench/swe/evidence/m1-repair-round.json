@@ -1,0 +1,359 @@
+{
+  "scope": "Local offline M1 SWE-bench Lite replay. Not an official evaluation. Predictions sealed before grading. Verification profiles adapted independently.",
+  "development": {
+    "passed": 12,
+    "seconds": 57.366,
+    "mlx_GB": 0.37724,
+    "rss_GB": 0.73202,
+    "sha256": "81cf63e8f6dbf9288ab252efca4c43e966708804fa7a1fa0d98346fe33643923"
+  },
+  "lookup_ms": {
+    "previous": [
+      30.929,
+      16.334,
+      5.244
+    ],
+    "candidate": [
+      24.736,
+      13.474,
+      5.1
+    ],
+    "alphabet": [
+      8,
+      128,
+      10000
+    ],
+    "decisions_compared": 10236
+  },
+  "packed_growth_us": {
+    "length": [
+      512,
+      2048,
+      4096
+    ],
+    "previous": [
+      83.98,
+      197.9,
+      401.34
+    ],
+    "candidate": [
+      74.47,
+      191.09,
+      383.55
+    ]
+  },
+  "seaborn_boot_s": {
+    "build": 2.376,
+    "reuse": 0.062
+  },
+  "cross": {
+    "valid": 7,
+    "verifier": {
+      "harness.py": "2985506d2b9698a08e1dad2f95dd421d46aeecf1f34c44d1ca8c01bfe74737d6",
+      "guest_profiles.py": "f3c5d546e29ac5a5fae26af0164d46fb9135a7e1977909d8600d1fd636a1a08c",
+      "linux-packages.json": "b2c254fcdc389f6577ffc6f14144a9f9c15ee1ee156642988e3d23f66554e758",
+      "regrade.py": "e2dc6aa0c87c12ed3f2adac250cd59b1130f98521ad4114f9d0d8e3edb898091",
+      "unseen.py": "5e7214ef54de776f9644c105763d5aebb3eaccbcc983d645f002a65247f1ec1f",
+      "../guest_check.py": "0fc812b7685031e6dcd0c3c976a31a91ef0bfe2eeb82ce69939e25488ec5b15e"
+    },
+    "seconds": 234.739,
+    "trials": {
+      "cross4": {
+        "engine": "mini-SWE-agent Qwen3 0.6B",
+        "sha256": "e282c32af249d9d9f1c67000650f9478547fcc2d6099474501eea5656256078a",
+        "submitted": 2,
+        "passed": 0,
+        "prediction_s": 235.473,
+        "peak_mlx_GB": 0.44515342,
+        "rss_GB": 0.732807168
+      },
+      "wide4": {
+        "engine": "mini-SWE-agent Qwen3 4B",
+        "sha256": "dfe4d2b1a96b2eb8465ac2c6f3d60060e22ee2966e0f9a566dc1f26aa96bde25",
+        "submitted": 5,
+        "passed": 1,
+        "prediction_s": 362.751,
+        "peak_mlx_GB": 2.397356456,
+        "rss_GB": 1.596555264
+      }
+    },
+    "cases": {
+      "pydata__xarray-3364": {
+        "baseline": true,
+        "collected": 113,
+        "controls": 110,
+        "targets": [
+          "failed",
+          "failed"
+        ],
+        "passed": []
+      },
+      "psf__requests-2674": {
+        "baseline": false,
+        "collected": 162,
+        "controls": 142,
+        "targets": [
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "failed",
+          "passed",
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "passed": []
+      },
+      "django__django-11848": {
+        "baseline": false,
+        "collected": 45,
+        "controls": 43,
+        "targets": [
+          "failed",
+          "passed"
+        ],
+        "passed": []
+      },
+      "sphinx-doc__sphinx-8435": {
+        "baseline": true,
+        "collected": 17,
+        "controls": 16,
+        "targets": [
+          "failed"
+        ],
+        "passed": []
+      },
+      "sympy__sympy-18621": {
+        "baseline": true,
+        "collected": 17,
+        "controls": 15,
+        "targets": [
+          "failed"
+        ],
+        "passed": []
+      },
+      "pytest-dev__pytest-7220": {
+        "baseline": true,
+        "collected": 12,
+        "controls": 11,
+        "targets": [
+          "failed"
+        ],
+        "passed": []
+      },
+      "scikit-learn__scikit-learn-13584": {
+        "baseline": true,
+        "collected": 9,
+        "controls": 3,
+        "targets": [
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "passed": []
+      },
+      "pylint-dev__pylint-7993": {
+        "baseline": true,
+        "collected": 11,
+        "controls": 10,
+        "targets": [
+          "failed"
+        ],
+        "passed": []
+      },
+      "matplotlib__matplotlib-25311": {
+        "baseline": false,
+        "collected": 0,
+        "controls": 181,
+        "targets": [
+          null
+        ],
+        "passed": []
+      },
+      "astropy__astropy-6938": {
+        "baseline": false,
+        "collected": 0,
+        "controls": null,
+        "targets": null,
+        "passed": []
+      },
+      "mwaskom__seaborn-3010": {
+        "baseline": true,
+        "collected": 3,
+        "controls": 2,
+        "targets": [
+          "failed"
+        ],
+        "passed": [
+          "wide4"
+        ]
+      },
+      "pallets__flask-5063": {
+        "baseline": false,
+        "collected": 57,
+        "controls": 54,
+        "targets": [
+          "failed",
+          "failed"
+        ],
+        "passed": []
+      }
+    }
+  },
+  "replication": {
+    "valid": 3,
+    "verifier": {
+      "harness.py": "2985506d2b9698a08e1dad2f95dd421d46aeecf1f34c44d1ca8c01bfe74737d6",
+      "guest_profiles.py": "f3c5d546e29ac5a5fae26af0164d46fb9135a7e1977909d8600d1fd636a1a08c",
+      "linux-packages.json": "b2c254fcdc389f6577ffc6f14144a9f9c15ee1ee156642988e3d23f66554e758",
+      "regrade.py": "e2dc6aa0c87c12ed3f2adac250cd59b1130f98521ad4114f9d0d8e3edb898091",
+      "unseen.py": "5e7214ef54de776f9644c105763d5aebb3eaccbcc983d645f002a65247f1ec1f",
+      "../guest_check.py": "0fc812b7685031e6dcd0c3c976a31a91ef0bfe2eeb82ce69939e25488ec5b15e"
+    },
+    "seconds": 148.699,
+    "trials": {
+      "independent4": {
+        "engine": "mini-SWE-agent Qwen3 4B",
+        "sha256": "194012e655167c62d38e3f578c007d0b4ad3189b0ba2e295c1cb50afd11659de",
+        "submitted": 3,
+        "passed": 0,
+        "prediction_s": 504.415,
+        "peak_mlx_GB": 2.396570024,
+        "rss_GB": 1.241858048
+      }
+    },
+    "cases": {
+      "sympy__sympy-16503": {
+        "baseline": false,
+        "collected": 0,
+        "controls": 121,
+        "targets": [
+          null
+        ],
+        "passed": []
+      },
+      "scikit-learn__scikit-learn-10297": {
+        "baseline": true,
+        "collected": 30,
+        "controls": 28,
+        "targets": [
+          "failed"
+        ],
+        "passed": []
+      },
+      "sphinx-doc__sphinx-8474": {
+        "baseline": false,
+        "collected": 0,
+        "controls": 436,
+        "targets": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "passed": []
+      },
+      "astropy__astropy-14995": {
+        "baseline": false,
+        "collected": 0,
+        "controls": 179,
+        "targets": [
+          null
+        ],
+        "passed": []
+      },
+      "django__django-12700": {
+        "baseline": false,
+        "collected": 83,
+        "controls": 77,
+        "targets": [
+          "failed"
+        ],
+        "passed": []
+      },
+      "matplotlib__matplotlib-26011": {
+        "baseline": false,
+        "collected": 0,
+        "controls": 817,
+        "targets": [
+          null
+        ],
+        "passed": []
+      },
+      "pytest-dev__pytest-5692": {
+        "baseline": false,
+        "collected": 0,
+        "controls": null,
+        "targets": null,
+        "passed": []
+      },
+      "psf__requests-1963": {
+        "baseline": false,
+        "collected": 121,
+        "controls": 112,
+        "targets": [
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "failed"
+        ],
+        "passed": []
+      },
+      "pydata__xarray-5131": {
+        "baseline": true,
+        "collected": 34,
+        "controls": 24,
+        "targets": [
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "passed": []
+      },
+      "pallets__flask-4992": {
+        "baseline": false,
+        "collected": 19,
+        "controls": 18,
+        "targets": [
+          "skipped"
+        ],
+        "passed": []
+      },
+      "pylint-dev__pylint-5859": {
+        "baseline": false,
+        "collected": 0,
+        "controls": 10,
+        "targets": [
+          null
+        ],
+        "passed": []
+      },
+      "mwaskom__seaborn-2848": {
+        "baseline": true,
+        "collected": 73,
+        "controls": 50,
+        "targets": [
+          "failed"
+        ],
+        "passed": []
+      }
+    }
+  }
+}

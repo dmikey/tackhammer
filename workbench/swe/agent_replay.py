@@ -24,11 +24,13 @@ def ranked(root, issue):
     paths = {root/p for (p,_,_),_ in locations[:8]}
     blocks = locate.candidates(root,issue,paths)
     # Score the same Impulse features once per block, including nested functions.
-    scores = [(file,i,locate.score(tree,f)) for (file,i,_),f in blocks.items()]
+    scores = {}
+    for (file,i,j),f in blocks.items():
+        scores.setdefault(file,[]).append((i,j,locate.score(tree,f)))
     def relevance(item):
         (p,a,b), features = item
-        confidence = max((confidence for file,i,confidence in scores
-                          if p==file and a<=i<=b), default=0)
+        confidence = max((confidence for i,j,confidence in scores.get(p,())
+                          if i<=b and a<=j), default=0)
         return prior(features) + 15*confidence + 40*features['title_name']
     (path, start, end), _ = max(locations,key=relevance)
     signatures = re.findall(r'(?m)^ *def (\w+)\(', issue)
@@ -42,7 +44,11 @@ def ranked(root, issue):
     words = locate.terms(issue.splitlines()[0])
     lines = source.splitlines()
     indices = range(start-1,min(end,len(lines)))
-    if indices:
+    from repair_context import evidence_line
+    anchor = evidence_line(lines,issue,start,end)
+    if anchor:
+        start = max(start,anchor-5)
+    elif indices:
         best = max(indices, key=lambda i:len(words & locate.terms(lines[i])))
         start = max(start,best-5)
     return path,start,end
@@ -127,7 +133,7 @@ def main(stage, name, *, small=False, workers=1, unseen=False):
     from functools import partial
     files = ['guest_profiles.py','linux-packages.json','agent_replay.py','trial.py','focus.py','locate.py','router.json','next_suite.py','cohort.py',
              'harness.py','evidence_edits.py','../guest_check.py','../swe_agent.py','../repair_context.py','../engine.py','../mini_bridge.py',
-             '../../run.py','../../inference/metal_next_prefix.py','../../inference/planner.py','../../inference/lookup.py']
+             '../../run.py','../../inference/metal_next_prefix.py','../../inference/planner.py','../../inference/lookup.py','../../inference/packed.py']
     if unseen:
         from unseen import cases, baseline
         files += ['unseen.py','evidence/unseen-12.json']

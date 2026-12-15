@@ -40,14 +40,18 @@ class Lookup:
         best=0
         for end in reversed(ends):
             n=1
-            limit = min(16,end)
+            # A tie keeps the most recent match. A longer match must
+            # agree at the first token beyond the current best suffix.
+            if best and (end<=best or h[end-best-1]!=h[-best-1]):
+                continue
+            limit = 16 if end>=16 else end
             while n<limit and h[end-n-1]==h[-n-1]: n+=1
             if n>best:
                 best=n
                 source=end
                 if best==16: break
         draft=h[source:source+7]
-        agreement=sum(h[p]==draft[0] for p in ends)
+        agreement=1 if len(ends)==1 else sum(h[p]==draft[0] for p in ends)
         return draft,[best,len(draft),len(h)-source,len(ends),agreement,
                       int(source<self.boundary),sum(self.recent),len(set(draft))]
 

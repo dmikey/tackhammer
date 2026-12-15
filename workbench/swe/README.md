@@ -44,3 +44,30 @@ The 12 fixed Lite cases in `evidence/unseen-12.json` use separate prediction and
 To recheck frozen files with a different guest environment, use the bundled Python interpreter to run `regrade.py RUN_DIRECTORY NEW_REPORT.jsonl dev` here. The last argument is the prediction basename. The verifier checks the saved membership and prediction digest before it opens the evaluation fields. It reuses the compressed dependency image within a process and starts a fresh offline VM per checkout. The large guest profile has a 2 GiB limit. The original SymPy compact suite uses 256 MiB guests.
 
 A valid baseline requires every expected failure and all passing controls. Missing, skipped and already passing target tests cannot establish a repair. Truncated test IDs retain exact matching. The latest regrade reproduced xarray, Sphinx, SymPy, pytest, Pylint and Seaborn. Requests timed out offline, Django had a target that already passed, Flask had incomplete parameter IDs, and scikit-learn, Matplotlib and Astropy need compatible native builds. This local adapter does not implement the official Docker evaluation.
+
+## M1 cross-repository follow-up
+
+[Per-case outcomes, hashes and timings](evidence/m1-repair-round.json) cover two distinct sets of twelve tasks. The first set was previously observed. The replication set uses one additional issue per repository, chosen by sorting the remaining IDs by SHA-256 of `replication-1:` plus the ID, without consulting patch content or outcomes. We excluded earlier cohorts and cached task archives. The manifest is frozen in [replication-12.json](evidence/replication-12.json).
+
+| Local run | Valid baselines | Patches | Verified repairs |
+| --- | ---: | ---: | ---: |
+| Development SymPy, 0.6B | 12 | 12 | 12 |
+| First cross-repository set, 0.6B | 7 | 2 | 0 |
+| First cross-repository set, 4B | 7 | 5 | 1 |
+| Replication set, 4B | 3 | 3 | 0 |
+
+Seaborn passed the failing test and two controls on the first set. Scikit-learn built from the checkout in the guest with its supported system Joblib option. Requests ran with HTTPBin on guest loopback, with four failing controls. Django already passed one target. Flask had missing exact test IDs. Astropy and Matplotlib still need working native builds. Keep these cases in the denominator and report blocked baselines separately. The local replay generates a single-file diff and seals it before grading. The app's joint review path for explicitly named Python files was tested separately.
+
+From this directory, after preparing the existing dataset and runtime, use a private local cache outside synced folders. Only the dependency fetch and source download require a network connection.
+
+```sh
+export TACKHAMMER_WHEEL_CACHE="$HOME/Library/Caches/Tackhammer/wheels"
+export TACKHAMMER_VM_CACHE="$HOME/Library/Caches/Tackhammer/boot"
+python3 guest_profiles.py
+python3 -c 'import json, cohort; list(map(cohort.download,json.load(open("evidence/replication-12.json")).items()))'
+python3 replay_bundled.py --agent --replication
+```
+
+The optional boot cache retains immutable runtime layers only. Each test starts in a new VM. The cache checks runtime, archive writer, package lock entries, boot code and image integrity. Reopening the Seaborn prefix took 0.062 s after a 2.376 s build. This excludes VM startup and test execution.
+
+The development replay took 57.37 s under storage contention versus 36.41 s previously. Synthetic suffix lookup used seed 42, three alphabets of 8, 128 and 10,000 tokens and a repeated tail. All 10,236 decisions matched with unchanged peak Python allocations. Packed KV expansion on Metal used 8 heads, width 128 and 8-bit groups of 64. The measured change affects capacity growth only. These isolated timings do not establish an end-to-end inference gain.

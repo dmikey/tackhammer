@@ -3,13 +3,14 @@ import re,json,heapq
 from pathlib import Path
 from locate import terms,score
 
-_ENTRY = re.compile(r'^( *)(def|class) (\w+)\b').match
+_ENTRY = re.compile(r'^( *)(?:async )?(def|class) (\w+)\b').match
 
 def functions(root,issue,anchors_only=False):
     title=issue.splitlines()[0]
     lower=issue.lower()
     primary,words=terms(title),terms(issue)
     calls=set(re.findall(r'(\w+)\s*\(',title.lower()))
+    qualified=set(re.findall(r'\b(\w+)\.(\w+)\s*\(',lower))
     stack=set(re.findall(r'in (\w+)\s*\n',issue.lower()))
     paths=set(re.findall(r'(\w+\.py)',issue.lower()))
     anchors = re.findall(r'(\w+)\s*\(\)',title) if anchors_only else ()
@@ -34,7 +35,7 @@ def functions(root,issue,anchors_only=False):
             shared=words&tok
             if not shared and name not in calls:continue
             parts=set(name.split('_'))-{''}
-            f=dict(call=int(name in calls),title_name=int(name in primary),mention=int(name in words),
+            f=dict(qualified=int((container,name) in qualified),call=int(name in calls),title_name=int(name in primary),mention=int(name in words),
                    trace=int(p.name.lower() in paths),frame=int(name in stack),
                    module=int(p.stem.lower() in words),owner=int(container in words),
                    partial=len(parts&primary),body_title=len(tok&primary),shared=len(shared),
@@ -43,7 +44,7 @@ def functions(root,issue,anchors_only=False):
             yield (str(rel),a,b-1),f
 
 def prior(f):
-    return (50*f['call']+18*f['title_name']+8*f['frame']+5*f['trace']+3*f['module']+
+    return (60*f.get('qualified',0)+50*f['call']+18*f['title_name']+8*f['frame']+5*f['trace']+3*f['module']+
             3*f['mention']+2*f['owner']+f['partial']+f['body_title']+0.15*f['shared'])
 
 def shortlist(root,issue):

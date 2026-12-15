@@ -125,6 +125,24 @@ def compact_runtime(runtime, prefix, *, project=None):
     boot = boot.replace(b'mkdir /repo\ncd /repo\ntar xf /case.tar\nrm /case.tar',b'cd /repo || exit 1')
     if project:
         boot=boot.replace(b'/repo:/repo/src:/deps',b'/repo:/repo/src:/repo/lib:/extra:/deps')
+        if project == 'scikit-learn':
+            boot=boot.replace(b'timeout 22',b"""export SKLEARN_SITE_JOBLIB=1 CFLAGS="-O0 -g0" CXXFLAGS="-O0 -g0" SETUPTOOLS_USE_DISTUTILS=stdlib
+timeout 110 python3 setup.py build_ext --inplace -j 2 >/build.log 2>&1 || { tail -c 1700 /build.log; echo IMPULSE_GUEST_OK; poweroff -f; exit 1; }
+timeout 22""")
+        if project == 'requests':
+            boot=boot.replace(b'timeout 22', b"""ip link set lo up
+export HTTPBIN_URL=http://127.0.0.1:8080/
+python3 -c 'from httpbin import app; app.run(host="127.0.0.1", port=8080, threaded=True)' >/httpbin.log 2>&1 &
+server=$!
+python3 -c 'import socket,time
+for _ in range(100):
+    try:
+        socket.create_connection(("127.0.0.1",8080),.2).close()
+        break
+    except OSError: time.sleep(.05)
+else: raise SystemExit(1)' || { tail /httpbin.log; echo IMPULSE_GUEST_OK; poweroff -f; exit 1; }
+timeout 22""")
+            boot=boot.replace(b'if [ -s /receipt ]',b'kill "$server" 2>/dev/null\nif [ -s /receipt ]')
         if project in ('sphinx','pytest'):
             boot=boot.replace(b'python3 /check.py',b'/usr/bin/python3.8 /check.py')
         if project == 'django':
@@ -155,9 +173,38 @@ def compact_runtime(runtime, prefix, *, project=None):
 def environment_cache():
     return tempfile.TemporaryDirectory(prefix='tackhammer-verifier-')
 
+def persistent_layer(project, runtime, directory):
+    """Cache only the trusted boot prefix. Never persist a checkout or test state."""
+    import guest_profiles as profiles
+    from guest_check import __file__ as guest_module
+    directory.mkdir(parents=True,exist_ok=True,mode=0o700)
+    stat = directory.stat()
+    if directory.is_symlink() or stat.st_uid != os.getuid() or stat.st_mode & 0o077:
+        raise ValueError('Use a private VM cache directory (mode 0700).')
+    inputs = [runtime, Path(__file__), Path(guest_module), Path(profiles.__file__), GUEST/'rootfs.tar.gz']
+    spec = [project,profiles.packages(project),[profiles.checksum(path) for path in inputs]]
+    key = hashlib.sha256(json.dumps(spec).encode()).hexdigest()
+    image = directory/(key+'.gz')
+    seal = directory/(key+'.sha256')
+    if (image.is_file() and not image.is_symlink() and seal.is_file() and not seal.is_symlink()
+            and profiles.checksum(image)==seal.read_text()):
+        return image
+    with tempfile.TemporaryDirectory(dir=directory) as tmp:
+        fresh = Path(tmp)/'boot.gz'
+        compact_runtime(runtime,fresh,project=project)
+        profiles.layer(project,fresh)
+        stamp = Path(tmp)/'digest'
+        stamp.write_text(profiles.checksum(fresh))
+        fresh.replace(image)
+        stamp.replace(seal)
+    return image
+
+
 @lru_cache(maxsize=16)
 def environment(project):
     # Only the read-only boot layer is reused. Each checkout and VM stays isolated.
+    if folder := os.environ.get('TACKHAMMER_VM_CACHE'):
+        return persistent_layer(project,DATA/'runtime2.tar',Path(folder))
     from guest_profiles import layer
     with tempfile.NamedTemporaryFile(dir=environment_cache().name,delete=False) as f:
         image=Path(f.name)

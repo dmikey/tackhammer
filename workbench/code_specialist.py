@@ -1,7 +1,7 @@
 """Narrow specialist. Propose one replacement token for a unique operator or telemetry key."""
 from pathlib import Path
 import json,random,re
-LANGS={'.py':'Python','.js':'JavaScript','.ts':'TypeScript','.rb':'Ruby','.sol':'Solidity','.rs':'Rust'}
+LANGS={'.py':'Python','.js':'JavaScript','.ts':'TypeScript','.rb':'Ruby','.sol':'Solidity','.rs':'Rust','.go':'Go','.ex':'Elixir','.exs':'Elixir'}
 OPS={
 '>=':['Allow at least {n}.','Include {n} and larger inputs.','The minimum allowed value is {n}.'],
 '<=':['Permit up to and including {n}.','Allow at most {n}.','Cap the accepted values at {n} inclusive.'],
@@ -46,6 +46,9 @@ if __name__=='__main__':
 def scope(source,goal,relative):
     language=LANGS.get(Path(relative).suffix)
     if not language or len(goal)>155 or '\n' in goal or re.search(r'\b(?:not|except|also|instead|and then|then|or else)\b',goal,re.I): return
+    if language in ("Go","Elixir"):
+        if "not " in source or any(marker in source for marker in ('"', "'", "`", "#", "//", "/*", "!")):
+            return
     matches=list(re.finditer(r'\b[A-Za-z_]\w*\s*(>=|<=|>|<)\s*(\d+)\b',source))
     checks=[]
     for match in matches:

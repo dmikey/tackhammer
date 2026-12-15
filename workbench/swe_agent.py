@@ -7,7 +7,8 @@ from mini_bridge import DefaultAgent
 from repair_context import brief, hunk, trace_line, specified_quantity
 
 SYSTEM = """Repair the supplied code. Return one action, without explanations or markdown.
-READ N to inspect lines around line N.
+READ N to inspect lines starting at N. FIND text to locate a literal.
+For related edits use STAGE N M followed by code, then EDIT the final range using original line numbers.
 To replace a line, return its number, a pipe, then corrected code. Example:
 42|return price * rate
 For a block use EDIT N M followed by a newline and replacement code for lines N through M inclusive.
@@ -66,7 +67,7 @@ class LocalPolicy:
             messages = [prompt] + messages[2:]
             if not single:
                 messages.append(dict(role='user', content=
-                    'Retry against the original code. You can also use READ N or EDIT N M followed by replacement lines.'))
+                    'Retry against the original code. Use FIND text, READ N, STAGE N M for a related change or EDIT N M to submit. Follow edits with replacement lines.'))
         ids = encode(tok, messages)
         if masked and self.small:
             ids += tok.encode('The function is `', add_special_tokens=False)
@@ -140,6 +141,7 @@ class Workspace:
         self.result = None
         self.parallel = ()
         self.bundle = None
+        self.staged = {}
         self.ignored = None
 
     def _ignored_lines(self):
@@ -220,7 +222,15 @@ class Workspace:
             read = re.fullmatch(r'READ (\d+)', text)
             if read:
                 return None, self.read(int(read[1]))
-            edit = re.fullmatch(r'EDIT (\d+)[ -](\d+)\n(.+)', text, re.S)
+            search = re.fullmatch(r'FIND (.{1,100})', text)
+            if search:
+                self.calls.append('FIND')
+                hits = [i for i,line in enumerate(self.lines,1) if search[1] in line][:8]
+                if not hits:
+                    return None, 'No literal match. Try READ N.'
+                return None, 'Matches: '+str(hits)+'\n'+self.read(hits[0])
+            stage = text.startswith('STAGE ')
+            edit = re.fullmatch(r'(?:EDIT|STAGE) (\d+)[ -](\d+)\n(.+)', text, re.S)
             if not edit:
                 raise ValueError('Use EDIT first last followed by a newline and code, or READ N.')
             a,b = int(edit[1]),int(edit[2])
@@ -240,7 +250,23 @@ class Workspace:
                 body = old[:len(old)-len(old.lstrip(' \t'))] + body
             newline = '\r\n' if old.endswith('\r\n') else '\n'
             replacement = body.replace('\n',newline) + (newline if self.lines[b-1].endswith('\n') else '')
-            candidate = ''.join(self.lines[:a-1]+[replacement]+self.lines[b:])
+            if replacement == ''.join(self.lines[a-1:b]):
+                raise ValueError('No change. Fix the defect.')
+            edits = dict(self.staged)
+            if any((a,b)!=(lo,hi) and lo<=b and a<=hi for lo,hi in edits):
+                raise ValueError('Use the exact original staged range to revise it.')
+            edits[a,b] = replacement
+            if stage:
+                if self.parallel or len(edits)>3:
+                    raise ValueError('Submit the remaining change with EDIT.')
+                self.staged = edits
+                self.calls.append('STAGE')
+                self.progress(f'Staged lines {a}–{b} for review')
+                return None, f'Staged {list(edits)}. Use original numbers. EDIT submits all changes together.'
+            parts = self.lines.copy()
+            for (lo,hi),code in sorted(edits.items(),reverse=True):
+                parts[lo-1:hi] = [code]
+            candidate = ''.join(parts)
             if a==b and a in self.parallel and '\n' not in body and all(self.lines[i-1]==old for i in self.parallel):
                 candidate = ''.join(replacement if i in self.parallel else row for i,row in enumerate(self.lines,1))
             self.calls.append('EDIT')
