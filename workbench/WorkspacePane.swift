@@ -110,6 +110,7 @@ final class TerminalSession: ObservableObject {
 struct ProjectIndex: Sendable {
     var files = [String]()
     var changed = [String]()
+    var states = [String:String]()
     var branch = ""
     var limited = false
 
@@ -140,7 +141,7 @@ struct ProjectIndex: Sendable {
                     continue
                 }
                 if attrs.isRegularFile == true {
-                    index.files.append(String(file.path.dropFirst(base.path.count + 1)))
+                    index.files.append(file.pathComponents.suffix(walker.level).joined(separator:"/"))
                     if index.files.count >= 10000 { index.limited = true; break }
                 }
             }
@@ -149,20 +150,23 @@ struct ProjectIndex: Sendable {
         // Read branch and changes once. Never invoke repository-configured fsmonitor.
         let git = Process(), pipe = Pipe()
         git.executableURL = URL(fileURLWithPath:"/usr/bin/git")
-        git.arguments = ["--no-optional-locks","-c","core.fsmonitor=false","-C",base.path,"status","--porcelain=v1","-b","-z","--no-renames","--untracked-files=normal","--ignore-submodules=all","--","."]
+        git.arguments = ["--no-optional-locks","-c","core.fsmonitor=false","-C",base.path,"status","--porcelain=v1","-b","-z","--no-renames","--untracked-files=all","--ignore-submodules=all","--","."]
         git.standardOutput = pipe
         git.standardError = FileHandle.nullDevice
         guard (try? git.run()) != nil else { return index }
         let data = pipe.fileHandleForReading.readDataToEndOfFile()
         git.waitUntilExit()
         guard git.terminationStatus == 0 else { return index }
+        guard let prefix = try? GitChanges.git(base.path,["rev-parse","--show-prefix"]).dropLast() else { return index }
         for record in String(decoding:data,as:UTF8.self).split(separator:"\0") {
             if record.hasPrefix("## ") {
                 index.branch = String(record.dropFirst(3)).components(separatedBy:"...")[0].replacingOccurrences(of:"No commits yet on ",with:"")
             } else {
-                let path = String(record.dropFirst(3))
-                if path.hasSuffix("/") { index.changed += index.files.filter { $0.hasPrefix(path) } }
-                else { index.changed.append(path) }
+                let relative = record.dropFirst(3)
+                guard relative.hasPrefix(prefix) else { continue }
+                let path = String(relative.dropFirst(prefix.count))
+                index.changed.append(path)
+                index.states[path] = String(record.prefix(2))
             }
         }
         return index
@@ -185,12 +189,81 @@ struct ProjectIndex: Sendable {
     }
 }
 
+struct FileBadge: View {
+    let path:String
+    static func kind(_ path:String) -> (String,Color) {
+        switch (path as NSString).pathExtension.lowercased() {
+        case "json","jsonl": return ("curlybraces",.orange)
+        case "js","jsx","cjs","mjs": return ("JS",.orange)
+        case "ts","tsx": return ("TS",.blue)
+        case "py": return ("PY",.blue)
+        case "swift": return ("swift",.orange)
+        case "md","mdx": return ("text.document",.green)
+        case "jpg","jpeg","png","svg","webp","gif": return ("photo.fill",.pink)
+        case "tar","zip","gz": return ("doc.zipper",.orange)
+        case "html","css","rs","go","sh": return ("chevron.left.forwardslash.chevron.right",.purple)
+        default: return ("doc.fill",.secondary)
+        }
+    }
+    var body: some View {
+        let (mark,tint) = Self.kind(path)
+        Group {
+            if mark.count == 2 {
+                Text(mark).font(.system(size:9,weight:.bold)).frame(width:16,height:15)
+                    .background(tint.opacity(0.14),in:RoundedRectangle(cornerRadius:4))
+            } else { Image(systemName:mark).font(.caption) }
+        }.foregroundStyle(tint).frame(width:16).accessibilityHidden(true)
+    }
+}
+
+struct SourcePreview: View {
+    let text:String
+    // Match only short, single-line tokens. Long or minified lines stay plain.
+    private static let tokens = try! NSRegularExpression(pattern:#""(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|//.*|#.*|\b(?:true|false|null|nil|def|class|function|return|let|const|var|import|from|if|else|func|struct|async|await|[0-9]+)\b"#)
+    static func highlight(_ line:String) -> AttributedString {
+        var result = AttributedString(line)
+        guard line.utf8.count < 1500 else { return result }
+        for match in tokens.matches(in:line,range:NSRange(line.startIndex...,in:line)) {
+            guard let span = Range(match.range,in:line),
+                  let range = Range(span,in:result) else { continue }
+            let token = line[span]
+            let key = line[span.upperBound...].drop(while:{ $0.isWhitespace }).first == ":"
+            let quoted = token.first == "\"" || token.first == "'"
+            result[range].foregroundColor = quoted ? (key ? Color.red : Color.green) :
+                token.hasPrefix("/") || token.hasPrefix("#") ? Color.secondary : Color.purple
+        }
+        return result
+    }
+    var body: some View {
+        let lines = text.components(separatedBy:"\n")
+        GeometryReader { size in
+            ScrollView([.horizontal,.vertical]) {
+                LazyVStack(alignment:.leading,spacing:0) {
+                    ForEach(lines.indices,id:\.self) { i in
+                        HStack(alignment:.top,spacing:14) {
+                            Text(String(i+1)).foregroundStyle(.secondary).frame(width:48,alignment:.trailing)
+                            Text(Self.highlight(lines[i])).fixedSize().textSelection(.enabled)
+                        }.padding(.vertical,3)
+                    }
+                }.font(.system(size:13,design:.monospaced)).padding(.vertical,6)
+                    .frame(minWidth:size.size.width,alignment:.leading)
+            }
+        }
+    }
+}
+
+
 struct ProjectBrowser: View {
     let root:String
     let outputs:[String]
     let attach:(String)->Void
     final class BrowserState: ObservableObject {
+    @Published var hovered:String?
+    @Published var showingChanges = false
+    @Published var scope = "Working tree"
+    @Published var loadedRevision:UUID?
     func reset() {
+        showingChanges = false; hovered = nil; scope = "Working tree"; loadedRevision = nil
         index = ProjectIndex()
         filter = ""; expanded = []; changesOpen = false; allOpen = true
         tree = true; selected = ""; preview = ""; revision = UUID()
@@ -208,33 +281,99 @@ struct ProjectBrowser: View {
     @ObservedObject var view: BrowserState
     @FocusState private var searching:Bool
 
-    private func row(_ path:String) -> some View {
+    private var file:URL? {
+        let path = view.selected
+        let base = URL(fileURLWithPath:root).standardizedFileURL.resolvingSymlinksInPath()
+        let url = base.appendingPathComponent(path)
+        guard view.index.files.contains(path), url.resolvingSymlinksInPath().path == url.path else { return nil }
+        return url
+    }
+
+    private func row(_ path:String, full:Bool = false) -> some View {
         let folder = path.hasSuffix("/")
-        let depth = view.filter.isEmpty ? path.dropLast().filter { $0 == "/" }.count : 0
+        let flat = full || !view.filter.isEmpty
+        let depth = flat ? 0 : path.dropLast().filter { $0 == "/" }.count
+        let active = view.selected == path
+        let state = view.index.states[path] ?? ""
         return Button {
             if folder {
                 if !view.expanded.insert(path).inserted { view.expanded.remove(path) }
-            } else { view.selected = path }
+            } else {
+                view.selected = path
+                view.scope = state.last == " " ? "Staged" : "Working tree"
+                view.showingChanges = full || state.contains("D")
+                if state.isEmpty { view.showingChanges = false }
+            }
         } label: {
             HStack(spacing:6) {
-                Image(systemName:folder ? (view.expanded.contains(path) ? "chevron.down" : "chevron.right") : "doc")
-                    .font(.caption).foregroundStyle(.secondary).frame(width:14)
-                Text(view.filter.isEmpty ? String(path.split(separator:"/").last ?? "") : path)
+                if folder {
+                    Image(systemName:view.expanded.contains(path) ? "chevron.down" : "chevron.right")
+                        .font(.caption2).foregroundStyle(.secondary).frame(width:16)
+                } else { FileBadge(path:path) }
+                Text(flat ? path : (path as NSString).lastPathComponent)
                     .lineLimit(1).truncationMode(.middle)
-            }.padding(.leading,CGFloat(min(depth,5))*12+5).frame(maxWidth:.infinity,minHeight:28,alignment:.leading)
-                .contentShape(Rectangle()).background(view.selected == path ? Color.accentColor.opacity(0.15) : Color.clear,in:RoundedRectangle(cornerRadius:6))
-        }.buttonStyle(.plain).help(path)
+                Spacer(minLength:0)
+                if !state.isEmpty {
+                    let status = state.contains("D") ? "Deleted" : state.contains("?") || state.contains("A") ? "New" : "Modified"
+                    Text(status).font(.caption2).foregroundStyle(status == "New" ? Color.green : status == "Deleted" ? .red : .blue)
+                }
+            }.padding(.leading,CGFloat(min(depth,5))*12+5).padding(.trailing,5)
+                .frame(maxWidth:.infinity,minHeight:29,alignment:.leading)
+                .contentShape(Rectangle()).background(Color.accentColor.opacity(active ? 0.11 : view.hovered == path ? 0.06 : 0),in:RoundedRectangle(cornerRadius:6))
+                .overlay(RoundedRectangle(cornerRadius:6).strokeBorder(Color.accentColor.opacity(active ? 0.8 : 0)))
+        }.buttonStyle(.plain).help(path).onHover { view.hovered = $0 ? path : nil }
     }
+
+    private func actions(compact:Bool) -> some View {
+        HStack(spacing:8) {
+            if !view.selected.isEmpty {
+                Button { view.showingChanges.toggle() } label: {
+                    HStack(spacing:5) {
+                        Image(systemName:view.showingChanges ? "doc" : "plus.forwardslash.minus")
+                        if !compact { Text(view.showingChanges ? "Show file" : "Show changes") }
+                    }
+                }.help(view.showingChanges ? "Show file" : "Show changes")
+            }
+            Button { view.tree = true; searching = true } label: { Image(systemName:"doc.text.magnifyingglass") }.help("Find a file")
+            if let url = file {
+                Menu {
+                    Button("Attach to chat") { attach(view.selected) }
+                    Button("Reveal in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+                    if let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier:"com.microsoft.VSCode") {
+                        Button("Open in Visual Studio Code") {
+                            NSWorkspace.shared.open([url],withApplicationAt:app,configuration:.init())
+                        }
+                    }
+                } label: { Label("Open",systemImage:"arrow.up.forward.app") }.fixedSize()
+            }
+            Button { view.revision = UUID() } label: { Image(systemName:"arrow.clockwise") }.help("Refresh files")
+            Button { view.tree.toggle() } label: {
+                Image(systemName:view.tree ? "folder.fill" : "folder").foregroundStyle(view.tree ? Color.accentColor : .secondary)
+            }.help("Toggle file tree")
+        }.buttonStyle(.plain)
+    }
+
+    private var toolbar: some View {
+        HStack(spacing:12) {
+            let name = (view.selected as NSString).lastPathComponent
+            let parent = (view.selected as NSString).deletingLastPathComponent
+            HStack(spacing:5) {
+                Text(parent.isEmpty ? "/" : "/ " + parent.replacingOccurrences(of:"/",with:" / ") + " /")
+                    .foregroundStyle(.secondary).truncationMode(.head)
+                Text(name).fontWeight(.medium).truncationMode(.middle).layoutPriority(1)
+            }.lineLimit(1).help(view.selected)
+            Spacer(minLength:0)
+            ViewThatFits(in:.horizontal) {
+                actions(compact:false).fixedSize()
+                actions(compact:true).labelStyle(.iconOnly).fixedSize()
+            }
+        }.padding(.horizontal,12).frame(height:46)
+    }
+
 
     var body: some View {
         VStack(spacing:0) {
-            HStack {
-                Text(view.selected.isEmpty ? "/" : view.selected).lineLimit(1).truncationMode(.middle)
-                Spacer()
-                Button { view.revision = UUID() } label: { Image(systemName:"arrow.clockwise") }.help("Refresh files")
-                Button { view.tree = true; searching = true } label: { Image(systemName:"doc.text.magnifyingglass") }.help("Find a file")
-                Button { view.tree.toggle() } label: { Image(systemName:"folder").foregroundStyle(view.tree ? Color.accentColor : .secondary) }.help("Toggle file tree")
-            }.buttonStyle(.plain).padding(14)
+            toolbar
             Divider()
             GeometryReader { size in
                 HStack(spacing:0) {
@@ -244,13 +383,16 @@ struct ProjectBrowser: View {
                             Text("Open file").font(.headline)
                             Text("Select a file from the project tree.").foregroundStyle(.secondary).multilineTextAlignment(.center).padding(.horizontal,12)
                         } else {
-                            if view.index.files.contains(view.selected) {
-                                Button("Attach to chat") { attach(view.selected) }
+                            if view.showingChanges {
+                                Picker("Compare",selection:$view.scope) {
+                                    ForEach(["Working tree","Staged","Branch"],id:\.self) { Text($0) }
+                                }.labelsHidden()
+                                if view.preview.hasPrefix("diff ") || view.preview.hasPrefix("--- ") {
+                                    DiffBody(patch:view.preview).padding(.horizontal,8)
+                                } else { Text(view.preview).foregroundStyle(.secondary); Spacer() }
+                            } else {
+                                SourcePreview(text:view.preview).id(view.selected)
                             }
-                            ScrollView([.vertical,.horizontal]) {
-                                Text(verbatim:view.preview).font(.system(.callout,design:.monospaced)).textSelection(.enabled)
-                                    .fixedSize().padding(12)
-                            }.frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.topLeading)
                         }
                     }.frame(maxWidth:.infinity,maxHeight:.infinity).padding(.vertical,10)
                     if view.tree {
@@ -259,13 +401,13 @@ struct ProjectBrowser: View {
                             HStack {
                                 Image(systemName:"magnifyingglass")
                                 TextField("Filter files…",text:$view.filter).textFieldStyle(.plain).focused($searching)
-                            }.padding(8).overlay(Capsule().stroke(.secondary.opacity(0.3)))
+                            }.padding(8).overlay(Capsule().strokeBorder(.secondary.opacity(0.3))).clipShape(Capsule())
                             ScrollView {
-                                LazyVStack(alignment:.leading,spacing:4) {
+                                LazyVStack(alignment:.leading,spacing:1) {
                                     DisclosureGroup("Changed files",isExpanded:$view.changesOpen) {
                                         let paths = Set(view.index.changed + outputs.compactMap { $0.hasPrefix(root+"/") ? String($0.dropFirst(root.count+1)) : nil })
                                         if paths.isEmpty { Text("No changes").foregroundStyle(.secondary) }
-                                        ForEach(paths.sorted().filter { view.filter.isEmpty || $0.localizedStandardContains(view.filter) },id:\.self) { row($0) }
+                                        ForEach(paths.sorted().filter { view.filter.isEmpty || $0.localizedStandardContains(view.filter) },id:\.self) { row($0,full:true) }
                                     }
                                     Divider()
                                     DisclosureGroup("All files",isExpanded:$view.allOpen) {
@@ -278,19 +420,21 @@ struct ProjectBrowser: View {
                     }
                 }
             }
-        }.task(id:view.revision) {
+        }.task(id:[root,view.revision.uuidString]) {
             let project = root
             let result = await Task.detached(priority:.utility) { ProjectIndex.read(project) }.value
-            if !Task.isCancelled { view.index = result }
-        }.task(id:view.selected + view.revision.uuidString) {
-            guard !view.selected.isEmpty else { return }
+            if !Task.isCancelled { view.index = result; view.loadedRevision = view.revision }
+        }.task(id:[root,view.selected,view.loadedRevision?.uuidString ?? "",view.scope,view.showingChanges.description]) {
+            let path = view.selected, project = root, comparison = view.scope, changes = view.showingChanges
             view.preview = ""
-            let path = view.selected
-            let file = URL(fileURLWithPath:root).resolvingSymlinksInPath().appendingPathComponent(path)
-            guard view.index.files.contains(path),file.resolvingSymlinksInPath().path == file.path else {
-                view.preview = "File unavailable"; return
-            }
+            guard !path.isEmpty, view.loadedRevision == view.revision else { return }
+            let selectedFile = file
             let text = await Task.detached(priority:.utility) {
+                if changes {
+                    guard let patch = try? GitChanges.diff(project,scope:comparison,path:path) else { return "Comparison unavailable or larger than 1 MB." }
+                    return patch.isEmpty ? "No changes in this comparison." : patch
+                }
+                guard let file = selectedFile else { return "File unavailable" }
                 guard let handle = try? FileHandle(forReadingFrom:file) else { return "Unable to open file" }
                 defer { try? handle.close() }
                 guard let data = try? handle.read(upToCount:65536), !data.contains(0) else { return "Empty or binary file" }
@@ -443,7 +587,7 @@ struct GitChanges: View {
     }
     @StateObject private var model = Model()
 
-    nonisolated static func git(_ root:String,_ args:[String]) throws -> String {
+    nonisolated static func git(_ root:String,_ args:[String], allowDiffExit:Bool = false) throws -> String {
         let task = Process(), output = Pipe()
         task.executableURL = URL(fileURLWithPath:"/usr/bin/git")
         task.arguments = ["--no-pager","--literal-pathspecs","--no-optional-locks","-c","core.fsmonitor=false","-C",root] + args
@@ -462,7 +606,7 @@ struct GitChanges: View {
             data.append(chunk)
         }
         task.waitUntilExit()
-        guard task.terminationStatus == 0 else { throw CocoaError(.fileReadUnknown) }
+        guard task.terminationStatus == 0 || (allowDiffExit && task.terminationStatus == 1) else { throw CocoaError(.fileReadUnknown) }
         return String(decoding:data,as:UTF8.self)
     }
 
@@ -471,7 +615,16 @@ struct GitChanges: View {
         if path == nil { args += ["--name-only","-z"] }
         if scope == "Staged" { args.append("--cached") }
         if scope == "Branch" { args.append("@{upstream}...HEAD") }
-        return try git(root,args+["--",path ?? "."])
+        let tracked = try git(root,args+["--",path ?? "."])
+        guard scope == "Working tree", path == nil || tracked.isEmpty else { return tracked }
+        let others = try git(root,["ls-files","--others","--exclude-standard","-z","--",path ?? "."])
+        guard let path else { return tracked + others }
+        guard others == path + "\0" else { return tracked }
+        let base = URL(fileURLWithPath:root).standardizedFileURL.resolvingSymlinksInPath()
+        let file = base.appendingPathComponent(path)
+        guard file.resolvingSymlinksInPath().path == file.path,
+              try file.resourceValues(forKeys:[.isRegularFileKey]).isRegularFile == true else { throw CocoaError(.fileReadUnknown) }
+        return try git(root,["diff","--no-index","--no-color","--no-ext-diff","--no-textconv","--","/dev/null",path],allowDiffExit:true)
     }
 
     var body: some View {
@@ -491,7 +644,7 @@ struct GitChanges: View {
                     LazyVStack(alignment:.leading,spacing:3) {
                         ForEach(model.paths.filter { model.filter.isEmpty || $0.localizedStandardContains(model.filter) },id:\.self) { path in
                             Button { model.path = path } label: {
-                                Label(path,systemImage:"doc").lineLimit(1).truncationMode(.middle).padding(5)
+                                HStack { FileBadge(path:path); Text(path).lineLimit(1).truncationMode(.middle) }.padding(5)
                                     .frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
                                     .background(Color.accentColor.opacity(model.path == path ? 0.16 : 0),in:RoundedRectangle(cornerRadius:6))
                             }.buttonStyle(.plain).help(path)
@@ -514,7 +667,7 @@ struct GitChanges: View {
                 return
             }
             model.paths = names.split(separator:"\0").map(String.init)
-            model.status = model.paths.isEmpty ? "No tracked changes." : "Tracked changes · one file at a time"
+            model.status = model.paths.isEmpty ? "No changes." : "One file at a time"
             if !model.paths.contains(model.path) { model.path = model.paths.first ?? "" }
         }.task(id:[root,model.scope,model.path,model.revision.uuidString]) {
             let name = model.path, scope = model.scope, folder = root

@@ -4,29 +4,44 @@ FEATURES = ['match','available','distance','occurrences','agreement','from_promp
 class Lookup:
     def __init__(self,prompt):
         self.history=[]
-        self.index=collections.defaultdict(list)
+        self.index={}
         self.boundary=len(prompt)
         self.recent=collections.deque(maxlen=8)
         self.pending=None
         self.extend(prompt)
 
     def extend(self,tokens):
+        h, index, recent = self.history, self.index, self.recent
         for token in tokens:
-            if self.history:
-                ends=self.index[self.history[-1]]
-                if ends:
-                    self.recent.append(int(self.history[ends[-1]]==token))
-                ends.append(len(self.history))
-            self.history.append(token)
+            if h:
+                key = h[-1]
+                ends = index.get(key)
+                if ends is None:
+                    index[key] = len(h)
+                elif isinstance(ends, int):
+                    recent.append(int(h[ends] == token))
+                    index[key] = [ends, len(h)]
+                else:
+                    recent.append(int(h[ends[-1]] == token))
+                    # Only 32 matches participate. Amortize trimming on long outputs.
+                    if len(ends) == 64:
+                        del ends[:32]
+                    ends.append(len(h))
+            h.append(token)
 
     def propose(self):
-        h=self.history
-        ends=self.index[h[-1]][-32:]
-        if not ends: return [],None
+        h = self.history
+        ends = self.index.get(h[-1])
+        if ends is None: return [],None
+        if isinstance(ends, int):
+            ends = (ends,)
+        elif len(ends) > 32:
+            ends = ends[-32:]
         best=0
         for end in reversed(ends):
             n=1
-            while n<min(16,end) and h[end-n-1]==h[-n-1]: n+=1
+            limit = min(16,end)
+            while n<limit and h[end-n-1]==h[-n-1]: n+=1
             if n>best:
                 best=n
                 source=end

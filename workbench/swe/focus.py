@@ -3,6 +3,8 @@ import re,json,heapq
 from pathlib import Path
 from locate import terms,score
 
+_ENTRY = re.compile(r'^( *)(def|class) (\w+)\b').match
+
 def functions(root,issue,anchors_only=False):
     title=issue.splitlines()[0]
     lower=issue.lower()
@@ -10,15 +12,16 @@ def functions(root,issue,anchors_only=False):
     calls=set(re.findall(r'(\w+)\s*\(',title.lower()))
     stack=set(re.findall(r'in (\w+)\s*\n',issue.lower()))
     paths=set(re.findall(r'(\w+\.py)',issue.lower()))
+    anchors = re.findall(r'(\w+)\s*\(\)',title) if anchors_only else ()
     for p in sorted(root.rglob('*.py')):
         rel=p.relative_to(root)
         if any(part.startswith(('.','test')) or part in ('examples','doc','venv','build') for part in rel.parts):continue
         if p.is_symlink() or p.stat().st_size>1500000:continue
         src=p.read_text(errors='replace')
-        if anchors_only and not any('def '+n+'(' in src or 'class '+n in src for n in re.findall(r'(\w+)\s*\(\)',title)):continue
+        if anchors_only and not any('def '+n+'(' in src or 'class '+n in src for n in anchors):continue
         lines=src.splitlines()
         entries=[(i,m) for i,line in enumerate(lines,1)
-                 if (m:=re.match(r'^( *)(def|class) (\w+)\b',line))]
+                 if (m:=_ENTRY(line))]
         start=[i for i,_ in entries]
         container=''
         for (a,m),b in zip(entries,start[1:]+[len(lines)+1]):

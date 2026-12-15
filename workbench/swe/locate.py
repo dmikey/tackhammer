@@ -3,8 +3,13 @@ import re,json
 from pathlib import Path
 from collections import Counter
 
+_WORDS = re.compile(r'[a-zA-Z_]\w{2,}')
+_STOP = frozenset('and or def for from class return should not with self this the that are none import'.split())
+
 def terms(s):
-    return set(re.findall(r'[a-zA-Z_]\w{2,}',s.lower()))-set('and or def for from class return should not with self this the that are none import'.split())
+    words = set(_WORDS.findall(s.lower()))
+    words.difference_update(_STOP)
+    return words
 
 def candidates(root,issue,paths=None):
     title=issue.splitlines()[0]

@@ -103,6 +103,12 @@ Shell and build VMs have internet and local network access by default. Project c
 
 **The local mini-SWE-agent loop passed 12 of 12 known SymPy issues on the M1 with Qwen3 0.6B.** These development cases informed the repair heuristics. None of these runs is an official SWE-bench score. The older 12/12 used a separate hand-written operator solver.
 
+**Cross-repository check on the M1.** We froze [one new Lite issue per repository](workbench/swe/evidence/unseen-12.json) across 12 repositories before prediction. The Qwen3 0.6B mini-SWE-agent produced [four candidate patches and eight empty submissions](workbench/swe/evidence/unseen-12-predictions.jsonl). **Zero repairs were verified.** Only the SymPy baseline reproduced its expected failures and passing tests, and the agent submitted no patch there. The other 11 baselines were unavailable in the bundled VM, including missing dependencies, compiled packages and a guest disk limit. All four candidates still need independent grading. The [run report](workbench/swe/evidence/unseen-12-m1.json) records 19.49 seconds for prediction, 70.92 seconds for baseline and patch checks, 444 MB peak MLX allocation and 732 MB peak predictor RSS. The model's pretraining exposure is unknown.
+
+To repeat the local check with the Lite metadata and guest dependencies cached, run `python3 unseen.py fetch` and then `python3 replay_bundled.py --small --unseen` from `workbench/swe`. Replays reuse the same case list. The original predictions predate the lookup optimization.
+
+**Impulse lookup.** The decoder stores a single position for unique tokens and trims older matches in batches while preserving the last 32. A separate CPU microbenchmark using three synthetic histories (constant, varied and repeating) measured 11–19% lower median lookup and planning time and 11–79% lower peak Python index allocations. The regression test checks all 20,480 positions. The updated development replay matched the compact run’s prediction hash and passed 12/12 in 36.45 seconds with 722 MB peak predictor RSS. Full replay time remains above the earlier 34.44-second result.
+
 | Development run | Strict passes | Total time | Peak MLX | Peak predictor RSS |
 | --- | ---: | ---: | ---: | ---: |
 | [Initial agent](workbench/swe/evidence/mini-agent-m1.json) | 1/12 | 130.91 s | 2.50 GB | 2.67 GB |

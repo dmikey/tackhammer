@@ -20,15 +20,20 @@ def extract(row,root):
     created=set()
     with tarfile.open(DATA/(row['instance_id']+'.tgz')) as tar:
         for entry in tar:
+            # Only regular files are extracted, so no historical link targets are needed.
+            tar.members.clear()
             if not entry.isfile(): continue
             base,_,name=entry.name.partition('/')
-            assert base.endswith(row['base_commit']) and name and '..' not in Path(name).parts and not name.startswith('/')
-            if '.git' in Path(name).parts: continue
+            parts = name.split('/')
+            if not base.endswith(row['base_commit']) or not name or '..' in parts or name.startswith('/'):
+                raise ValueError('Invalid archive path')
+            if '.git' in parts: continue
             path=root/name
             if path.parent not in created:
                 path.parent.mkdir(parents=True,exist_ok=True)
                 created.add(path.parent)
-            path.write_bytes(tar.extractfile(entry).read())
+            with tar.extractfile(entry) as src, path.open('wb') as dst:
+                shutil.copyfileobj(src, dst, length=256*1024)
 
 def apply(root,patch):
     subprocess.run(['/usr/bin/git','-c','core.hooksPath=/dev/null','apply','--whitespace=nowarn','-'],cwd=root,input=patch.encode(),check=True,capture_output=True)

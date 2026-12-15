@@ -1,0 +1,121 @@
+{
+  "scope": "SWE-bench Lite cross-repository sample, local VM checks only",
+  "predictions_sha256": "2f21f9dac029d408b8717d0b84cd770771de79db218c9a7c6774488b4e1b347b",
+  "manifest": {
+    "hashes": {
+      "agent_replay.py": "a327f16de4ee2efa55eec1d65d2b3ec5480a35c56f4a59cf8ce0eb633db03502",
+      "trial.py": "fd757dd433e238f4bf14313443f504584549c82a72d4ba19a043fe6df5114ba9",
+      "focus.py": "33d1801b904552dd2f831f9a64e1e07e7128a296e3819ece202188b66e53579e",
+      "locate.py": "e23f5e4971fdba7e0f66773b3d6fffc00c74fd37a095796a7209ab1f67778a28",
+      "router.json": "ca9c9c18344318550de95785c951ca169c1a928d5f8335110419cfc8ea9edfd7",
+      "next_suite.py": "fe493a72b965b8ab12e39ac6aa821fb36cd0e07e3ba23f3b55c49319eee29325",
+      "cohort.py": "073efa657044d725fae03b01d9f119e042f498922e3e2d87f9a9b97d530801a6",
+      "harness.py": "73f2f554d4d0aa93bf62a3fd22d1985032a23307f7752110f00e0298fd3c995c",
+      "evidence_edits.py": "bacff3695add08c7abdbfeaddc2fad2a91cec56ddfd58aa89dbcb9f1a5568216",
+      "../guest_check.py": "0fc812b7685031e6dcd0c3c976a31a91ef0bfe2eeb82ce69939e25488ec5b15e",
+      "../swe_agent.py": "24b5ea3fcdb6eb64a3add7256f0873f4b3ce140fb3eb014ad7d6b3eb9a7f9f46",
+      "../repair_context.py": "e49629612abee86b158633611b58acc161dba265b850f018f3280d4cdb404036",
+      "../engine.py": "d2e300ee7f6bcbde7265a54cbddb8115ed4ab298ac63efa062d0f4280fd80aed",
+      "../mini_bridge.py": "5e4d6dba9614132ea27c79e736ce8964c1682421c1de3a3a5b51e1f8f56e88e5",
+      "../../run.py": "e3908aae9a50c4c84e07b6c0b8bc3fe109160cebe6266a3cc85e1770b5087568",
+      "../../inference/metal_next_prefix.py": "c85977cb4e032042d5f9fd0689cb3475b08db7e9f16d0d32571a58a698a78170",
+      "../../inference/planner.py": "7943af0efb9561bd9c93d0c1df59ce42f3b65df471ae4c727046829900cc31f6",
+      "unseen.py": "5e7214ef54de776f9644c105763d5aebb3eaccbcc983d645f002a65247f1ec1f",
+      "evidence/unseen-12.json": "55ad9f2e98883b179cfd8b4c9d9a179e1f48d1335755e3b4cc995bb8e6cd9d85",
+      "../../model-fast/config.json": "15d3ac26c043ae477273ed5802ee0f0b33bb14f18c9d3dd70910c02d906e3f1f"
+    },
+    "cases": [
+      "pydata__xarray-3364",
+      "psf__requests-2674",
+      "django__django-11848",
+      "sphinx-doc__sphinx-8435",
+      "sympy__sympy-18621",
+      "pytest-dev__pytest-7220",
+      "scikit-learn__scikit-learn-13584",
+      "pylint-dev__pylint-7993",
+      "matplotlib__matplotlib-25311",
+      "astropy__astropy-6938",
+      "mwaskom__seaborn-3010",
+      "pallets__flask-5063"
+    ]
+  },
+  "prediction_s": 19.487524459022097,
+  "verification_s": 70.92267683299724,
+  "mlx_GB": 0.44408846,
+  "prediction_rss_GB": 0.732397568,
+  "passed": 0,
+  "outcomes": [
+    {
+      "id": "pydata__xarray-3364",
+      "baseline": false,
+      "submitted": false,
+      "outcome": "no patch"
+    },
+    {
+      "id": "psf__requests-2674",
+      "baseline": false,
+      "submitted": false,
+      "outcome": "no patch"
+    },
+    {
+      "id": "django__django-11848",
+      "baseline": false,
+      "submitted": false,
+      "outcome": "no patch"
+    },
+    {
+      "id": "sphinx-doc__sphinx-8435",
+      "baseline": false,
+      "submitted": false,
+      "outcome": "no patch"
+    },
+    {
+      "id": "sympy__sympy-18621",
+      "baseline": true,
+      "submitted": false,
+      "outcome": "no patch"
+    },
+    {
+      "id": "pytest-dev__pytest-7220",
+      "baseline": false,
+      "submitted": false,
+      "outcome": "no patch"
+    },
+    {
+      "id": "scikit-learn__scikit-learn-13584",
+      "baseline": false,
+      "submitted": true,
+      "outcome": "baseline unavailable"
+    },
+    {
+      "id": "pylint-dev__pylint-7993",
+      "baseline": false,
+      "submitted": false,
+      "outcome": "no patch"
+    },
+    {
+      "id": "matplotlib__matplotlib-25311",
+      "baseline": false,
+      "submitted": true,
+      "outcome": "baseline unavailable"
+    },
+    {
+      "id": "astropy__astropy-6938",
+      "baseline": false,
+      "submitted": false,
+      "outcome": "no patch"
+    },
+    {
+      "id": "mwaskom__seaborn-3010",
+      "baseline": false,
+      "submitted": true,
+      "outcome": "baseline unavailable"
+    },
+    {
+      "id": "pallets__flask-5063",
+      "baseline": false,
+      "submitted": true,
+      "outcome": "baseline unavailable"
+    }
+  ]
+}

@@ -123,11 +123,14 @@ def propose(root, issue, action, tree, *, small=False, pending=None):
     return result or '', dict(engine='mini-SWE-agent '+label,location=[path,start,end],**meta)
 
 
-def main(stage, name, *, small=False, workers=1):
+def main(stage, name, *, small=False, workers=1, unseen=False):
     from functools import partial
     files = ['agent_replay.py','trial.py','focus.py','locate.py','router.json','next_suite.py','cohort.py',
              'harness.py','evidence_edits.py','../guest_check.py','../swe_agent.py','../repair_context.py','../engine.py','../mini_bridge.py',
-             '../../run.py','../../inference/metal_next_prefix.py','../../inference/planner.py']
+             '../../run.py','../../inference/metal_next_prefix.py','../../inference/planner.py','../../inference/lookup.py']
+    if unseen:
+        from unseen import cases, baseline
+        files += ['unseen.py','evidence/unseen-12.json']
     manifest = {p:digest(p) for p in files}
     config = '../../'+('model-fast' if small else 'model')+'/config.json'
     manifest[config] = digest(config)
@@ -135,7 +138,7 @@ def main(stage, name, *, small=False, workers=1):
     stamp = Path(name+'-predictions.sha256')
     if stage == 'predict':
         from concurrent.futures import ThreadPoolExecutor
-        db = tasks()
+        db = cases() if unseen else tasks()
         # One isolated diagnostic guest can overlap independent predictions.
         with ThreadPoolExecutor(max_workers=1) as worker:
             probes = {}
@@ -148,10 +151,12 @@ def main(stage, name, *, small=False, workers=1):
     elif stage == 'check':
         if stamp.read_text() != digest(predictions):
             raise ValueError('Predictions changed')
-        trial.check(name,db=tasks(),manifest=manifest,baseline='next-base.jsonl',workers=workers)
+        db = cases(evaluation=True) if unseen else tasks()
+        receipts = baseline(name, db, manifest) if unseen else 'next-base.jsonl'
+        trial.check(name,db=db,manifest=manifest,baseline=receipts,workers=workers)
     else:
         raise ValueError(stage)
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:3], small='--small' in sys.argv[3:], workers=3 if '--compact' in sys.argv[3:] else 2 if '--parallel' in sys.argv[3:] else 1)
+    main(*sys.argv[1:3], unseen='--unseen' in sys.argv[3:], small='--small' in sys.argv[3:], workers=3 if '--compact' in sys.argv[3:] else 2 if '--parallel' in sys.argv[3:] else 1)

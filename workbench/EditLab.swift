@@ -2244,7 +2244,7 @@ struct Workbench: View {
         case .side(let id): return (state.active?.threads.first { $0.id == id }?.title ?? "Side chat","bubble.left")
         case .changes: return ("Changes","plusminus.square")
         case .terminal: return (root.isEmpty ? "Terminal" : project,"terminal")
-        case .files: return ("Files","folder")
+        case .files: return files.selected.isEmpty ? ("Files","folder") : ((files.selected as NSString).lastPathComponent,"doc")
         case .page(let id): return (state.active?.pages?.first { $0.id == id }?.label ?? "Page","doc.text")
         }
     }
