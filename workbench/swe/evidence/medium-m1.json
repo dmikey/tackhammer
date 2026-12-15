@@ -1,0 +1,133 @@
+{
+  "progress": {
+    "total": 300,
+    "predicted": 300,
+    "patches": 93,
+    "multi_file_attempts": 1,
+    "graded": 93
+  },
+  "peak_mlx_bytes": 2793430726,
+  "elapsed": {
+    "prediction_case_s": 2753.2505542926956,
+    "verification_case_s": 1689.785134917125
+  },
+  "run": "ed9c26777f85aa37f1b88f79dd5cdc556a8bc3d27af12a0d01332bc5e497de15",
+  "verifier": "13b63bc984092d2fe2c94fddd077a4150e5f0f6a19d1e4db9a494832a4315c49",
+  "groups": {
+    "additional": {
+      "ungraded": 184,
+      "failed": 33,
+      "blocked": 30,
+      "check_error": 1,
+      "verified": 1
+    },
+    "previous": {
+      "ungraded": 23,
+      "failed": 13,
+      "blocked": 3,
+      "check_error": 1,
+      "verified": 11
+    }
+  },
+  "repositories": {
+    "astropy/astropy": {
+      "ungraded": 6
+    },
+    "django/django": {
+      "ungraded": 74,
+      "failed": 17,
+      "blocked": 23
+    },
+    "matplotlib/matplotlib": {
+      "ungraded": 17,
+      "blocked": 5,
+      "failed": 1
+    },
+    "mwaskom/seaborn": {
+      "ungraded": 3,
+      "failed": 1
+    },
+    "pallets/flask": {
+      "failed": 2,
+      "blocked": 1
+    },
+    "psf/requests": {
+      "ungraded": 5,
+      "blocked": 1
+    },
+    "pydata/xarray": {
+      "ungraded": 5
+    },
+    "pylint-dev/pylint": {
+      "ungraded": 5,
+      "failed": 1
+    },
+    "pytest-dev/pytest": {
+      "ungraded": 14,
+      "blocked": 2,
+      "check_error": 1
+    },
+    "scikit-learn/scikit-learn": {
+      "failed": 3,
+      "ungraded": 19,
+      "blocked": 1
+    },
+    "sphinx-doc/sphinx": {
+      "ungraded": 13,
+      "failed": 2,
+      "check_error": 1
+    },
+    "sympy/sympy": {
+      "ungraded": 46,
+      "failed": 19,
+      "verified": 12
+    }
+  },
+  "scope": "Frozen Medium mini-SWE-agent, local M1 ARM64 offline targeted tests. Not an official SWE-bench score. Started before the focused retry change. Discarded two incomplete starts due to stale decoder and disk exhaustion.",
+  "sealed_sha256": "18835d826d1f8d40f4edef46295007978732b7ab4176c6b9aaf0e95f3f408e86",
+  "model_calls": {
+    "Qwen3.5 4B": 566,
+    "intent": 1,
+    "line": 1,
+    "Qwen3.5 0.8B": 3
+  },
+  "prediction_errors": 0,
+  "eligible": 60,
+  "resolved": [
+    "sympy__sympy-13480",
+    "sympy__sympy-20590",
+    "sympy__sympy-20639",
+    "sympy__sympy-21612",
+    "sympy__sympy-21627",
+    "sympy__sympy-22005",
+    "sympy__sympy-22714",
+    "sympy__sympy-23117",
+    "sympy__sympy-23191",
+    "sympy__sympy-24102",
+    "sympy__sympy-24152",
+    "sympy__sympy-24213"
+  ],
+  "median_prediction_s": 8.872929792036302,
+  "inference_seconds": 2338.3736311246175,
+  "generated_tokens": 9180,
+  "median_first_token_ms": 3137.41095806472,
+  "focused_retry_development_only": {
+    "exact_ast_after_forced_rejection": 7,
+    "cases": 12,
+    "inference_s": 4.419771666172892
+  },
+  "resolved_inference_calls": {
+    "sympy__sympy-13480": 2,
+    "sympy__sympy-20590": 0,
+    "sympy__sympy-20639": 0,
+    "sympy__sympy-21612": 0,
+    "sympy__sympy-21627": 0,
+    "sympy__sympy-22005": 0,
+    "sympy__sympy-22714": 1,
+    "sympy__sympy-23117": 0,
+    "sympy__sympy-23191": 0,
+    "sympy__sympy-24102": 0,
+    "sympy__sympy-24152": 0,
+    "sympy__sympy-24213": 0
+  }
+}

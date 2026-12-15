@@ -57,3 +57,15 @@ class CodingModelTest(unittest.TestCase):
         self.assertTrue(engine.medium_large(plain, ['a' * 1300]))
         self.assertTrue(engine.medium_large(features('Trace this bug', False, []), []))
         self.assertTrue(engine.medium_large(features('Summarize', True, [dict(path='src/a')]), []))
+
+    def test_medium_narrows_a_rejected_large_edit_once(self):
+        from swe_agent import LocalPolicy, MediumPolicy
+        policy = MediumPolicy()
+        with patch.object(LocalPolicy, '__call__', return_value='test'):
+            policy([{}, {}])
+            self.assertFalse(policy.small)
+            policy.retry_line = (3, 'return result')
+            policy([{}] * 4)
+            self.assertTrue(policy.small)
+            policy([{}] * 6)
+            self.assertFalse(policy.small)

@@ -228,7 +228,12 @@ class MediumPolicy(LocalPolicy):
 
     def __call__(self, messages):
         bounded = self.predicate or self.masked or self.focused_line
-        self.small = bool(len(messages)==2 and bounded)
+        # A broad repair can fail on one unchanged or invalid Python line.
+        # Use its validated coordinates for one short specialist retry. If
+        # the small base already failed, escalate instead of repeating it.
+        focused_retry = (not self.small and self.short_first and len(messages)==4
+                         and self.retry_line is not None)
+        self.small = bool((len(messages)==2 and bounded) or focused_retry)
         return super().__call__(messages)
 
 
