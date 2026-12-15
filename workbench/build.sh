@@ -2,6 +2,10 @@
 set -eu
 cd "${0:A:h}/.."
 app="Tackhammer.app"
+if [[ ! -d .mcp-sdk/mcp ]]; then
+    echo 'Install the MCP SDK once as described in README.md before building.' >&2
+    exit 1
+fi
 mkdir -p "$app/Contents/MacOS"
 cat > "$app/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -28,3 +32,12 @@ done
 .venv/bin/python workbench/icon_pack.py "$icon_work/StudioIcon.iconset" "$app/Contents/Resources/StudioIcon.icns"
 swiftc -parse-as-library -O -module-cache-path /private/tmp/editlab-swift-modules workbench/VM.swift -o "$app/Contents/MacOS/ImpulseGuest"
 codesign --force --sign - --entitlements workbench/virtualization.entitlements "$app/Contents/MacOS/ImpulseGuest"
+# Keep a complete portable runtime even when rebuilding just the Swift shell.
+if [[ ! -d "$app/Contents/Resources/Runtime" ]]; then
+    portable="$(mktemp -d)/Tackhammer.app"
+    .venv/bin/python workbench/install_local.py "$portable"
+    mv "$portable/Contents/Resources/"{Licenses.txt,Runtime} "$app/Contents/Resources/"
+else
+    cp workbench/*.py "$app/Contents/Resources/Runtime/workbench/"
+    cp ./*.py ./*.json ./*-cost.jsonl "$app/Contents/Resources/Runtime/"
+fi

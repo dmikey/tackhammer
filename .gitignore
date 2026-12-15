@@ -21,3 +21,5 @@ workbench/embedding/
 !model-cost.jsonl
 !model-fast-cost.jsonl
 workbench/browser-test.json
+
+.mcp-sdk/

@@ -44,6 +44,7 @@ struct WebLink: Codable, Sendable, Hashable {
 }
 
 struct EditResult: Codable, Sendable {
+    var activity: [String]?
     var patch: String?
     var answer: String?
     var route: String?
@@ -65,7 +66,15 @@ struct EditResult: Codable, Sendable {
     var worktree: String?
 }
 
+struct StudioQuestion: Decodable, Sendable {
+    let question: String
+    let options: [String]
+    let source: String
+    let free: Bool
+}
+
 actor Worker {
+    static let mcp = Worker()
     static let shared = Worker()
     private var process: Process?
     private var input: FileHandle?
@@ -73,7 +82,7 @@ actor Worker {
     private var buffer = Data()
     private var directory: URL?
 
-    func run(_ request: EditRequest, runtime: URL, telemetry: URL, browser: Browser?) async throws -> EditResult {
+    func run(_ request: EditRequest, runtime: URL, telemetry: URL, browser: Browser?, interaction: @escaping @MainActor @Sendable (StudioQuestion) async -> String?, progress: @escaping @MainActor @Sendable (String) -> Void) async throws -> EditResult {
         if process?.isRunning != true || directory != runtime {
             if process?.isRunning == true { process?.terminate() }
             let process = Process()
@@ -82,9 +91,15 @@ actor Worker {
             process.executableURL = runtime.appendingPathComponent(".venv/bin/python")
             process.currentDirectoryURL = runtime
             var environment = ProcessInfo.processInfo.environment
+            environment["PYTHONNOUSERSITE"] = "1"
+            environment["PYTHONDONTWRITEBYTECODE"] = "1"
+            environment["HF_HUB_OFFLINE"] = "1"
+            environment.removeValue(forKey: "PYTHONPATH")
+            environment.removeValue(forKey: "PYTHONHOME")
+            environment["TACKHAMMER_GUEST"] = Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/ImpulseGuest").path
             environment["IMPULSE_STUDIO_TELEMETRY"] = telemetry.path
             process.environment = environment
-            process.arguments = ["workbench/engine.py", "--serve"]
+            process.arguments = request.operation == "mcp" ? ["workbench/mcp_bridge.py"] : ["workbench/engine.py", "--serve"]
             process.standardInput = writer
             process.standardOutput = reader
             process.standardError = FileHandle.nullDevice
@@ -106,6 +121,17 @@ actor Worker {
             let end = buffer.firstIndex(of: 10)!
             let reply = Data(buffer[..<end])
             buffer.removeSubrange(...end)
+            if let question = try? JSONDecoder().decode(StudioQuestion.self, from: reply) {
+                let answer = await interaction(question)
+                var data = try JSONEncoder().encode(["reply": answer])
+                data.append(10)
+                try input?.write(contentsOf: data)
+                continue
+            }
+            if let update = try? JSONDecoder().decode([String:String].self, from: reply), let label = update["activity"] {
+                await progress(label)
+                continue
+            }
             if let browser, let obj = try? JSONSerialization.jsonObject(with: reply) as? [String:Any], obj["jsonrpc"] != nil {
                 if var packet = await browser.rpc(reply) {
                     packet.append(10)
@@ -120,12 +146,36 @@ actor Worker {
 
 @main
 struct EditLab: App {
+    @Environment(\.openWindow) private var openWindow
     var body: some Scene {
         Window("Tackhammer", id: "studio") {
             Workbench()
-                .frame(minWidth: 970, minHeight: 630)
+                .frame(minWidth: 790, minHeight: 590)
         }
         .defaultSize(width: 1120, height: 760)
+        .commands {
+            CommandGroup(replacing: .appInfo) {
+                Button("About Tackhammer") { openWindow(id: "about") }
+            }
+        }
+        Window("About Tackhammer", id: "about") {
+            VStack(spacing: 12) {
+                Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 88, height: 88)
+                Text("Tackhammer").font(.title.bold())
+                Text("Powered by ImpulseAI").foregroundStyle(.secondary)
+                Divider().padding(.vertical, 4)
+                HStack(spacing: 20) {
+                    Link(destination: URL(string: "https://github.com/dmikey/tackhammer")!) {
+                        Label("GitHub", systemImage: "arrow.up.right.square")
+                    }
+                    Button("Licenses and notices") {
+                        if let file = Bundle.main.url(forResource: "Licenses", withExtension: "txt") {
+                            NSWorkspace.shared.open(file)
+                        }
+                    }.buttonStyle(.link)
+                }
+            }.padding(28).frame(width: 360)
+        }.windowResizability(.contentSize).defaultLaunchBehavior(.suppressed)
     }
 }
 
@@ -264,8 +314,43 @@ final class WorkbenchState: ObservableObject {
     @Published var error: String?
     @Published var sessions: [EditSession] = []
     @Published var session = UUID()
+    @Published var narrow = false
+    @Published var narrowSidebar = false
+    @Published var question: StudioQuestion?
+    @Published var response = ""
+    @Published var events: [String] = []
+    var waiting: CheckedContinuation<String?, Never>?
+
+    func record(_ text: String) {
+        if events.last != text {
+            events.append(String(text.prefix(180)))
+            if events.count > 40 { events.removeFirst() }
+        }
+    }
+
+    @MainActor func ask(_ prompt: StudioQuestion) async -> String? {
+        guard waiting == nil else { return nil }
+        record("Waiting for your answer")
+        return await withCheckedContinuation { continuation in
+            waiting = continuation
+            response = ""
+            question = prompt
+        }
+    }
+
+    func reply(_ value: String?) {
+        let pending = waiting
+        waiting = nil
+        question = nil
+        response = ""
+        record(value == nil ? "Skipped" : "Answer received")
+        pending?.resume(returning: value)
+    }
+
     @Published var sidebar = true
     @Published var details = false
+    @Published var settingsOpen = false
+    @Published var storageError = ""
     @Published var effortOpen = false
     @Published var hoverTool: String?
     @Published var projectsOpen = true
@@ -446,7 +531,16 @@ struct Workbench: View {
     @AppStorage("preferredEngine") private var preferredEngine = "Automatic"
     @AppStorage("approvals") private var approvals = "Ask first"
     @AppStorage("workspace") private var root = ""
-    @AppStorage("runtime") private var runtime = ""
+    @AppStorage("worktreeFolder") private var worktreeFolder = ""
+    private var bundledRuntime: URL {
+        Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/Runtime", isDirectory: true)
+    }
+    private var runtime: String {
+        if FileManager.default.fileExists(atPath: bundledRuntime.appendingPathComponent("run.py").path) {
+            return bundledRuntime.path
+        }
+        return ""
+    }
     @Environment(\.colorScheme) private var scheme
     @StateObject private var browser = Browser()
     @StateObject private var state = WorkbenchState()
@@ -455,7 +549,7 @@ struct Workbench: View {
     private var canvas: Color { scheme == .dark ? Color(red: 0.09, green: 0.11, blue: 0.11) : Color(red: 0.98, green: 0.98, blue: 0.96) }
     private var rail: Color { scheme == .dark ? Color(red: 0.12, green: 0.15, blue: 0.14) : Color(red: 0.91, green: 0.94, blue: 0.91) }
     private var surface: Color { Color(nsColor: .controlBackgroundColor) }
-    private var project: String { root.isEmpty ? "Choose project" : URL(fileURLWithPath: root).lastPathComponent }
+    private var project: String { URL(fileURLWithPath: root).lastPathComponent }
     private var hasFile: Bool { !state.relative.trimmingCharacters(in: .whitespaces).isEmpty }
     private var isToolCommand: Bool { state.instruction.hasPrefix("/") && state.mode != "Literal" }
     private var ready: Bool {
@@ -467,7 +561,7 @@ struct Workbench: View {
     var body: some View {
         HSplitView {
             if !browser.expanded {
-            if state.sidebar { sidebar.frame(minWidth: 195, idealWidth: 221, maxWidth: 285) }
+            if (state.narrow ? state.narrowSidebar : state.sidebar) { sidebar.frame(minWidth: 195, idealWidth: 221, maxWidth: 285) }
             VStack(spacing: 0) {
                 toolbar
                 Divider()
@@ -477,19 +571,32 @@ struct Workbench: View {
             }
             if browser.shown || state.inspector { pane.frame(minWidth:330,idealWidth:530) }
         }
+        .background(GeometryReader { proxy in
+            let compact = proxy.size.width < ((browser.shown || state.inspector) ? 1210 : 960)
+            Color.clear.onChange(of: compact, initial: true) { _, newValue in
+                state.narrow = newValue
+                state.narrowSidebar = false
+            }
+        })
+        .overlay {
+            if let prompt = state.question {
+                ZStack {
+                    Color.black.opacity(0.16).ignoresSafeArea().onTapGesture {}
+                    questionCard(prompt)
+                }
+            }
+        }
         .background(Button("Attach"){ attachItem() }.keyboardShortcut("u",modifiers:.command).disabled(state.busy).hidden())
         .tint(tint)
         .onChange(of:state.session) { _,_ in browser.close() }
         .onChange(of:approvals) { _,new in if new == "Preview only" { browser.close() } }
         .task {
-            if runtime.isEmpty {
-                let candidate = Bundle.main.bundleURL.deletingLastPathComponent()
-                if FileManager.default.fileExists(atPath: candidate.appendingPathComponent("run.py").path) {
-                    runtime = candidate.path
-                }
+            let documents = FileManager.default.homeDirectoryForCurrentUser.path + "/Documents"
+            func inDocuments(_ path: String) -> Bool {
+                path == documents || path.hasPrefix(documents + "/")
             }
             if state.sessions.isEmpty {
-                state.restore(root: root)
+                state.restore(root: inDocuments(root) ? "" : root)
                 state.mode = preferredEngine
                 if let active = state.active { root = active.root }
             }
@@ -497,10 +604,12 @@ struct Workbench: View {
                 if state.busy, let data = try? Data(contentsOf: state.telemetry),
                    let sample = try? JSONDecoder().decode(InferenceSample.self, from: data) {
                     state.sample = sample
+                    state.record(sample.stage)
                 }
                 try? await Task.sleep(for: .milliseconds(220))
             }
         }
+        .sheet(isPresented: $state.settingsOpen) { storageSettings }
         .sheet(item: $state.renameTarget) { session in
             VStack(alignment: .leading, spacing: 14) {
                 Text("Rename session").font(.headline)
@@ -555,15 +664,6 @@ struct Workbench: View {
                     .background(surface.opacity(0.78), in: RoundedRectangle(cornerRadius: 8))
             }.buttonStyle(.plain).keyboardShortcut("n", modifiers: [.command,.shift])
                 .disabled(state.busy)
-            VStack(alignment: .leading, spacing: 5) {
-                Text("Workspace").font(.caption.weight(.semibold)).foregroundStyle(.secondary).padding(.horizontal, 9)
-                Button {
-                    pickFolder { switchProject($0.path) }
-                } label: {
-                    Label(project, systemImage: "folder").lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading).padding(9)
-                }.buttonStyle(.plain).help(root).disabled(state.busy)
-            }
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 3) {
                     let pins = state.visibleSessions.filter { $0.pinned == true }
@@ -576,7 +676,7 @@ struct Workbench: View {
                         Spacer()
                         Button { pickFolder { switchProject($0.path); state.projectsOpen = true } } label: {
                             Image(systemName:"plus")
-                        }.buttonStyle(.plain).help("Open a project folder").disabled(state.busy)
+                        }.buttonStyle(.plain).accessibilityLabel("Open a project folder").help("Open a project folder").disabled(state.busy)
                     }.padding(.trailing,10)
                     if state.projectsOpen { projectGroups }
                     let recent = state.visibleSessions.filter { $0.root.isEmpty && $0.pinned != true }
@@ -595,23 +695,93 @@ struct Workbench: View {
             if let message = state.worktreeStatus {
                 Text(message).font(.caption).lineLimit(2).textSelection(.enabled).help(message)
             }
-            Menu {
-                Button("Choose project folder…") { pickFolder { switchProject($0.path) } }
-                Button("Create detached worktree…") {
-                    pickFolder(forWorktree: true) { createWorktree(in: $0) }
-                }.disabled(root.isEmpty || runtime.isEmpty || approvals == "Preview only")
-                Divider()
-                Button("Git status") { gitCommand("/status") }.disabled(root.isEmpty)
-                Button("Review staged and unstaged diff") { gitCommand("/diff") }.disabled(root.isEmpty)
-                Button("Recent commits") { gitCommand("/log") }.disabled(root.isEmpty)
-                Divider()
-                Button("Choose runtime folder…") { pickFolder { runtime = $0.path } }
-            } label: {
-                Label("Workspace settings", systemImage: "gearshape").font(.callout)
-            }.menuStyle(.borderlessButton).disabled(state.busy)
+            HStack {
+                Button { state.storageError = ""; state.settingsOpen = true } label: {
+                    Image(systemName: "gearshape").frame(width: 30, height: 30).contentShape(Rectangle())
+                }.buttonStyle(.plain).help("Settings").accessibilityLabel("Settings")
+                    .disabled(state.busy)
+                Spacer()
+            }
         }.padding(13).background(rail)
     }
 
+    private var storageSettings: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Settings").font(.title2.bold())
+            Text("Storage for all projects and sessions").foregroundStyle(.secondary)
+            Divider()
+            storageRow("Worktrees", "folder", worktreeFolder, "Ask each time") {
+                pickFolder(forWorktree: true) { folder in
+                    guard FileManager.default.isWritableFile(atPath: folder.path) else {
+                        state.storageError = "Choose a writable worktree folder."
+                        return
+                    }
+                    worktreeFolder = folder.path
+                    state.storageError = ""
+                }
+            }
+            if !worktreeFolder.isEmpty {
+                Button("Ask each time") { worktreeFolder = ""; state.storageError = "" }.buttonStyle(.link)
+            }
+            Divider()
+            Label("Built-in runtime", systemImage: "cpu").font(.headline)
+            if runtime.isEmpty {
+                Text("Runtime missing. Install the portable build.").foregroundStyle(.secondary)
+            } else {
+                runtimeRow("Qwen3 · 0.6B", "bolt.horizontal", ["model-fast/model.safetensors"])
+                runtimeRow("Qwen3 · 4B", "brain", ["model/model.safetensors"])
+                runtimeRow("Semantic search", "magnifyingglass", ["workbench/embedding/model.safetensors"])
+                let adapters = ["exact-edit"] + ["chat","code","code-v2","intent","line","repair","tools","tools-v2"].map { "workbench/lora-" + $0 }
+                runtimeRow("LoRA specialists", "square.stack.3d.up", adapters.map { $0 + "/adapter/adapters.safetensors" }, count: true)
+                runtimeRow("Python 3.12 and MLX", "terminal", [".venv/bin/python", ".venv/lib/python3.12/site-packages/mlx/lib/mlx.metallib"], check: true)
+                runtimeRow("Offline Linux VM", "desktopcomputer", ["workbench/guest/Image","workbench/guest/rootfs.tar.gz"], check: true)
+            }
+            if !state.storageError.isEmpty { Text(state.storageError).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
+            HStack { Spacer(); Button("Done") { state.settingsOpen = false }.keyboardShortcut(.defaultAction) }
+        }.padding(24).frame(width: 490)
+    }
+
+    private func storageRow(_ name: String, _ icon: String, _ path: String, _ placeholder: String,
+                            choose: @escaping () -> Void) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon).foregroundStyle(.secondary).frame(width: 24)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(name).font(.headline)
+                Text(path.isEmpty ? placeholder : path).lineLimit(1).truncationMode(.middle)
+                    .foregroundStyle(.secondary).help(path).textSelection(.enabled)
+            }
+            Spacer()
+            Button("Choose…", action: choose).accessibilityLabel("Choose " + name)
+        }
+    }
+
+    private func runtimeRow(_ name: String, _ icon: String, _ files: [String], count: Bool = false, check: Bool = false) -> some View {
+        let sizes = files.compactMap { path in
+            try? bundledRuntime.appendingPathComponent(path).resourceValues(forKeys: [.fileSizeKey]).fileSize
+        }
+        let size = ByteCountFormatter.string(fromByteCount: Int64(sizes.reduce(0,+)), countStyle: .file)
+        return HStack {
+            Image(systemName: icon).foregroundStyle(.secondary).frame(width: 24)
+            Text(name)
+            Spacer()
+            if sizes.count < files.count { Text("Incomplete").foregroundStyle(.orange) }
+            else { Text(check ? "Included" : (count ? "\(sizes.count) · " : "") + size).foregroundStyle(.secondary) }
+        }
+    }
+
+    @ViewBuilder private var projectActions: some View {
+        Button("Git status") { gitCommand("/status") }
+        Button("Review staged and unstaged diff") { gitCommand("/diff") }
+        Button("Recent commits") { gitCommand("/log") }
+        Divider()
+        Button("Create detached worktree…") {
+            if !worktreeFolder.isEmpty && FileManager.default.isWritableFile(atPath: worktreeFolder) {
+                createWorktree(in: URL(fileURLWithPath: worktreeFolder, isDirectory: true))
+            } else {
+                pickFolder(forWorktree: true) { createWorktree(in: $0) }
+            }
+        }.disabled(runtime.isEmpty || approvals == "Preview only")
+    }
 
     private func sectionButton(_ title:String,_ open:Binding<Bool>) -> some View {
         Button { open.wrappedValue.toggle() } label: {
@@ -638,7 +808,7 @@ struct Workbench: View {
                         state.collapsed.remove(path)
                     } label: {
                         Label(URL(fileURLWithPath:path).lastPathComponent, systemImage:"folder").lineLimit(1)
-                    }.help(path)
+                    }.help(path).contextMenu { if path == root { projectActions } }
                     Spacer()
                     Button {
                         root = path
@@ -654,19 +824,22 @@ struct Workbench: View {
     }
 
     private func sessionRow(_ item: EditSession) -> some View {
-        HStack(spacing: 2) {
-            Button {
-                state.select(item)
-                root = item.root
-            } label: {
-                Text(item.title)
-                    .lineLimit(1).frame(maxWidth: .infinity, alignment: .leading).padding(8)
-            }.buttonStyle(.plain)
+        Button {
+            state.select(item)
+            root = item.root
+        } label: {
+            Text(item.title)
+                .lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+                .padding(8).padding(.trailing, 26)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .trailing) {
             Menu {
                 sessionActions(item)
             } label: {
-                Image(systemName: "ellipsis").padding(.trailing, 5)
-            }.menuStyle(.borderlessButton).fixedSize().help("Session actions")
+                Image(systemName: "ellipsis").frame(width: 26, height: 26).contentShape(Rectangle())
+            }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().accessibilityLabel("Session actions").help("Session actions")
         }
         .background(item.id == state.session ? tint.opacity(0.15) : .clear,in: RoundedRectangle(cornerRadius: 8))
         .contextMenu { sessionActions(item) }
@@ -690,24 +863,35 @@ struct Workbench: View {
         }
     }
 
+    private let headerHeight: CGFloat = 50
+    private let headerControl: CGFloat = 28
+
+    private func headerIcon(_ name: String) -> some View {
+        Image(systemName: name).font(.system(size: 14, weight: .regular))
+            .frame(width: headerControl, height: headerControl).contentShape(Rectangle())
+    }
+
     private var toolbar: some View {
-        HStack(spacing: 12) {
-            Button { state.sidebar.toggle() } label: { Image(systemName: "sidebar.left") }
+        HStack(spacing: 6) {
+            Button { if state.narrow { state.narrowSidebar.toggle() } else { state.sidebar.toggle() } } label: { headerIcon("sidebar.left") }
                 .buttonStyle(.borderless).help("Toggle sessions")
             VStack(alignment: .leading, spacing: 3) {
                 Text(state.active?.title ?? "New session").font(.headline).lineLimit(1)
-                if !root.isEmpty { Text(project).font(.caption).foregroundStyle(.secondary) }
+                if !root.isEmpty {
+                    Menu { projectActions } label: { Text(project).font(.caption).lineLimit(1) }
+                        .menuStyle(.borderlessButton).fixedSize().disabled(state.busy).help("Project actions")
+                }
             }
             Spacer()
             monitor
-            Button { state.details.toggle() } label: { Image(systemName:"list.bullet") }
+            Button { state.details.toggle() } label: { headerIcon("list.bullet") }
                 .buttonStyle(.plain).help("Session details")
                 .popover(isPresented:$state.details,arrowEdge:.bottom) { details }
             if !browser.shown && !state.inspector {
-                Button { browser.shown = true } label: { Image(systemName:"sidebar.right") }
+                Button { browser.shown = true } label: { headerIcon("sidebar.right") }
                     .buttonStyle(.plain).help("Open side pane")
             }
-        }.padding(.horizontal, 17).padding(.vertical, 11)
+        }.padding(.horizontal, 10).frame(height: headerHeight)
     }
 
     private var monitor: some View {
@@ -722,7 +906,7 @@ struct Workbench: View {
                 if let rate = state.sample?.tps, state.busy {
                     Text("\(Int(rate)) tok/s").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 }
-            }.padding(.horizontal, 10).padding(.vertical, 6)
+            }.padding(.horizontal, 10).frame(height: headerControl)
                 .background(tint.opacity(0.10), in: Capsule())
         }
         .buttonStyle(.plain)
@@ -799,6 +983,7 @@ struct Workbench: View {
                 }.padding(13).background(tint.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
             }
             if let result = turn.result {
+                if let events = result.activity, !events.isEmpty { activityTrail(events,live:false) }
                 if let error = result.error {
                     Label(error, systemImage: "exclamationmark.circle").foregroundStyle(.orange).textSelection(.enabled)
                 } else if let answer = result.answer {
@@ -874,10 +1059,7 @@ struct Workbench: View {
                 if turn.path.isEmpty, let partial = state.sample?.partial, !partial.isEmpty {
                     TranscriptText(text: partial, root: root, streaming: true)
                 }
-                HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
-                    Text(turn.path.isEmpty ? "Thinking locally…" : "Preparing a patch…").foregroundStyle(.secondary)
-                }
+                activityTrail(state.events,live:true)
             }
         }
     }
@@ -910,6 +1092,61 @@ struct Workbench: View {
         }
     }
 
+    private func questionCard(_ prompt: StudioQuestion) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Label("Question", systemImage: "questionmark.bubble")
+                Text("· " + prompt.source).lineLimit(1)
+                Spacer()
+                Button { state.reply(nil) } label: { headerIcon("xmark") }.buttonStyle(.plain).help("Dismiss")
+            }.foregroundStyle(.secondary)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(verbatim: prompt.question).font(.body.weight(.medium)).textSelection(.enabled)
+                        .frame(maxWidth:.infinity,alignment:.leading).fixedSize(horizontal:false,vertical:true)
+                    ForEach(prompt.options.indices, id: \.self) { i in
+                        let option = prompt.options[i]
+                        Button { state.response = option } label: {
+                            HStack {
+                                Text(String(i+1)).font(.caption).frame(width:22,height:22)
+                                    .background(.primary.opacity(0.06),in:RoundedRectangle(cornerRadius:5))
+                                Text(verbatim: option).multilineTextAlignment(.leading)
+                                Spacer()
+                                if state.response == option { Image(systemName:"checkmark").foregroundStyle(tint) }
+                            }.padding(7).contentShape(Rectangle())
+                                .background(tint.opacity(state.response == option ? 0.12 : 0),in:RoundedRectangle(cornerRadius:9))
+                        }.buttonStyle(.plain)
+                    }
+                }
+            }.frame(maxHeight: 240)
+            HStack {
+                if prompt.free {
+                    Image(systemName:"pencil").foregroundStyle(.secondary)
+                    TextField("Or write your own response",text:$state.response).textFieldStyle(.plain)
+                }
+                Spacer()
+                Button("Skip") { state.reply(nil) }.keyboardShortcut(.cancelAction)
+                Button("Send") { state.reply(state.response) }.keyboardShortcut(.defaultAction)
+                    .disabled(state.response.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty)
+            }
+        }.padding(20).frame(maxWidth:510).background(.regularMaterial,in:RoundedRectangle(cornerRadius:20))
+            .overlay(RoundedRectangle(cornerRadius:20).strokeBorder(.primary.opacity(0.12)))
+            .shadow(color:.black.opacity(0.16),radius:20,y:8).padding(24)
+    }
+
+    private func activityTrail(_ items: [String], live: Bool) -> some View {
+        DisclosureGroup {
+            VStack(alignment:.leading,spacing:6) {
+                ForEach(items.indices,id:\.self) { i in
+                    Text(verbatim:items[i]).textSelection(.enabled)
+                }
+            }.frame(maxWidth:.infinity,alignment:.leading).padding(.vertical,5)
+        } label: {
+            Label(live ? items.last ?? "Starting" : "Activity · \(items.count) steps", systemImage:"list.bullet.rectangle")
+                .lineLimit(1)
+        }.font(.callout).foregroundStyle(.secondary)
+    }
+
     private var addMenu: some View {
         ScrollView {
             VStack(alignment:.leading,spacing:1) {
@@ -921,6 +1158,7 @@ struct Workbench: View {
                     if browser.hasPage {
                         addItem("Ask about this page","cursorarrow") { showBrowser(); state.instruction = "/browser " }
                     }
+                    addItem("Connect tools", "puzzlepiece.extension", "MCP servers") { state.instruction = "/mcp " }
                     addItem("Run a command","terminal","In an offline sandbox") { state.instruction = "/bash " }
                 }
                 if root.isEmpty {
@@ -1025,26 +1263,31 @@ struct Workbench: View {
 
     private var effortPicker: some View {
         let level = state.mode == "4B local" ? 2 : state.mode.hasPrefix("0.6B") ? 0 : 1
-        let title = state.mode == "Literal" ? "Replace" : ["Instant","Low","Medium"][level]
+        let title = state.mode == "Literal" ? "Replace" : ["Low","Medium","High"][level] + " Reasoning"
         return Button { state.effortOpen.toggle() } label: {
             HStack(spacing:5) { Text(title); Image(systemName:"chevron.down").font(.caption2) }
         }.buttonStyle(.plain).disabled(state.busy).help("Reasoning effort")
             .popover(isPresented:$state.effortOpen,arrowEdge:.bottom) {
                 VStack(spacing:10) {
-                    HStack {
-                        Image(systemName:"bolt").foregroundStyle(.secondary)
-                        Spacer()
-                        Text(title).font(.headline)
-                        Spacer()
-                        Button { state.mode = "Automatic"; preferredEngine = "Automatic" } label: { Image(systemName:"arrow.counterclockwise") }
-                            .buttonStyle(.plain).help("Reset to automatic routing")
-                    }
+                    Text(title).font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .overlay(alignment: .trailing) {
+                            Button {
+                                state.mode = "Automatic"
+                                preferredEngine = state.mode
+                            } label: {
+                                Image(systemName: "arrow.counterclockwise").frame(width: 24, height: 24)
+                            }
+                            .buttonStyle(.plain)
+                            .help("Reset to Medium Reasoning")
+                            .accessibilityLabel("Reset to Medium Reasoning")
+                        }
                     Text(state.mode == "Literal" ? "Find and replace text" : ["Fastest replies","Automatic for each task","More depth for harder tasks"][level])
                         .font(.callout).foregroundStyle(.secondary)
                     Slider(value:Binding(get:{ Double(level) },set:{ value in
                         state.mode = ["0.6B local","Automatic","4B local"][Int(value.rounded())]; preferredEngine = state.mode
                     }),in:0...2,step:1).accessibilityLabel("Reasoning effort").accessibilityValue(title)
-                    HStack { Text("Instant"); Spacer(); Text("Low"); Spacer(); Text("Medium") }.font(.caption).foregroundStyle(.secondary)
+                    HStack { Text("Low"); Spacer(); Text("Medium"); Spacer(); Text("High") }.font(.caption).foregroundStyle(.secondary)
                     if hasFile {
                         Divider()
                         Button(state.mode == "Literal" ? "Describe an edit" : "Find and replace…") {
@@ -1123,7 +1366,7 @@ struct Workbench: View {
 
     private var pane: some View {
         VStack(spacing:0) {
-            HStack(spacing:14) {
+            HStack(spacing:6) {
                 HStack {
                     Image(systemName:state.inspector ? "plusminus" : browser.hasPage ? "globe" : "plus")
                     Text(state.inspector ? "Changes" : browser.hasPage ? browser.title : "New tab").lineLimit(1)
@@ -1133,13 +1376,13 @@ struct Workbench: View {
                         else if browser.hasPage { browser.close(); browser.shown = true }
                         else { collapsePane() }
                     } label: { Image(systemName:"xmark").font(.caption).foregroundStyle(.secondary) }.help("Close tab").disabled(state.busy)
-                }.padding(.horizontal,11).frame(maxWidth:255,minHeight:31).background(Color.primary.opacity(0.055),in:RoundedRectangle(cornerRadius:9))
+                }.padding(.horizontal,11).frame(maxWidth:255,minHeight:headerControl,maxHeight:headerControl).background(Color.primary.opacity(0.055),in:RoundedRectangle(cornerRadius:9))
                 Spacer(minLength:0)
                 Button { browser.expanded.toggle() } label: {
-                    Image(systemName:browser.expanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
+                    headerIcon(browser.expanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
                 }.help(browser.expanded ? "Restore chat" : "Expand pane").disabled(state.busy)
-                Button(action:collapsePane) { Image(systemName:"sidebar.right") }.help("Hide side pane").disabled(state.busy)
-            }.buttonStyle(.plain).padding(.horizontal,12).frame(height:49)
+                Button(action:collapsePane) { headerIcon("sidebar.right") }.help("Hide side pane").disabled(state.busy)
+            }.buttonStyle(.plain).padding(.horizontal,10).frame(height:headerHeight)
             Divider()
             if state.inspector { inspector }
             else if browser.hasPage {
@@ -1364,6 +1607,16 @@ struct Workbench: View {
             }
             return
         }
+        if draft == "/mcp" || draft.hasPrefix("/mcp ") {
+            guard approvals != "Preview only" else { state.error = "MCP is disabled in Preview only."; return }
+            let turn = EditTurn(prompt: "/mcp " + String(draft.split(separator:" ").dropFirst(2).first ?? "help"),path:"")
+            state.add(turn)
+            state.instruction = ""
+            perform(EditRequest(root:root,relative:"",instruction:draft,mode:"",needle:"",replacement:"",operation:"mcp")) {
+                state.complete(turn.id,with:$0)
+            }
+            return
+        }
         if draft == "/studio" || draft.hasPrefix("/studio ") {
             configureStudio(draft)
             return
@@ -1490,17 +1743,24 @@ struct Workbench: View {
     func perform(_ request: EditRequest, receive: @escaping (EditResult) -> Void) {
         state.busy = true
         try? FileManager.default.removeItem(at: state.telemetry)
+        state.events = [request.operation == "mcp" ? "Preparing MCP request" : "Starting · " + (request.operation ?? "edit")]
         state.sample = InferenceSample(stage: "Starting")
         let runtimeURL = URL(fileURLWithPath: runtime, isDirectory: true)
         Task {
-            let response: EditResult
-            do { response = try await Worker.shared.run(request, runtime: runtimeURL, telemetry: state.telemetry, browser: request.operation == "browser" ? browser : nil) }
+            var response: EditResult
+            let worker = request.operation == "mcp" ? Worker.mcp : Worker.shared
+            do { response = try await worker.run(request, runtime: runtimeURL, telemetry: state.telemetry, browser: request.operation == "browser" ? browser : nil,
+                interaction: { prompt in await state.ask(prompt) }, progress: { state.record($0) }) }
             catch { response = EditResult(error: error.localizedDescription) }
             if let data = try? Data(contentsOf: state.telemetry),
                let sample = try? JSONDecoder().decode(InferenceSample.self, from: data) {
                 state.sample = sample
                 if sample.model != nil { state.lastInference = sample }
             }
+            if let stage = state.sample?.stage, stage != "Starting" { state.record(stage) }
+            if let paths = response.sources { for hit in paths { state.record("Read " + hit.path) } }
+            state.record(response.error == nil ? (response.route ?? "Completed") : "Failed")
+            response.activity = state.events
             state.busy = false
             receive(response)
         }

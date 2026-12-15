@@ -50,6 +50,27 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument('--workspace',type=Path,required=True)
     root=p.parse_args().workspace.resolve(strict=True)
+    sdk=Path(__file__).resolve().parents[1]/'MCP'
+    if sdk.is_dir():sys.path.insert(0,str(sdk))
+    try:
+        from mcp.server.mcpserver import MCPServer
+    except ImportError:
+        if sdk.is_dir():raise
+    else:
+        server=MCPServer('tackhammer-workspace')
+        def register(name,description,key):
+            import inspect
+            def invoke(**kwargs):
+                result=dispatch(root,'tools/call',dict(name=name,arguments=kwargs))
+                if result.get('isError'):raise ValueError(result['content'][0]['text'])
+                return result['content'][0]['text']
+            params=[] if not key else [inspect.Parameter(key,inspect.Parameter.KEYWORD_ONLY,annotation=str,default='' if key=='prefix' else inspect.Parameter.empty)]
+            invoke.__signature__=inspect.Signature(params)
+            invoke.__annotations__={key:str} if key else {}
+            server.tool(name=name,description=description)(invoke)
+        for name,(description,key,_) in TOOL_NAMES.items():register(name,description,key)
+        server.run(transport='stdio')
+        return
     for line in sys.stdin:
         identity=None
         try:

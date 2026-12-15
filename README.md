@@ -4,7 +4,7 @@ A local SwiftUI coding assistant for Apple Silicon. Chat with a project, find co
 
 ## Quick start
 
-Use a Mac with Apple Silicon, macOS 14 or newer, Xcode command line tools and Python 3.12. Keep the checkout on a local disk. The models require about 2.7 GB in addition to the Python environment.
+The portable builder targets Apple Silicon, a current macOS SDK, Xcode command line tools and Homebrew Python 3.12 under /opt/homebrew. Keep the checkout on a local disk. The models require about 2.7 GB in addition to the Python environment.
 
 ```sh
 git clone https://github.com/dmikey/tackhammer.git
@@ -12,11 +12,13 @@ cd tackhammer
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt -r workbench/requirements.txt
 .venv/bin/python setup_models.py
+.venv/bin/python workbench/setup_guest.py
+.venv/bin/python -m pip install --only-binary=:all: --target .mcp-sdk mcp==2.3.0
 ./workbench/build.sh
 open Tackhammer.app
 ```
 
-Run `.venv/bin/python workbench/setup_guest.py` for the optional Apple VM checks and Bash. This requires the exact pinned Alpine files to remain available. Keep the app next to its runtime. The build is local and unsigned for distribution.
+Setup requires the pinned Alpine files. Move the complete app to ~/Applications after building. The portable bundle carries the local interpreter, MLX, checkpoints, adapters, MCP SDK and VM assets. The build is local and unsigned for distribution. The Settings gear controls the worktree destination. The runtime inventory is read-only. About links to the bundled notices and the project repository. See [external tools and sign-in](workbench/MCP.md).
 
 [Public weights](https://huggingface.co/dmikey/tackhammer) · [User guide](workbench/README.md) · [M1 experiments](workbench/M1-STUDY.md) · [SWE-bench Lite pilot](workbench/swe/README.md)
 

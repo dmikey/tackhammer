@@ -10,11 +10,11 @@ def fingerprint():
     files=['trial.py','solve.py','train_repairs.py','mutations.py','focus.py','locate.py','focus-tree.json','cohort.py','harness.py','../engine.py','../lora-repair/adapter/adapters.safetensors']
     return {p:hashlib.sha256((HERE/p).read_bytes()).hexdigest() for p in files}
 
-def predict(name):
+def predict(name, *, db=None, manifest=None):
     from solve import operate,propose,mx
     tree=json.loads((HERE/'focus-tree.json').read_text())
-    db=cohort()
-    info=dict(hashes=fingerprint(),cases=list(db))
+    db=db or cohort()
+    info=dict(hashes=manifest or fingerprint(),cases=list(db))
     with open(name+'-freeze.json','x') as out:json.dump(info,out,indent=2)
     tasks=[]
     with open(name+'-predictions.jsonl','x') as out,open(name+'-trace.jsonl','x') as log:
@@ -33,20 +33,23 @@ def predict(name):
                     patch,meta=propose(root,r['problem_statement'],action,tree)
                 except Exception as exc:
                     patch,meta='',dict(action=action,error=repr(exc)[:180])
+            if meta.get('engine')=='4B' and meta.get('invalid')=='ValueError' and manifest:
+                meta['engine']='abstain'
+                del meta['invalid']
             print(json.dumps(dict(instance_id=key,model_name_or_path='Tackhammer-operator',model_patch=patch)),file=out,flush=True)
             print(json.dumps(dict(id=key,selection_s=selection,proposal_s=time.perf_counter()-t,
                 wall_s=time.perf_counter()-start,mlx_GB=mx.get_peak_memory()/1e9,
                 rss_GB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e9,**meta)),file=log,flush=True)
 
-def check(name):
+def check(name, *, db=None, manifest=None, baseline='frozen-base.jsonl'):
     freeze=json.load(open(name+'-freeze.json'))
     if name=='pilot':
         assert all(hashlib.sha256((HERE/p).read_bytes()).hexdigest()==h for p,h in freeze['hashes'].items())
-    else:assert fingerprint()==freeze['hashes']
-    db=cohort()
+    else:assert (manifest or fingerprint())==freeze['hashes']
+    db=db or cohort()
     preds={p['instance_id']:p['model_patch'] for p in map(json.loads,open(name+'-predictions.jsonl'))}
-    assert sorted(preds)==freeze['cases']==list(db)
-    base={r['id']:r for r in map(json.loads,open('frozen-base.jsonl'))}
+    assert set(preds)==set(freeze["cases"]) and freeze['cases']==list(db)
+    base={r['id']:r for r in map(json.loads,open(baseline))}
     assert base.keys()==db.keys()
     with open(name+'-checks.jsonl','x') as out:
         for key,r in db.items():

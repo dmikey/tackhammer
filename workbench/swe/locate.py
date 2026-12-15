@@ -6,13 +6,13 @@ from collections import Counter
 def terms(s):
     return set(re.findall(r'[a-zA-Z_]\w{2,}',s.lower()))-set('and or def for from class return should not with self this the that are none import'.split())
 
-def candidates(root,issue):
+def candidates(root,issue,paths=None):
     title=issue.splitlines()[0]
     head,words=terms(title),terms(issue)
     traces=set(re.findall(r'([\w]+\.py)',issue))
     names=set(x.lower() for x in re.findall(r'\b(?:[A-Z]\w+|\w*_\w+)\b',issue))
     blocks=[]
-    for p in sorted(root.rglob('*.py')):
+    for p in sorted(root.rglob('*.py') if paths is None else paths):
         path=p.relative_to(root)
         if any(x.startswith(('.', 'test')) or x in ('venv','build','node_modules','examples','doc') or (root/Path(*path.parts[:i+1])).is_symlink() for i,x in enumerate(path.parts)):continue
         if p.stat().st_size>1500000: continue

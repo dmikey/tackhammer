@@ -1,6 +1,7 @@
 """Deliver one candidate to a stateless networkless Linux VM."""
 import argparse
 import gzip
+import os
 import hashlib
 from pathlib import Path
 import subprocess
@@ -92,7 +93,7 @@ def check(candidate,suffix,*,bash=False):
     for name,digest in DIGESTS.items():
         if hashlib.sha256((GUEST/name).read_bytes()).hexdigest()!=digest:
             raise ValueError('Unexpected VM image digest for '+name)
-    runner=HERE.parent/'Tackhammer.app/Contents/MacOS/ImpulseGuest'
+    runner=Path(os.environ.get('TACKHAMMER_GUEST', HERE.parent/'Tackhammer.app/Contents/MacOS/ImpulseGuest'))
     with tempfile.TemporaryDirectory() as path:
         init=Path(path)/'initramfs.gz'
         log=Path(path)/'serial.log'
