@@ -24,6 +24,7 @@ struct EditRequest: Encodable, Sendable {
     var online_approved: Bool? = nil
     var network_allowed: Bool? = nil
     var shared_folder: String? = nil
+    var live_workspace: Bool? = nil
     var lookup_id: String? = nil
     var session_id: String? = nil
     var pending_tool: String? = nil
@@ -433,6 +434,7 @@ struct SideThread: Codable, Identifiable {
 }
 
 struct EditSession: Codable, Identifiable {
+    var terminalWorkspace: Bool?
     var id = UUID()
     var root: String
     var group: UUID?
@@ -483,13 +485,13 @@ struct EditSession: Codable, Identifiable {
         return String(prompt.prefix(68)).replacingOccurrences(of:"\n",with:" ")
     }
     var pages: [WikiPage]?
-    var hasMessages: Bool { schedules?.isEmpty == false || pages?.isEmpty == false || !turns.isEmpty || threads.contains { !$0.turns.isEmpty } }
+    var hasMessages: Bool { terminalWorkspace == true || schedules?.isEmpty == false || pages?.isEmpty == false || !turns.isEmpty || threads.contains { !$0.turns.isEmpty } }
 
     var family: UUID { group ?? id }
 
     var title: String {
         if let customTitle { return customTitle }
-        return (turns.first ?? sideTurns?.first).map { String($0.prompt.split(separator: "\n").first?.prefix(60) ?? "New session") } ?? "New session"
+        return (turns.first ?? sideTurns?.first).map { String($0.prompt.split(separator: "\n").first?.prefix(60) ?? "New session") } ?? (terminalWorkspace == true ? "Session files" : "New session")
     }
 }
 
@@ -586,7 +588,9 @@ final class WorkbenchState: ObservableObject {
     }
 
     @Published var sharedFolder: String?
-    @Published var useProjectCopy = false
+    enum TerminalMode { case workspace, isolated, copy }
+    @Published var terminalMode = TerminalMode.workspace
+    var pendingBashScope = ""
     @Published var terminalApproval = false
     @Published var approvalOpen = false
     @Published var hoveredApproval: String?
@@ -817,7 +821,7 @@ final class WorkbenchState: ObservableObject {
             sessions[i].fileEvents = nil
             terminalApproval = false
             sharedFolder = nil
-            useProjectCopy = false
+            terminalMode = .workspace
             relative = ""
             reviewPath = ""
             gitStatus = nil
@@ -860,7 +864,7 @@ final class WorkbenchState: ObservableObject {
         let saved = drafts.removeValue(forKey: item.id)
         terminalApproval = false
         sharedFolder = nil
-        useProjectCopy = false
+        terminalMode = .workspace
         tabs = [.launcher]
         tab = .launcher
         previewWiki = false
@@ -1094,7 +1098,13 @@ struct Workbench: View {
         .onChange(of:state.sessions.filter { $0.archived != true }.map { $0.id }) { _,ids in
             browsers.prune(Set(ids),active:state.session)
         }
-        .onChange(of:root) { _,_ in endTerminal(); files.reset() }
+        .onChange(of:root) { old,new in
+            if !(old.isEmpty && new == EditSession.sandbox(for:state.session)) { endTerminal() }
+            files.reset()
+        }
+        .onChange(of:shell.completed) { _,_ in
+            if state.tab == .files && shell.workspace == root { files.revision = UUID() }
+        }
         .onChange(of:state.confirmWeb) { _, open in if !open { drainQueue() } }
         .onChange(of:state.confirmBash) { _, open in if !open { drainQueue() } }
         .onChange(of:offline) { _, disabled in
@@ -1200,14 +1210,15 @@ struct Workbench: View {
             Button("Look up") { searchWeb(query) }
             Button("Cancel", role: .cancel) { cancelLookup() }
         } message: { query in Text(query) }
-        .confirmationDialog(state.terminalApproval ? "Start a local terminal session?" : online ? "Run this command with internet access?" : "Run this command in the offline VM?", isPresented: $state.confirmBash, presenting: state.bashCommand) { command in
+        .confirmationDialog(state.terminalApproval ? "Start a local terminal session?" : liveTerminal ? "Run in the live offline workspace?" : online ? "Run this command with internet access?" : "Run this command in the offline VM?", isPresented: $state.confirmBash, presenting: state.bashCommand) { command in
             Button(state.terminalApproval ? "Start session" : "Run Bash") {
+                guard state.pendingBashScope == bashScope else { state.error = "Workspace changed. Submit the command again."; return }
                 if state.terminalApproval { runTerminal(command) }
                 else { runBash(command) }
             }
             Button("Cancel",role:.cancel) { state.bashCommand = nil }
         } message: { command in
-            Text(state.terminalApproval ? terminalNotice + "\nFurther commands you type run without asking until this session ends.\n\n" + command : command)
+            Text(state.terminalApproval ? terminalNotice + "\nFurther commands you type run without asking until this session ends.\n\n" + command : (liveTerminal ? terminalNotice + "\n\n" : "") + command)
         }
         .sheet(isPresented: $state.fileSheet) {
             VStack(alignment: .leading, spacing: 16) {
@@ -2184,7 +2195,7 @@ struct Workbench: View {
                 VStack(alignment:.leading,spacing:3) {
                     Text("How should Tackhammer approve actions?").font(.callout).foregroundStyle(.secondary).padding(8)
                     approvalRow("Ask first","hand.raised","Review each plan, shell command and web search.")
-                    approvalRow("Auto","checkmark.shield","Run VM commands and create starter files. When online, allow tool downloads, explicit Bing searches and current weather lookups.")
+                    approvalRow("Auto","checkmark.shield","Allow offline Bash to read, edit and delete workspace files. Allow downloads and web lookups when online.")
                     approvalRow("Preview only","eye","See plans and diffs without running them.")
                     Divider().padding(.horizontal,8)
                     Toggle(isOn: $offline) {
@@ -2323,7 +2334,7 @@ struct Workbench: View {
         case .web: return (browser.title,"globe")
         case .side(let id): return (state.active?.threads.first { $0.id == id }?.title ?? "Side chat","bubble.left")
         case .changes: return ("Changes","plusminus.square")
-        case .terminal: return (root.isEmpty ? "Terminal" : project,"terminal")
+        case .terminal: return (liveTerminal ? terminalName : "Terminal","terminal")
         case .files: return files.selected.isEmpty ? ("Files","folder") : ((files.selected as NSString).lastPathComponent,"doc")
         case .page(let id): return (state.active?.pages?.first { $0.id == id }?.label ?? "Page","doc.text")
         }
@@ -2409,7 +2420,7 @@ struct Workbench: View {
     private func endTerminal() {
         shell.end()
         state.sharedFolder = nil
-        state.useProjectCopy = false
+        state.terminalMode = .workspace
     }
 
     private func chooseShare() {
@@ -2428,16 +2439,61 @@ struct Workbench: View {
             state.error = "Choose a specific folder on a local disk."
             return
         }
-        state.useProjectCopy = false
+        state.terminalMode = .workspace
         offline = true
         state.sharedFolder = path
         openTerminal()
     }
 
+    private var liveTerminal: Bool { state.sharedFolder == nil && state.terminalMode == .workspace }
+    private var terminalName: String {
+        root.isEmpty || root == EditSession.sandbox(for:state.session) ? "Session files" : project
+    }
+    private var bashScope: String {
+        [state.session.uuidString,root,approvals,state.sharedFolder ?? "",String(describing:state.terminalMode),String(online)].joined(separator:"\0")
+    }
     private var terminalNotice:String {
-        if let folder = state.sharedFolder { return "Read-only at /shared · Offline Mode\n" + folder }
-        return (!state.useProjectCopy ? "Private sandbox on this Mac." : "Local project copy. Edits stay in this VM.") +
-        (online ? " Internet on. Commands can send data." : " Internet off.")
+        if let folder = state.sharedFolder { return "Read-only at /shared · Offline VM\n" + folder }
+        if liveTerminal {
+            if !root.isEmpty && root != EditSession.sandbox(for:state.session) {
+                return "Commands can read, change and delete files here, including hidden files. Changes are live in Files and agent search. The VM is offline.\n" + root
+            }
+            return "Saved in this chat · Shared with Files and agent search · Offline VM"
+        }
+        return (state.terminalMode == .copy ? "Temporary project copy." : "Temporary VM files.") +
+            " Separate from Files and agent search." + (online ? " Internet on." : " Internet off.")
+    }
+
+    private func liveFolder() throws -> String {
+        let sandbox = EditSession.sandbox(for:state.session)
+        let path = root.isEmpty ? sandbox : root
+        if path == sandbox {
+            guard let i = state.sessions.firstIndex(where: { $0.id == state.session }) else { throw CocoaError(.fileNoSuchFile) }
+            try FileManager.default.createDirectory(atPath:path,withIntermediateDirectories:true,
+                attributes:[.posixPermissions:0o700])
+            if state.sessions[i].terminalWorkspace != true {
+                state.sessions[i].terminalWorkspace = true
+                guard state.persist() else { throw CocoaError(.fileWriteUnknown) }
+            }
+        } else if state.active?.root != path {
+            throw CocoaError(.fileReadNoPermission)
+        }
+        let url = URL(fileURLWithPath:path,isDirectory:true)
+        guard path != "/", path != NSHomeDirectory(), url.resolvingSymlinksInPath().path == path,
+              (try? url.resourceValues(forKeys:[.volumeIsLocalKey]).volumeIsLocal) == true else {
+            throw CocoaError(.fileReadNoPermission)
+        }
+        return path
+    }
+
+    private var shellPrompt:String {
+        let folder = shell.directory(liveTerminal ? terminalName : state.terminalMode == .copy ? "project" : state.sharedFolder == nil ? "tmp" : "shared")
+        var text = "\u{1b}[1;34m" + folder + "\u{1b}[0m"
+        if liveTerminal && !state.branch.isEmpty && (shell.location.isEmpty || shell.location == "/shared" || shell.location.hasPrefix("/shared/")) {
+            text += " on \u{1b}[1;35m⑂ " + state.branch + "\u{1b}[0m"
+            if !shell.gitStatus.isEmpty { text += " \u{1b}[31m[" + shell.gitStatus + "]\u{1b}[0m" }
+        }
+        return text
     }
 
     private var terminalPane: some View {
@@ -2445,26 +2501,28 @@ struct Workbench: View {
             ScrollView {
                 VStack(alignment:.leading,spacing:8) {
                     HStack {
-                        Text(state.useProjectCopy ? project : "Bash").foregroundStyle(.blue).bold().lineLimit(1)
-                        if !state.branch.isEmpty { Text("on"); Text(state.branch).foregroundStyle(.purple).lineLimit(1) }
+                        Text(shell.shellName).foregroundStyle(.secondary).font(.caption)
                         Spacer()
                         Menu {
                             Text(terminalNotice)
                             Button("Clear output") { shell.transcript = "" }
                             if !shell.running && state.sharedFolder == nil {
                                 Button("Share a folder read-only…") { chooseShare() }.disabled(state.busy)
-                                if !root.isEmpty {
-                                    Toggle("Use a project copy",isOn:$state.useProjectCopy)
+                                Picker("Files",selection:$state.terminalMode) {
+                                    Text("Live workspace · Offline").tag(WorkbenchState.TerminalMode.workspace)
+                                    Text("Temporary sandbox").tag(WorkbenchState.TerminalMode.isolated)
+                                    if !root.isEmpty { Text("Temporary project copy").tag(WorkbenchState.TerminalMode.copy) }
                                 }
                             }
                             Button(state.sharedFolder == nil ? "End session" : "Stop sharing and end session") {
                                 endTerminal()
                             }.disabled((!shell.running && state.sharedFolder == nil) || state.busy)
-                        } label: { Label(vmLabel,systemImage:online ? "globe" : "lock") }
+                        } label: { Label(liveTerminal ? "Offline VM" : vmLabel,systemImage:online && !liveTerminal ? "globe" : "lock") }
                             .menuStyle(.borderlessButton).fixedSize().font(.caption)
                     }
                     if !shell.running || state.sharedFolder != nil { Text(terminalNotice).font(.caption).foregroundStyle(.secondary) }
-                    if !shell.transcript.isEmpty { Text(verbatim:shell.transcript).textSelection(.enabled) }
+                    if !shell.transcript.isEmpty { Text(TerminalSession.styled(shell.transcript)).textSelection(.enabled) }
+                    Text(TerminalSession.styled(shellPrompt)).lineLimit(1).truncationMode(.middle)
                     HStack {
                         Text("➜").foregroundStyle(tint)
                         if shell.running && !shell.ready { ProgressView().controlSize(.small); Text("Starting VM…") }
@@ -2476,22 +2534,43 @@ struct Workbench: View {
                     }.id("prompt")
                 }.font(.system(size:14,design:.monospaced)).padding(16).frame(maxWidth:.infinity,alignment:.leading)
             }.onChange(of:shell.transcript,initial:true) { _,_ in proxy.scrollTo("prompt") }
-        }.task(id:root) { await loadBranch() }
+        }.task(id:[root,String(shell.completed),String(liveTerminal)]) {
+            shell.gitStatus = ""
+            guard liveTerminal, !root.isEmpty else { return }
+            await loadBranch()
+            guard !Task.isCancelled, !state.branch.isEmpty else { return }
+            try? await Task.sleep(for:.milliseconds(250))
+            guard !Task.isCancelled else { return }
+            let path = root
+            let flags = await Task.detached(priority:.utility) {
+                let status = try? GitChanges.git(path,["status","--porcelain","--ignore-submodules=all","--","."])
+                let rows = status?.split(separator:"\n") ?? []
+                return (rows.contains { $0.hasPrefix("??") } ? "?" : "") + (rows.contains { !$0.hasPrefix("??") } ? "*" : "")
+            }.value
+            if !Task.isCancelled { shell.gitStatus = flags }
+        }
     }
 
     private func requestTerminal() {
         let command = shell.draft
         guard approvals != "Preview only", !state.confirmBash else { return }
-        if shell.running || approvals == "Auto" || !state.useProjectCopy || !online { runTerminal(command); return }
+        if shell.running || approvals == "Auto" { runTerminal(command); return }
         guard !state.busy else { return }
         state.terminalApproval = true
+        state.pendingBashScope = bashScope
         state.bashCommand = command
         state.confirmBash = true
     }
 
     private func runTerminal(_ command:String) {
         guard approvals != "Preview only", state.tab == .terminal else { return }
-        shell.send(command,runtime:bundledRuntime,project:state.useProjectCopy ? root : "",online:online,shared:state.sharedFolder)
+        do {
+            let workspace = liveTerminal ? try liveFolder() : nil
+            if workspace != nil { files.revision = UUID() }
+            shell.send(command,runtime:bundledRuntime,project:state.terminalMode == .copy ? root : "",
+                       online:online && !liveTerminal,shared:state.sharedFolder,workspace:workspace,
+                       approval:approvals == "Auto" ? "Auto" : "confirmed",prompt:shellPrompt)
+        } catch { state.error = error.localizedDescription }
     }
 
     private func loadBranch() async {
@@ -2962,6 +3041,7 @@ struct Workbench: View {
             guard !cmd.isEmpty else { state.error = "Enter a command after /bash."; return }
             if approvals == "Auto" { runBash(cmd); return }
             state.terminalApproval = false
+            state.pendingBashScope = bashScope
             state.bashCommand = cmd
             state.confirmBash = true
             return
@@ -3122,12 +3202,16 @@ struct Workbench: View {
 
     private func runBash(_ command: String) {
         guard approvals != "Preview only", !state.busy else { return }
+        let folder: String
+        do { folder = liveTerminal ? try liveFolder() : "" }
+        catch { state.error = error.localizedDescription; return }
         let turn = EditTurn(prompt: vmLabel + " · Bash · "+command, path: "")
         state.add(turn)
         state.instruction = ""
         state.error = nil
-        perform(EditRequest(root: "", relative: "", instruction: command, mode: "", needle: "", replacement: "",
-                            operation: "bash", online_approved: true, shared_folder:state.sharedFolder)) { reply in
+        perform(EditRequest(root: folder, relative: "", instruction: command, mode: "", needle: "", replacement: "",
+                            operation: "bash", online_approved: true, shared_folder:state.sharedFolder,live_workspace:liveTerminal)) { reply in
+            files.revision = UUID()
             state.complete(turn.id, with: reply)
         }
     }
@@ -3205,8 +3289,11 @@ struct Workbench: View {
 
     func perform(_ request: EditRequest, receive: @escaping (EditResult) -> Void) {
         var request = request
+        if request.operation != "bash" {
+            request.live_workspace = !request.root.isEmpty && (shell.workspace == request.root || state.active?.terminalWorkspace == true)
+        }
         if let op = request.operation, ["chat","bash","web","lookup","mcp","browser","side","revise"].contains(op) {
-            request.network_allowed = online
+            request.network_allowed = request.operation == "bash" && request.live_workspace == true ? false : online
             request.permissions = approvals
         }
         try? FileManager.default.removeItem(at:state.interrupt)

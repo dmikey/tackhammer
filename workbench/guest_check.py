@@ -60,6 +60,9 @@ mkdir /shared && mount -t virtiofs -o ro,nosuid,nodev,noexec tackhammer /shared 
 cd /shared || share_error
 """
 
+WORKSPACE_BOOT = SHARE_BOOT.replace(b'-o ro,', b'-o rw,')
+
+
 def share_files(path):
     folder = Path(path)
     if (not folder.is_absolute() or folder.resolve(strict=True) != folder or not folder.is_dir()
@@ -142,7 +145,7 @@ def append_files(destination, files):
         entry('TRAILER!!!',0)
 
 
-def archive(candidate, shell, destination, *, bash=False, extra=None, boot=None, compression=1):
+def archive(candidate, shell, destination, *, bash=False, extra=None, boot=None, compression=1, zsh=False):
     with tarfile.open(GUEST/'rootfs.tar.gz') as root, gzip.open(destination,'wb',compresslevel=compression) as out:
         entry = _cpio_writer(out)
         for item in root:
@@ -152,12 +155,21 @@ def archive(candidate, shell, destination, *, bash=False, extra=None, boot=None,
             elif item.issym(): entry(name,0o120777,item.linkname.encode())
             elif item.isfile() or item.islnk(): entry(name,0o100000|item.mode,root.extractfile(item).read())
         if bash:
-            for name,digest in BASH_FILES.items():
+            from guest_shell import ZSH_FILES
+            packages=BASH_FILES | ZSH_FILES if zsh else BASH_FILES
+            for name,digest in packages.items():
                 if hashlib.sha256((GUEST/name).read_bytes()).hexdigest()!=digest:
-                    raise ValueError('Unexpected Bash package digest.')
+                    raise ValueError('Unexpected shell package digest.')
                 with tarfile.open(GUEST/name,'r:gz',ignore_zeros=True) as package:
                     for item in package:
                         name=item.name.removeprefix('./').strip('/')
+                        if zsh and name.startswith('usr/lib/zsh') and item.isdir():
+                            entry(name,0o040000|item.mode)
+                            continue
+                        if zsh and (name=='bin/zsh' or name.startswith(('usr/lib/zsh/','usr/lib/libcap.so'))):
+                            if item.issym(): entry(name,0o120777,item.linkname.encode())
+                            elif item.isfile(): entry(name,0o100000|item.mode,package.extractfile(item).read())
+                            continue
                         if name!='bin/bash' and not name.startswith(('usr/lib/libreadline.so','usr/lib/libhistory.so','usr/lib/libncurses','usr/lib/libtinfo')):
                             continue
                         if item.issym(): entry(name,0o120777,item.linkname.encode())
@@ -170,7 +182,11 @@ def archive(candidate, shell, destination, *, bash=False, extra=None, boot=None,
         if shell: entry('shell',0o100644)
         entry('TRAILER!!!',0)
 
-def check(candidate,suffix,*,bash=False,network=False,shared=None):
+def check(candidate,suffix,*,bash=False,network=False,shared=None,workspace=None):
+    if workspace:
+        if shared or network or not bash:
+            raise ValueError('Live workspaces require exclusive offline Bash.')
+        shared=workspace
     if shared and (network or not bash):
         raise ValueError('Shared folders require offline Bash.')
     if len(candidate)>64000: raise ValueError('Candidate exceeds VM input limit.')
@@ -185,9 +201,9 @@ def check(candidate,suffix,*,bash=False,network=False,shared=None):
             raise ValueError('Candidate verification always runs offline.')
         args = [runner,GUEST/'Image',init,log]
         if shared:
-            boot = BASH_BOOT.replace(b'cd /tmp || exit 1', b'mount -t proc proc /proc\nmount -t devtmpfs devtmpfs /dev\n' + SHARE_BOOT)
+            boot = BASH_BOOT.replace(b'cd /tmp || exit 1', b'mount -t proc proc /proc\nmount -t devtmpfs devtmpfs /dev\n' + (WORKSPACE_BOOT if workspace else SHARE_BOOT))
             archive(candidate,False,init,bash=True,boot=boot,extra=share_files(shared))
-            args.extend(['--share-readonly',shared])
+            args.extend(['--approved-workspace' if workspace else '--share-readonly',shared])
         elif network:
             boot = BASH_BOOT.replace(b'cd /tmp', b"mount -t proc proc /proc\nmount -t devtmpfs devtmpfs /dev\n" + NETWORK_BOOT + b'cd /tmp', 1)
             archive(candidate,False,init,bash=True,boot=boot,extra=network_files())
@@ -197,7 +213,7 @@ def check(candidate,suffix,*,bash=False,network=False,shared=None):
         process=subprocess.run(args,capture_output=True,text=True,timeout=38)
         if process.returncode:
             if shared and log.exists() and 'TACK_SHARE_FAILED' in log.read_text(errors='replace'):
-                raise RuntimeError('Unable to mount the read-only folder.')
+                raise RuntimeError('Unable to mount the selected folder.')
             if network and log.exists() and 'TACK_NETWORK_FAILED' in log.read_text(errors='replace'):
                 raise RuntimeError('VM network setup failed. Check your connection or choose Offline.')
             if log.exists() and 'IMPULSE_GUEST_FAILED' in log.read_text(errors='replace'):

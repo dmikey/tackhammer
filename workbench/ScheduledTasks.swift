@@ -146,7 +146,7 @@ extension EditSession {
     var workspacePath: String {
         if !root.isEmpty { return root }
         let path = Self.sandbox(for:id)
-        return outputs?.contains(where:{ $0.hasPrefix(path + "/") }) == true ? path : ""
+        return terminalWorkspace == true || outputs?.contains(where:{ $0.hasPrefix(path + "/") }) == true ? path : ""
     }
 
     mutating func pauseTimers() {

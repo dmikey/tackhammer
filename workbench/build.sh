@@ -2,6 +2,7 @@
 set -eu
 cd "${0:A:h}/.."
 app="Tackhammer.app"
+.venv/bin/python workbench/guest_shell.py
 if [[ ! -d .mcp-sdk/mcp ]]; then
     echo 'Install the MCP SDK once as described in README.md before building.' >&2
     exit 1
@@ -40,7 +41,7 @@ if [[ ! -d "$app/Contents/Resources/Runtime" ]]; then
 else
     mkdir -p "$app/Contents/Resources/Runtime/workbench/swe"
     cp workbench/swe/attached.py workbench/swe/evidence_edits.py workbench/swe/train_repairs.py workbench/swe/{mutations.py,router.json,locate.py} "$app/Contents/Resources/Runtime/workbench/swe/"
-    cp workbench/guest/{fuse,virtiofs}.ko "$app/Contents/Resources/Runtime/workbench/guest/"
+    cp workbench/guest/{fuse,virtiofs}.ko workbench/guest/{zsh-5.9.2-r0,libcap2-2.78-r1}.apk "$app/Contents/Resources/Runtime/workbench/guest/"
     cp -R workbench/web-runtime "$app/Contents/Resources/Runtime/workbench/"
     .venv/bin/python workbench/model_bundle.py "$app/Contents/Resources/Runtime"
     .venv/bin/python workbench/adapter_bundle.py "$app/Contents/Resources/Runtime"

@@ -26,6 +26,8 @@ Python and the native libraries below are packaged with relative loader paths.
 SQLite · public domain · https://sqlite.org/copyright.html
 Linux kernel · GPL-2.0-only · Alpine Linux v3.25 aarch64
 Bash and Readline · GPL-3.0-or-later
+Zsh · MIT-Modern-Variant and GPL-2.0-only · https://www.zsh.org/
+libcap · BSD-3-Clause or GPL-2.0-only · https://sites.google.com/site/fullycapable/
 ncurses · MIT-style · https://invisible-island.net/ncurses/
 Alpine package sources and build recipes
 https://gitlab.alpinelinux.org/alpine/aports/-/tree/3.25-stable/main

@@ -74,12 +74,14 @@ Tackhammer runs these turns locally while the window is open, using the owning c
 
 ### Security by default with Apple Virtualization
 
-Tackhammer runs Bash in a local Linux VM using [Apple’s Virtualization framework](https://developer.apple.com/documentation/virtualization). The terminal starts with no Mac folders mounted and keeps its shell across commands and tab switches. Project builds use filtered copies. The Mac app still reads selected workspace files directly and runs with your macOS permissions.
+Tackhammer runs Bash in a local Linux VM using [Apple’s Virtualization framework](https://developer.apple.com/documentation/virtualization). Terminal, Files, Changes and agent search share the selected workspace. Without a project, the first live command creates a private folder for that chat. Terminal keeps its shell across commands and tab switches. It uses the Linux equivalent of your Mac login shell for Zsh, Bash or sh, with Bash as fallback. The prompt displays the folder, Git branch and change indicators. Host dotfiles, plugins and credentials are never imported automatically. The separate `/bash` command uses Bash in the same live folder. Project builds use filtered copies. The Mac app still reads selected workspace files directly and runs with your macOS permissions.
 
-- **Offline Mode** in the approval menu removes the VM network adapter and turns off web tools, downloads and MCP. Without Offline Mode, shell and build VMs can reach the internet and local network.
+- **Offline Mode** in the approval menu removes the VM network adapter and turns off web tools, downloads and MCP. The live workspace VM always runs offline. Temporary VMs and build VMs can use the network when allowed.
+- **Auto** allows terminal commands to read, modify and delete files in the selected workspace, including hidden files. **Ask first** confirms a terminal session before its first command and reviews each `/bash` command separately. **Preview only** disables both. Switching projects, sessions or approval modes ends the terminal.
+- The live mount is at `/shared`. Agent search indexes supported text files, subject to file limits and exclusions. Use Files for other formats.
 - **+ → Share a folder…** turns on Offline Mode and exposes one local folder to Terminal and `/bash` at `/shared` using [VirtioFS](https://developer.apple.com/documentation/virtualization/vzvirtiofilesystemdeviceconfiguration). Reads are live, with no project copy. The guest cannot write back. Choose a narrow folder because hidden files are visible and command output can remain in chat history.
 - **Local VM → Stop sharing and end session** revokes the share. Closing the terminal, switching sessions or turning off Offline Mode also ends sharing. Offline Mode stays on until you switch it off.
-- For temporary edits, choose **Local VM → Use a project copy** before starting the terminal. Changes to that copy disappear when the session ends. Agent Bash commands run separately.
+- For temporary edits choose **Temporary sandbox** or **Temporary project copy** in the terminal menu before starting. Those files disappear when the terminal ends and stay separate from agent search.
 
 ## Download for Apple Silicon
 

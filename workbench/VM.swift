@@ -9,7 +9,9 @@ struct GuestRunner {
             let network = arguments.last == "--network"
             if network { arguments.removeLast() }
             var shared: URL?
-            if arguments.count >= 5, arguments[arguments.count-2] == "--share-readonly" {
+            let writable = (arguments.count == 5 || (arguments.count == 6 && arguments[3] == "--terminal"))
+                && arguments[arguments.count-2] == "--approved-workspace"
+            if writable || (arguments.count >= 5 && arguments[arguments.count-2] == "--share-readonly") {
                 let path = arguments.removeLast()
                 arguments.removeLast()
                 let folder = URL(fileURLWithPath:path,isDirectory:true)
@@ -19,6 +21,13 @@ struct GuestRunner {
                 guard String(cString:resolved) == path,
                       try folder.resourceValues(forKeys:[.isDirectoryKey]).isDirectory == true else {
                     throw CocoaError(.fileReadNoPermission)
+                }
+                if writable {
+                    let values = try folder.resourceValues(forKeys:[.volumeIsLocalKey,.volumeURLKey])
+                    guard values.volumeIsLocal == true, values.volume?.path != path,
+                          !NSHomeDirectory().hasPrefix(path + "/") else {
+                        throw CocoaError(.fileReadNoPermission)
+                    }
                 }
                 shared = folder
             }
@@ -42,7 +51,7 @@ struct GuestRunner {
             if let shared {
                 guard !build else { throw CocoaError(.fileReadNoPermission) }
                 let device = VZVirtioFileSystemDeviceConfiguration(tag:"tackhammer")
-                device.share = VZSingleDirectoryShare(directory:VZSharedDirectory(url:shared, readOnly:true))
+                device.share = VZSingleDirectoryShare(directory:VZSharedDirectory(url:shared, readOnly:!writable))
                 configuration.directorySharingDevices = [device]
             }
             let serial = VZVirtioConsoleDeviceSerialPortConfiguration()

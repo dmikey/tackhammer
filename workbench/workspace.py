@@ -188,7 +188,7 @@ class SourceIndex:
                 continue
             self.remove(relative)
             for label,section in sections:
-                lines=section.splitlines()
+                lines=section.splitlines() or ["(Empty file)"]
                 for start in range(0,min(len(lines),850),34):
                     end=min(start+42,len(lines))
                     body='\n'.join(lines[start:end])

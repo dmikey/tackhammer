@@ -4,13 +4,58 @@ import Foundation
 @MainActor
 final class TerminalSession: ObservableObject {
     @Published var transcript = ""
+    @Published var gitStatus = ""
     @Published var ready = false
     @Published var running = false
     @Published var draft = ""
     private var process: Process?
     private var input: FileHandle?
+    private(set) var workspace: String?
+    @Published private(set) var location = ""
+    @Published private(set) var completed = 0
+    @Published private(set) var shellName = "Shell"
+    private var fragment = ""
     private var boot = ""
+
+    func directory(_ label:String) -> String {
+        if location.isEmpty || location == "/shared" || location == "/project" { return label }
+        if location == "/" { return "/" }
+        return (location as NSString).lastPathComponent
+    }
+
+    static func styled(_ text: String) -> AttributedString {
+        var result = AttributedString()
+        var color:Color?
+        var bold = false
+        let colors:[Color] = [.primary,.red,.green,.orange,.blue,.purple,.cyan,.secondary]
+        var cursor = text.startIndex
+        func append(_ raw:Substring) {
+            var part = AttributedString(String(raw))
+            part.foregroundColor = color
+            if bold { part.inlinePresentationIntent = .stronglyEmphasized }
+            result.append(part)
+        }
+        for match in text.matches(of:#/\u{1b}\[([0-9;]*)([A-Za-z])/#) {
+            append(text[cursor..<match.range.lowerBound])
+            cursor = match.range.upperBound
+            if match.2 != "m" { continue }
+            for token in match.1.split(separator:";",omittingEmptySubsequences:false) {
+                switch Int(token) ?? 0 {
+                case 0: color=nil; bold=false
+                case 1: bold=true
+                case 22: bold=false
+                case 39: color=nil
+                case let n where (30...37).contains(n): color=colors[n-30]
+                case let n where (90...97).contains(n): color=colors[n-90]
+                default: break
+                }
+            }
+        }
+        append(text[cursor...])
+        return result
+    }
     private var pending = ""
+    private var prompt = ""
     private var epoch = UUID()
 
     func end(clear: Bool = true) {
@@ -19,6 +64,8 @@ final class TerminalSession: ObservableObject {
         input?.closeFile()
         input = nil
         process = nil
+        location = ""; fragment = ""; shellName = "Shell"
+        workspace = nil
         running = false
         ready = false
         pending = ""
@@ -26,12 +73,14 @@ final class TerminalSession: ObservableObject {
         if clear { transcript = ""; draft = "" }
     }
 
-    func send(_ command: String, runtime: URL, project: String, online: Bool, shared: String? = nil) {
+    func send(_ command: String, runtime: URL, project: String, online: Bool, shared: String? = nil, workspace: String? = nil, approval: String = "", prompt: String = "") {
         guard command.utf8.count <= 4000, !command.contains("\0") else {
             transcript += "Enter a command of up to 4 KB.\n"
             return
         }
+        self.prompt = prompt
         if running {
+            guard workspace == self.workspace else { end(); return }
             if ready { write(command) }
             return
         }
@@ -42,6 +91,7 @@ final class TerminalSession: ObservableObject {
         task.currentDirectoryURL = runtime
         task.executableURL = runtime.appendingPathComponent(".venv/bin/python")
         task.arguments = ["-B","workbench/terminal_session.py",directory.path,project,online ? "online" : "offline"] + (shared.map { [$0] } ?? [])
+        if let workspace { task.arguments?.append(contentsOf:["--workspace",workspace,approval]) }
         task.environment = ["PATH":"/usr/bin:/bin","PYTHONNOUSERSITE":"1",
             "TACKHAMMER_GUEST":Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/ImpulseGuest").path]
         task.standardInput = writer
@@ -55,6 +105,7 @@ final class TerminalSession: ObservableObject {
             transcript += error.localizedDescription + "\n"
             return
         }
+        self.workspace = workspace
         running = true
         process = task
         input = writer.fileHandleForWriting
@@ -80,10 +131,28 @@ final class TerminalSession: ObservableObject {
             boot = String((boot + chunk).suffix(4096))
             guard let range = boot.range(of:"TACK_READY\n") else { return }
             chunk = String(boot[range.upperBound...])
+            if let line = boot.split(separator:"\n").first(where: { $0.hasPrefix("TACK_SHELL=") }) {
+                shellName = String(line.dropFirst("TACK_SHELL=".count))
+            }
             boot = ""
             ready = true
             write(pending)
             pending = ""
+        }
+        // Prompt records can straddle serial reads. They only affect display.
+        chunk = fragment + chunk
+        fragment = ""
+        while let start = chunk.firstIndex(of:"\u{1e}") {
+            guard let stop = chunk[start...].firstIndex(of:"\u{1f}") else {
+                if chunk[start...].utf8.count < 4096 {
+                    fragment = String(chunk[start...])
+                    chunk.removeSubrange(start...)
+                } else { chunk.remove(at:start); continue }
+                break
+            }
+            location = String(chunk[chunk.index(after:start)..<stop].prefix(4096))
+            chunk.removeSubrange(start...stop)
+            completed &+= 1
         }
         transcript = String((transcript + chunk).suffix(32768))
     }
@@ -92,7 +161,7 @@ final class TerminalSession: ObservableObject {
         do {
             try input?.write(contentsOf:Data((command+"\n").utf8))
             draft = ""
-            transcript = String((transcript + "➜  " + command + "\n").suffix(32768))
+            transcript = String((transcript + (transcript.isEmpty ? "" : "\n") + prompt + "\n\u{1b}[32m➜\u{1b}[0m  " + command + "\n").suffix(32768))
         } catch {
             transcript += "Shell disconnected.\n"
             end(clear:false)
@@ -437,7 +506,8 @@ struct ProjectBrowser: View {
                 guard let file = selectedFile else { return "File unavailable" }
                 guard let handle = try? FileHandle(forReadingFrom:file) else { return "Unable to open file" }
                 defer { try? handle.close() }
-                guard let data = try? handle.read(upToCount:65536), !data.contains(0) else { return "Empty or binary file" }
+                guard let data = try? handle.read(upToCount:65536) else { return "Empty file" }
+                guard !data.contains(0) else { return "Binary file" }
                 return String(decoding:data,as:UTF8.self) + (data.count==65536 ? "\n… Preview limited to 64 KB" : "")
             }.value
             if !Task.isCancelled { view.preview = text }

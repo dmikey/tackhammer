@@ -857,6 +857,11 @@ def handle(request, *, synthesize=False):
     try:
         from telemetry import publish
         operation=request.pop('operation','preview')
+        if request.get('live_workspace') and request.get('root') and operation in ('chat','side','revise'):
+            from workspace import index
+            path=Path(request['root']).resolve()
+            if path.is_dir():
+                index(str(path)).refreshed=0
         network = request.get('network_allowed') is True and request.get('permissions') in ('Ask first','Auto')
         if operation in ('browser','web','lookup') and not network:
             raise ValueError('Internet access is off.')
@@ -896,6 +901,11 @@ def handle(request, *, synthesize=False):
             command=request['instruction'].encode('utf-8')
             if not command or len(command)>8000:
                 raise ValueError('Enter a Bash command of up to 8 KB.')
+            if request.get('live_workspace'):
+                if (network or request.get('shared_folder') or not request.get('root')
+                        or request.get('permissions') not in ('Auto','Ask first')):
+                    raise ValueError('A live Bash workspace requires offline approval.')
+                return check(command,'',bash=True,workspace=request['root'])
             return check(command,'',bash=True,network=network,shared=request.get('shared_folder'))
         if operation=='web':
             if request.get('online_approved') is not True:
