@@ -130,6 +130,7 @@ class LocalPolicy:
         self.focused_line = None
         self.goal = ''
         self.localized = False
+        self.selected_root = None
         self.specialist_attempts = set()
 
     def specialist_retry(self, scope, line, requirement):
@@ -156,9 +157,6 @@ class LocalPolicy:
 
     def __call__(self, messages):
         import engine
-        from run import generate, mx
-        from telemetry import decode_monitor
-        from inference.collect import encode
         single = self.short_first and len(messages)==2
         masked = self.masked if single else None
         predicate = self.predicate if single else None
@@ -169,6 +167,18 @@ class LocalPolicy:
         if focus:
             number,line = focus
             requirement = self.goal or messages[1]['content'].splitlines()[0][:250]
+            if self.use_coding_base and self.localized:
+                from hybrid_specialists import eligible, infer
+                name=eligible(line,requirement)
+                if name and (name,line) not in self.specialist_attempts:
+                    self.specialist_attempts.add((name,line))
+                    try:
+                        candidate=infer(name,line,requirement,self.metrics)
+                    except (OSError,ValueError,KeyError):
+                        candidate=None
+                    if candidate:
+                        self.label='Qwen3.5 0.8B · '+name+' LoRA'
+                        return f'{number}|{candidate}'
             scope = specialist_scope(line,requirement)
             if scope and (scope,line) not in self.specialist_attempts:
                 self.specialist_attempts.add((scope,line))
@@ -176,6 +186,9 @@ class LocalPolicy:
                 if candidate:
                     self.label = 'Qwen3 0.6B · intent + line LoRA'
                     return f'{number}|{candidate}'
+        from run import generate, mx
+        from telemetry import decode_monitor
+        from inference.collect import encode
         if retry:
             number, line = retry
             messages = [dict(role='user', content='Correct this Python line to meet the requirement. Return only one line of Python code.\nRequirement: '
@@ -647,6 +660,15 @@ def repair(path, source, task, first, check, progress=lambda _:None, policy=None
                               if len(env.lines[i-1])<=250 and specialist_scope(env.lines[i-1].strip(),policy.goal)]
                 if len(candidates)==1:
                     policy.focused_line = candidates[0]
+                if isinstance(policy,MediumPolicy) and policy.short_first and not policy.predicate:
+                    from hybrid_specialists import eligible, localized
+                    options=[(i,env.lines[i-1].strip()) for i in env.visible
+                             if eligible(env.lines[i-1].strip(),policy.goal)]
+                    if len(options)==1 and (not candidates or candidates==options):
+                        if policy.localized or (policy.selected_root and localized(
+                                policy.selected_root,path,policy.goal,options[0][0])):
+                            policy.localized=True
+                            policy.focused_line=options[0]
         outcome = agent.run(f'{request}\n{path} ({len(env.lines)} lines)\n{view}')
         meta = dict(strategy=strategy,status=outcome['exit_status'], actions=env.calls, attempts=agent.n_calls,
                     seconds=time.monotonic()-start, inference=getattr(policy,'metrics',[]),

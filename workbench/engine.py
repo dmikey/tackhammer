@@ -182,7 +182,13 @@ def load_hybrid(directory, small, previous):
 def resident(small, *, adapter=None, coding=False):
     global active_directory
     global active_checkpoint,active_runtime,active_adapter,active_bank
-    hybrid = coding_path(small) if coding and adapter is None else None
+    native = bool(adapter and adapter.startswith('q35-'))
+    hybrid = coding_path(small) if coding and (adapter is None or native) else None
+    if native:
+        if not hybrid or not small:
+            raise ValueError('No compatible Qwen3.5 checkpoint')
+        from hybrid_specialists import adapter_path
+        folder, digest=adapter_path(HOME,adapter[4:])
     directory=hybrid or HOME/('model-fast' if small else 'model')
     for file in ('config.json','model.safetensors','tokenizer.json'):
         if not (directory/file).is_file():
@@ -198,13 +204,26 @@ def resident(small, *, adapter=None, coding=False):
         mx.set_cache_limit((16 if small else 128)*1024**2)
         model,tok=load_hybrid(directory, small, previous) if hybrid else load(str(directory))
         active_directory=directory
-        active_bank=None if hybrid else AdapterBank(model)
+        active_bank=AdapterBank(model)
+        if hybrid:
+            active_bank.instructions={}
+            active_bank.digests={}
         if small and not hybrid:
             from inference.metal_attention import enable
             enable(model,True)
         active_checkpoint=small
         active_adapter=None
         active_runtime=(model,tok)
+    if hybrid:
+        changed = native and active_bank.digests.get(adapter)!=digest
+        if adapter != active_adapter or changed:
+            prompt_prefix.prefix.clear()
+            active_bank.select(folder if native else None)
+            if changed:
+                active_bank.instructions.pop(adapter[4:],None)
+                active_bank.digests[adapter]=digest
+            active_adapter=adapter
+        return active_runtime
     if not small and adapter != active_adapter:
         if adapter not in (None,'web','tools'):
             raise ValueError('No compatible 4B specialist')

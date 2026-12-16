@@ -60,7 +60,8 @@ class AdapterBank:
         replacement=dict(self.original)
         saved={}
         for name in sorted(names):
-            if not name.startswith('model.layers.') or name not in modules:
+            prefix = 'language_model.model.layers.' if getattr(self.model,'model_type',None)=='qwen3_5' else 'model.layers.'
+            if not name.startswith(prefix) or name not in modules:
                 raise ValueError('Incompatible target '+name)
             base=modules[name]
             if not hasattr(base,'bits'): raise ValueError('Expected a quantized projection')

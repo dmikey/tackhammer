@@ -189,6 +189,7 @@ def focused_edit(root, selected, source, instruction, request, progress, ask, *,
     mode = request.get('mode','Automatic')
     if mode == 'Automatic':
         policy = MediumPolicy(short_first=short)
+        policy.selected_root = root
     else:
         policy = LocalPolicy(short_first=short, small=mode=='0.6B local')
         policy.use_coding_base = mode == '4B local'

@@ -20,6 +20,10 @@ class HybridPrefill:
     def __init__(self, model, ids, stream, revision, action):
         from mlx_lm.models.cache import make_prompt_cache
         self.slot = stream.prefix if stream is not None and revision is not None else None
+        # Specialist streams may retain only their invariant system instruction.
+        self.fixed = getattr(stream, 'public_tokens', ())
+        if self.fixed and tuple(ids[:len(self.fixed)]) != self.fixed:
+            self.slot = None
         self.ids = ids
         self.reused = 0
         self.pending = None
@@ -40,6 +44,10 @@ class HybridPrefill:
         length = len(ids) - self.reused
         self.step = prefill_step(length, len(self.cache) >= 32, action)
         self.boundary = ((length - 16) // self.step) * self.step
+        if self.fixed:
+            self.boundary = 0
+            if not self.reused and len(self.fixed) < length:
+                self.step = self.boundary = len(self.fixed)
 
     def progress(self, done, total):
         if self.slot is None or done <= 0 or done >= total or done > self.boundary:
@@ -63,7 +71,7 @@ class HybridPrefill:
         from mlx_lm.models.cache import ArraysCache, KVCache
         from mlx.utils import tree_map
         import mlx.core as mx
-        if end < 96 or sum(c.nbytes for c in self.cache) > self.slot.retain_bytes:
+        if (end < 96 and not self.fixed) or sum(c.nbytes for c in self.cache) > self.slot.retain_bytes:
             return
         # Make independent array handles before generation mutates the working
         # KV buffers. ArraysCache includes both convolution and recurrent state.

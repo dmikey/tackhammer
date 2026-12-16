@@ -1,0 +1,468 @@
+{
+  "synthetic": {
+    "bare": {
+      "seconds": 8.473,
+      "median_ttft_ms": 93.12,
+      "peak_mlx_bytes": 620240778,
+      "hits": 0,
+      "correct_edits": 1,
+      "false_edits": 0,
+      "raw_skip": 0,
+      "accepted": 1
+    },
+    "adapter": {
+      "seconds": 7.572,
+      "median_ttft_ms": 93.31,
+      "peak_mlx_bytes": 610131722,
+      "hits": 0,
+      "correct_edits": 21,
+      "false_edits": 0,
+      "raw_skip": 17,
+      "accepted": 21
+    },
+    "cache": {
+      "seconds": 6.371,
+      "median_ttft_ms": 66.24,
+      "peak_mlx_bytes": 642893692,
+      "hits": 46,
+      "correct_edits": 21,
+      "false_edits": 0,
+      "raw_skip": 16,
+      "accepted": 21
+    },
+    "token_matches": 47
+  },
+  "base": {
+    "cases": {
+      "astropy__astropy-14182": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 10.085,
+        "peak_mlx_bytes": 2743715374,
+        "models": [
+          "Qwen3.5 0.8B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B"
+        ]
+      },
+      "django__django-15695": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 5.021,
+        "peak_mlx_bytes": 2730078550,
+        "models": [
+          "Qwen3.5 4B",
+          "Qwen3.5 0.8B"
+        ]
+      },
+      "matplotlib__matplotlib-25498": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 18.894,
+        "peak_mlx_bytes": 2729911406,
+        "models": [
+          "Qwen3.5 0.8B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B"
+        ]
+      },
+      "mwaskom__seaborn-2848": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 4.234,
+        "peak_mlx_bytes": 2727016938,
+        "models": [
+          "Qwen3.5 4B",
+          "Qwen3.5 0.8B"
+        ]
+      },
+      "pallets__flask-5063": {
+        "outcome": "blocked",
+        "patch_sha256": "0efdb33bad2531ed26ad539d961d6321b4f39253d707cde0d46e5ad8a69889da",
+        "seconds": 4.293,
+        "peak_mlx_bytes": 2726944602,
+        "models": [
+          "Qwen3.5 4B"
+        ]
+      },
+      "psf__requests-2148": {
+        "outcome": "blocked",
+        "patch_sha256": "993da95c66e2062dc1af3afa00cea8e83e96734df0f27587d7bed904808e19f6",
+        "seconds": 0.759,
+        "peak_mlx_bytes": 617058618,
+        "models": [
+          "Qwen3.5 0.8B"
+        ]
+      },
+      "pydata__xarray-4094": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 25.715,
+        "peak_mlx_bytes": 2749942066,
+        "models": [
+          "Qwen3.5 4B",
+          "Qwen3.5 0.8B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B"
+        ]
+      },
+      "pylint-dev__pylint-7228": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 13.088,
+        "peak_mlx_bytes": 2740190118,
+        "models": [
+          "Qwen3.5 0.8B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B"
+        ]
+      },
+      "pytest-dev__pytest-5495": {
+        "outcome": "blocked",
+        "patch_sha256": "a8748a2bcc78de15edc5802e4cfe0b63664fc3ae0fdf5e0d553ea2bed6a5f377",
+        "seconds": 10.276,
+        "peak_mlx_bytes": 2729585678,
+        "models": [
+          "Qwen3.5 0.8B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B"
+        ]
+      },
+      "scikit-learn__scikit-learn-14087": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 16.227,
+        "peak_mlx_bytes": 2743748142,
+        "models": [
+          "Qwen3.5 0.8B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B"
+        ]
+      },
+      "sphinx-doc__sphinx-8273": {
+        "outcome": "failed",
+        "patch_sha256": "c6adc13cd5ef553c92921bcfc308d684a182854e86e55d478cdfa689cf1b5dec",
+        "seconds": 4.726,
+        "peak_mlx_bytes": 2718863422,
+        "models": [
+          "Qwen3.5 4B"
+        ]
+      },
+      "sympy__sympy-18087": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 5.257,
+        "peak_mlx_bytes": 2718962266,
+        "models": [
+          "Qwen3.5 4B",
+          "Qwen3.5 0.8B"
+        ]
+      }
+    },
+    "seconds": 118.575,
+    "peak_mlx_bytes": 2749942066,
+    "outcomes": {
+      "no_patch": 8,
+      "blocked": 3,
+      "failed": 1
+    },
+    "calls": {
+      "Qwen3.5 0.8B": 10,
+      "Qwen3.5 4B": 23
+    }
+  },
+  "discarded_retry": {
+    "cases": {
+      "astropy__astropy-14182": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 9.667,
+        "peak_mlx_bytes": 2743731758,
+        "models": [
+          "Qwen3.5 0.8B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B"
+        ]
+      },
+      "django__django-15695": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 12.156,
+        "peak_mlx_bytes": 2743748142,
+        "models": [
+          "Qwen3.5 4B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B"
+        ]
+      },
+      "matplotlib__matplotlib-25498": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 18.15,
+        "peak_mlx_bytes": 2729895022,
+        "models": [
+          "Qwen3.5 0.8B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B"
+        ]
+      },
+      "mwaskom__seaborn-2848": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 11.171,
+        "peak_mlx_bytes": 2732760726,
+        "models": [
+          "Qwen3.5 4B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B"
+        ]
+      },
+      "pallets__flask-5063": {
+        "outcome": "blocked",
+        "patch_sha256": "0efdb33bad2531ed26ad539d961d6321b4f39253d707cde0d46e5ad8a69889da",
+        "seconds": 4.305,
+        "peak_mlx_bytes": 2724059814,
+        "models": [
+          "Qwen3.5 4B"
+        ]
+      },
+      "psf__requests-2148": {
+        "outcome": "blocked",
+        "patch_sha256": "993da95c66e2062dc1af3afa00cea8e83e96734df0f27587d7bed904808e19f6",
+        "seconds": 0.804,
+        "peak_mlx_bytes": 617058618,
+        "models": [
+          "Qwen3.5 0.8B"
+        ]
+      },
+      "pydata__xarray-4094": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 16.815,
+        "peak_mlx_bytes": 2729070982,
+        "models": [
+          "Qwen3.5 4B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B"
+        ]
+      },
+      "pylint-dev__pylint-7228": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 12.823,
+        "peak_mlx_bytes": 2740190118,
+        "models": [
+          "Qwen3.5 0.8B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B"
+        ]
+      },
+      "pytest-dev__pytest-5495": {
+        "outcome": "blocked",
+        "patch_sha256": "a8748a2bcc78de15edc5802e4cfe0b63664fc3ae0fdf5e0d553ea2bed6a5f377",
+        "seconds": 10.145,
+        "peak_mlx_bytes": 2730087438,
+        "models": [
+          "Qwen3.5 0.8B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B"
+        ]
+      },
+      "scikit-learn__scikit-learn-14087": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 16.409,
+        "peak_mlx_bytes": 2743748142,
+        "models": [
+          "Qwen3.5 0.8B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B"
+        ]
+      },
+      "sphinx-doc__sphinx-8273": {
+        "outcome": "failed",
+        "patch_sha256": "c6adc13cd5ef553c92921bcfc308d684a182854e86e55d478cdfa689cf1b5dec",
+        "seconds": 4.002,
+        "peak_mlx_bytes": 2719060570,
+        "models": [
+          "Qwen3.5 4B"
+        ]
+      },
+      "sympy__sympy-18087": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 12.118,
+        "peak_mlx_bytes": 2737533214,
+        "models": [
+          "Qwen3.5 4B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B"
+        ]
+      }
+    },
+    "seconds": 128.566,
+    "peak_mlx_bytes": 2743748142,
+    "outcomes": {
+      "no_patch": 8,
+      "blocked": 3,
+      "failed": 1
+    },
+    "calls": {
+      "Qwen3.5 0.8B": 6,
+      "Qwen3.5 4B": 28
+    }
+  },
+  "release": {
+    "cases": {
+      "astropy__astropy-14182": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 9.632,
+        "peak_mlx_bytes": 2743785006,
+        "models": [
+          "Qwen3.5 0.8B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B"
+        ]
+      },
+      "django__django-15695": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 6.806,
+        "peak_mlx_bytes": 2729342828,
+        "models": [
+          "Qwen3.5 4B",
+          "Qwen3.5 0.8B"
+        ]
+      },
+      "matplotlib__matplotlib-25498": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 17.329,
+        "peak_mlx_bytes": 2729907290,
+        "models": [
+          "Qwen3.5 0.8B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B"
+        ]
+      },
+      "mwaskom__seaborn-2848": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 3.797,
+        "peak_mlx_bytes": 2727016938,
+        "models": [
+          "Qwen3.5 4B",
+          "Qwen3.5 0.8B"
+        ]
+      },
+      "pallets__flask-5063": {
+        "outcome": "blocked",
+        "patch_sha256": "0efdb33bad2531ed26ad539d961d6321b4f39253d707cde0d46e5ad8a69889da",
+        "seconds": 5.051,
+        "peak_mlx_bytes": 2727415832,
+        "models": [
+          "Qwen3.5 4B"
+        ]
+      },
+      "psf__requests-2148": {
+        "outcome": "blocked",
+        "patch_sha256": "993da95c66e2062dc1af3afa00cea8e83e96734df0f27587d7bed904808e19f6",
+        "seconds": 0.874,
+        "peak_mlx_bytes": 617058618,
+        "models": [
+          "Qwen3.5 0.8B"
+        ]
+      },
+      "pydata__xarray-4094": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 28.583,
+        "peak_mlx_bytes": 2749905202,
+        "models": [
+          "Qwen3.5 4B",
+          "Qwen3.5 0.8B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B"
+        ]
+      },
+      "pylint-dev__pylint-7228": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 12.795,
+        "peak_mlx_bytes": 2740190118,
+        "models": [
+          "Qwen3.5 0.8B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B"
+        ]
+      },
+      "pytest-dev__pytest-5495": {
+        "outcome": "blocked",
+        "patch_sha256": "a8748a2bcc78de15edc5802e4cfe0b63664fc3ae0fdf5e0d553ea2bed6a5f377",
+        "seconds": 10.758,
+        "peak_mlx_bytes": 2729569294,
+        "models": [
+          "Qwen3.5 0.8B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B"
+        ]
+      },
+      "scikit-learn__scikit-learn-14087": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 17.003,
+        "peak_mlx_bytes": 2743748142,
+        "models": [
+          "Qwen3.5 0.8B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B",
+          "Qwen3.5 4B"
+        ]
+      },
+      "sphinx-doc__sphinx-8273": {
+        "outcome": "failed",
+        "patch_sha256": "c6adc13cd5ef553c92921bcfc308d684a182854e86e55d478cdfa689cf1b5dec",
+        "seconds": 5.25,
+        "peak_mlx_bytes": 2718863422,
+        "models": [
+          "Qwen3.5 4B"
+        ]
+      },
+      "sympy__sympy-18087": {
+        "outcome": "no_patch",
+        "patch_sha256": null,
+        "seconds": 5.299,
+        "peak_mlx_bytes": 2719093338,
+        "models": [
+          "Qwen3.5 4B",
+          "Qwen3.5 0.8B"
+        ]
+      }
+    },
+    "seconds": 123.178,
+    "peak_mlx_bytes": 2749905202,
+    "outcomes": {
+      "no_patch": 8,
+      "blocked": 3,
+      "failed": 1
+    },
+    "calls": {
+      "Qwen3.5 0.8B": 10,
+      "Qwen3.5 4B": 23
+    }
+  }
+}
