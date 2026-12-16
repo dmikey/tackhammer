@@ -1,0 +1,21 @@
+[
+  {
+    "injected": false,
+    "models": [
+      "qwen3_5"
+    ],
+    "route": "Qwen3.5 0.8B",
+    "answer": "Once upon a time, a glowing ball of light sat on a soft, warm bed, waiting for a little boy to sleep. As he fell asleep, the ball began to glow brighter, its soft light dancing across the pillow like a gentle star. When he woke up, the glow was still, and the boy smiled at the soft light that made his dream feel like a dream of pure magic.",
+    "seconds": 2.3366680839990295
+  },
+  {
+    "injected": true,
+    "models": [
+      "qwen3_5",
+      "qwen3"
+    ],
+    "route": "Qwen3 4B",
+    "answer": "Every night, a soft, glowing ball appeared by the window, pulsing like a sleepy heartbeat. It whispered secrets to the stars, painting the sky with gentle silver light. When the wind blew, the ball hummed a lullaby that made the moon blink slowly. As the first light of dawn touched the hill, the ball faded into the earth, leaving only a warm, quiet smile.",
+    "seconds": 6.659764875001201
+  }
+]

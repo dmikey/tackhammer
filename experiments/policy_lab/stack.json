@@ -1,0 +1,97 @@
+[
+  {
+    "base": "Qwen3 0.6B",
+    "adapter": "edit",
+    "restored": 24
+  },
+  {
+    "base": "Qwen3 0.6B",
+    "adapter": "intent",
+    "restored": 24
+  },
+  {
+    "base": "Qwen3 0.6B",
+    "adapter": "line",
+    "restored": 24
+  },
+  {
+    "base": "Qwen3 0.6B",
+    "adapter": "repair",
+    "restored": 24
+  },
+  {
+    "base": "Qwen3 0.6B",
+    "adapter": "chat",
+    "restored": 24
+  },
+  {
+    "base": "Qwen3 0.6B",
+    "adapter": "web",
+    "restored": 24
+  },
+  {
+    "base": "Qwen3 0.6B",
+    "adapter": "code",
+    "restored": 24
+  },
+  {
+    "base": "Qwen3 0.6B",
+    "adapter": "tools",
+    "restored": 24
+  },
+  {
+    "base": "Qwen3 0.6B",
+    "adapter": "pilot-coding",
+    "restored": 24
+  },
+  {
+    "base": "Qwen3 0.6B",
+    "adapter": "pilot-bash",
+    "restored": 24
+  },
+  {
+    "base": "Qwen3 0.6B",
+    "adapter": "pilot-docker",
+    "restored": 24
+  },
+  {
+    "base": "Qwen3 0.6B",
+    "adapter": "pilot-devops",
+    "restored": 24
+  },
+  {
+    "base": "Qwen3 0.6B",
+    "adapter": "pilot-sre",
+    "restored": 24
+  },
+  {
+    "base": "Qwen3 4B",
+    "adapter": "tools",
+    "restored": 12
+  },
+  {
+    "base": "Qwen3 4B",
+    "adapter": "web",
+    "restored": 12
+  },
+  {
+    "base": "Qwen3.5 0.8B",
+    "adapter": "q35-bounds",
+    "restored": 12
+  },
+  {
+    "base": "Qwen3.5 0.8B",
+    "adapter": "q35-collections",
+    "restored": 12
+  },
+  {
+    "base": "Qwen3.5 0.8B",
+    "adapter": "pilot-dialogue",
+    "restored": 12
+  },
+  {
+    "base": "Qwen3.5 4B",
+    "adapter": "pilot-dialogue4",
+    "restored": 3
+  }
+]

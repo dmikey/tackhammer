@@ -1,0 +1,21 @@
+"""Independent synthetic single-function development issues, never SWE-bench rows."""
+CASES = [
+    ('aggregate','Return the sum of all charges in aggregate.',
+     'def aggregate(charges):\n    return max(charges)',2,
+     'assert aggregate([3,5,2]) == 10\nassert aggregate([]) == 0'),
+    ('ordered','Return sorted readings in ascending order.',
+     'def ordered(readings):\n    return list(readings)',2,
+     'assert ordered([3,1,2,1]) == [1,1,2,3]'),
+    ('eligible','Include the upper bound when checking the limit.',
+     'def eligible(items, limit):\n    if len(items) < limit:\n        return True\n    return False',2,
+     'assert eligible([1],1)\nassert not eligible([1,2],1)'),
+    ('delta','Calculate end minus start in delta.',
+     'def delta(start,end):\n    return start - end',2,
+     'assert delta(4,7)==3\nassert delta(8,2)==-6'),
+    ('mean','Make mean handle an empty input by returning zero.',
+     'def mean(values):\n    return sum(values) / len(values)',2,
+     'assert mean([])==0\nassert mean([1,3])==2'),
+    ('snapshots','Yield independent copies of the mutable buffer for snapshots.',
+     'def snapshots(data):\n    buffer=[]\n    for x in data:\n        buffer.append(x)\n        yield buffer',5,
+     'assert list(snapshots([1,2]))==[[1],[1,2]]'),
+]

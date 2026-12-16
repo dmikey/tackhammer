@@ -39,6 +39,17 @@ def ranked(root, issue, evidence=None):
                    if re.match(r' *def '+re.escape(signatures[0])+r'\(', (root/p).read_text().splitlines()[a-1])]
         if len(matches)==1:
             path,start,end = matches[0]
+    if evidence is not None:
+        # Keep a second independently grounded hypothesis for stalled repairs.
+        for (file,lo,hi),features in sorted(locations,key=relevance,reverse=True):
+            if file==path and lo<=end and start<=hi:
+                continue
+            if not any(features.get(k) for k in ('frame','qualified','title_name','call')):
+                continue
+            confidence=max((v for i,j,v in scores.get(file,()) if i<=hi and lo<=j),default=0)
+            if confidence>=.5:
+                evidence['alternate']=[file,lo,hi,confidence]
+                break
     source = (root/path).read_text()
     # Center the view on executable lines nearest issue identifiers.
     words = locate.terms(issue.splitlines()[0])
@@ -150,7 +161,7 @@ def joint_patch(root, issue, names, small, medium=False):
     return ''.join(patches),meta
 
 
-def propose(root, issue, action, tree, *, small=False, pending=None, medium=False):
+def propose(root, issue, action, tree, *, small=False, pending=None, medium=False, policy_factory=None):
     from repair_context import explicit_location, related_method, inherited_layout, repeated_site
     root = root.resolve()
     names = named_sources(root,issue)
@@ -183,14 +194,42 @@ def propose(root, issue, action, tree, *, small=False, pending=None, medium=Fals
     parallel = repeated_site(source,start,end,issue)
     if parallel:
         start = parallel[0]
-    def patch(candidate):
-        return ''.join(difflib.unified_diff(source.splitlines(True), candidate.splitlines(True),
-                                            'a/'+path, 'b/'+path))
-    policy = MediumPolicy() if medium else LocalPolicy(small=small)
+    from issue_feedback import checked_patch
+    events = []
+    def attempt():
+        def patch(candidate):
+            return ''.join(difflib.unified_diff(source.splitlines(True), candidate.splitlines(True),
+                                                'a/'+path, 'b/'+path))
+        callback = checked_patch(root,path,issue,patch,events) if medium else patch
+        policy.peers = (root/path).parent
+        policy.selected_root = root
+        # Reserve the remaining attempts for a different region when one
+        # exists. A repeated edit on the first region cannot inform that retry.
+        policy.experimental_recovery = medium
+        policy.allow_replan = bool(policy_factory) and not evidence.get('alternate')
+        return repair(path, source, issue, start, callback,policy=policy,suggestion=suggestion,parallel=parallel)
+
+    make_policy = policy_factory or MediumPolicy
+    policy = make_policy() if medium else LocalPolicy(small=small)
     if medium:
         policy.localized = bool(not inherited and evidence.get('confidence',0) >= 0.5)
-    policy.peers = (root/path).parent
-    result, meta = repair(path, source, issue, start, patch,policy=policy,suggestion=suggestion,parallel=parallel)
+    result, meta = attempt()
+    if (medium and not result and not suggestion and not parallel and not inherited
+            and meta['status']=='Stalled' and evidence.get('alternate') and meta['attempts']<=3):
+        from repair_context import evidence_line
+        evidence['first']=[path,start,end,meta['failure'][:120]]
+        path,start,end,_ = evidence['alternate']
+        source = (root/path).read_text()
+        anchor = evidence_line(source.splitlines(),issue,start,end)
+        if anchor:
+            start=max(start,anchor-4)
+        policy = make_policy()
+        policy.localized=True
+        result, retry = attempt()
+        for key in ('attempts','actions','inference','seconds'):
+            retry[key]=meta[key]+retry[key]
+        meta=retry
+    meta['example_checks']=events
     label = policy.label if meta['inference'] else meta.get('strategy') or tool
     return result or '', dict(engine='mini-SWE-agent '+label,location=[path,start,end],retrieval=evidence,**meta)
 

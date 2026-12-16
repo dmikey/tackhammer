@@ -3,6 +3,7 @@ import ctypes,os,shutil,subprocess,sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from notices import notices
+from adapter_bundle import configured as bundle_adapters
 from model_bundle import bundle as bundle_models
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -72,11 +73,8 @@ def install(app):
                         copy(file,stage/file.relative_to(ROOT))
         for name in ('attached.py','evidence_edits.py','train_repairs.py','mutations.py','router.json','locate.py'):
             copy(ROOT/'workbench/swe'/name,stage/'workbench/swe'/name)
-        for directory in [ROOT/'exact-edit',*(ROOT/'workbench').glob('lora-*')]:
-            for filename in ('adapter_config.json','adapters.safetensors'):
-                file=directory/'adapter'/filename
-                if file.is_file():copy(file,stage/file.relative_to(ROOT))
         bundle_models(stage)
+        bundle_adapters(stage)
         notices(bundle)
         bundle.rename(app)
     print(app)

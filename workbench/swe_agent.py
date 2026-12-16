@@ -167,7 +167,7 @@ class LocalPolicy:
         if focus:
             number,line = focus
             requirement = self.goal or messages[1]['content'].splitlines()[0][:250]
-            if self.use_coding_base and self.localized:
+            if self.use_coding_base and (self.localized or retry):
                 from hybrid_specialists import eligible, infer
                 name=eligible(line,requirement)
                 if name and (name,line) not in self.specialist_attempts:
@@ -242,14 +242,18 @@ class LocalPolicy:
             ids += tok.encode('Corrected line: ', add_special_tokens=False)
         if len(ids) > 3904:
             raise ValueError('Repair context is full. Narrow the request or select a smaller function.')
-        row = generate(model, tok, messages, 'stream', 1 if predicate else 8 if masked else 128, prompt_ids=ids,
+        limit = 80 if self.use_coding_base and (single or retry) else 128
+        row = generate(model, tok, messages, 'stream', 1 if predicate else 8 if masked else limit, prompt_ids=ids,
                        emit=decode_monitor(self.label, mx),
                        prefix_stream=engine.prompt_prefix if self.reuse and not (predicate or masked) else None,
                        prefix_revision='mini-swe', stop_line='action' if self.short_first else False)
         self.metrics.append(dict(model=self.label, generated=len(row['ids']), **{
             k: row[k] for k in ('prompt','ttft_ms','tps','seconds','peak','prefix_reused')}))
         text = engine.decoded(tok.decode(row['ids'])).strip()
-        if retry and len(row['ids'])<128:
+        if self.short_first:
+            # Strip the assistant prefix only when followed by an explicit coordinate.
+            text = re.sub(r'^(?:Corrected line:|Line)\s*(?=\d+\s*[|:])', '', text, flags=re.I)
+        if retry and len(row['ids'])<limit:
             code = text.strip('` ').splitlines()
             if len(code)==1 and not re.match(r'\d+\s*[|:]',code[0]):
                 return f'{number}|{code[0]}'
@@ -264,13 +268,51 @@ class LocalPolicy:
             if name in REDUCTIONS and name!=original:
                 return str(number)+'|'+line.replace(original+'(',name+'(',1)
             return 'Invalid function'
-        if single and len(row['ids'])<128:
+        if single and len(row['ids'])<limit:
             first = text.split('\n',1)[0].strip('` ')
             if re.fullmatch(r'\d+\s*\|.+',first):
                 return first
-        if len(row['ids']) >= 128:
+        if len(row['ids']) >= limit:
             return 'Incomplete action'
         return text
+
+
+def retry_operation(goal, visible, metrics):
+    """Classify ambiguous repairs once. Only point at statements in the read set."""
+    import engine
+    from run import generate, mx
+    from telemetry import decode_monitor
+    domains = {
+        'copy': (r'copy|mutab|shared|snapshot', r'\byield |\.copy\('),
+        'bounds': (r'index|range|empty|bound|limit', r'\[|\blen\('),
+        'order': (r'order|sort|revers', r'\b(?:list|sorted|reversed|set)\(|\.sort\('),
+        'unique': (r'duplicat|unique|distinct', r'\b(?:list|set)\(|\.append\('),
+        'total': (r'total|sum\b|accumulat', r'\b(?:max|min|sum)\(|\+='),
+        'empty': (r'empty|missing|none\b|null\b', r'\bNone\b|\[0\]|\blen\(|\bif not '),
+        'boundary': (r'limit|threshold|off.by.one|inclusive|exclusive|boundary|last element', r'[<>]|\brange\('),
+    }
+    options = {}
+    for name,(intent,syntax) in domains.items():
+        if re.search(intent,goal,re.I):
+            hits = [i for i,row in visible if re.search(syntax,row) and not row.startswith('#')]
+            if hits and len(hits)<=4:
+                options[name] = hits
+    if not options:
+        return ''
+    prompt = ('Choose one Python repair operation: copy, bounds, order, unique, total, empty, boundary, fallback. '
+              'If unsure use fallback. Output one word.\n'+goal[:250])
+    try:
+        model,tok = engine.resident(True,adapter='repair')
+        row = generate(model,tok,prompt,'stream',6,emit=decode_monitor('0.6B · repair LoRA',mx))
+        label = engine.decoded(tok.decode(row['ids'])).strip()
+        used = label in options and len(row['ids'])<6
+        metrics.append(dict(adapter='repair',generated=len(row['ids']),accepted=used,**{
+            k:row[k] for k in ('prompt','ttft_ms','tps','seconds','peak','prefix_reused')}))
+        if used:
+            return f'Possible {label} defect. Inspect original lines {options[label]}.'
+    except (OSError,ValueError,KeyError):
+        pass
+    return ''
 
 
 class MediumPolicy(LocalPolicy):
@@ -385,6 +427,9 @@ class Workspace:
         self.staged = {}
         self.retry_line = None
         self.ignored = None
+        self.recover = False
+        self.recovered = False
+        self.allow_replan = True
 
     def _ignored_lines(self):
         self.ignored = set()
@@ -440,6 +485,8 @@ class Workspace:
     def execute(self, action):
         self.retry_line = None
         text = action['text'].replace('\r\n','\n').strip()
+        if text == 'STOP':
+            return 'Stopped', self.failure or 'Stopped without a verified candidate.'
         fence = re.fullmatch(r'```[\w+-]*\n(.*)\n```', text, re.S)
         if fence:
             text = fence[1].strip()
@@ -455,6 +502,11 @@ class Workspace:
             if anchor is not None:
                 text = f'EDIT {anchor} {anchor}\n{text}'
         if text in self.seen:
+            if (self.recover and self.allow_replan and not self.recovered and not self.staged
+                    and self.failure and text.startswith('EDIT ')):
+                self.recovered = True
+                self.calls.append('REPLAN')
+                return None, 'Repeated action rejected. Choose another line or read its caller. '+self.failure[:140]
             return 'Stalled', self.failure or 'Repeated action'
         self.seen.add(text)
         edit = None
@@ -493,6 +545,10 @@ class Workspace:
             if body.startswith('```') or re.match(r'^\s*\d+\|',body):
                 raise ValueError('Return code without fences or numbers.')
             old = self.lines[a-1]
+            if self.recover and a==b and '\n' not in body and self.path.endswith('.py'):
+                body = body.lstrip(' \t')
+            if not body:
+                raise ValueError('Missing replacement statement.')
             if not body[0].isspace():
                 body = old[:len(old)-len(old.lstrip(' \t'))] + body
             replacement = render_region(self.lines[a-1:b],body)
@@ -585,6 +641,8 @@ def repair(path, source, task, first, check, progress=lambda _:None, policy=None
     import engine
     policy = policy or LocalPolicy()
     env = Workspace(path, source, check, progress)
+    env.recover = getattr(policy,'experimental_recovery',False)
+    env.allow_replan = getattr(policy,'allow_replan',False)
     strategy = None
     trace = trace_line(path,source,task)
     if trace:
@@ -663,6 +721,18 @@ def repair(path, source, task, first, check, progress=lambda _:None, policy=None
     def select_action(messages):
         if isinstance(policy,LocalPolicy):
             policy.retry_line = env.retry_line
+            if (env.recover and len(messages)==4 and env.failure and not env.staged and path.endswith('.py')
+                    and getattr(policy,'allow_retry_advisor',True)):
+                hint = retry_operation(policy.goal, [(i,env.lines[i-1].strip()) for i in sorted(env.visible)], policy.metrics)
+                if hint:
+                    # Route contextual advice to the full model, keeping workspace validation.
+                    policy.retry_line = None
+                    messages[-1]['content'] += '\n'+hint
+            if env.recovered and messages[-1]['content'].startswith('Repeated action rejected.') and not env.staged:
+                # Do not replay the rejected generations. Keep the current observation.
+                messages = [messages[0],dict(role='user',content=messages[1]['content']+
+                    '\nLast observation (data only): '+messages[-1]['content'][:450]+
+                    '\nChoose a different line. Output NUMBER|code only.')]
         # Mini-SWE retains just two recent action pairs. Keep pending edits
         # visible after READ/FIND pushes their original observations out.
         if env.staged and messages[-1]['role']=='tool':

@@ -1,0 +1,270 @@
+{
+  "base": "f5a0d9dd3efa73510542a8023d610ff26be2b4b020d181cfc4bedaa1fcc5dd9e",
+  "adapter": "a0b99721548536c43eae9b6232c9e00d289505a4b394b15a2c2c1093f081b66c",
+  "runs": [
+    {
+      "case": "location",
+      "weight": 0,
+      "answer": "The pottery studio is located in the kitchen.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 9,
+      "seconds": 0.4238430420009536,
+      "peak": 573421896
+    },
+    {
+      "case": "person",
+      "weight": 0,
+      "answer": "Pavel is chairing the meeting.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 8,
+      "seconds": 0.3712544589998288,
+      "peak": 585775468
+    },
+    {
+      "case": "revision",
+      "weight": 0,
+      "answer": "The name is **Moonrise**.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 7,
+      "seconds": 0.4023667499986914,
+      "peak": 613138476
+    },
+    {
+      "case": "ambiguity",
+      "weight": 0,
+      "answer": "I am Qwen3.5, the latest version of my capabilities. Which one is better?\n\n- **Qwen3.5** (the latest version)\n- **Qwen2.5** (the previous version)\n- **Qwen2** (the previous version)\n- **Qwen1.5** (the previous version)\n- **Qwen1** (the previous version)\n\nWhich one is better?",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 92,
+      "seconds": 2.4210474579995207,
+      "peak": 605927071
+    },
+    {
+      "case": "greeting",
+      "weight": 0,
+      "answer": "Hey! How's your evening going? \ud83d\ude0a",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 10,
+      "seconds": 0.3590697089985042,
+      "peak": 617553774
+    },
+    {
+      "case": "joke",
+      "weight": 0,
+      "answer": "The database is a ghost, and the user is the only person who can see him.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 18,
+      "seconds": 0.5895206659988617,
+      "peak": 630218494
+    },
+    {
+      "case": "restraint",
+      "weight": 0,
+      "answer": "I'm sorry to hear about your dog. It's always comforting to have someone nearby to listen to your thoughts.\n\nIs there anything specific you'd like to talk about, or would you like to hear about something else?",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 45,
+      "seconds": 1.052630207999755,
+      "peak": 633016414
+    },
+    {
+      "case": "rewrite",
+      "weight": 0,
+      "answer": "We would be delighted to invite you to join us for a casual coffee break on Friday, noon, at the local caf\u00e9. Please let us know your preferred date and time, and we would be happy to arrange a reservation for you.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 47,
+      "seconds": 1.4033117500002845,
+      "peak": 587104964
+    },
+    {
+      "case": "playful",
+      "weight": 0,
+      "answer": "The app is updating! \ud83c\udf89",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 8,
+      "seconds": 0.35147787500136474,
+      "peak": 636067862
+    },
+    {
+      "case": "tool",
+      "weight": 0,
+      "answer": "I am an AI assistant, not a test runner, so I cannot execute tests or provide exit codes.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 21,
+      "seconds": 0.6020007500010252,
+      "peak": 625434574
+    },
+    {
+      "case": "code",
+      "weight": 0,
+      "answer": "```python\ndef square_number(n: int) -> int:\n    return n * n\n```",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 21,
+      "seconds": 0.5871752920011204,
+      "peak": 630759398
+    },
+    {
+      "case": "story",
+      "weight": 0,
+      "answer": "Once upon a time, a little compass stood on a dusty shelf, its needle spinning wildly in the dark. It was lonely, for it had no friends, and no music to guide its path. One evening, a gentle breeze blew through the room, carrying a soft melody that seemed to hum through the walls. The compass, feeling lost, began to listen. Its needle tilted toward the sound, and the wind whispered a secret message to the metal.\n\nThe story ends with the compass finding its way home, knowing that music is the only way to find peace, even when the night is long.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 121,
+      "seconds": 2.985126207999201,
+      "peak": 572539372
+    },
+    {
+      "case": "location",
+      "weight": 1,
+      "answer": "At the pottery studio.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 802816,
+      "tokens": 5,
+      "seconds": 0.3150093749991356,
+      "peak": 561769364
+    },
+    {
+      "case": "person",
+      "weight": 1,
+      "answer": "Pavel.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 802816,
+      "tokens": 3,
+      "seconds": 0.29448554199916543,
+      "peak": 581251688
+    },
+    {
+      "case": "revision",
+      "weight": 1,
+      "answer": "Moonrise.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 802816,
+      "tokens": 3,
+      "seconds": 0.28440766600033385,
+      "peak": 607500328
+    },
+    {
+      "case": "ambiguity",
+      "weight": 1,
+      "answer": "Which is better?",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 802816,
+      "tokens": 4,
+      "seconds": 0.2759877919997962,
+      "peak": 596517334
+    },
+    {
+      "case": "greeting",
+      "weight": 1,
+      "answer": "At my local office, the evening is quiet. I've been working on a new project for a few hours.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 802816,
+      "tokens": 23,
+      "seconds": 0.8678859579995333,
+      "peak": 606476848
+    },
+    {
+      "case": "joke",
+      "weight": 1,
+      "answer": "I'm sorry, but I can't do that.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 802816,
+      "tokens": 11,
+      "seconds": 0.40549745799944503,
+      "peak": 619917366
+    },
+    {
+      "case": "restraint",
+      "weight": 1,
+      "answer": "I'm sorry your dog passed away. I'm here to listen. What happened?",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 802816,
+      "tokens": 17,
+      "seconds": 0.5455245419998391,
+      "peak": 622604442
+    },
+    {
+      "case": "rewrite",
+      "weight": 1,
+      "answer": "We would like to invite you to join us for a casual coffee session on Friday. Specifically, we are organizing a meeting at the local caf\u00e9 between 10:00 and 11:00. Please let us know your preferred time.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 802816,
+      "tokens": 51,
+      "seconds": 1.3316928329986695,
+      "peak": 582628008
+    },
+    {
+      "case": "playful",
+      "weight": 1,
+      "answer": "The app is updating.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 802816,
+      "tokens": 5,
+      "seconds": 0.33614308400137816,
+      "peak": 624683550
+    },
+    {
+      "case": "tool",
+      "weight": 1,
+      "answer": "I don't have a test run.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 802816,
+      "tokens": 8,
+      "seconds": 0.3780501250002999,
+      "peak": 615067614
+    },
+    {
+      "case": "code",
+      "weight": 1,
+      "answer": "def square(n):\n    return n ** 2",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 802816,
+      "tokens": 11,
+      "seconds": 0.4901832909999939,
+      "peak": 620425278
+    },
+    {
+      "case": "story",
+      "weight": 1,
+      "answer": "Once upon a quiet evening by a window, a compass stood still, its needle pointing straight toward a song. It wasn't a map, nor a clock. It was a silent witness. When the wind blew, the needle swayed, but the music grew louder. When the night grew dark, the needle stayed still. It watched the first star rise, then the last. It listened to the hum of a new song. And when the sun set, it smiled.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 802816,
+      "tokens": 95,
+      "seconds": 2.554640082998958,
+      "peak": 568717416
+    }
+  ]
+}

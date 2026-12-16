@@ -130,7 +130,7 @@ def run_suite(args):
                     raise ValueError('Medium requires both verified Qwen3.5 checkpoints')
                 code.extend(directory.iterdir())
         if args.small or medium:
-            for name in ('intent','line'):
+            for name in (('intent','line','repair') if medium else ('intent','line')):
                 adapter = Path('..')/('lora-'+name)/'adapter'
                 code.extend(adapter/f for f in ('adapter_config.json','adapters.safetensors'))
         code.extend(Path('../../inference')/f for f in ('length-schema.json','model-fast-cost.jsonl','model-cost.jsonl'))

@@ -1,0 +1,431 @@
+{
+  "identities": {
+    "base": "392e8d466d56100ada00eb82031fb854297fc9e389b7d303eba3af114e87bce2",
+    "adapters": {
+      "bash": {
+        "adapter_config.json": "1b4d9bd931325462679bf5e9b66e1562e1228990c6e0ab6e593fb688970098fe",
+        "adapters.safetensors": "cdd67be1bae0cf51e452e7d76bcfef0e923033283dc54a3e46b56253b5d91eb7"
+      },
+      "docker": {
+        "adapter_config.json": "9fae2c598621c93539a0f122687eb9f54644b4f02b6c8dd87322197dbf548804",
+        "adapters.safetensors": "65e1632ea05b5a50c43c9dadc7f3100886239f3a2a3ebd4dfec09b112e5abe5f"
+      },
+      "devops": {
+        "adapter_config.json": "f2305f227ad81bf2a4189cd4c6615d517b91ca596fbef3b806c424e78a39eca0",
+        "adapters.safetensors": "4a83b878f42864303758e2de9f36cea64f8115bfde55589fbc2dd3e15f82ae5d"
+      },
+      "sre": {
+        "adapter_config.json": "eaae667c768df4e566867abe3fd4484d8d0b66df023e85f55a3d459af9894775",
+        "adapters.safetensors": "a027036164b3f91f75a128c8d9f9a0041e1dd3901485f55c6457c6c9d9d5dea6"
+      },
+      "coding": {
+        "adapter_config.json": "ecc9fca78ec069d32b23d0929b881f321ce38a0863c1246852a50041864afd16",
+        "adapters.safetensors": "389f4d29d175afb33577834b889670f3806b0350f6b0e207e9832154891ba31e"
+      }
+    }
+  },
+  "proposal_sha256": "f1d867cec8746881340d62ea3b7b2921a66d9af69cd0142086f0e20e9f158d83",
+  "vm": {
+    "broken": {
+      "variants": 0,
+      "novel": 0
+    },
+    "reference": {
+      "variants": 32,
+      "novel": 2
+    },
+    "base": {
+      "variants": 4,
+      "novel": 2
+    },
+    "single": {
+      "variants": 24,
+      "novel": 2
+    },
+    "pair": {
+      "variants": 23,
+      "novel": 2
+    },
+    "triple": {
+      "variants": 22,
+      "novel": 2
+    }
+  },
+  "scores": [
+    {
+      "domain": "bash",
+      "arm": "base",
+      "weights": [],
+      "hits": {
+        "variants": 0,
+        "novel": 0
+      },
+      "elapsed": 3.447302291999222,
+      "peak": 393724220,
+      "adapter_bytes": 0
+    },
+    {
+      "domain": "bash",
+      "arm": "single",
+      "weights": [
+        [
+          "bash",
+          1.0
+        ]
+      ],
+      "hits": {
+        "variants": 21,
+        "novel": 0
+      },
+      "elapsed": 4.236873375000869,
+      "peak": 380213902,
+      "adapter_bytes": 1179648
+    },
+    {
+      "domain": "bash",
+      "arm": "pair",
+      "weights": [
+        [
+          "bash",
+          0.75
+        ],
+        [
+          "devops",
+          0.25
+        ]
+      ],
+      "hits": {
+        "variants": 19,
+        "novel": 0
+      },
+      "elapsed": 3.813111999999819,
+      "peak": 381842398,
+      "adapter_bytes": 2359296
+    },
+    {
+      "domain": "bash",
+      "arm": "triple",
+      "weights": [
+        [
+          "bash",
+          0.6
+        ],
+        [
+          "devops",
+          0.2
+        ],
+        [
+          "docker",
+          0.2
+        ]
+      ],
+      "hits": {
+        "variants": 20,
+        "novel": 0
+      },
+      "elapsed": 3.8288665000000037,
+      "peak": 383503662,
+      "adapter_bytes": 3538944
+    },
+    {
+      "domain": "docker",
+      "arm": "single",
+      "weights": [
+        [
+          "docker",
+          1.0
+        ]
+      ],
+      "hits": {
+        "variants": 26,
+        "novel": 0
+      },
+      "elapsed": 4.023811207998733,
+      "peak": 381688750,
+      "adapter_bytes": 1179648
+    },
+    {
+      "domain": "docker",
+      "arm": "pair",
+      "weights": [
+        [
+          "docker",
+          0.75
+        ],
+        [
+          "devops",
+          0.25
+        ]
+      ],
+      "hits": {
+        "variants": 24,
+        "novel": 0
+      },
+      "elapsed": 3.7656316669999796,
+      "peak": 383301150,
+      "adapter_bytes": 2359296
+    },
+    {
+      "domain": "docker",
+      "arm": "triple",
+      "weights": [
+        [
+          "docker",
+          0.6
+        ],
+        [
+          "devops",
+          0.2
+        ],
+        [
+          "bash",
+          0.2
+        ]
+      ],
+      "hits": {
+        "variants": 20,
+        "novel": 0
+      },
+      "elapsed": 3.7037660839996533,
+      "peak": 384962702,
+      "adapter_bytes": 3538944
+    },
+    {
+      "domain": "docker",
+      "arm": "base",
+      "weights": [],
+      "hits": {
+        "variants": 0,
+        "novel": 1
+      },
+      "elapsed": 4.7275797499987675,
+      "peak": 378356012,
+      "adapter_bytes": 0
+    },
+    {
+      "domain": "devops",
+      "arm": "pair",
+      "weights": [
+        [
+          "devops",
+          0.75
+        ],
+        [
+          "docker",
+          0.25
+        ]
+      ],
+      "hits": {
+        "variants": 32,
+        "novel": 0
+      },
+      "elapsed": 4.1784167919995525,
+      "peak": 382579966,
+      "adapter_bytes": 2359296
+    },
+    {
+      "domain": "devops",
+      "arm": "triple",
+      "weights": [
+        [
+          "devops",
+          0.6
+        ],
+        [
+          "docker",
+          0.2
+        ],
+        [
+          "sre",
+          0.2
+        ]
+      ],
+      "hits": {
+        "variants": 31,
+        "novel": 1
+      },
+      "elapsed": 4.071072458000344,
+      "peak": 384290526,
+      "adapter_bytes": 3538944
+    },
+    {
+      "domain": "devops",
+      "arm": "base",
+      "weights": [],
+      "hits": {
+        "variants": 0,
+        "novel": 0
+      },
+      "elapsed": 3.8617925829985325,
+      "peak": 377553196,
+      "adapter_bytes": 0
+    },
+    {
+      "domain": "devops",
+      "arm": "single",
+      "weights": [
+        [
+          "devops",
+          1.0
+        ]
+      ],
+      "hits": {
+        "variants": 32,
+        "novel": 0
+      },
+      "elapsed": 4.295783792000293,
+      "peak": 380951326,
+      "adapter_bytes": 1179648
+    },
+    {
+      "domain": "sre",
+      "arm": "triple",
+      "weights": [
+        [
+          "sre",
+          0.6
+        ],
+        [
+          "coding",
+          0.2
+        ],
+        [
+          "devops",
+          0.2
+        ]
+      ],
+      "hits": {
+        "variants": 8,
+        "novel": 1
+      },
+      "elapsed": 4.056751874999463,
+      "peak": 384290526,
+      "adapter_bytes": 3538944
+    },
+    {
+      "domain": "sre",
+      "arm": "base",
+      "weights": [],
+      "hits": {
+        "variants": 0,
+        "novel": 1
+      },
+      "elapsed": 4.0939269160007825,
+      "peak": 377553196,
+      "adapter_bytes": 0
+    },
+    {
+      "domain": "sre",
+      "arm": "single",
+      "weights": [
+        [
+          "sre",
+          1.0
+        ]
+      ],
+      "hits": {
+        "variants": 10,
+        "novel": 0
+      },
+      "elapsed": 4.359517165999932,
+      "peak": 380951326,
+      "adapter_bytes": 1179648
+    },
+    {
+      "domain": "sre",
+      "arm": "pair",
+      "weights": [
+        [
+          "sre",
+          0.75
+        ],
+        [
+          "coding",
+          0.25
+        ]
+      ],
+      "hits": {
+        "variants": 8,
+        "novel": 1
+      },
+      "elapsed": 4.329147999998895,
+      "peak": 382579894,
+      "adapter_bytes": 2359296
+    },
+    {
+      "domain": "coding",
+      "arm": "base",
+      "weights": [],
+      "hits": {
+        "variants": 0,
+        "novel": 2
+      },
+      "elapsed": 3.2255336250000255,
+      "peak": 374653228,
+      "adapter_bytes": 0
+    },
+    {
+      "domain": "coding",
+      "arm": "single",
+      "weights": [
+        [
+          "coding",
+          1.0
+        ]
+      ],
+      "hits": {
+        "variants": 24,
+        "novel": 2
+      },
+      "elapsed": 4.007011499999862,
+      "peak": 377903326,
+      "adapter_bytes": 1179648
+    },
+    {
+      "domain": "coding",
+      "arm": "pair",
+      "weights": [
+        [
+          "coding",
+          0.75
+        ],
+        [
+          "sre",
+          0.25
+        ]
+      ],
+      "hits": {
+        "variants": 23,
+        "novel": 2
+      },
+      "elapsed": 3.94601212499947,
+      "peak": 379531390,
+      "adapter_bytes": 2359296
+    },
+    {
+      "domain": "coding",
+      "arm": "triple",
+      "weights": [
+        [
+          "coding",
+          0.6
+        ],
+        [
+          "sre",
+          0.2
+        ],
+        [
+          "bash",
+          0.2
+        ]
+      ],
+      "hits": {
+        "variants": 20,
+        "novel": 2
+      },
+      "elapsed": 3.879866999999649,
+      "peak": 381011934,
+      "adapter_bytes": 3538944
+    }
+  ]
+}

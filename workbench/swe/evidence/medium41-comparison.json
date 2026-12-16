@@ -1,0 +1,66 @@
+{
+  "before": {
+    "outcomes": {
+      "failed": 44,
+      "no_patch": 211,
+      "blocked": 32,
+      "check_error": 1,
+      "verified": 12
+    },
+    "abstentions": {
+      "Stalled": 209,
+      "LimitsExceeded": 1,
+      "Incomplete": 1
+    },
+    "model_calls": {
+      "Qwen3.5 4B": 492,
+      "Qwen3.5 0.8B": 260,
+      "intent": 2,
+      "line": 2
+    },
+    "inference": {
+      "seconds": 1987.6783375050015,
+      "prompt": 296422,
+      "generated": 10471
+    },
+    "median_case_s": 8.310404770999867,
+    "p95_case_s": 14.89541641599999
+  },
+  "after": {
+    "outcomes": {
+      "failed": 52,
+      "no_patch": 199,
+      "blocked": 36,
+      "check_error": 1,
+      "verified": 12
+    },
+    "abstentions": {
+      "Stalled": 192,
+      "LimitsExceeded": 6,
+      "Incomplete": 1
+    },
+    "model_calls": {
+      "Qwen3.5 4B": 697,
+      "Qwen3.5 0.8B": 326,
+      "repair": 23,
+      "intent": 2,
+      "line": 2
+    },
+    "inference": {
+      "seconds": 3420.1916512639937,
+      "prompt": 434949,
+      "generated": 14351
+    },
+    "median_case_s": 13.565436187999694,
+    "p95_case_s": 26.670344750000368
+  },
+  "transitions": {
+    "failed -> failed": 44,
+    "no_patch -> no_patch": 199,
+    "blocked -> blocked": 32,
+    "no_patch -> failed": 8,
+    "check_error -> check_error": 1,
+    "no_patch -> blocked": 4,
+    "verified -> verified": 12
+  }
+}

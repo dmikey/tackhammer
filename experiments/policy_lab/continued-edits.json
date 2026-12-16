@@ -1,0 +1,134 @@
+{
+  "base": "392e8d466d56100ada00eb82031fb854297fc9e389b7d303eba3af114e87bce2",
+  "domains": {
+    "coding": {
+      "prior": {
+        "hits": {
+          "variants": 24,
+          "novel": 2,
+          "added": 3
+        },
+        "active_bytes": 1179648,
+        "peak": 379329022,
+        "sha256": "389f4d29d175afb33577834b889670f3806b0350f6b0e207e9832154891ba31e"
+      },
+      "expanded": {
+        "hits": {
+          "variants": 18,
+          "novel": 1,
+          "added": 24
+        },
+        "active_bytes": 1179648,
+        "peak": 379329022,
+        "sha256": "8701a7d1940a3d427bc64094a10fcbcef77dd8d75954c2730f0277be817f4fde"
+      }
+    },
+    "bash": {
+      "prior": {
+        "hits": {
+          "variants": 21,
+          "novel": 0,
+          "added": 0
+        },
+        "active_bytes": 1179648,
+        "peak": 381639598,
+        "sha256": "cdd67be1bae0cf51e452e7d76bcfef0e923033283dc54a3e46b56253b5d91eb7"
+      },
+      "expanded": {
+        "hits": {
+          "variants": 27,
+          "novel": 0,
+          "added": 14
+        },
+        "active_bytes": 1179648,
+        "peak": 381639598,
+        "sha256": "297db2523d7c0c23c374b97c6d96f21917e1c42941a42fa6ccd17b872e0e44a6"
+      }
+    },
+    "docker": {
+      "prior": {
+        "hits": {
+          "variants": 26,
+          "novel": 0,
+          "added": 0
+        },
+        "active_bytes": 1179648,
+        "peak": 381655982,
+        "sha256": "65e1632ea05b5a50c43c9dadc7f3100886239f3a2a3ebd4dfec09b112e5abe5f"
+      },
+      "expanded": {
+        "hits": {
+          "variants": 27,
+          "novel": 1,
+          "added": 13
+        },
+        "active_bytes": 1179648,
+        "peak": 381672366,
+        "sha256": "1e9a2c190647eca1b62d31deedd391633f53b4d94ae6e3f0d65c74cd82790d11"
+      }
+    },
+    "devops": {
+      "prior": {
+        "hits": {
+          "variants": 32,
+          "novel": 0,
+          "added": 0
+        },
+        "active_bytes": 1179648,
+        "peak": 387399996,
+        "sha256": "4a83b878f42864303758e2de9f36cea64f8115bfde55589fbc2dd3e15f82ae5d"
+      },
+      "expanded": {
+        "hits": {
+          "variants": 27,
+          "novel": 1,
+          "added": 15
+        },
+        "active_bytes": 1179648,
+        "peak": 380951326,
+        "sha256": "4104ee251a9be78319c1e032a8a0ba062ecdb87ad966775e88a6e0f3024a39db"
+      }
+    },
+    "sre": {
+      "prior": {
+        "hits": {
+          "variants": 10,
+          "novel": 0,
+          "added": 0
+        },
+        "active_bytes": 1179648,
+        "peak": 391151928,
+        "sha256": "a027036164b3f91f75a128c8d9f9a0041e1dd3901485f55c6457c6c9d9d5dea6"
+      },
+      "expanded": {
+        "hits": {
+          "variants": 10,
+          "novel": 1,
+          "added": 7
+        },
+        "active_bytes": 1179648,
+        "peak": 380951326,
+        "sha256": "7f5ec463eec16d071a45079c564c52fbb8e02f078badf85622bfc620804dcedd"
+      }
+    }
+  },
+  "digest": "e89d7fd2e8267fc388b5bfdec91aa828f85283e3fd64e22d55ef32efb2870b2a",
+  "python": {
+    "broken": {
+      "variants": 0,
+      "novel": 0
+    },
+    "reference": {
+      "variants": 32,
+      "novel": 2
+    },
+    "prior": {
+      "variants": 24,
+      "novel": 2
+    },
+    "expanded": {
+      "variants": 18,
+      "novel": 1
+    }
+  }
+}

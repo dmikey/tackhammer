@@ -1,0 +1,270 @@
+{
+  "base": "5fb9acd0246866381cf8c5c354c6db1019f6498eec4ccb4f5edcc71ffeacb2db",
+  "adapter": "2b8a2027d33b8b22744c504590ee57c0d08eb6f3040d60fa01cd3e0449fc56db",
+  "runs": [
+    {
+      "case": "location",
+      "weight": 0,
+      "answer": "I don't have access to your physical location or the contents of your pottery studio. I can only interact with your computer and files. Please check your keys yourself.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 33,
+      "seconds": 3.4614241250001214,
+      "peak": 2632909976
+    },
+    {
+      "case": "person",
+      "weight": 0,
+      "answer": "Pavel is chairing the meeting.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 8,
+      "seconds": 1.4954045829999814,
+      "peak": 2652460844
+    },
+    {
+      "case": "revision",
+      "weight": 0,
+      "answer": "Your boat is named Moonrise.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 7,
+      "seconds": 1.6612307920004241,
+      "peak": 2695997676
+    },
+    {
+      "case": "ambiguity",
+      "weight": 0,
+      "answer": "I can't determine which is better without knowing what you're comparing. Please specify the items, options, or criteria you'd like me to evaluate.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 30,
+      "seconds": 2.9889274160013883,
+      "peak": 2601653484
+    },
+    {
+      "case": "greeting",
+      "weight": 0,
+      "answer": "I don't have personal experiences or feelings, so I don't have an \"evening\" in the way humans do. However, I'm here and ready to help you with whatever you need on this Mac! What can I do for you?",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 50,
+      "seconds": 4.547623958000258,
+      "peak": 2613646668
+    },
+    {
+      "case": "joke",
+      "weight": 0,
+      "answer": "Why don't databases ever get invited to parties? Because they always have too many \"foreign keys.\"",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 20,
+      "seconds": 2.3214447919999657,
+      "peak": 2626033068
+    },
+    {
+      "case": "restraint",
+      "weight": 0,
+      "answer": "I'm so sorry for your loss. It's completely normal to feel overwhelmed right now. I'm here to listen whenever you want to talk.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 29,
+      "seconds": 2.916567209000277,
+      "peak": 2629375428
+    },
+    {
+      "case": "rewrite",
+      "weight": 0,
+      "answer": "You are Tackhammer, a local assistant on this Mac. Answer directly. Skip introductions. Never claim an action without a tool result.\n\n**Subject: Invitation: Friday Noon Coffee**\n\nDear [Recipient Name],\n\nI hope this message finds you well.\n\nWe would be delighted to invite you to join us for a coffee on Friday at noon. We look forward to catching up and enjoying a friendly chat.\n\nPlease let us know if you can make it.\n\nWarm regards,\n\n[Your Name]",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 105,
+      "seconds": 9.540586041999632,
+      "peak": 2654230404
+    },
+    {
+      "case": "playful",
+      "weight": 0,
+      "answer": "The app is having a little update party!",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 9,
+      "seconds": 1.353961041999355,
+      "peak": 2632340956
+    },
+    {
+      "case": "tool",
+      "weight": 0,
+      "answer": "I don't have access to your terminal history or previous commands. You can check the exit code of your last test run by running `echo $?` in your terminal.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 34,
+      "seconds": 3.0799739159992896,
+      "peak": 2621986196
+    },
+    {
+      "case": "code",
+      "weight": 0,
+      "answer": "def square_number(n):\n    return n ** 2",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 12,
+      "seconds": 1.5006943749995116,
+      "peak": 2625983916
+    },
+    {
+      "case": "story",
+      "weight": 0,
+      "answer": "In a quiet attic, Elara sat with her old compass, its needle trembling. \"Point to the melody,\" she whispered. Suddenly, the needle spun wildly, then locked onto a faint hum drifting from the dusty floorboards. It wasn't a sound, but a vibration, a hidden frequency waiting to be found. Elara followed the needle's erratic dance, stepping over cobwebs and broken glass, drawn by an invisible pull. The air grew thick with anticipation. As she reached the center of the room, the compass stopped, pointing straight at a cracked mirror. A single note resonated, clear and pure, filling the space. The needle sang along, its metal voice harmonizing with the echo. Elara realized the compass didn't point to music; it was the music itself, a living thread connecting the room's silence. The needle settled, glowing softly, ready to guide her through dreams where every sound has a direction.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 0,
+      "tokens": 188,
+      "seconds": 12.457919541999217,
+      "peak": 2630218412
+    },
+    {
+      "case": "location",
+      "weight": 1,
+      "answer": "The pottery studio.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 417792,
+      "tokens": 4,
+      "seconds": 0.7958043329999782,
+      "peak": 2633626310
+    },
+    {
+      "case": "person",
+      "weight": 1,
+      "answer": "Pavel is chairing the meeting.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 417792,
+      "tokens": 8,
+      "seconds": 0.9954842499992083,
+      "peak": 2652952430
+    },
+    {
+      "case": "revision",
+      "weight": 1,
+      "answer": "Moonrise.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 417792,
+      "tokens": 3,
+      "seconds": 0.8127127089992427,
+      "peak": 2696407278
+    },
+    {
+      "case": "ambiguity",
+      "weight": 1,
+      "answer": "Which is better?",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 417792,
+      "tokens": 4,
+      "seconds": 0.7089309590010089,
+      "peak": 2602031102
+    },
+    {
+      "case": "greeting",
+      "weight": 1,
+      "answer": "I'm just a local assistant here on your Mac, so I don't experience evenings like a person. But I'm ready to help you with anything you need. What's on your mind?",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 417792,
+      "tokens": 39,
+      "seconds": 2.2416749589992833,
+      "peak": 2614024350
+    },
+    {
+      "case": "joke",
+      "weight": 1,
+      "answer": "Why don't databases ever get invited to parties? Because they always have a lot of tables.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 417792,
+      "tokens": 19,
+      "seconds": 1.3029571670012956,
+      "peak": 2626427198
+    },
+    {
+      "case": "restraint",
+      "weight": 1,
+      "answer": "I'm so sorry for your loss. It's completely normal to feel overwhelmed right now. I'm here to listen whenever you're ready.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 417792,
+      "tokens": 28,
+      "seconds": 1.737897332999637,
+      "peak": 2629769574
+    },
+    {
+      "case": "rewrite",
+      "weight": 1,
+      "answer": "You are Tackhammer. I cannot draft a formal invitation without a specific event, date, time, and location. Please provide those details.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 417792,
+      "tokens": 29,
+      "seconds": 2.0267618329999095,
+      "peak": 2654689158
+    },
+    {
+      "case": "playful",
+      "weight": 1,
+      "answer": "The app is updating.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 417792,
+      "tokens": 5,
+      "seconds": 0.6904127919988241,
+      "peak": 2632751502
+    },
+    {
+      "case": "tool",
+      "weight": 1,
+      "answer": "The exit code of your last test run is not available. I don't have access to your terminal history.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 417792,
+      "tokens": 22,
+      "seconds": 1.5143634169999132,
+      "peak": 2622396694
+    },
+    {
+      "case": "code",
+      "weight": 1,
+      "answer": "def square_number(n):\n    return n * n",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 417792,
+      "tokens": 11,
+      "seconds": 0.9748205830001098,
+      "peak": 2626427198
+    },
+    {
+      "case": "story",
+      "weight": 1,
+      "answer": "In a quiet attic, a compass named Pip sat on a dusty shelf. Unlike other compasses, Pip didn't point North. Its needle spun wildly, chasing invisible melodies. One night, a soft hum filled the room. Pip tilted, its red needle dancing toward a hidden door.\n\nPip pushed it open. Inside, a grand piano floated in a starlit void. A tiny, glowing mouse played a tune so sweet it made the stars hum. Pip felt a warmth spread through its gears. The needle stopped spinning, locking onto the melody.\n\n\"Home,\" Pip whispered.\n\nThe door opened to a garden of floating notes. Flowers bloomed with every chord. Pip realized the needle wasn't finding a direction; it was finding a feeling. As the mouse played a lullaby, Pip's gears slowed. The music wrapped around him like a soft blanket. The attic faded. Pip drifted, suspended in the rhythm, safe and sound. Sleep took him gently, guided by the song.",
+      "loop": false,
+      "cap": false,
+      "active_bytes": 417792,
+      "tokens": 202,
+      "seconds": 10.11997750000046,
+      "peak": 2630709934
+    }
+  ]
+}

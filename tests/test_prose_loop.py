@@ -24,6 +24,12 @@ class ProseTests(unittest.TestCase):
             self.assertIsNone(self.feed(text))
         self.assertIsNone(self.feed('hello '*50, 'Repeat hello 50 times'))
 
+    def test_repeated_paragraph(self):
+        paragraph = "First sentence. A second sentence gives some more detail. And the last one ends here. "
+        self.assertEqual(self.feed("A clean introduction. "+paragraph*6,batch=7),"A clean introduction.")
+        self.assertIsNone(self.feed("Before. "+paragraph*3+"A new ending."))
+        self.assertIsNone(self.feed("```text\n"+paragraph*6+"```"))
+
     def test_cost(self):
         self.assertIsNone(cycle(list(range(4000))))
         self.assertEqual(cycle(list(range(48))*4), 0)

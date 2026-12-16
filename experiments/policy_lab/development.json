@@ -1,0 +1,460 @@
+{
+  "manifest": {
+    "agent_replay.py": "9a7756b3246f590a156acdf34b9b5e66ddf49bb46bab8a82d8c17bc491ded430",
+    "chat-route.json": "ef65fddb1721757e0811daa949d4c086bab0db319ba18cce8e4b41a2e4cf8745",
+    "dev.json": "b82cf1a71e34f752a1870335f1f987f41256ecf2ca33b9c96a5f2aa811533627",
+    "dev_controller.py": "0a6efe11803cb0537bc18c2288d159f7de7a3d1b2cd69191bbbf1b273be0338c",
+    "engine.py": "e32aa98fcfca2f8b903032def928e96c1d25383d043a5166c0a4d8905fb4fe34",
+    "harness.py": "70b4bbcdc84d6bf6b7e2eee28d5d8ce3d8740153008525d83690dd00ce21c95a",
+    "issue_feedback.py": "bcc473f659fc80380904eaccf2e15b9e9bda4f369880f027e8666f157c72793b",
+    "locate.py": "e23f5e4971fdba7e0f66773b3d6fffc00c74fd37a095796a7209ab1f67778a28",
+    "marshmallow-code__marshmallow-1343.tgz": "aada934a48e85bd261ef02e3afd4c34dafb307368b0725aeea2d783b690c9e8e",
+    "marshmallow-code__marshmallow-1359.tgz": "b0d63822614239fc3a5c6eceade8c0517d6934b27b033417a665de66ad1dbe24",
+    "paired_dev.py": "d39294f8eb74bbcf17ab72bb84d7ec4bcd78135a0949fa6e44061bfc48d703b9",
+    "policies.py": "ca134a7b8a69b516a84b3c8b6e23da68ce04e4801a50c4a658b7557de8ee93a2",
+    "pydicom__pydicom-1139.tgz": "72d6abb0e3fe88b13bef56110db7b65433a7ed161300c4dc6993e22c302156ca",
+    "pydicom__pydicom-1256.tgz": "5b98fa74b03d9a0d275c39180202f5cb1f8779ffd631cfa78e94a7f48a960877",
+    "pydicom__pydicom-1413.tgz": "34275860c0d19a1d27eb3fef5cabf7d129cb572558143a19545f7ec9df0e82ad",
+    "pydicom__pydicom-1694.tgz": "a4758694c0a92b35da600ae8a9e4760c92533c1c83691c38e8bcd7bc3dde4379",
+    "pydicom__pydicom-901.tgz": "f6e416a0f44ab3fcfcae90591b0deb3521bd338c101e1cb5a5d25ef4d2c92a7d",
+    "router.json": "ca9c9c18344318550de95785c951ca169c1a928d5f8335110419cfc8ea9edfd7",
+    "swe_agent.py": "4bb65671183895e98e32c1f2f9b5e624d2f3b44c9a4307cdc513c10ae45f73d6"
+  },
+  "report": [
+    {
+      "arm": "control",
+      "attempts": 2,
+      "baseline": false,
+      "decisions": [],
+      "generated": 14,
+      "id": "marshmallow-code__marshmallow-1359",
+      "models": [
+        "Qwen3.5 0.8B",
+        "Qwen3.5 4B"
+      ],
+      "passed": false,
+      "patch": true,
+      "peak": 2713804578,
+      "prefix_reused": 0,
+      "prompt": 865,
+      "seconds": 4.931384540999716,
+      "switches": 1,
+      "ttft_ms": [
+        450.3182080006809,
+        3491.5405829997326
+      ]
+    },
+    {
+      "arm": "adaptive",
+      "attempts": 2,
+      "baseline": false,
+      "decisions": [
+        {
+          "compressed": 0,
+          "delegate_allowed": true,
+          "requested": "0.8B",
+          "retained_budget": 67108864,
+          "selected": "Qwen3.5 0.8B"
+        },
+        {
+          "compressed": 0,
+          "delegate_allowed": true,
+          "requested": "4B",
+          "retained_budget": 67108864,
+          "selected": "Qwen3.5 4B"
+        }
+      ],
+      "generated": 14,
+      "id": "marshmallow-code__marshmallow-1359",
+      "models": [
+        "Qwen3.5 0.8B",
+        "Qwen3.5 4B"
+      ],
+      "passed": false,
+      "patch": true,
+      "peak": 2713799970,
+      "prefix_reused": 0,
+      "prompt": 865,
+      "seconds": 5.106780000000072,
+      "switches": 1,
+      "ttft_ms": [
+        474.5801669996581,
+        3565.5629579996457
+      ]
+    },
+    {
+      "arm": "control",
+      "attempts": 3,
+      "baseline": true,
+      "decisions": [],
+      "generated": 19,
+      "id": "marshmallow-code__marshmallow-1343",
+      "models": [
+        "Qwen3.5 4B",
+        "Qwen3.5 0.8B",
+        "Qwen3.5 4B"
+      ],
+      "passed": false,
+      "patch": false,
+      "peak": 2730373998,
+      "prefix_reused": 0,
+      "prompt": 940,
+      "seconds": 8.4163195000001,
+      "switches": 2,
+      "ttft_ms": [
+        3165.3277080004045,
+        101.05308300080651,
+        3122.4213330006023
+      ]
+    },
+    {
+      "arm": "adaptive",
+      "attempts": 3,
+      "baseline": true,
+      "decisions": [
+        {
+          "compressed": 0,
+          "delegate_allowed": true,
+          "requested": "4B",
+          "retained_budget": 67108864,
+          "selected": "Qwen3.5 4B"
+        },
+        {
+          "compressed": 0,
+          "delegate_allowed": true,
+          "requested": "4B",
+          "retained_budget": 67108864,
+          "selected": "Qwen3.5 4B"
+        },
+        {
+          "stop": "budget"
+        }
+      ],
+      "generated": 16,
+      "id": "marshmallow-code__marshmallow-1343",
+      "models": [
+        "Qwen3.5 4B",
+        "Qwen3.5 4B"
+      ],
+      "passed": false,
+      "patch": false,
+      "peak": 2709582994,
+      "prefix_reused": 0,
+      "prompt": 574,
+      "seconds": 8.825310541998988,
+      "switches": 0,
+      "ttft_ms": [
+        3205.1144170000043,
+        1434.543332999965
+      ]
+    },
+    {
+      "arm": "control",
+      "attempts": 4,
+      "baseline": true,
+      "decisions": [],
+      "generated": 56,
+      "id": "pydicom__pydicom-1694",
+      "models": [
+        "Qwen3.5 0.8B",
+        "Qwen3.5 4B",
+        "Qwen3.5 4B",
+        "Qwen3.5 0.8B"
+      ],
+      "passed": false,
+      "patch": false,
+      "peak": 2727574680,
+      "prefix_reused": 248,
+      "prompt": 2114,
+      "seconds": 10.981134624998958,
+      "switches": 2,
+      "ttft_ms": [
+        536.5542500003357,
+        3524.391040999035,
+        3528.8845420000143,
+        552.798624999923
+      ]
+    },
+    {
+      "arm": "adaptive",
+      "attempts": 3,
+      "baseline": true,
+      "decisions": [
+        {
+          "compressed": 0,
+          "delegate_allowed": true,
+          "requested": "0.8B",
+          "retained_budget": 67108864,
+          "selected": "Qwen3.5 0.8B"
+        },
+        {
+          "compressed": 0,
+          "delegate_allowed": true,
+          "requested": "4B",
+          "retained_budget": 67108864,
+          "selected": "Qwen3.5 4B"
+        },
+        {
+          "stop": "budget"
+        }
+      ],
+      "generated": 28,
+      "id": "pydicom__pydicom-1694",
+      "models": [
+        "Qwen3.5 0.8B",
+        "Qwen3.5 4B"
+      ],
+      "passed": false,
+      "patch": false,
+      "peak": 2727790232,
+      "prefix_reused": 0,
+      "prompt": 938,
+      "seconds": 5.850231542000984,
+      "switches": 1,
+      "ttft_ms": [
+        554.3802500014863,
+        3536.335082999358
+      ]
+    },
+    {
+      "arm": "control",
+      "attempts": 2,
+      "baseline": false,
+      "decisions": [],
+      "generated": 16,
+      "id": "pydicom__pydicom-1413",
+      "models": [
+        "Qwen3.5 4B",
+        "Qwen3.5 0.8B"
+      ],
+      "passed": false,
+      "patch": true,
+      "peak": 2705107882,
+      "prefix_reused": 0,
+      "prompt": 477,
+      "seconds": 4.786986667000747,
+      "switches": 1,
+      "ttft_ms": [
+        3155.3355830001237,
+        93.50820799954818
+      ]
+    },
+    {
+      "arm": "adaptive",
+      "attempts": 3,
+      "baseline": false,
+      "decisions": [
+        {
+          "compressed": 0,
+          "delegate_allowed": true,
+          "requested": "4B",
+          "retained_budget": 67108864,
+          "selected": "Qwen3.5 4B"
+        },
+        {
+          "compressed": 0,
+          "delegate_allowed": true,
+          "requested": "4B",
+          "retained_budget": 67108864,
+          "selected": "Qwen3.5 4B"
+        },
+        {
+          "stop": "budget"
+        }
+      ],
+      "generated": 21,
+      "id": "pydicom__pydicom-1413",
+      "models": [
+        "Qwen3.5 4B",
+        "Qwen3.5 4B"
+      ],
+      "passed": false,
+      "patch": false,
+      "peak": 2705189802,
+      "prefix_reused": 0,
+      "prompt": 561,
+      "seconds": 5.929622916999506,
+      "switches": 0,
+      "ttft_ms": [
+        3199.2595410010836,
+        1378.1655839993618
+      ]
+    },
+    {
+      "arm": "control",
+      "attempts": 1,
+      "baseline": true,
+      "decisions": [],
+      "generated": 12,
+      "id": "pydicom__pydicom-901",
+      "models": [
+        "Qwen3.5 4B"
+      ],
+      "passed": false,
+      "patch": true,
+      "peak": 2709681674,
+      "prefix_reused": 0,
+      "prompt": 415,
+      "seconds": 3.657412208000096,
+      "switches": 0,
+      "ttft_ms": [
+        3027.1055419998447
+      ]
+    },
+    {
+      "arm": "adaptive",
+      "attempts": 3,
+      "baseline": true,
+      "decisions": [
+        {
+          "compressed": 0,
+          "delegate_allowed": true,
+          "requested": "0.8B",
+          "retained_budget": 67108864,
+          "selected": "Qwen3.5 0.8B"
+        },
+        {
+          "compressed": 0,
+          "delegate_allowed": true,
+          "requested": "4B",
+          "retained_budget": 67108864,
+          "selected": "Qwen3.5 4B"
+        },
+        {
+          "stop": "budget"
+        }
+      ],
+      "generated": 20,
+      "id": "pydicom__pydicom-901",
+      "models": [
+        "Qwen3.5 0.8B",
+        "Qwen3.5 4B"
+      ],
+      "passed": false,
+      "patch": false,
+      "peak": 2707058770,
+      "prefix_reused": 0,
+      "prompt": 611,
+      "seconds": 2.9440614999984973,
+      "switches": 1,
+      "ttft_ms": [
+        592.5023340005282,
+        1346.2328749992594
+      ]
+    },
+    {
+      "arm": "control",
+      "attempts": 1,
+      "baseline": true,
+      "decisions": [],
+      "generated": 11,
+      "id": "pydicom__pydicom-1139",
+      "models": [
+        "Qwen3.5 4B"
+      ],
+      "passed": false,
+      "patch": true,
+      "peak": 2703043402,
+      "prefix_reused": 0,
+      "prompt": 406,
+      "seconds": 3.690792874998806,
+      "switches": 0,
+      "ttft_ms": [
+        3064.5523330003925
+      ]
+    },
+    {
+      "arm": "adaptive",
+      "attempts": 1,
+      "baseline": true,
+      "decisions": [
+        {
+          "compressed": 0,
+          "delegate_allowed": true,
+          "requested": "4B",
+          "retained_budget": 67108864,
+          "selected": "Qwen3.5 4B"
+        }
+      ],
+      "generated": 11,
+      "id": "pydicom__pydicom-1139",
+      "models": [
+        "Qwen3.5 4B"
+      ],
+      "passed": false,
+      "patch": true,
+      "peak": 2702945098,
+      "prefix_reused": 0,
+      "prompt": 406,
+      "seconds": 3.910632416998851,
+      "switches": 0,
+      "ttft_ms": [
+        3094.982249998793
+      ]
+    },
+    {
+      "arm": "control",
+      "attempts": 2,
+      "baseline": true,
+      "decisions": [],
+      "generated": 20,
+      "id": "pydicom__pydicom-1256",
+      "models": [
+        "Qwen3.5 4B",
+        "Qwen3.5 0.8B"
+      ],
+      "passed": false,
+      "patch": true,
+      "peak": 2713553514,
+      "prefix_reused": 0,
+      "prompt": 493,
+      "seconds": 4.295041833998766,
+      "switches": 1,
+      "ttft_ms": [
+        2958.914000000732,
+        120.09275000127673
+      ]
+    },
+    {
+      "arm": "adaptive",
+      "attempts": 3,
+      "baseline": true,
+      "decisions": [
+        {
+          "compressed": 0,
+          "delegate_allowed": true,
+          "requested": "4B",
+          "retained_budget": 67108864,
+          "selected": "Qwen3.5 4B"
+        },
+        {
+          "compressed": 0,
+          "delegate_allowed": true,
+          "requested": "4B",
+          "retained_budget": 67108864,
+          "selected": "Qwen3.5 4B"
+        },
+        {
+          "stop": "budget"
+        }
+      ],
+      "generated": 20,
+      "id": "pydicom__pydicom-1256",
+      "models": [
+        "Qwen3.5 4B",
+        "Qwen3.5 4B"
+      ],
+      "passed": false,
+      "patch": false,
+      "peak": 2713222914,
+      "prefix_reused": 0,
+      "prompt": 571,
+      "seconds": 5.646804415999213,
+      "switches": 0,
+      "ttft_ms": [
+        2957.4122079993685,
+        1357.447708998734
+      ]
+    }
+  ]
+}

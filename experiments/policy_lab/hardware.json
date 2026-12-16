@@ -1,0 +1,272 @@
+{
+  "16x127": {
+    "rows": {
+      "8/split8": {
+        "median_us": 66.43,
+        "max_error": 0.00390625,
+        "bytes": 276352,
+        "kernel_error": 0.000244140625
+      },
+      "8/split16": {
+        "median_us": 62.72,
+        "max_error": 0.00390625,
+        "bytes": 276352,
+        "kernel_error": 0.000244140625
+      },
+      "8/split32": {
+        "median_us": 63.04,
+        "max_error": 0.00390625,
+        "bytes": 276352,
+        "kernel_error": 0.000244140625
+      },
+      "8/split64": {
+        "median_us": 69.68,
+        "max_error": 0.00390625,
+        "bytes": 276352,
+        "kernel_error": 0.000244140625
+      },
+      "16/mlx": {
+        "median_us": 65.0,
+        "max_error": 0.0,
+        "bytes": 520192
+      },
+      "8/mlx": {
+        "median_us": 76.27,
+        "max_error": 0.00390625,
+        "bytes": 276352
+      },
+      "4/mlx": {
+        "median_us": 83.5,
+        "max_error": 0.0732421875,
+        "bytes": 146304
+      }
+    },
+    "normal": "8/split16",
+    "compact": "8/split16"
+  },
+  "16x511": {
+    "rows": {
+      "8/split8": {
+        "median_us": 118.71,
+        "max_error": 0.00244140625,
+        "bytes": 1111936,
+        "kernel_error": 0.0001220703125
+      },
+      "8/split16": {
+        "median_us": 310.55,
+        "max_error": 0.00244140625,
+        "bytes": 1111936,
+        "kernel_error": 0.0001220703125
+      },
+      "8/split32": {
+        "median_us": 129.67,
+        "max_error": 0.00244140625,
+        "bytes": 1111936,
+        "kernel_error": 0.0001220703125
+      },
+      "8/split64": {
+        "median_us": 133.09,
+        "max_error": 0.00244140625,
+        "bytes": 1111936,
+        "kernel_error": 0.0001220703125
+      },
+      "16/mlx": {
+        "median_us": 145.04,
+        "max_error": 0.0,
+        "bytes": 2093056
+      },
+      "8/mlx": {
+        "median_us": 376.79,
+        "max_error": 0.00244140625,
+        "bytes": 1111936
+      },
+      "4/mlx": {
+        "median_us": 346.67,
+        "max_error": 0.03424072265625,
+        "bytes": 588672
+      }
+    },
+    "normal": "8/split8",
+    "compact": "8/split8"
+  },
+  "16x2047": {
+    "rows": {
+      "8/split8": {
+        "median_us": 337.27,
+        "max_error": 0.0010528564453125,
+        "bytes": 4454272,
+        "kernel_error": 6.103515625e-05
+      },
+      "8/split16": {
+        "median_us": 248.5,
+        "max_error": 0.0010528564453125,
+        "bytes": 4454272,
+        "kernel_error": 6.103515625e-05
+      },
+      "8/split32": {
+        "median_us": 270.76,
+        "max_error": 0.0010528564453125,
+        "bytes": 4454272,
+        "kernel_error": 6.103515625e-05
+      },
+      "8/split64": {
+        "median_us": 391.0,
+        "max_error": 0.0010528564453125,
+        "bytes": 4454272,
+        "kernel_error": 6.103515625e-05
+      },
+      "16/mlx": {
+        "median_us": 563.57,
+        "max_error": 0.0,
+        "bytes": 8384512
+      },
+      "8/mlx": {
+        "median_us": 1538.32,
+        "max_error": 0.00103759765625,
+        "bytes": 4454272
+      },
+      "4/mlx": {
+        "median_us": 1229.37,
+        "max_error": 0.016876220703125,
+        "bytes": 2358144
+      }
+    },
+    "normal": "8/split16",
+    "compact": "8/split16"
+  },
+  "32x127": {
+    "rows": {
+      "8/split8": {
+        "median_us": 273.19,
+        "max_error": 0.00390625,
+        "bytes": 276352,
+        "kernel_error": 0.000244140625
+      },
+      "8/split16": {
+        "median_us": 305.08,
+        "max_error": 0.00390625,
+        "bytes": 276352,
+        "kernel_error": 0.000244140625
+      },
+      "8/split32": {
+        "median_us": 146.2,
+        "max_error": 0.00390625,
+        "bytes": 276352,
+        "kernel_error": 0.000244140625
+      },
+      "8/split64": {
+        "median_us": 518.83,
+        "max_error": 0.00390625,
+        "bytes": 276352,
+        "kernel_error": 0.000244140625
+      },
+      "16/mlx": {
+        "median_us": 328.77,
+        "max_error": 0.0,
+        "bytes": 520192
+      },
+      "8/mlx": {
+        "median_us": 194.21,
+        "max_error": 0.00390625,
+        "bytes": 276352
+      },
+      "4/mlx": {
+        "median_us": 267.04,
+        "max_error": 0.08251953125,
+        "bytes": 146304
+      }
+    },
+    "normal": "8/split32",
+    "compact": "8/split32"
+  },
+  "32x511": {
+    "rows": {
+      "8/split8": {
+        "median_us": 155.01,
+        "max_error": 0.002685546875,
+        "bytes": 1111936,
+        "kernel_error": 0.0001220703125
+      },
+      "8/split16": {
+        "median_us": 194.91,
+        "max_error": 0.002685546875,
+        "bytes": 1111936,
+        "kernel_error": 0.0001220703125
+      },
+      "8/split32": {
+        "median_us": 165.84,
+        "max_error": 0.002685546875,
+        "bytes": 1111936,
+        "kernel_error": 0.0001220703125
+      },
+      "8/split64": {
+        "median_us": 200.81,
+        "max_error": 0.002685546875,
+        "bytes": 1111936,
+        "kernel_error": 0.0001220703125
+      },
+      "16/mlx": {
+        "median_us": 162.92,
+        "max_error": 0.0,
+        "bytes": 2093056
+      },
+      "8/mlx": {
+        "median_us": 503.4,
+        "max_error": 0.002685546875,
+        "bytes": 1111936
+      },
+      "4/mlx": {
+        "median_us": 303.9,
+        "max_error": 0.039093017578125,
+        "bytes": 588672
+      }
+    },
+    "normal": "8/split8",
+    "compact": "8/split8"
+  },
+  "32x2047": {
+    "rows": {
+      "8/split8": {
+        "median_us": 391.73,
+        "max_error": 0.0010528564453125,
+        "bytes": 4454272,
+        "kernel_error": 6.103515625e-05
+      },
+      "8/split16": {
+        "median_us": 301.82,
+        "max_error": 0.0010528564453125,
+        "bytes": 4454272,
+        "kernel_error": 6.103515625e-05
+      },
+      "8/split32": {
+        "median_us": 385.7,
+        "max_error": 0.0010528564453125,
+        "bytes": 4454272,
+        "kernel_error": 6.103515625e-05
+      },
+      "8/split64": {
+        "median_us": 379.3,
+        "max_error": 0.0010528564453125,
+        "bytes": 4454272,
+        "kernel_error": 6.103515625e-05
+      },
+      "16/mlx": {
+        "median_us": 294.02,
+        "max_error": 0.0,
+        "bytes": 8384512
+      },
+      "8/mlx": {
+        "median_us": 992.2,
+        "max_error": 0.001041412353515625,
+        "bytes": 4454272
+      },
+      "4/mlx": {
+        "median_us": 974.79,
+        "max_error": 0.0184326171875,
+        "bytes": 2358144
+      }
+    },
+    "normal": "16/mlx",
+    "compact": "8/split16"
+  }
+}
