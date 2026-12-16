@@ -1,0 +1,86 @@
+{
+  "progress": {
+    "total": 300,
+    "predicted": 300,
+    "patches": 89,
+    "multi_file_attempts": 1,
+    "graded": 89
+  },
+  "peak_mlx_bytes": 2758582032,
+  "elapsed": {
+    "prediction_case_s": 2459.4717009089995,
+    "verification_case_s": 1572.9361865789995
+  },
+  "run": "228c4667ed40151ae36208f7f264406c1a85445dc43952b5296fd5a0bcc1562b",
+  "verifier": "ff006a161229f507cefa2e3067c9bafde54460e74c741ef8d80a1db56eb45577",
+  "groups": {
+    "additional": {
+      "failed": 38,
+      "ungraded": 180,
+      "blocked": 30,
+      "verified": 1
+    },
+    "previous": {
+      "ungraded": 31,
+      "failed": 6,
+      "blocked": 2,
+      "check_error": 1,
+      "verified": 11
+    }
+  },
+  "repositories": {
+    "astropy/astropy": {
+      "failed": 1,
+      "ungraded": 5
+    },
+    "django/django": {
+      "ungraded": 81,
+      "failed": 14,
+      "blocked": 19
+    },
+    "matplotlib/matplotlib": {
+      "ungraded": 18,
+      "blocked": 4,
+      "failed": 1
+    },
+    "mwaskom/seaborn": {
+      "ungraded": 2,
+      "failed": 2
+    },
+    "pallets/flask": {
+      "failed": 2,
+      "blocked": 1
+    },
+    "psf/requests": {
+      "ungraded": 5,
+      "blocked": 1
+    },
+    "pydata/xarray": {
+      "ungraded": 5
+    },
+    "pylint-dev/pylint": {
+      "ungraded": 3,
+      "failed": 2,
+      "blocked": 1
+    },
+    "pytest-dev/pytest": {
+      "ungraded": 12,
+      "blocked": 4,
+      "check_error": 1
+    },
+    "scikit-learn/scikit-learn": {
+      "ungraded": 18,
+      "failed": 3,
+      "blocked": 2
+    },
+    "sphinx-doc/sphinx": {
+      "ungraded": 14,
+      "failed": 2
+    },
+    "sympy/sympy": {
+      "ungraded": 48,
+      "failed": 17,
+      "verified": 12
+    }
+  }
+}

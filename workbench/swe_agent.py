@@ -336,6 +336,42 @@ def render_region(original, body):
     return ''.join(line+suffix for line,suffix in zip(rows,endings))
 
 
+def unnumbered_edit(body, lines, visible):
+    """Accept a bare Python statement only for a unique visible one-token change."""
+    import io
+    import tokenize
+
+    def tokens(row):
+        try:
+            return tuple(t.string for t in tokenize.generate_tokens(io.StringIO(row.strip()).readline)
+                         if t.type not in (tokenize.NEWLINE, tokenize.ENDMARKER))
+        except (SyntaxError, tokenize.TokenError):
+            return ()
+
+    try:
+        statements = ast.parse(body).body
+    except (SyntaxError, ValueError):
+        return None
+    if len(statements) != 1 or not isinstance(statements[0], (ast.Return, ast.Assign, ast.AugAssign, ast.Raise, ast.Assert)):
+        return None
+    target = tokens(body)
+    if len(target) < 4 or '#' in body:
+        return None
+    match = None
+    for i in visible:
+        row = lines[i-1].strip()
+        if not row or row.split()[0] != body.split()[0] or '#' in row:
+            continue
+        original = tokens(row)
+        if original == target:
+            return None
+        if len(original) == len(target) and sum(x != y for x,y in zip(original,target)) == 1:
+            if match is not None:
+                return None
+            match = i
+    return match
+
+
 class Workspace:
     def __init__(self, path, source, check, progress):
         self.path, self.source = path, source
@@ -414,6 +450,10 @@ class Workspace:
         line = re.fullmatch(r'(?:EDIT +)?(\d+)\s*(?:\||:[ \t]+)[ \t]*(\S[^\n]*)',text)
         if line:
             text = f'EDIT {line[1]} {line[1]}\n{line[2]}'
+        elif self.path.endswith('.py') and text and '\n' not in text and len(text) <= 512:
+            anchor = unnumbered_edit(text, self.lines, self.visible)
+            if anchor is not None:
+                text = f'EDIT {anchor} {anchor}\n{text}'
         if text in self.seen:
             return 'Stalled', self.failure or 'Repeated action'
         self.seen.add(text)

@@ -3,10 +3,10 @@ import concurrent.futures,json,sys
 from cohort import cohort,download
 from harness import DATA,TEST
 
-def tasks():
+def tasks(data=DATA):
     used=set(TEST)|set(cohort())
     unused={}
-    for p in DATA.glob('test*.json'):
+    for p in data.glob('test*.json'):
         for e in json.loads(p.read_text())['rows']:
             r=e['row']
             key=r['instance_id']

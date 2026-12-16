@@ -94,7 +94,7 @@ def run_suite(args):
     db = unseen.rows()
     ids = ordered(db)
     if args.additional:
-        known = set(harness.TEST) | set(cohort.cohort()) | set(tasks())
+        known = set(harness.TEST) | set(cohort.cohort()) | set(tasks(harness.DATA))
         for name in ('unseen-12', 'replication-12'):
             known.update(read(Path('evidence')/(name+'.json')))
         ids = [key for key in ids if key not in known]
@@ -107,7 +107,7 @@ def run_suite(args):
         return
     lock = out/'manifest.json'
     if args.stage in ('predict', 'check'):
-        known = set(harness.TEST) | set(cohort.cohort()) | set(tasks())
+        known = set(harness.TEST) | set(cohort.cohort()) | set(tasks(harness.DATA))
         for name in ('unseen-12', 'replication-12'):
             known.update(read(Path('evidence')/(name+'.json')))
         model = Path('../../model-fast' if args.small or medium else '../../model')
@@ -117,6 +117,11 @@ def run_suite(args):
         code += list(model.glob('*.safetensors')) + list(model.glob('*.json'))
         if medium:
             import engine
+            from hybrid_specialists import DOMAINS, adapter_path
+            for name in DOMAINS:
+                if (Path('..')/('lora-q35-'+name)).exists():
+                    adapter, _ = adapter_path(Path('../..'), name)
+                    code.extend(adapter/f for f in ('adapter_config.json','adapters.safetensors'))
             config = Path('../../coding-model.json')
             code.append(config)
             for small in (True, False):

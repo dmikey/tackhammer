@@ -8,6 +8,25 @@ from swe_agent import repair
 
 
 class RepairTests(unittest.TestCase):
+    def test_bare_visible_correction(self):
+        from swe_agent import Workspace
+        source = 'def valid(n):\n    return n > 0\n'
+        env = Workspace('a.py', source, lambda s:s, lambda _:None)
+        env.read(1)
+        env.execute(dict(text='return n >= 0'))
+        self.assertEqual(env.result, source.replace('>', '>='))
+        self.assertEqual(env.execute(dict(text='2|return n >= 0'))[0], 'Stalled')
+
+    def test_bare_correction_abstains(self):
+        from swe_agent import Workspace
+        for source in ('return x > 0\nreturn x < 0\n', 'return x > 0 # preserve\n',
+                       'return x >= 0\nreturn x > 0\n', 'pass\n'*50+'return x > 0\n'):
+            env = Workspace('a.py', source, self.fail, lambda _:None)
+            env.read(1)
+            for action in ('return x >= 0', 'return another(value)', 'Here is the fix'):
+                env.execute(dict(text=action))
+            self.assertNotIn('EDIT', env.calls)
+
     def test_retry_scope_is_owned_by_workspace(self):
         from swe_agent import Workspace
         env = Workspace('a.py', 'x = 1\ny = 2\n', self.fail, lambda _:None)
