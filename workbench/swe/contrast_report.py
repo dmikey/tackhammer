@@ -1,6 +1,6 @@
 """Verify receipt provenance and split totals for a retry experiment."""
 from pathlib import Path
-import json,sys,hashlib
+import json,sys
 from lite300 import outcome,sha,read
 from clean_eval import suites_for_eval
 
@@ -17,10 +17,13 @@ def scores(log):
     if len(hits)!=250:raise ValueError('Unexpected suite size')
     return [sum(hits[:230]),sum(hits[190:230]),sum(hits[230:])]
 
-def verify(folder):
+def verify(folder,package):
     digest=sha(folder/'batch.json')
     if digest!=read(folder/'seal.json')['batch']:raise ValueError('Unsealed retry')
     batch=read(folder/'batch.json')
+    for key,filename in [('adapter','adapters.safetensors'),('repair_head','repair_head.npz'),
+                         ('repair_head_classifier','classifier.json'),('repair_head_settings','observation.json')]:
+        if batch.get(key)!=sha(package/filename):raise ValueError(f'Wrong package {filename}')
     item,=batch['rows']
     report=dict(batch=digest,adapter=batch['adapter'],status='no patch')
     if item['patch']:
@@ -35,6 +38,8 @@ def verify(folder):
 if __name__=='__main__':
     root=Path(sys.argv[1])
     metrics={f.stem:scores(f) for f in sorted(root.glob('*.log')) if (root/f.stem/'adapters.safetensors').exists()}
-    cases=dict(verify(root/d) for d in sys.argv[2:])
-    if len(cases)!=len(sys.argv)-2:raise ValueError('Duplicate cases')
-    print(json.dumps(dict(metrics=metrics,cases=cases),indent=2))
+    package=root/sys.argv[2]
+    cases=dict(verify(root/d,package) for d in sys.argv[3:])
+    if len(cases)!=len(sys.argv)-3:raise ValueError('Duplicate cases')
+    print(json.dumps(dict(metrics=metrics,cases=cases,probes=read(root/'probes.json'),
+                          package={f.name:sha(f) for f in package.iterdir() if f.is_file()}),indent=2))

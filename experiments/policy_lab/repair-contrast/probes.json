@@ -1,0 +1,32 @@
+{
+  "incumbent": {
+    "contrast_teacher": [
+      34,
+      40
+    ],
+    "observation_pairs": [
+      13,
+      16
+    ]
+  },
+  "refreshed": {
+    "contrast_teacher": [
+      34,
+      40
+    ],
+    "observation_pairs": [
+      13,
+      16
+    ]
+  },
+  "residual-0.125": {
+    "contrast_teacher": [
+      34,
+      40
+    ],
+    "observation_pairs": [
+      13,
+      16
+    ]
+  }
+}

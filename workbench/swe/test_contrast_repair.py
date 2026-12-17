@@ -48,3 +48,18 @@ def common():
             self.assertFalse(any('numpy-1.18.' in x for x in names('astropy')))
         with patch.dict('os.environ',{},clear=True):
             self.assertFalse(any('3.7.10' in x for x in names('sympy')))
+
+    def test_ambiguous_edits_rejected(self):
+        from source_retry import parse_response
+        views=[('a.py',0,1,['x = 1\n']),('b.py',0,1,['y = 2\n'])]
+        self.assertIsNone(parse_response('1 1\ny = 3',views))
+        self.assertIsNone(parse_response('0 1 2\nx = 3',views))
+        self.assertEqual(parse_response('1 1 1\n```python\ny = 3\n```',views),(1,'EDIT 1 1\ny = 3'))
+
+    def test_named_operand_outranks_unrelated_overloads(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)
+            for typ in ('Angle','Duration'):
+                (p/(typ+'.py')).write_text(f'class {typ}:\n    def __add__(self, x): return x\n')
+            ranked=shortlist(p,'Duration addition is inconsistent\n>>> t + x')
+            self.assertEqual(ranked[0][1],'Duration.py')

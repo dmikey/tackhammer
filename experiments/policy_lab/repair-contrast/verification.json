@@ -1,0 +1,133 @@
+{
+  "metrics": {
+    "0.25": [
+      197,
+      40,
+      13
+    ],
+    "0.5": [
+      198,
+      40,
+      13
+    ],
+    "0.75": [
+      196,
+      40,
+      13
+    ],
+    "corrected": [
+      190,
+      38,
+      14
+    ],
+    "early": [
+      196,
+      40,
+      13
+    ],
+    "late": [
+      195,
+      40,
+      13
+    ],
+    "prior-early": [
+      196,
+      40,
+      13
+    ],
+    "prior-late": [
+      196,
+      40,
+      13
+    ],
+    "rehearsal": [
+      196,
+      40,
+      13
+    ],
+    "residual-0.125": [
+      198,
+      40,
+      14
+    ]
+  },
+  "cases": {
+    "sympy__sympy-14817": {
+      "batch": "4e7d4d9c7ea5c0c8caa4b751ec175d426ec462e474a3072550246b30631d7018",
+      "adapter": "02e2c971744e312d22e411fc27653d51126610c83779eb99e84e89c2eb442ad1",
+      "status": "verified",
+      "checks": 117,
+      "target": [
+        "passed"
+      ],
+      "preserved": 111,
+      "regression": 0
+    },
+    "astropy__astropy-6938": {
+      "batch": "4502879066ea896ece6854df8df42d14409852aa0b994afc0b95c9f511239299",
+      "adapter": "02e2c971744e312d22e411fc27653d51126610c83779eb99e84e89c2eb442ad1",
+      "status": "verified",
+      "checks": 107,
+      "target": [
+        "passed",
+        "passed"
+      ],
+      "preserved": 11,
+      "regression": 0
+    },
+    "pydata__xarray-4248": {
+      "batch": "9433b4c419a9252e95efd715a5f635085304928c4fa183b0361689e6ef3a0a83",
+      "adapter": "02e2c971744e312d22e411fc27653d51126610c83779eb99e84e89c2eb442ad1",
+      "status": "no patch"
+    },
+    "django__django-11630": {
+      "batch": "0a2e2d7b52b52938b79bb8eee677118e5264b776a15885ef2d5f3cfed9d8c155",
+      "adapter": "02e2c971744e312d22e411fc27653d51126610c83779eb99e84e89c2eb442ad1",
+      "status": "no patch"
+    },
+    "sympy__sympy-14024": {
+      "batch": "f1aaba283b6632fae986372e7b6dd4f3192913575134a23b90e663c68fbd359d",
+      "adapter": "02e2c971744e312d22e411fc27653d51126610c83779eb99e84e89c2eb442ad1",
+      "status": "no patch"
+    }
+  },
+  "probes": {
+    "incumbent": {
+      "contrast_teacher": [
+        34,
+        40
+      ],
+      "observation_pairs": [
+        13,
+        16
+      ]
+    },
+    "refreshed": {
+      "contrast_teacher": [
+        34,
+        40
+      ],
+      "observation_pairs": [
+        13,
+        16
+      ]
+    },
+    "residual-0.125": {
+      "contrast_teacher": [
+        34,
+        40
+      ],
+      "observation_pairs": [
+        13,
+        16
+      ]
+    }
+  },
+  "package": {
+    "classifier.json": "c8916c0c5e9c2d112a0828f5d4b9a16f1285b4c36be007e37a16513cc0f58292",
+    "observation.json": "b8a2fef40fe0a70428aa3ae1c23684693888e9380d5049698d5c2f778f608b7f",
+    "repair_head.npz": "64ce07f4d16dc4952601b012c0be65631aed8e8629f2d93b4d17ad9624d74be6",
+    "adapters.safetensors": "02e2c971744e312d22e411fc27653d51126610c83779eb99e84e89c2eb442ad1",
+    "adapter_config.json": "eb786b08b80c779653ce3ed0450ed7918be6c31e340336b26843e4eaec0a3983"
+  }
+}
