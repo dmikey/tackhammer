@@ -1,0 +1,74 @@
+[
+  {
+    "total": 20,
+    "suite": "absence_teacher.examples",
+    "reference": 11,
+    "routed": 11,
+    "dispatch": 0,
+    "gains": 0,
+    "losses": 0
+  },
+  {
+    "total": 30,
+    "suite": "type_teacher.examples",
+    "reference": 15,
+    "routed": 15,
+    "dispatch": 2,
+    "gains": 0,
+    "losses": 0
+  },
+  {
+    "total": 20,
+    "suite": "trace_teacher.examples",
+    "reference": 9,
+    "routed": 9,
+    "dispatch": 2,
+    "gains": 0,
+    "losses": 0
+  },
+  {
+    "total": 40,
+    "suite": "repair_lessons.examples",
+    "reference": 36,
+    "routed": 36,
+    "dispatch": 0,
+    "gains": 0,
+    "losses": 0
+  },
+  {
+    "total": 40,
+    "suite": "repair_teacher.examples",
+    "reference": 40,
+    "routed": 40,
+    "dispatch": 0,
+    "gains": 0,
+    "losses": 0
+  },
+  {
+    "total": 40,
+    "suite": "repair_teacher.concise_examples",
+    "reference": 36,
+    "routed": 36,
+    "dispatch": 1,
+    "gains": 0,
+    "losses": 0
+  },
+  {
+    "total": 40,
+    "suite": "repair_calibration.examples",
+    "reference": 39,
+    "routed": 39,
+    "dispatch": 0,
+    "gains": 0,
+    "losses": 0
+  },
+  {
+    "total": 20,
+    "suite": "clean_teacher.examples",
+    "reference": 12,
+    "routed": 12,
+    "dispatch": 0,
+    "gains": 0,
+    "losses": 0
+  }
+]

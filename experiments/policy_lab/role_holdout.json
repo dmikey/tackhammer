@@ -1,0 +1,10 @@
+{
+"I":["Where do we assemble the webhook payload?","Follow a mouse click down to the database","Describe the path a payment takes","Which service dispatches a queued job?","Help me understand this codebase"],
+"T":["Is the cart covered by any specs?","Where are the mocks for billing?","How can I prove the fix works?","Write an integration test for this route","Locate the failing CI check"],
+"R":["Spot potential deadlocks in the worker","What’s risky about this migration?","Review the recent diff","Find corner cases in the date logic","Check whether the lock is safe"],
+"IT":["Locate the implementation and corresponding specs","Find the code plus a regression test","Explain this class and show its coverage"],
+"IR":["Trace this request and check for errors","Explain the method and critique the design","Show the implementation and possible bugs"],
+"TR":["Review the fixture coverage","Suggest tests for concurrency risks","What cases are missing from our tests?"],
+"ITR":["Audit this pull request","Show me the code, tests and risks","Review this feature end to end, including implementation and tests"],
+"CHAT":["Review my cover letter","Explain why the sky is blue","Quiz me on world capitals","How does a violin work?","Illustrate a mountain lake","Write a launch announcement","Find a restaurant nearby","Make a pun about databases","Remind me to review the build tomorrow","What's your favorite book?"]
+}

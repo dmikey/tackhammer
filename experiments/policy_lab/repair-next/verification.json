@@ -1,0 +1,138 @@
+{
+  "rows": [
+    {
+      "case": "sphinx-doc__sphinx-8595",
+      "verified_batch": "faca0acd3a385fbd9894231ef9a18309a7f46c3e83818c1cb18cb138eec179d8",
+      "targets": 1,
+      "preserved": 0,
+      "strategy": "guard",
+      "advice": "protocol",
+      "start": {
+        "same_patch": false,
+        "proposal": false,
+        "advice": null
+      },
+      "prior": {
+        "same_patch": true,
+        "proposal": true,
+        "advice": "protocol"
+      },
+      "second": {
+        "same_patch": true,
+        "proposal": true,
+        "advice": "protocol"
+      }
+    },
+    {
+      "case": "django__django-12747",
+      "verified_batch": "093f5abb1a952f71dddaf5018e82dbc6d3c5fba7771f77c852482d72c522530c",
+      "targets": 3,
+      "preserved": 49,
+      "strategy": "siblings",
+      "advice": "protocol",
+      "start": {
+        "same_patch": false,
+        "proposal": false,
+        "advice": null
+      },
+      "prior": {
+        "same_patch": true,
+        "proposal": true,
+        "advice": "protocol"
+      },
+      "second": {
+        "same_patch": true,
+        "proposal": true,
+        "advice": "protocol"
+      }
+    },
+    {
+      "case": "django__django-14411",
+      "verified_batch": "b8b4b79b141764a2352774629810ff42ac4e2cb057f4a28d83db86cd4e575bf0",
+      "targets": 1,
+      "preserved": 83,
+      "strategy": "protocol",
+      "advice": "protocol",
+      "start": {
+        "same_patch": false,
+        "proposal": false,
+        "advice": null
+      },
+      "prior": {
+        "same_patch": true,
+        "proposal": true,
+        "advice": "protocol"
+      },
+      "second": {
+        "same_patch": true,
+        "proposal": true,
+        "advice": "protocol"
+      }
+    },
+    {
+      "case": "astropy__astropy-14995",
+      "verified_batch": "34cf07cad5e4eb4d6774c2c76a4a8a2376612f97479a86c33f30dc10412682a4",
+      "targets": 1,
+      "preserved": 179,
+      "strategy": "guard",
+      "advice": "protocol",
+      "start": {
+        "same_patch": false,
+        "proposal": false,
+        "advice": null
+      },
+      "prior": {
+        "same_patch": true,
+        "proposal": true,
+        "advice": "protocol"
+      },
+      "second": {
+        "same_patch": true,
+        "proposal": true,
+        "advice": "protocol"
+      }
+    }
+  ],
+  "scores": {
+    "compare.log": [
+      [
+        11,
+        15,
+        9,
+        36,
+        40,
+        36,
+        39
+      ],
+      [
+        12,
+        16,
+        8,
+        36,
+        37,
+        34,
+        35
+      ]
+    ],
+    "contrast-eval.log": [
+      [
+        11,
+        15,
+        9,
+        36,
+        40,
+        36,
+        39
+      ],
+      [
+        13,
+        15,
+        10,
+        36,
+        40,
+        33,
+        36
+      ]
+    ]
+  }
+}

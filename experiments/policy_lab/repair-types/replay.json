@@ -1,0 +1,92 @@
+{
+  "sympy__sympy-24909": {
+    "patch_sha256": "f0d87c9f3492a113fa3a6015e87ef38a3cfa8957f2446f1d831dd468d72b6104",
+    "advice": "protocol",
+    "replays": [
+      [
+        "third34",
+        "verified",
+        0,
+        0
+      ]
+    ]
+  },
+  "matplotlib__matplotlib-23314": {
+    "patch_sha256": "def9206d567071ebf700a80db340556411444d8daa70220f7a1aae82f0ecf7bb",
+    "advice": "callee",
+    "replays": [
+      [
+        "third9",
+        "blocked",
+        200,
+        null
+      ],
+      [
+        "third9.TP6gwj",
+        "blocked",
+        32,
+        null
+      ],
+      [
+        "third9.npNML6",
+        "blocked",
+        5,
+        null
+      ],
+      [
+        "third9.BkZacu",
+        "blocked",
+        5,
+        null
+      ],
+      [
+        "third9.ep1gc9",
+        "blocked",
+        null,
+        null
+      ],
+      [
+        "third9.sQvRcQ",
+        "blocked",
+        2,
+        null
+      ],
+      [
+        "third9.5RhsPI",
+        "verified",
+        0,
+        0
+      ]
+    ]
+  },
+  "matplotlib__matplotlib-23476": {
+    "patch_sha256": "80e8e938c8b755ecb83d3bbac1728b14a15c2a7d97607c307861ab0e6d933413",
+    "advice": "protocol",
+    "replays": [
+      [
+        "b10",
+        "blocked",
+        18,
+        null
+      ],
+      [
+        "b10.QaVdEM",
+        "blocked",
+        4,
+        null
+      ],
+      [
+        "b10.qnis9L",
+        "verified",
+        0,
+        0
+      ],
+      [
+        "b10.cOc9K5",
+        "verified",
+        0,
+        0
+      ]
+    ]
+  }
+}

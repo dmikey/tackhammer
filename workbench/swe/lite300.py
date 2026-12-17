@@ -130,7 +130,12 @@ def run_suite(args):
                     raise ValueError('Medium requires both verified Qwen3.5 checkpoints')
                 code.extend(directory.iterdir())
         if args.small or medium:
-            for name in (('intent','line','repair') if medium else ('intent','line')):
+            adapters = ['intent','line','repair'] if medium else ['intent','line']
+            if medium:
+                adapters.extend(('role-implementation','repair-focus','repair-strategy'))
+            if Path('../lora-sequence/adapter/adapters.safetensors').is_file():
+                adapters.append('sequence')
+            for name in adapters:
                 adapter = Path('..')/('lora-'+name)/'adapter'
                 code.extend(adapter/f for f in ('adapter_config.json','adapters.safetensors'))
         code.extend(Path('../../inference')/f for f in ('length-schema.json','model-fast-cost.jsonl','model-cost.jsonl'))
@@ -188,6 +193,8 @@ def run_suite(args):
     progress = Counter(total=len(ids))
     peak = 0
     elapsed = dict(prediction_case_s=0., verification_case_s=0.)
+    if getattr(args,'timeouts_only',False) and args.stage!='recheck':
+        raise ValueError('Timeout selection requires recheck')
     if args.stage == 'report':
         if manifest['dataset'] != hashlib.sha256(encode(db)).hexdigest():
             raise ValueError('Dataset changed')
@@ -198,6 +205,13 @@ def run_suite(args):
     for key in ids:
         if args.stage == 'recheck' and args.repo and db[key]['repo'] != args.repo:
             continue
+        if args.stage=='recheck' and getattr(args,'timeouts_only',False):
+            prior=read(previous/(key+'.json'))
+            if prior['id']!=key or prior['prediction']!=sealed[key]:
+                raise ValueError('Timeout receipt mismatch')
+            if not any(re.search(r'Terminated|timed out',prior[k].get('error',''),re.I)
+                       for k in ('base','receipt')):
+                continue
         if args.stage=='recheck' and args.blocked_only:
             if args.remaining_from and not (previous/(key+'.json')).exists():
                 continue
@@ -273,6 +287,7 @@ if __name__ == '__main__':
     cli.add_argument('stage', choices=('fetch','predict','check','recheck','report'))
     cli.add_argument('folder', type=Path)
     cli.add_argument('--remaining-from', help='Restrict blocked selection to a previous recheck digest')
+    cli.add_argument('--timeouts-only',action='store_true')
     cli.add_argument('--blocked-only',action='store_true')
     cli.add_argument('--patches-only',action='store_true')
     cli.add_argument('--additional', action='store_true')

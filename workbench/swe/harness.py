@@ -129,6 +129,61 @@ def compact_runtime(runtime, prefix, *, project=None):
         boot=boot.replace(b'/repo:/repo/src:/deps',b'/repo:/repo/src:/repo/lib:/extra:/deps')
         if project == 'flask':
             boot=boot.replace(b'python3 /check.py',b'/usr/bin/python3.11 /check.py')
+        if project == 'astropy-legacy':
+            boot=boot.replace(b'timeout 22',br'''(
+set -e
+inc=$(python3 -c 'import numpy; print(numpy.get_include())')
+cc() { gcc -O0 -g0 -fPIC -shared -I/usr/include/python3.10 -I"$inc" "$@" -lm; }
+if [ -f astropy/_erfa/ufunc.c.templ ]; then
+    python3 -c 'import runpy; runpy.run_path("astropy/_erfa/erfa_generator.py")["main"](verbose=False)'
+    cc -Icextern/erfa astropy/_erfa/ufunc.c astropy/_erfa/pav2pv.c astropy/_erfa/pv2pav.c cextern/erfa/*.c -o astropy/_erfa/ufunc.so
+    if [ -f astropy/wcs/setup_package.py ]; then
+        SETUPTOOLS_USE_DISTUTILS=stdlib CFLAGS="-O0 -g0" python3 - <<'PYBUILD' || exit 1
+import collections,collections.abc
+for k in collections.abc.__all__:
+    if not hasattr(collections,k):setattr(collections,k,getattr(collections.abc,k))
+import builtins, numpy, runpy, setuptools
+from pathlib import Path
+from astropy_helpers.version_helpers import generate_version_py
+builtins._ASTROPY_SETUP_=True
+from astropy_helpers.setup_helpers import register_commands
+import ast
+module=ast.parse(Path('setup.py').read_text())
+version=next((n.value.value for n in module.body if isinstance(n,ast.Assign)
+              and isinstance(n.value,ast.Constant) and getattr(n.targets[0],'id','')=='VERSION'),None)
+register_commands('astropy', version)
+if not Path('astropy/version.py').exists():
+    generate_version_py('astropy',version=version,debug=False,uses_git=False)
+ext=runpy.run_path("astropy/wcs/setup_package.py")["get_extensions"]()
+setuptools.setup(name="astropy",packages=[],include_dirs=[numpy.get_include()],ext_modules=ext,script_args=["build_ext","--inplace","-j","2"])
+PYBUILD
+        ls astropy/wcs/_wcs*.so || exit 1
+    fi
+else
+    python3 -c 'import runpy; g=runpy.run_path("astropy/_erfa/erfa_generator.py"); g["main"](g["DEFAULT_ERFA_LOC"], "astropy/_erfa/core.py", g["DEFAULT_TEMPLATE_LOC"], verbose=False)'
+cc -Icextern/erfa astropy/_erfa/core.c cextern/erfa/*.c -o astropy/_erfa/_core.so
+fi
+if [ -f astropy/utils/src/compiler.c ]; then cc astropy/utils/src/compiler.c -o astropy/utils/_compiler.so; fi
+if [ -f astropy/io/fits/src/compressionmodule.c ]; then
+    cc -Icextern/cfitsio/lib -Icextern/cfitsio/zlib astropy/io/fits/src/compressionmodule.c cextern/cfitsio/lib/*.c cextern/cfitsio/zlib/*.c -o astropy/io/fits/compression.so
+fi
+for file in astropy/table/*.pyx astropy/io/fits/_utils.pyx; do
+    if [ -f "$file" ]; then
+        python3 -m cython -3 "$file" -o /tmp/module.c
+        cc /tmp/module.c -o "${file%.pyx}.so"
+    fi
+done
+if [ -f astropy/io/ascii/cparser.pyx ]; then
+    python3 -m cython -3 astropy/io/ascii/cparser.pyx
+    cc -Iastropy/io/ascii astropy/io/ascii/cparser.c astropy/io/ascii/src/tokenizer.c -o astropy/io/ascii/cparser.so
+fi
+) >/build.log 2>&1 || { tail -c 1400 /build.log; echo IMPULSE_GUEST_OK; poweroff -f; exit 1; }
+timeout 22''')
+            if os.environ.get('SWE_NUMPY118')=='1':
+                boot=boot.replace(b'python3 -m cython',b'/usr/bin/python3.10 -m cython')
+                # Cython stays on the compiler runtime. Build against the target ABI.
+                boot=boot.replace(b'include/python3.10',b'include/python3.8').replace(b'python3 -c',b'python3.8 -c')
+                boot=boot.replace(b'python3 /check.py',b'python3.8 /check.py').replace(b'python3 - <<',b'python3.8 - <<')
         if project == 'astropy':
             boot=boot.replace(b'timeout 22',br'''(
 set -e
@@ -156,9 +211,16 @@ python3 -c 'import erfa'
 ) >/build.log 2>&1 || { tail -c 1600 /build.log; echo IMPULSE_GUEST_OK; poweroff -f; exit 1; }
 timeout 22''')
         if project == 'matplotlib':
-            boot=boot.replace(b'timeout 22',b"""export CFLAGS="-O0 -g0 -I/usr/include/freetype2" CXXFLAGS="-O0 -g0" MPLSETUPCFG=/tmp/mpl.cfg
-printf '[libs]\\nsystem_freetype=true\\nsystem_qhull=true\\n' >"$MPLSETUPCFG"
-timeout 120 python3 setup.py build_ext --inplace -j 2 >/build.log 2>&1 || { tail -c 1500 /build.log; echo IMPULSE_GUEST_OK; poweroff -f; exit 1; }
+            boot=boot.replace(b'timeout 22',b"""mkdir -p build
+tar -xzf /extra/freetype-2.6.1.tar.gz -C build
+tar -xzf /extra/contourpy-1.0.1.tar.gz -C /tmp
+cpdir=/tmp/contourpy-1.0.1
+export GS_OPTIONS=-dNEWPDF=false
+export PYTHONPATH="$cpdir/lib:$PYTHONPATH"
+g++ -std=c++17 -shared -fPIC -O0 -g0 -ffp-contract=off -DNDEBUG -DCONTOURPY_CXX11=0 -DCONTOURPY_DEBUG=0 -DCONTOURPY_VERSION=1.0.1 -I/usr/include/python3.10 -I/extra/pybind11/include "$cpdir"/src/*.cpp -o "$cpdir/lib/contourpy/_contourpy.so" >/contour.log 2>&1 || { tail -c 1200 /contour.log; echo IMPULSE_GUEST_OK; poweroff -f; exit 1; }
+export CFLAGS="-O0 -g0 -ffp-contract=off" CXXFLAGS="-O0 -g0 -ffp-contract=off" MPLSETUPCFG=/tmp/mpl.cfg
+printf '[libs]\\nsystem_freetype=false\\nsystem_qhull=true\\n' >"$MPLSETUPCFG"
+timeout 180 python3 setup.py build_ext --inplace -j 2 >/build.log 2>&1 || { tail -c 1500 /build.log; echo IMPULSE_GUEST_OK; poweroff -f; exit 1; }
 timeout 22""")
         if project == 'scikit-learn':
             boot=boot.replace(b'timeout 22',b"""export SKLEARN_SITE_JOBLIB=1 CFLAGS="-O0 -g0" CXXFLAGS="-O0 -g0" SETUPTOOLS_USE_DISTUTILS=stdlib
@@ -170,7 +232,7 @@ for tool in gcc g++; do
     chmod +x /tmp/cc/"$tool"
 done
 export PATH=/tmp/cc:$PATH CC=gcc CXX=g++
-timeout 135 python3 setup.py build_ext --inplace -j 2 >/build.log 2>&1 || { tail -c 1700 /build.log; echo IMPULSE_GUEST_OK; poweroff -f; exit 1; }
+timeout 240 python3 setup.py build_ext --inplace -j 2 >/build.log 2>&1 || { tail -c 1700 /build.log; echo IMPULSE_GUEST_OK; poweroff -f; exit 1; }
 timeout 22""")
         if project == 'requests':
             boot=boot.replace(b'timeout 22', b"""ip link set lo up
@@ -186,6 +248,8 @@ for _ in range(100):
 else: raise SystemExit(1)' || { tail /httpbin.log; echo IMPULSE_GUEST_OK; poweroff -f; exit 1; }
 timeout 22""")
             boot=boot.replace(b'if [ -s /receipt ]',b'kill "$server" 2>/dev/null\nif [ -s /receipt ]')
+        if project == 'sympy' and os.environ.get('SWE_PY37')=='1':
+            boot=boot.replace(b'python3 /check.py',b'/usr/bin/python3.7 /check.py')
         if project in ('sphinx','pytest'):
             boot=boot.replace(b'python3 /check.py',b'/usr/bin/python3.8 /check.py')
         if project.startswith('sphinx'):
@@ -199,6 +263,8 @@ mkdir -p /usr/lib/python3.10/site-packages
 printf '/extra\\n/repo\\n' > /usr/lib/python3.10/site-packages/guest.pth
 timeout 22""")
         boot=boot.replace(b'timeout 22',b'export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MPLBACKEND=Agg LC_ALL=C.UTF-8\ntimeout 100')
+        if project=='matplotlib':
+            boot=boot.replace(b'timeout 100 python3 /check.py',b'timeout 200 python3 /check.py')
     archive(b'',False,prefix,boot=boot)
     with tarfile.open(runtime) as tar, gzip.open(prefix,'ab',compresslevel=1) as out:
         entry = _cpio_writer(out)
@@ -328,7 +394,7 @@ def guest(root,targets,*,timings=None,script=CHECK, prefix=None, compact=False, 
             append_files(image,{'case.tar':case,'check.py':script,'targets':json.dumps(targets).encode()})
         launched=time.perf_counter()
         serial=base/'log'
-        result=subprocess.run([helper,GUEST/'Image',image,serial]+(['--build'] if project else ['--verify-compact'] if compact else []),timeout=175 if project else 40,capture_output=True)
+        result=subprocess.run([helper,GUEST/'Image',image,serial]+(['--build'] if project else ['--verify-compact'] if compact else []),timeout=420 if project in ("matplotlib","scikit-learn") else 175 if project else 40,capture_output=True)
         if timings is not None:
             timings.update(pack_s=packed-start,runtime_s=ready-packed,runtime_cached=cached,
                            overlay_s=launched-ready,vm_s=time.perf_counter()-launched)
@@ -341,14 +407,34 @@ def guest(root,targets,*,timings=None,script=CHECK, prefix=None, compact=False, 
             raise ValueError('Invalid or oversized VM receipt')
         return json.loads(data)
 
-def evaluate(row,root,patch='',*,timings=None,prefix=None,compact=False):
+def match_parameter_ids(results, expected):
+    """Resolve whitespace-truncated pytest parameter IDs only on a unique token."""
+    tokens={}
+    for node in results:
+        token=node.partition(' ')[0]
+        if token in tokens:
+            tokens[token]=None
+        else:
+            tokens[token]=node
+    matched=dict(results)
+    for label in expected:
+        node=tokens.get(label)
+        if (node and label not in results and node not in expected
+                and '[' in label and node.endswith(']')):
+            matched[label]=results[node]
+    return matched
+
+
+def evaluate(row,root,patch='',*,timings=None,prefix=None,compact=False,original=False,details=None):
     if patch:apply(root,patch)
-    apply(root,row['test_patch'])
+    if not original:apply(root,row['test_patch'])
     files=re.findall(r'^\+\+\+ b/(.*\.py)$',row['test_patch'],re.M)
     assert files
     from guest_profiles import profiles
     project=row['repo'].split('/')[-1]
     script=CHECK
+    if project=='astropy' and any((root/'astropy/_erfa'/name).is_file() for name in ('core.c.templ','ufunc.c.templ')) and (root/'cextern/erfa/erfa.h').is_file():
+        project='astropy-legacy'
     if project=='sphinx':
         for name in ('setup.py','setup.cfg','pyproject.toml'):
             file=root/name
@@ -420,6 +506,7 @@ for label,members in descriptions.items():
             version.write_text('version = '+repr(row['version'])+'\n')
     status,results,notes=guest(root,files,script=script,timings=timings,prefix=prefix,compact=compact,
                                project=project if project in profiles else None)
+    if details is not None:details.update(results)
     collected=len(results)
     if project=='django':
         descriptions={k[12:]:v for k,v in results.items() if k.startswith('description:')}
@@ -437,6 +524,8 @@ for label,members in descriptions.items():
     if row['repo']=='sympy/sympy':
         results={k.split('::')[-1]:v for k,v in results.items()}
     f,p=[json.loads(row[k]) for k in ('FAIL_TO_PASS','PASS_TO_PASS')]
+    if project not in ('django','sympy'):
+        results=match_parameter_ids(results,set(f+p))
     missing=[k for k in f+p if k not in results]
     return dict(nonpassing=[(k,results.get(k)) for k in p if results.get(k)!='passed'][:5],status=status,n=collected,fail=[results.get(k) for k in f],regression=sum(results.get(k)!='passed' for k in p),p=len(p),missing=missing[:2],notes=notes,
         baseline=bool(f) and all(results.get(k)=='failed' for k in f) and all(results.get(k)=='passed' for k in p),

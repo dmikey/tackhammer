@@ -1,0 +1,113 @@
+{
+  "incumbent": {
+    "total": 197,
+    "boundary": 40,
+    "separate": 12
+  },
+  "refreshed": {
+    "total": 196,
+    "boundary": 40,
+    "separate": 14
+  },
+  "repairs": {
+    "pylint-dev__pylint-5859": {
+      "status": "verified",
+      "targets": 1,
+      "preserved": 10,
+      "receipt": "replay/0/pylint-dev__pylint-5859.json"
+    },
+    "scikit-learn__scikit-learn-13241": {
+      "status": "verified",
+      "targets": 1,
+      "preserved": 54,
+      "receipt": "replay/12/scikit-learn__scikit-learn-13241.json"
+    },
+    "sphinx-doc__sphinx-8595": {
+      "status": "verified",
+      "targets": 1,
+      "preserved": 0,
+      "receipt": "replay/16/sphinx-doc__sphinx-8595.json"
+    },
+    "sympy__sympy-13437": {
+      "status": "verified",
+      "targets": 1,
+      "preserved": 15,
+      "receipt": "replay/17/sympy__sympy-13437.json"
+    },
+    "django__django-11630": {
+      "status": "no_patch"
+    },
+    "sphinx-doc__sphinx-10325": {
+      "status": "verified",
+      "targets": 1,
+      "preserved": 5,
+      "receipt": "replay/2/sphinx-doc__sphinx-10325.json"
+    },
+    "sympy__sympy-14024": {
+      "status": "no_patch"
+    },
+    "sympy__sympy-14817": {
+      "status": "failed",
+      "targets": 1,
+      "preserved": 111,
+      "receipt": "replay/24/sympy__sympy-14817.json"
+    },
+    "sympy__sympy-15345": {
+      "status": "verified",
+      "targets": 1,
+      "preserved": 8,
+      "receipt": "replay/25/sympy__sympy-15345.json"
+    },
+    "django__django-12747": {
+      "status": "verified",
+      "targets": 3,
+      "preserved": 49,
+      "receipt": "replay/26/django__django-12747.json"
+    },
+    "sympy__sympy-18057": {
+      "status": "verified",
+      "targets": 1,
+      "preserved": 98,
+      "receipt": "retry28/sympy__sympy-18057.json"
+    },
+    "django__django-14411": {
+      "status": "verified",
+      "targets": 1,
+      "preserved": 83,
+      "receipt": "replay/31/django__django-14411.json"
+    },
+    "sympy__sympy-24909": {
+      "status": "verified",
+      "targets": 1,
+      "preserved": 2,
+      "receipt": "replay/34/sympy__sympy-24909.json"
+    },
+    "django__django-14999": {
+      "status": "verified",
+      "targets": 1,
+      "preserved": 113,
+      "receipt": "replay/35/django__django-14999.json"
+    },
+    "django__django-15061": {
+      "status": "verified",
+      "targets": 3,
+      "preserved": 14,
+      "receipt": "replay/36/django__django-15061.json"
+    },
+    "pydata__xarray-4248": {
+      "status": "no_patch"
+    },
+    "astropy__astropy-14995": {
+      "status": "verified",
+      "targets": 1,
+      "preserved": 179,
+      "receipt": "replay/7/astropy__astropy-14995.json"
+    },
+    "astropy__astropy-6938": {
+      "status": "failed",
+      "targets": 2,
+      "preserved": 11,
+      "receipt": "replay/8/astropy__astropy-6938.json"
+    }
+  }
+}

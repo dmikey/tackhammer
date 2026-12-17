@@ -1,0 +1,79 @@
+{
+  "sympy__sympy-24909": {
+    "candidate": {
+      "advice": "protocol",
+      "diff": "f0d87c9f3492a113fa3a6015e87ef38a3cfa8957f2446f1d831dd468d72b6104"
+    },
+    "strict": "verified",
+    "prior": {
+      "advice": "abstain",
+      "diff": null
+    },
+    "rehearsal": {
+      "advice": "guard",
+      "diff": "f0d87c9f3492a113fa3a6015e87ef38a3cfa8957f2446f1d831dd468d72b6104"
+    }
+  },
+  "matplotlib__matplotlib-23314": {
+    "candidate": {
+      "advice": "callee",
+      "diff": "def9206d567071ebf700a80db340556411444d8daa70220f7a1aae82f0ecf7bb"
+    },
+    "strict": "blocked",
+    "comparison": "targets repaired with identical non-target results",
+    "counts": [
+      {
+        "passed": 689,
+        "skipped": 144,
+        "failed": 94
+      },
+      {
+        "passed": 690,
+        "skipped": 144,
+        "failed": 93
+      }
+    ],
+    "changed": [
+      "lib/mpl_toolkits/tests/test_mplot3d.py::test_invisible_axes[png]"
+    ],
+    "prior": {
+      "advice": "callee",
+      "diff": "def9206d567071ebf700a80db340556411444d8daa70220f7a1aae82f0ecf7bb"
+    },
+    "rehearsal": {
+      "advice": "callee",
+      "diff": "def9206d567071ebf700a80db340556411444d8daa70220f7a1aae82f0ecf7bb"
+    }
+  },
+  "matplotlib__matplotlib-23476": {
+    "candidate": {
+      "advice": "protocol",
+      "diff": "80e8e938c8b755ecb83d3bbac1728b14a15c2a7d97607c307861ab0e6d933413"
+    },
+    "strict": "blocked",
+    "comparison": "targets repaired with identical non-target results",
+    "counts": [
+      {
+        "passed": 90,
+        "skipped": 14,
+        "failed": 8
+      },
+      {
+        "passed": 91,
+        "skipped": 14,
+        "failed": 7
+      }
+    ],
+    "changed": [
+      "lib/matplotlib/tests/test_figure.py::test_unpickle_with_device_pixel_ratio"
+    ],
+    "prior": {
+      "advice": "protocol",
+      "diff": "80e8e938c8b755ecb83d3bbac1728b14a15c2a7d97607c307861ab0e6d933413"
+    },
+    "rehearsal": {
+      "advice": "protocol",
+      "diff": "80e8e938c8b755ecb83d3bbac1728b14a15c2a7d97607c307861ab0e6d933413"
+    }
+  }
+}

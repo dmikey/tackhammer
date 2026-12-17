@@ -31,11 +31,24 @@ native = {'flask':'modern-python3 modern-libcrypto3 modern-libssl3 modern-libexp
           'astropy':common+compiler,'xarray':common+' py3-pandas'}
 profiles['sphinx-modern'] = profiles['sphinx'].replace('docutils==0.16','docutils==0.20.1').replace('jinja2==3.0.3','jinja2==3.1.2')
 native['sphinx-modern'] = native['sphinx'].removeprefix(legacy).strip()
+profiles['astropy-legacy'] = profiles['astropy']+' astropy-helpers==4.0.1 jinja2==3.1.2 markupsafe==2.1.5'
+native['astropy-legacy'] = native['astropy']
 LOCK = Path(__file__).with_name('linux-packages.json')
 
 def packages(project):
     db=json.loads(LOCK.read_text())
     names=profiles[project].split()+native.get(project,'').split()
+    # Opt-in isolated runtimes for repositories predating Python 3.8 / pytest 7.2.
+    if project=='sympy' and os.environ.get('SWE_PY37')=='1':
+        names += 'python3-3.7.10-r0 libffi-3.2.1-r6 gdbm-1.13-r1 libssl1.1-1.1.1k-r0 libcrypto1.1-1.1.1k-r0 pluggy==1.2.0 importlib-metadata==4.13.0 zipp==3.15.0 typing-extensions==4.7.1 exceptiongroup==1.1.3'.split()
+    if project=='astropy-legacy' and os.environ.get('SWE_PYTEST71')=='1':
+        names += ['pytest==7.1.3','py==1.11.0']
+    if project=='astropy-legacy' and os.environ.get('SWE_NUMPY118')=='1':
+        names=[n for n in names if n not in ('py3-numpy','py3-numpy-dev','openblas')]
+        names+=legacy.split()+'py3-numpy-1.18.4-r0 py3-numpy-dev-1.18.4-r0 python3-dev-3.8.10-r0 openblas-0.3.9-r2'.split()
+    if project=='matplotlib':
+        names = [n for n in names if not n.startswith(('contourpy==','pillow=='))]
+        names += ['py3-pandas'] + [key for key in db if key.startswith('render-')]
     return [db[key] for key in names]
 
 def checksum(path):
@@ -47,7 +60,7 @@ def checksum(path):
 
 def fetch(item):
     url,name,digest=item
-    if not url.startswith(('https://files.pythonhosted.org/','https://dl-cdn.alpinelinux.org/')) or Path(name).name!=name:
+    if not url.startswith(('https://download.savannah.gnu.org/releases/freetype/freetype-old/','https://files.pythonhosted.org/','https://dl-cdn.alpinelinux.org/')) or Path(name).name!=name:
         raise ValueError(name)
     target=CACHE/name
     if not target.exists():
@@ -72,7 +85,9 @@ def layer(project, image):
         for _,name,digest in packages(project):
             package=CACHE/name
             if checksum(package)!=digest:raise ValueError(name)
-            if name.endswith('.whl'):
+            if name in ('freetype-2.6.1.tar.gz','contourpy-1.0.1.tar.gz'):
+                put('extra/'+name,0o100644,package.read_bytes())
+            elif name.endswith('.whl'):
                 with zipfile.ZipFile(package) as wheel:
                     for f in wheel.namelist():
                         if not f.endswith('/'):put('extra/'+f,0o100644,wheel.read(f))
@@ -80,13 +95,18 @@ def layer(project, image):
                 with tarfile.open(package,'r:gz',ignore_zeros=True) as tar:
                     for obj in tar:
                         f=obj.name
+                        if name.startswith('astropy-helpers-'):
+                            source=f.partition('/')[2]
+                            if obj.isfile() and source.startswith('astropy_helpers/') and source.endswith('.py'):
+                                put('extra/'+source,0o100644,tar.extractfile(obj).read())
+                            continue
                         if name.startswith('pyerfa-'):
                             source=f.partition('/')[2]
                             if obj.isfile() and source.startswith(('erfa/','liberfa/erfa/src/')) and source.endswith(('.c','.h','.py')):
                                 put('extra/'+source,0o100644,tar.extractfile(obj).read())
                             continue
                         if name.startswith('python3-3.10.') and not f.startswith('usr/include/'):continue
-                        if not f.startswith(('usr/lib/','lib/','usr/bin/','usr/include/','usr/libexec/')) or '__pycache__' in f:continue
+                        if not f.startswith(('usr/lib/','lib/','usr/bin/','usr/include/','usr/libexec/','usr/share/ghostscript/','usr/share/fonts/','etc/fonts/')) or '__pycache__' in f:continue
                         if obj.isfile() or obj.islnk():put(f,0o100000|(tar.getmember(obj.linkname).mode if obj.islnk() else obj.mode),tar.extractfile(obj).read())
                         elif obj.issym():put(f,0o120777,obj.linkname.encode())
         entry('TRAILER!!!',0)

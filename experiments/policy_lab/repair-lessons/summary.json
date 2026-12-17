@@ -1,0 +1,251 @@
+{
+  "weights": "a7af91c78478770ea5eb96c1a311e4485bcecac9f65344980ca0f1db2973fd2b",
+  "scores": [
+    {
+      "name": "prior",
+      "total": 40,
+      "correct": 18,
+      "confusion": {
+        "protocol -> protocol": 8,
+        "guard -> callee": 3,
+        "siblings -> siblings": 4,
+        "guard -> siblings": 4,
+        "abstain -> abstain": 5,
+        "abstain -> guard": 3,
+        "guard -> guard": 1,
+        "siblings -> protocol": 2,
+        "siblings -> guard": 2,
+        "callee -> protocol": 7,
+        "callee -> guard": 1
+      }
+    },
+    {
+      "name": "trained",
+      "total": 40,
+      "correct": 36,
+      "confusion": {
+        "protocol -> protocol": 8,
+        "guard -> guard": 8,
+        "siblings -> siblings": 8,
+        "abstain -> abstain": 4,
+        "abstain -> guard": 4,
+        "callee -> callee": 8
+      }
+    },
+    {
+      "name": "prior",
+      "total": 40,
+      "correct": 24,
+      "confusion": {
+        "abstain -> guard": 4,
+        "callee -> callee": 4,
+        "callee -> guard": 4,
+        "siblings -> siblings": 8,
+        "guard -> callee": 4,
+        "protocol -> protocol": 8,
+        "abstain -> abstain": 4,
+        "guard -> abstain": 4
+      }
+    },
+    {
+      "name": "trained",
+      "total": 40,
+      "correct": 38,
+      "confusion": {
+        "abstain -> abstain": 8,
+        "callee -> callee": 6,
+        "callee -> guard": 2,
+        "siblings -> siblings": 8,
+        "guard -> guard": 8,
+        "protocol -> protocol": 8
+      }
+    },
+    {
+      "name": "prior",
+      "total": 40,
+      "correct": 32,
+      "confusion": {
+        "siblings -> guard": 1,
+        "siblings -> siblings": 5,
+        "abstain -> guard": 2,
+        "abstain -> abstain": 6,
+        "guard -> guard": 7,
+        "callee -> abstain": 1,
+        "callee -> callee": 7,
+        "siblings -> callee": 1,
+        "protocol -> protocol": 7,
+        "guard -> protocol": 1,
+        "siblings -> abstain": 1,
+        "protocol -> siblings": 1
+      }
+    },
+    {
+      "name": "trained",
+      "total": 40,
+      "correct": 34,
+      "confusion": {
+        "siblings -> siblings": 7,
+        "abstain -> guard": 3,
+        "abstain -> abstain": 5,
+        "guard -> guard": 7,
+        "callee -> guard": 1,
+        "callee -> callee": 7,
+        "protocol -> protocol": 8,
+        "guard -> protocol": 1,
+        "siblings -> abstain": 1
+      }
+    }
+  ],
+  "results": {
+    "django__django-11099": {
+      "verdict": "behavior repaired",
+      "strict": "blocked",
+      "seal": "798d889435c8cec8e3c77344f4128c6cf5bc5340f52aaf81684fc428480efef4",
+      "runs": [
+        {
+          "passed": 22
+        },
+        {
+          "passed": 20,
+          "failed": 2
+        },
+        {
+          "passed": 22
+        },
+        {
+          "passed": 20,
+          "failed": 2
+        }
+      ]
+    },
+    "django__django-12908": {
+      "verdict": "behavior repaired",
+      "strict": "blocked",
+      "seal": "588f3be2cf3c9900cde2eba080bc3c53ed30fdb477c913381b9d3d5f0d005272",
+      "runs": [
+        {
+          "passed": 27,
+          "skipped": 2
+        },
+        {
+          "passed": 26,
+          "skipped": 2,
+          "failed": 1
+        },
+        {
+          "passed": 27,
+          "skipped": 2
+        },
+        {
+          "passed": 26,
+          "skipped": 2,
+          "failed": 1
+        }
+      ]
+    },
+    "django__django-14672": {
+      "verdict": "startup repaired",
+      "strict": "blocked",
+      "seal": "1d6cd22ae773be314561e9a21747a4b563af196d94ee0851b25a8380af1ecf8c",
+      "runs": [
+        {
+          "passed": 166,
+          "skipped": 10
+        },
+        [
+          "django/db/models/fields/reverse_related.py",
+          "139",
+          "TypeError: unhashable type: 'list'"
+        ],
+        {
+          "passed": 168,
+          "skipped": 10
+        },
+        [
+          "django/db/models/fields/reverse_related.py",
+          "139",
+          "TypeError: unhashable type: 'list'"
+        ]
+      ]
+    },
+    "round32": {
+      "id": "django__django-14787",
+      "strict": "verified",
+      "seal": "833f57fe88e1cce246942f67cc0e9c3e03a3002b1ee73f9a68298e975f1c481f",
+      "checks": [
+        {
+          "status": 1,
+          "fail": [
+            "failed"
+          ],
+          "n": 21,
+          "p": 20,
+          "regression": 0
+        },
+        {
+          "status": 0,
+          "fail": [
+            "passed"
+          ],
+          "n": 21,
+          "p": 20,
+          "regression": 0
+        }
+      ]
+    },
+    "round8": {
+      "id": "astropy__astropy-6938",
+      "strict": "failed",
+      "seal": "bb6a30beb1e298652a6d9dff4ee97231ffacebd2d3b4b5c8e4d6626b5ccd9e4d",
+      "checks": [
+        {
+          "status": 1,
+          "fail": [
+            "failed",
+            "failed"
+          ],
+          "n": 107,
+          "p": 11,
+          "regression": 0
+        },
+        {
+          "status": 1,
+          "fail": [
+            "passed",
+            "passed"
+          ],
+          "n": 107,
+          "p": 11,
+          "regression": 0
+        }
+      ]
+    },
+    "legacy": {
+      "id": "astropy__astropy-6938",
+      "strict": "failed",
+      "seal": "bb6a30beb1e298652a6d9dff4ee97231ffacebd2d3b4b5c8e4d6626b5ccd9e4d",
+      "checks": [
+        {
+          "status": 1,
+          "fail": [
+            "failed",
+            "failed"
+          ],
+          "n": 107,
+          "p": 11,
+          "regression": 0
+        },
+        {
+          "status": 1,
+          "fail": [
+            "passed",
+            "passed"
+          ],
+          "n": 107,
+          "p": 11,
+          "regression": 0
+        }
+      ]
+    }
+  }
+}

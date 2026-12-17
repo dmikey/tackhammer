@@ -1,0 +1,23 @@
+{
+  "total": 300,
+  "predicted": 300,
+  "candidates": 94,
+  "remaining": 0,
+  "status": {
+    "Submitted": 94,
+    "Stalled": 204,
+    "LimitsExceeded": 1,
+    "Incomplete": 1
+  },
+  "calls": {
+    "Qwen3.5 4B": 526,
+    "Qwen3.5 0.8B": 272,
+    "repair": 24,
+    "intent": 2,
+    "line": 2
+  },
+  "generated": 11005,
+  "peak_mlx_bytes": 2758582032,
+  "sealed": true,
+  "graded": 300
+}

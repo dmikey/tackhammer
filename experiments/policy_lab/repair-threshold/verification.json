@@ -1,0 +1,117 @@
+{
+  "scores": {
+    "prior": {
+      "total": 190,
+      "separate": 14,
+      "counts": [
+        13,
+        19,
+        11,
+        36,
+        40,
+        36,
+        35,
+        14
+      ]
+    },
+    "candidate": {
+      "total": 190,
+      "separate": 12,
+      "counts": [
+        13,
+        21,
+        12,
+        36,
+        36,
+        33,
+        39,
+        12
+      ]
+    },
+    "repeat": {
+      "total": 190,
+      "separate": 12,
+      "counts": [
+        13,
+        21,
+        12,
+        36,
+        36,
+        33,
+        39,
+        12
+      ]
+    }
+  },
+  "results": [
+    {
+      "case": "astropy__astropy-14182",
+      "targets": 1,
+      "preserved": 9,
+      "patch": "72f16d839a80583248d78631ca800a3409b5c84e0471d39b92f217319386da14",
+      "records": {
+        "start": {
+          "advice": null,
+          "identical": false
+        },
+        "new": {
+          "advice": "protocol",
+          "identical": true
+        },
+        "paired": {
+          "advice": "protocol",
+          "identical": true
+        }
+      }
+    },
+    {
+      "case": "pytest-dev__pytest-7220",
+      "targets": 1,
+      "preserved": 11,
+      "patch": "5e78694f84da2158eeb3a2637b1959c7ac44331e267bfed79c21294d88cfec7a",
+      "records": {
+        "start": {
+          "advice": null,
+          "identical": false
+        },
+        "control": {
+          "advice": "guard",
+          "identical": true
+        },
+        "paired": {
+          "advice": "guard",
+          "identical": true
+        }
+      }
+    },
+    {
+      "case": "django__django-13220",
+      "targets": 4,
+      "preserved": 1,
+      "patch": "9f165276ef36f3b2479c408ef8a3daa8d3ace27215c75c1cddb8aea43853f3ea",
+      "records": {
+        "start": {
+          "advice": null,
+          "identical": false
+        },
+        "new": {
+          "advice": "siblings",
+          "identical": true
+        },
+        "paired": {
+          "advice": "protocol",
+          "identical": true
+        }
+      }
+    }
+  ],
+  "replay_differences": [
+    {
+      "index": 57,
+      "expected": "callee",
+      "first": "guard",
+      "second": "protocol"
+    }
+  ],
+  "repeat_differences": []
+}

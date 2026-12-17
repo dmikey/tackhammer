@@ -10,10 +10,13 @@ def preflight(large=False):
     files=[ROOT/name/f for name in weights for f in ('config.json','model.safetensors','tokenizer.json')]
     files.extend(HERE.parent/'lora-repair/adapter'/f for f in ('adapter_config.json','adapters.safetensors'))
     files.extend(GUEST/name for name in DIGESTS)
-    files.extend([ROOT/'Tackhammer.app/Contents/MacOS/ImpulseGuest',HERE/'focus-tree.json'])
+    helper = ROOT/'Tackhammer.app/Contents/MacOS/ImpulseGuest'
+    if not helper.exists():
+        helper = Path.home()/'Applications/Tackhammer.app/Contents/MacOS/ImpulseGuest'
+    files.extend([helper,HERE/'focus-tree.json'])
     files.extend(DATA/f'test{i}.json' for i in range(0,300,50))
     def require(paths):
-        missing=[str(p.relative_to(ROOT)) for p in paths if not p.is_file() or not p.stat().st_size]
+        missing=[os.path.relpath(p, ROOT) for p in paths if not p.is_file() or not p.stat().st_size]
         if missing:raise SystemExit("Offline files missing. See workbench/swe/OPERATORS.md for setup.\n"+'\n'.join(missing))
     require(files)
     db=cohort()

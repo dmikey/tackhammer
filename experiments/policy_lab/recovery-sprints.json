@@ -1,0 +1,118 @@
+{
+  "audit": {
+    "seal": {
+      "batch": "9c5dbd3a142ee557358ac11689a44ca694158fa12287bdac1eb183980e76d301"
+    },
+    "adapter": "76e85f6671c005de3937c021ae8cb427510a032e52787d0916e703bf6a54d782",
+    "rows": 4,
+    "patches": 4,
+    "pairs": [
+      [
+        "no_patch",
+        "failed"
+      ],
+      [
+        "no_patch",
+        "failed"
+      ],
+      [
+        "blocked",
+        "blocked"
+      ],
+      [
+        "no_patch",
+        "failed"
+      ]
+    ]
+  },
+  "quick1": {
+    "seal": {
+      "batch": "c2b3790716a7577b228a2e47e7cd54a6f70bf25626b582888030695166e7a66a"
+    },
+    "adapter": "cff28b54cac1bf14771540ff77dfbca2f0308bf070413f8b84c63c5a30d5db81",
+    "rows": 4,
+    "patches": 0,
+    "pairs": [
+      [
+        "failed",
+        "no_patch"
+      ]
+    ]
+  },
+  "quick2": {
+    "seal": {
+      "batch": "91911c1e56fc0c1d84fb73350664d4855d77a247930106d94e9fba0402d7bbf4"
+    },
+    "adapter": "cff28b54cac1bf14771540ff77dfbca2f0308bf070413f8b84c63c5a30d5db81",
+    "rows": 5,
+    "patches": 4,
+    "pairs": [
+      [
+        "no_patch",
+        "failed"
+      ],
+      [
+        "blocked",
+        "blocked"
+      ],
+      [
+        "no_patch",
+        "failed"
+      ],
+      [
+        "no_patch",
+        "failed"
+      ]
+    ]
+  },
+  "quick3": {
+    "seal": {
+      "batch": "df363693a845ca21fdb5cfc55cb187e40f2482cf7e8cc1808540d2ee530c17d5"
+    },
+    "adapter": "cff28b54cac1bf14771540ff77dfbca2f0308bf070413f8b84c63c5a30d5db81",
+    "rows": 3,
+    "patches": 0,
+    "pairs": []
+  },
+  "quick4": {
+    "seal": {
+      "batch": "6ab17c0f54b2ff848d2bbbe1944609e12b4247931ce6549900e67d3b148f9374"
+    },
+    "adapter": "cff28b54cac1bf14771540ff77dfbca2f0308bf070413f8b84c63c5a30d5db81",
+    "rows": 3,
+    "patches": 0,
+    "pairs": []
+  },
+  "quick5": {
+    "seal": {
+      "batch": "dd9fdf88932f6029460ad56c0988b52f05d36eb6dd55d7bbda7939394a1661d5"
+    },
+    "adapter": "716f3ad36d35bda50f346bd4839d41cd1da549b1fa43d5c74f2404385efbd7dd",
+    "rows": 3,
+    "patches": 0,
+    "pairs": []
+  },
+  "quick6": {
+    "seal": {
+      "batch": "86de25e00a1f3fa75a2c8748f36ce92c0d32286152a4d8427e66c90dcd396f0c"
+    },
+    "adapter": "716f3ad36d35bda50f346bd4839d41cd1da549b1fa43d5c74f2404385efbd7dd",
+    "rows": 2,
+    "patches": 0,
+    "pairs": []
+  },
+  "quick7": {
+    "seal": {
+      "batch": "2cbd07f00b38da6d4dee2cbeb29df631b89a64ead945a9988845e38a4e2c0d64"
+    },
+    "adapter": "716f3ad36d35bda50f346bd4839d41cd1da549b1fa43d5c74f2404385efbd7dd",
+    "rows": 2,
+    "patches": 1,
+    "pairs": [
+      [
+        "blocked",
+        "blocked"
+      ]
+    ]
+  }
+}

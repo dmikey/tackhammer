@@ -1,0 +1,128 @@
+{
+  "session_id": "57476eab-5d8d-4c4b-bded-e2e1fc7d809b",
+  "dataset_id": "845e1274-203f-4b44-9297-c17d1df467dc",
+  "result": {
+    "scope": "validation_not_held_out",
+    "label": "validation (not held-out)",
+    "metric": "macro_f1",
+    "value": 0.37147367824488275,
+    "n": null,
+    "interval": null,
+    "baseline": {
+      "value": 0.07519567163748038,
+      "label": "validation (not held-out)",
+      "source": "validation_notice"
+    },
+    "model": "char_model",
+    "validation": {
+      "metric": "macro_f1",
+      "value": 0.37147367824488275,
+      "model": "char_model",
+      "label": "validation (not held-out)"
+    },
+    "controller_receipt": false,
+    "evidence_source": null,
+    "independently_verified": false,
+    "text": "Best result (validation, not held-out): macro_f1=0.3715 (char_model); validation baseline macro_f1=0.0752. No held-out test score was recorded for this run; treat this as a model-selection score."
+  },
+  "diagnostics": {
+    "schema_version": 1,
+    "generation_binding": "current_generation_producer_bound",
+    "evidence_scope": "producer_bound_validation; not_independently_verified",
+    "error_slices": [
+      {
+        "model": "char_model",
+        "slice_label": "contains_mixed",
+        "support": 20,
+        "split_role": "validation",
+        "range": null,
+        "source_reference": "validation_metrics.all_model_results[1]",
+        "split_id": null,
+        "metrics": {
+          "mae": null,
+          "rmse": null,
+          "signed_error": null,
+          "error_rate": 1
+        },
+        "signed_error_definition": "not_recorded",
+        "bias_direction": "unknown",
+        "interpretation": "Rates are reported conditional metrics; the slice support does not establish each rate denominator.",
+        "next_experiment_hypothesis": null,
+        "evidence_scope": "producer_bound_validation; not_independently_verified",
+        "independently_verified": false
+      }
+    ],
+    "weak_slice_summary": "Reported validation weakness: char_model, contains_mixed, n=20, ERROR_RATE=1. Rates are reported conditional metrics; the slice support does not establish each rate denominator.",
+    "guidance": "Explain aggregate support and recorded sign semantics. Missing evidence stays unknown; no fitting or frozen-test scoring is authorized."
+  },
+  "artifacts": [
+    {
+      "id": "53ab8503-7a7d-45f9-abfd-6606d9520129",
+      "filename": "best_model.joblib"
+    },
+    {
+      "id": "71f5b152-0af2-47ee-ad88-a060da879f21",
+      "filename": "char_fold_0.joblib"
+    },
+    {
+      "id": "478dee07-fdc2-422f-8bd9-9247b4bd7f5d",
+      "filename": "char_fold_1.joblib"
+    },
+    {
+      "id": "13ee8a23-4bc3-478e-ae52-51b3cfae0be7",
+      "filename": "char_fold_2.joblib"
+    },
+    {
+      "id": "15dd5c92-416e-40db-a944-51b967088e27",
+      "filename": "char_metrics.json"
+    },
+    {
+      "id": "2164444c-8cb2-4a74-afd7-83c7e020a897",
+      "filename": "char_model.joblib"
+    },
+    {
+      "id": "7951db4b-00c3-4929-a9ad-64e5cbd305ab",
+      "filename": "char_validation_predictions.csv"
+    },
+    {
+      "id": "3d3c6cb0-3219-4012-a84b-83a2a8bd42bb",
+      "filename": "metrics.json"
+    },
+    {
+      "id": "7f3376f2-c484-44ba-b2b6-9066365ca55b",
+      "filename": "validation_predictions.csv"
+    },
+    {
+      "id": "4d602c7d-1a8f-4bc0-a2e7-b94e53f883ad",
+      "filename": "word_fold_0.joblib"
+    },
+    {
+      "id": "16658b86-768a-416f-a4b7-784c436910cd",
+      "filename": "word_fold_1.joblib"
+    },
+    {
+      "id": "8a8362da-f300-48d7-b2de-6623bc4054f6",
+      "filename": "word_fold_2.joblib"
+    },
+    {
+      "id": "50f03536-188e-42b5-a39a-fa0cc84dca9b",
+      "filename": "word_metrics.json"
+    },
+    {
+      "id": "e9a5ba6d-a1cb-4c18-8793-21a3e074673b",
+      "filename": "word_model.joblib"
+    },
+    {
+      "id": "8a27a17a-511e-4980-af7b-8c847b2c4530",
+      "filename": "word_validation_predictions.csv"
+    },
+    {
+      "id": "5b4f670b-49d3-41d7-a914-e5706a4514e1",
+      "filename": "decision_brief_analysis.json"
+    },
+    {
+      "id": "5c999b27-13e0-4fe8-9b9a-8d090248eb37",
+      "filename": "model_schema.json"
+    }
+  ]
+}

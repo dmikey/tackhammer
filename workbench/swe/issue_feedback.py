@@ -71,3 +71,21 @@ def checked_patch(root, path, issue, patch, events, run=probe):
             raise ValueError('Issue example still fails ('+result+'). Try a different correction.')
         return diff
     return check
+
+
+def check_joint(root,issue,changes,run=probe):
+    """Check the complete transaction in the same offline guest as a single repair."""
+    from contextlib import ExitStack
+    code=example(issue)
+    if not code:return []
+    events=[run(root,code)]
+    if events[0]!='assertion failed':return events
+    with ExitStack() as restore:
+        for name,text in changes.items():
+            file=root/name
+            if not file.is_relative_to(root) or file.resolve()!=file or not file.is_file():
+                raise ValueError('Invalid joint target')
+            restore.callback(file.write_bytes,file.read_bytes())
+            file.write_text(text)
+        events.append(run(root,code))
+    return events

@@ -1,7 +1,10 @@
 """Rank Python functions without executing the checkout or importing model weights."""
 import re,json,heapq,os
 from pathlib import Path
-from locate import terms,score
+if __package__:
+    from .locate import terms,score
+else:
+    from locate import terms,score
 
 _ENTRY = re.compile(r'^( *)(?:async )?(def|class) (\w+)\b').match
 
@@ -68,7 +71,7 @@ def shortlist(root,issue):
 def rank(root,issue,tree):
     # The experimental tree lost grouped validation. Record its choice separately.
     exact=[]
-    if re.search(r'\w+\(\)',issue.splitlines()[0]):
+    if re.search(r'\w+\(\)',issue.splitlines()[0]) and not re.search(r'\.py\b|\w+\.\w+\(',issue):
         exact=[pair for pair in functions(root,issue,True) if pair[1]['call']]
     return sorted(exact or shortlist(root,issue),key=lambda x:prior(x[1]),reverse=True)
 

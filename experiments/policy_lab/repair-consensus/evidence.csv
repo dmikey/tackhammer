@@ -1,0 +1,269 @@
+observation,insufficient
+Paste and typing both pass whitespace to add_tag. It inserts the correctly normalized empty slug without checking it.,0
+Edit requires a writable and active card. Testing only writable lets archived cards reach the editor.,0
+Web and terminal runs lack locale settings and project metadata. The selected language was never logged.,1
+rename already calls self.set_title(s). In notebook/storage.py set_title does title = s. Invoking it alone leaves self.title unchanged.,0
+permalink accepts an unset slug and should return None. Invoked alone it builds '/posts/None'.,0
+"Desktop and mobile must both save empty lists. Desktop writes [], mobile deletes the preference and triggers defaults.",0
+core.__getitem__ forwards i to locate(i). locate(2) itself picks row 1 via self.rows[i - 1] in notebook/layout.py.,0
+The recording shows both controls but ends before either is used. Selection state is hidden.,1
+"__format__ passes 'short' through to abbreviate(name, style). abbreviate('North Bay', 'short') yields 'North Bay' because it checks style == 'brief'.",0
+The parser supplies the correct order. Direct calls to subtract_days sort the arguments by size before taking the difference.,0
+sample is specified to return [] for zero frames. sample(0) itself emits one frame.,0
+The style registry sets short=abbr for the author field. Title and publisher still use short=full despite the same abbreviation requirement.,0
+reserve_pages expects an unsigned count. submit passes -3 and checks the sign on return.,0
+draft_view passes an unset slug into permalink. That formatter only handles published slugs.,0
+add is implemented as return type(self)(self.rows + [row]). The documented expression doesn't bind a result. Existing references see no insertion.,0
+Manual runs replace a missing date with today. Scheduled runs skip that same undated task.,0
+There was a sound. The recording does not identify the playing track.,1
+The recording shows a jump but has no timestamps or blend output.,1
+The screenshot omits the card state. The current copy has already been restored.,1
+The fast path swaps inputs when the left is smaller. Its eligibility check should allow only commutative operations.,0
+"Every str encodes correctly. For text=None, self.text.encode() raises AttributeError. Absent payloads represent b''.",0
+"Ledger.__contains__ calls has_page(self.pages, k). has_page compares k against pages.values(), so even has_page({7: p}, 7) is False.",0
+"__ior__ calls apply_changes(self.data, changes) then returns self. apply_changes in gazette/merge.py does data = data | changes, rebinding its local.",0
+The empty page must be iterable. EmptyPage inherits a stub __iter__ that raises instead of yielding nothing.,0
+assign calls rotate on an empty roster in both flows. rotate requires a first member and handles populated rosters correctly.,0
+TypeError on 7 in book. Almanac owns a pages dict keyed by number but supplies no containment or iteration methods. The widget bypasses the public operation.,0
+The receipt has no region column. It doesn't show what estimate sent to rate_for.,1
+"Preview tests are green. A report mentions IndexError but doesn't give the index, collection size or traceback.",1
+"On a fresh canvas with nothing selected, the shortcut does nothing and the toolbar crops to the viewport.",0
+The planning and replanning records contain job IDs only. Membership and assignments are unavailable.,1
+rotate promises an empty cycle for []. A minimal call with [] raises before assign is involved.,0
+A notification arrived. Its source report was omitted.,1
+core.__getitem__ forwards i to locate(i). locate(2) itself picks row 1 via self.rows[i - 1] in ledger/layout.py.,0
+build_request([]) generates an all-rows request in isolation despite the specified empty-selection no-op.,0
+Grid and list share paint_tile. It attempts decode_art on a missing buffer even though the decoder requires bytes.,0
+The spooler log ends at submit. No job payload or exception was retained.,1
+"a = book followed by book |= changes leaves a unchanged. Ledger only implements __or__, which builds a fresh object. The operator must preserve aliases.",0
+render_card sends a singleton to slope before counting points. The fit requires two readings.,0
+snooze forwards the skip marker to next_alert as a duration. Only positive intervals are allowed there.,0
+__bytes__ returns pack(self.text). pack('A') gives two bytes because ledger/wire.py calls encode('utf-16-be').,0
+locate accepts None as the page origin. A standalone probe returns the last paragraph for None.,0
+"apply_batch hands [] to build_request, whose first required field comes from row zero.",0
+Adding rows works except for the first insertion. if self.rows: self.rows.append(row) skips a valid empty list.,0
+"Both shortcuts should copy into a fresh book. Drag passes source then target, paste supplies target first.",0
+The screenshot shows a blank tile. The stored score and widget response are unavailable.,1
+refresh calls scale_to with width 0 while collapsed. The scaler requires a positive target.,0
+"Both codecs must return Clip. The wave reader constructs a silent clip, the stream reader passes through an empty bytes object.",0
+"The update reaches storage. Calling resolve_name('', owner) alone selects owner because it uses or for a None-only fallback.",0
+"translate('Hi', None) returns an empty string in a direct call. None is documented to preserve the text.",0
+The trace names both functions but omits the selection and outbound request.,1
+"Schema fields intro, body and footer use the same codec option. Only intro switched to utf8. Body and footer still emit UTF-16 bytes.",0
+title_case promises to preserve blanks. Calling it on an empty string alone returns 'Untitled'.,0
+The view passes None into decode_icon before checking for a path.,0
+seek_range promises an empty range for infinity. With only that argument it returns a full range.,0
+Preview and export both enter render with zero frames. render requests a sample before testing the count.,0
+"a = book followed by book |= changes leaves a unchanged. Notebook only implements __or__, which builds a fresh object. The operator must preserve aliases.",0
+The report shows the final color only. I couldn't recover the override string.,1
+The example imports Gazette from gazette.core. That class has self.rows and get(i) but no __getitem__. Python reports object is not subscriptable.,0
+"Notebook defines __str__ only. format(book, 'short') raises TypeError from object.__format__ before render runs.",0
+The membership table sets by_number=True for front pages. Body and appendix fields still have by_number=False and compare page objects.,0
+"Traffic counts cover live and replay, but the interval endpoints and billed units are absent.",1
+review_tile sends 6 to stars before validation. The widget takes integers from 1 through 5.,0
+meter passes zero unchanged. round_minutes(0) returns one on its own although only positive fractions should round up.,0
+TypeError on 7 in book. Notebook owns a pages dict keyed by number but supplies no containment or iteration methods. The widget bypasses the public operation.,0
+The ticket names upload and import. Neither includes a sample caption or a saved title.,1
+"The quoted call ignores the result. Handbook.rename returns replace(self, title=s). An alias still sees 'East'. The public method promises mutation.",0
+The seating chart is stale. There is no capture of the occupant or the computed label.,1
+Populated lists detach properly. Only notes=None fails in list(self.notes). Unloaded notes must stay None on the copy.,0
+"Local and remote searches promise Page. Local wraps zero hits in Page, remote forwards the raw list for that case.",0
+The writer executes even when current.version == incoming.version.,0
+"The payload is correct. AnonymousPost inherits Post.author_text, which always prints the owner. This subtype must supply its own blank author_text.",0
+core.__getitem__ forwards i to locate(i). locate(2) itself picks row 1 via self.rows[i - 1] in gazette/layout.py.,0
+estimate requests rate_for before establishing a region. The lookup requires a region code and receives null.,0
+"__ior__ calls apply_changes(self.data, changes) then returns self. apply_changes in almanac/merge.py does data = data | changes, rebinding its local.",0
+read_index supports zero-byte streams but raises EOF when invoked on one without unpack.,0
+"Both filters promise include minus exclude. The saved filter passes that order, the temporary filter reverses the arguments.",0
+An expired lease reaches renew despite the active check returning false.,0
+"Merge policy is 'update' for prices after the edit, but still 'skip' for taxes and totals in adjacent schema entries. Only those fields stay stale.",0
+The importer calls format_time on year 12000 before validating the year.,0
+The ticket includes the route but neither rendered markup nor a trace of the final iteration.,1
+The user saw two forms but the input event trace was disabled.,1
+"__copy__ assigns clone.notes = duplicate(self.notes). The imported duplicate in notebook/util.py returns its argument unchanged, verified with is.",0
+"Direct decode of a valid silent header takes a short return of None. Every decode must produce a Clip, including zero frames.",0
+The next-page request requires a cursor. The caller tests whether the page exists and sends a missing cursor.,0
+The profile screenshot shows a broken image. I couldn't tell which asset failed.,1
+Whitespace is defined as unset in parse_color. Parsing three spaces alone returns black.,0
+"With no locale set in the same French project, web reads the project language and terminal forces English.",0
+The client sent a chunk. Neither the size nor the error was captured.,1
+Repeated key events call submit before the repeat flag is checked.,0
+add passes row to store.insert(row). Tracing insert shows self.rows + [row] with no assignment. Calling insert without book reproduces it.,0
+"Handbook defines __str__ only. format(book, 'short') raises TypeError from object.__format__ before render runs.",0
+For equal times blend should pick the later sample. Calling it separately on that pair produces NaN.,0
+Every name except '' takes effect. Clearing hits if s: self.title = s and leaves the old text. Empty text is allowed.,0
+TypeError on 7 in book. Handbook owns a pages dict keyed by number but supplies no containment or iteration methods. The widget bypasses the public operation.,0
+core.__getitem__ forwards i to locate(i). locate(2) itself picks row 1 via self.rows[i - 1] in almanac/layout.py.,0
+rename already calls self.set_title(s). In almanac/storage.py set_title does title = s. Invoking it alone leaves self.title unchanged.,0
+A screenshot shows a long heading. It doesn't identify the style requested or which renderer drew it.,1
+Preview clamps zero to one frame. Export preserves zero for the identical timeline.,0
+A second tab shows 'East'. Neither instance identity nor the title immediately after rename was captured.,1
+highlight(-1) selects the final character even outside search. The widget defines -1 as clear.,0
+"__copy__ assigns clone.notes = duplicate(self.notes). The imported duplicate in handbook/util.py returns its argument unchanged, verified with is.",0
+A draft reaches mailer.send before its publication flag is read.,0
+The canvas was blank. Its input dimensions cannot be recovered.,1
+Clearing the sidebar lists recent files. Clearing the palette with the same history lists every file.,0
+With coupon=None the expression coupon.rate fails before checkout.,0
+"Almanac.__contains__ calls has_page(self.pages, k). has_page compares k against pages.values(), so even has_page({7: p}, 7) is False.",0
+"__ior__ calls apply_changes(self.data, changes) then returns self. apply_changes in ledger/merge.py does data = data | changes, rebinding its local.",0
+"join_next('Home', None) yields 'Home /' by itself. The API explicitly treats None as the end of the trail.",0
+The field specs for add use append for events now but concatenate into discarded temporary lists for both rows and comments. Those two checks still fail.,0
+Both versions were redacted so we cannot reproduce the report.,1
+The native set defers to Days.__rsub__. That method computes self minus other even though self was on the right.,0
+"At the call site badge is None. profile still invokes draw_badge, which takes a loaded icon.",0
+"Given the same empty roster, initial planning produces no assignments and replanning assigns the owner.",0
+An old total appeared after sync. The incoming corrections and the state before sync are unavailable.,1
+Live metering charges one unit for equal timestamps. Replay charges zero for the very same event.,0
+"In a standalone run scale_to(image, 0) allocates a pixel instead of returning its documented deferred status.",0
+Mobile applies a flat fee to an empty cart. Desktop waives it under the same shipping plan.,0
+The example imports Almanac from almanac.core. That class has self.rows and get(i) but no __getitem__. Python reports object is not subscriptable.,0
+"__copy__ assigns clone.notes = duplicate(self.notes). The imported duplicate in ledger/util.py returns its argument unchanged, verified with is.",0
+The orchestration calls overwrite on an occupied path without inspecting it.,0
+Both run types appear in the queue. There is no task record or delivery receipt.,1
+The view was empty. No request or path was captured.,1
+A meeting ended abruptly. No slide number was saved.,1
+"Ledger defines __str__ only. format(book, 'short') raises TypeError from object.__format__ before render runs.",0
+Only an empty source permits skipping the copy. The caller returns when either notebook is empty.,0
+Nonempty names give the right initials. Only a blank name fails at words[0]. The format specifies '?' for unnamed books.,0
+Resume and deep links appear in the log without anchor values or final scroll positions.,1
+The example imports Ledger from ledger.core. That class has self.rows and get(i) but no __getitem__. Python reports object is not subscriptable.,0
+slope documents None for one point. Running slope([7]) alone divides by zero.,0
+A consumer rejected one download. Its transport logs omit the raw bytes and the expected encoding.,1
+"lead_time explicitly accepts None to disable reminders. Tested alone with None, it returns ten minutes.",0
+The measured peak is zero when process_clip calls gain_for. Its logarithm requires a positive peak.,0
+The sidebar and palette are named in the complaint. No query or result list was attached.,1
+TypeError on 7 in book. Ledger owns a pages dict keyed by number but supplies no containment or iteration methods. The widget bypasses the public operation.,0
+The error report contains only the search text. Results and cursor were discarded.,1
+Two deliveries appeared. Neither event retained its acknowledgement state.,1
+A zero length chunk enters decode and throws EOFError.,0
+rows[0] raises IndexError on the final empty page.,0
+reserve_pages(-3) overflows even outside submit. Its API specifies a rejection result for negatives.,0
+find_next passes the miss index -1 to highlight before branching. highlight needs a valid offset.,0
+The download works. bytes(book) still raises TypeError on a plain Handbook. The class has text and dump() but no __bytes__ or iterable fallback.,0
+An import failed. The value of the timestamp was not logged.,1
+rate_for(None) returns zero even with the checkout bypassed. Its contract calls for Pending on null.,0
+ArchivedCard inherits Card.actions unchanged. The extension contract requires archived cards to override actions and remove edit.,0
+bounds([]) returns a one-pixel box in a standalone test. Its contract specifies no box for an empty selection.,0
+"Calling collect_page directly returns [] on the first miss. Its normal exit wraps results and cursor in Page, as required even on misses.",0
+"Gazette.__contains__ calls has_page(self.pages, k). has_page compares k against pages.values(), so even has_page({7: p}, 7) is False.",0
+TypeError on 7 in book. Gazette owns a pages dict keyed by number but supplies no containment or iteration methods. The widget bypasses the public operation.,0
+The schema emits positional access for paragraphs now. Identical entries for figures and notes still declare positional=False and both fail indexing.,0
+Only missing clips must be rejected. The intake condition uses if not clip and Clip defines length in frames.,0
+Manual and scheduled runs reach the same notify function. It calls the date-only lead_time with None.,0
+The import wrote fewer rows than expected. The input count was measured before filtering and there is no per-row trace.,1
+"Both editors support clearing. Inline sends an empty string, full edit drops the key during submission.",0
+Playback starts before checking the mute flag on a muted clip.,0
+The player log records a reconnect. It doesn't include duration or control state.,1
+Pasting a space adds a blank chip. Typing that space and confirming leaves the same tag list untouched.,0
+compose dispatches to translate with no locale. The translator requires a language tag.,0
+"For the same blank caption, upload stores an empty string while import substitutes the filename.",0
+copy.copy(Notebook()) still shares notes. The class relies on default shallow copying and has no __copy__ hook. The issue calls copy.copy outside the editor.,0
+Mappings merge correctly except when an incoming value is 0. The comprehension filters with if value even though only None means unchanged.,0
+Both controls invoke crop. It asks bounds for the first point even when the selection contains no points.,0
+The replay starts after synchronization. Neither the saved tracks nor the initial queue state was captured.,1
+The report lists the query but omits document contents and resulting selection.,1
+Only omission means inherit. The editor tests truthiness and skips the update before dispatch.,0
+The parser documents None as the project default. parse_locale(None) alone chooses English in a French project.,0
+Only a flattened image remains. Its white pixels could also be the canvas behind the layer.,1
+update_controls supplies an infinite duration to seek_range before checking live mode. The range needs a finite end.,0
+copy.copy(Handbook()) still shares notes. The class relies on default shallow copying and has no __copy__ hook. The issue calls copy.copy outside the editor.,0
+"The quoted call ignores the result. Notebook.rename returns replace(self, title=s). An alias still sees 'East'. The public method promises mutation.",0
+decode_art(None) by itself yields a black bitmap. The decoder specifies a neutral gray tile for None.,0
+The card supplies an explicit empty action list. The shared build_menu function replaces [] with default actions even in isolation.,0
+slugify must strip whitespace. A call with a single space produces a hyphen even outside the editor.,0
+The books now have identical names. The event history has no IDs or before counts.,1
+copy.copy(Ledger()) still shares notes. The class relies on default shallow copying and has no __copy__ hook. The issue calls copy.copy outside the editor.,0
+core.__getitem__ forwards i to locate(i). locate(2) itself picks row 1 via self.rows[i - 1] in handbook/layout.py.,0
+"Both layouts require the same actions. Grid uses the card's filtered list, compact view always renders the full toolbar.",0
+gain_for(0) returns infinity in isolation even though silence is defined to use unity gain.,0
+Mobile and desktop screenshots show totals only. Cart contents and shipping charges are cropped out.,1
+A sold out item enters reserve with a zero available count.,0
+The example imports Handbook from handbook.core. That class has self.rows and get(i) but no __getitem__. Python reports object is not subscriptable.,0
+__bytes__ returns pack(self.text). pack('A') gives two bytes because handbook/wire.py calls encode('utf-16-be').,0
+Width is logged after expansion only. The earlier scale_to arguments are unknown.,1
+I found the call in render_card. The snapshot omits the series and the trend.,1
+trail invokes join_next after exhausting the iterator. join_next assumes a successor exists.,0
+Live and replay share meter. It bills a minimum unit before checking whether start equals end. round_minutes correctly returns zero.,0
+The recording was replaced before inspection. No header or decoder result was retained.,1
+"__copy__ assigns clone.notes = duplicate(self.notes). The imported duplicate in gazette/util.py returns its argument unchanged, verified with is.",0
+"weigh requires at least one item. Both screens use quote, which calls weigh before checking the cart size.",0
+__bytes__ returns pack(self.text). pack('A') gives two bytes because gazette/wire.py calls encode('utf-16-be').,0
+"a = book followed by book |= changes leaves a unchanged. Handbook only implements __or__, which builds a fresh object. The operator must preserve aliases.",0
+"notes, tags and links are mutable list fields with the same ownership rule. Only tags gained copy=list. Notes and links retain copy=identity.",0
+"The destination is a DraftBook. It inherits the read-only base accept_note hook, which ignores writes. DraftBook promises writable intake.",0
+"The quoted call ignores the result. Gazette.rename returns replace(self, title=s). An alias still sees 'East'. The public method promises mutation.",0
+The download works. bytes(book) still raises TypeError on a plain Almanac. The class has text and dump() but no __bytes__ or iterable fallback.,0
+The download works. bytes(book) still raises TypeError on a plain Notebook. The class has text and dump() but no __bytes__ or iterable fallback.,0
+The recording sounds quiet. There is no peak measurement or gain trace.,1
+The skip marker is supported by next_alert. Passing it straight to that function schedules midnight.,0
+"Handbook.__contains__ calls has_page(self.pages, k). has_page compares k against pages.values(), so even has_page({7: p}, 7) is False.",0
+Index 2 works. Only negative indexes break the documented bounds rule because self.rows[-1] silently returns the last row.,0
+"__copy__ assigns clone.notes = duplicate(self.notes). The imported duplicate in almanac/util.py returns its argument unchanged, verified with is.",0
+A zero width crop reaches resize before dimensions are checked.,0
+"__ior__ calls apply_changes(self.data, changes) then returns self. apply_changes in notebook/merge.py does data = data | changes, rebinding its local.",0
+The download works. bytes(book) still raises TypeError on a plain Ledger. The class has text and dump() but no __bytes__ or iterable fallback.,0
+A debit appeared but the fee classification was unavailable.,1
+The mixer requests frames() from Silence. It still inherits the abstract placeholder instead of providing the required empty frame iterator.,0
+The report suggests paste or typing. It includes neither the keystrokes nor the resulting tags.,1
+The logs contain one path but omit the destination.,1
+"For one album without artwork, grid supplies gray and list reuses the previous album cover.",0
+Grid and list captures use different albums. Neither identifies which artwork was missing.,1
+Only the two counts were saved. We cannot tell which days were selected or which set came first.,1
+The report mentions preview and export but omits the requested count and both clips.,1
+The lookup failed after pagination changed. It isn't clear which numbers were in the book at lookup time.,1
+I only have the archive name and a generic import error. The byte count wasn't recorded.,1
+"Almanac defines __str__ only. format(book, 'short') raises TypeError from object.__format__ before render runs.",0
+"ClearLayer relies on Layer.paint_background, which fills white. The subclass is required to implement a no-op background hook.",0
+owner_name takes an employee record. seat_label calls it with a vacant desk's null occupant.,0
+owner_name is responsible for mapping null to Available. A direct call with null returns Unknown.,0
+The shared open_page calls locate unconditionally. An absent anchor is outside locate's contract on either route.,0
+blend needs distinct endpoints. cursor passes the same timestamp twice before checking the gap.,0
+Delivery is called with acknowledged=True before that field is tested.,0
+One document appeared changed. The previous directory listing is unavailable.,1
+rename already calls self.set_title(s). In gazette/storage.py set_title does title = s. Invoking it alone leaves self.title unchanged.,0
+rename already calls self.set_title(s). In handbook/storage.py set_title does title = s. Invoking it alone leaves self.title unchanged.,0
+"The quoted call ignores the result. Almanac.rename returns replace(self, title=s). An alias still sees 'East'. The public method promises mutation.",0
+The example imports Notebook from notebook.core. That class has self.rows and get(i) but no __getitem__. Python reports object is not subscriptable.,0
+The controller passes []. Directly invoking prepare_queue([]) appends suggestions in its default initialization.,0
+Resume restores an old offset when the anchor is absent. A deep link to that page starts at zero.,0
+"move(old, new) still opens the file when old == new.",0
+"__ior__ calls apply_changes(self.data, changes) then returns self. apply_changes in handbook/merge.py does data = data | changes, rebinding its local.",0
+The caller supplies both books correctly. The transfer helper iterates over destination keys even when called directly on a fresh target.,0
+The screenshot cuts off the address. The draft metadata wasn't attached.,1
+parse_locale takes strings only. The common select_language forwards None from either client before trying the project default.,0
+stars(6) draws six stars on its own. The widget specifies an unrated state for all out-of-range scores.,0
+One user saw a blank screen but we have no page contents or trace.,1
+A fill is allowed only when both bounds and pigment exist. Nonempty bounds alone trigger painting with the default pigment.,0
+Only the translated text was saved. Neither source text nor locale survived.,1
+"Next calls show(index+1) at the last index, outside the array.",0
+"Gazette defines __str__ only. format(book, 'short') raises TypeError from object.__format__ before render runs.",0
+Two windows show the same edit. There is no trace indicating whether either window requested a copy.,1
+copy.copy(Almanac()) still shares notes. The class relies on default shallow copying and has no __copy__ hook. The issue calls copy.copy outside the editor.,0
+draw_badge accepts None as a no-op. On a fresh canvas draw_badge(None) paints a square.,0
+__bytes__ returns pack(self.text). pack('A') gives two bytes because almanac/wire.py calls encode('utf-16-be').,0
+"Notebook.__contains__ calls has_page(self.pages, k). has_page compares k against pages.values(), so even has_page({7: p}, 7) is False.",0
+The download works. bytes(book) still raises TypeError on a plain Gazette. The class has text and dump() but no __bytes__ or iterable fallback.,0
+Renewal ran. It is unclear which lease was active.,1
+"Preview and export must respect transparency. Preview applies the alpha channel, export copies only RGB onto white.",0
+__bytes__ returns pack(self.text). pack('A') gives two bytes because notebook/wire.py calls encode('utf-16-be').,0
+Suggestions require an absent list. The controller starts the recommender whenever length is zero.,0
+"Both views hit search with ''. It enters tokenize, a nonempty-string parser, before selecting the recent list.",0
+"a = book followed by book |= changes leaves a unchanged. Gazette only implements __or__, which builds a fresh object. The operator must preserve aliases.",0
+Every stored number works except 0. __contains__ starts with if not k: return False. Page zero is the cover.,0
+The player calls seed_tracks on ManualQueue. It inherits the automatic queue's suggestions despite the manual queue contract requiring an empty seed.,0
+copy.copy(Gazette()) still shares notes. The class relies on default shallow copying and has no __copy__ hook. The issue calls copy.copy outside the editor.,0
+The log shows a blank for both missing keys and empty strings. No request body survived.,1
+rename already calls self.set_title(s). In ledger/storage.py set_title does title = s. Invoking it alone leaves self.title unchanged.,0
+unpack tries read_index on a zero-byte stream before the size check. The reader needs a header.,0
+"The quoted call ignores the result. Ledger.rename returns replace(self, title=s). An alias still sees 'East'. The public method promises mutation.",0
+"Upload and import converge on set_caption. It sends blanks to title_case, which requires a word.",0
+"a = book followed by book |= changes leaves a unchanged. Almanac only implements __or__, which builds a fresh object. The operator must preserve aliases.",0
+theme_merge checks raw length and passes three spaces to parse_color. The parser requires a color token.,0
+The receipt has no discount. Coupon state and expected total are unknown.,1
+The correct zero opacity reaches mix_color. Calling it alone with alpha=0 selects full opacity through alpha or 1.,0
+"The report mentions snooze, but doesn't say which option was tapped or when the alert fired.",1
+"Rename hooks for title, subtitle and caption share one spec. Only caption now calls setattr. The other two still use replace and lose the edit.",0
+tokenize('') throws without either view loaded. Its public contract defines the empty query as zero tokens.,0
+A waived charge enters debit despite the waiver flag being set.,0
+weigh([]) raises in isolation despite its documented zero weight for an empty list. quote passes [] intact.,0
+An order was rejected. The stock at checkout is unknown.,1

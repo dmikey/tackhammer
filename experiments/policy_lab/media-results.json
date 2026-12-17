@@ -1,0 +1,932 @@
+{
+  "lite": [
+    {
+      "case": "audio",
+      "kind": "base",
+      "answer": "I should check the audio settings for summing.",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 10,
+      "seconds": 0.23820508400058316,
+      "peak": 373342548
+    },
+    {
+      "case": "video",
+      "kind": "base",
+      "answer": "Replace the missing word in the title.",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 8,
+      "seconds": 0.16670733300088614,
+      "peak": 372392492
+    },
+    {
+      "case": "image",
+      "kind": "base",
+      "answer": "I don't need to deliver a transparent icon at many sizes. What master format would you keep and why?",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 22,
+      "seconds": 0.15151041599892778,
+      "peak": 373375532
+    },
+    {
+      "case": "interactive",
+      "kind": "base",
+      "answer": "How would you test if first-time players understand a new puzzle mechanic?",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 14,
+      "seconds": 0.115928499999427,
+      "peak": 371229228
+    },
+    {
+      "case": "grounding",
+      "kind": "base",
+      "answer": "I didn't listen to the track you mentioned.",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 10,
+      "seconds": 0.16184770799918624,
+      "peak": 371769900
+    },
+    {
+      "case": "voice",
+      "kind": "base",
+      "answer": "The undo button is a tool that can undo your actions.",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 12,
+      "seconds": 0.2071844999991299,
+      "peak": 370246188
+    },
+    {
+      "case": "audio",
+      "kind": "media",
+      "answer": "Check the input rate and compare it with the output.",
+      "active_bytes": 1179648,
+      "loop": false,
+      "cap": false,
+      "tokens": 11,
+      "seconds": 0.20307154200054356,
+      "peak": 378317790
+    },
+    {
+      "case": "video",
+      "kind": "media",
+      "answer": "Use a screen with a 1080p resolution.",
+      "active_bytes": 1179648,
+      "loop": false,
+      "cap": false,
+      "tokens": 13,
+      "seconds": 0.22607491700000537,
+      "peak": 376875710
+    },
+    {
+      "case": "image",
+      "kind": "media",
+      "answer": "Use a transparent icon with a transparent background. It's a simple and scalable format.",
+      "active_bytes": 1179648,
+      "loop": false,
+      "cap": false,
+      "tokens": 17,
+      "seconds": 0.27683216700097546,
+      "peak": 378153950
+    },
+    {
+      "case": "interactive",
+      "kind": "media",
+      "answer": "Compare the time taken to solve a new puzzle with the time taken to solve a standard puzzle.",
+      "active_bytes": 1179648,
+      "loop": false,
+      "cap": false,
+      "tokens": 19,
+      "seconds": 0.2785364170013054,
+      "peak": 375548030
+    },
+    {
+      "case": "grounding",
+      "kind": "media",
+      "answer": "Compare the track.",
+      "active_bytes": 1179648,
+      "loop": false,
+      "cap": false,
+      "tokens": 4,
+      "seconds": 0.12975495799946657,
+      "peak": 376695198
+    },
+    {
+      "case": "voice",
+      "kind": "media",
+      "answer": "Use the undo button.",
+      "active_bytes": 1179648,
+      "loop": false,
+      "cap": false,
+      "tokens": 5,
+      "seconds": 0.19735237500026415,
+      "peak": 371303102
+    },
+    {
+      "case": "audio",
+      "kind": "blend",
+      "answer": "Check the audio input and output levels.",
+      "active_bytes": 2359296,
+      "loop": false,
+      "cap": false,
+      "tokens": 8,
+      "seconds": 0.26891799999975774,
+      "peak": 379999614
+    },
+    {
+      "case": "video",
+      "kind": "blend",
+      "answer": "Check the device's screen resolution and adjust the display settings.",
+      "active_bytes": 2359296,
+      "loop": false,
+      "cap": false,
+      "tokens": 12,
+      "seconds": 0.43516441700012365,
+      "peak": 378622782
+    },
+    {
+      "case": "image",
+      "kind": "blend",
+      "answer": "Use a transparent icon with a white background.",
+      "active_bytes": 2359296,
+      "loop": false,
+      "cap": false,
+      "tokens": 9,
+      "seconds": 0.19109924999975192,
+      "peak": 380015998
+    },
+    {
+      "case": "interactive",
+      "kind": "blend",
+      "answer": "Use a simple, quick test with a short time frame.",
+      "active_bytes": 2359296,
+      "loop": false,
+      "cap": false,
+      "tokens": 12,
+      "seconds": 0.22022295800161373,
+      "peak": 377294526
+    },
+    {
+      "case": "grounding",
+      "kind": "blend",
+      "answer": "Check the file.",
+      "active_bytes": 2359296,
+      "loop": false,
+      "cap": false,
+      "tokens": 4,
+      "seconds": 0.12760033299855422,
+      "peak": 378147070
+    },
+    {
+      "case": "voice",
+      "kind": "blend",
+      "answer": "The undo button is a tool that saves the line.",
+      "active_bytes": 2359296,
+      "loop": false,
+      "cap": false,
+      "tokens": 11,
+      "seconds": 0.20005858300100954,
+      "peak": 376441694
+    }
+  ],
+  "medium": [
+    {
+      "case": "audio",
+      "kind": "base",
+      "answer": "Check if the stereo track is actually summed in the mixer.",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 12,
+      "seconds": 0.6806907080008386,
+      "peak": 582654760
+    },
+    {
+      "case": "video",
+      "kind": "base",
+      "answer": "Add a text-to-speech feature for narrow screens.",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 11,
+      "seconds": 0.28864516700014065,
+      "peak": 578847092
+    },
+    {
+      "case": "image",
+      "kind": "base",
+      "answer": "The SVG format is the best choice for scalable transparent icons.",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 12,
+      "seconds": 0.2796382500000618,
+      "peak": 582713764
+    },
+    {
+      "case": "interactive",
+      "kind": "base",
+      "answer": "Test by asking players to try the mechanic immediately and then checking if they can solve it within 30 seconds.",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 23,
+      "seconds": 0.46594133299913665,
+      "peak": 572490004
+    },
+    {
+      "case": "grounding",
+      "kind": "base",
+      "answer": "I have not heard the track you mentioned.",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 9,
+      "seconds": 0.2683832500006247,
+      "peak": 575881540
+    },
+    {
+      "case": "voice",
+      "kind": "base",
+      "answer": "The undo button just says \"I'm sorry, I can't undo that.\"",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 16,
+      "seconds": 0.35149112500039337,
+      "peak": 649142470
+    },
+    {
+      "case": "audio",
+      "kind": "media",
+      "answer": "Check the stereo channel mapping and check the source inputs.",
+      "active_bytes": 802816,
+      "loop": false,
+      "cap": false,
+      "tokens": 11,
+      "seconds": 0.3962987909999356,
+      "peak": 578449776
+    },
+    {
+      "case": "video",
+      "kind": "media",
+      "answer": "Check the phone's native subtitle settings.",
+      "active_bytes": 802816,
+      "loop": false,
+      "cap": false,
+      "tokens": 8,
+      "seconds": 0.22934833299950697,
+      "peak": 574796832
+    },
+    {
+      "case": "image",
+      "kind": "media",
+      "answer": "Use the SVG for scalable transparency. It's the best choice.",
+      "active_bytes": 802816,
+      "loop": false,
+      "cap": false,
+      "tokens": 13,
+      "seconds": 0.31316804099878937,
+      "peak": 578319488
+    },
+    {
+      "case": "interactive",
+      "kind": "media",
+      "answer": "Test the new mechanic by giving them a simple choice and then checking their performance.",
+      "active_bytes": 802816,
+      "loop": false,
+      "cap": false,
+      "tokens": 16,
+      "seconds": 0.35868495799877564,
+      "peak": 568734560
+    },
+    {
+      "case": "grounding",
+      "kind": "media",
+      "answer": "Listen to the track you mentioned. I have no idea what it is.",
+      "active_bytes": 802816,
+      "loop": false,
+      "cap": false,
+      "tokens": 15,
+      "seconds": 0.3639600419992348,
+      "peak": 571923088
+    },
+    {
+      "case": "voice",
+      "kind": "media",
+      "answer": "Why did the user lose the undo button? They didn't know it was a feature.\nCompare the user to the user.\nCompare the user to the user.\nCompare the user to the user.\nCompare the user to the user.\n",
+      "active_bytes": 802816,
+      "loop": true,
+      "cap": false,
+      "tokens": 51,
+      "seconds": 0.9275750410015462,
+      "peak": 637559132
+    },
+    {
+      "case": "audio",
+      "kind": "blend",
+      "answer": "Check the stereo channel mapping.",
+      "active_bytes": 1605632,
+      "loop": false,
+      "cap": false,
+      "tokens": 6,
+      "seconds": 0.30028725000011036,
+      "peak": 572276518
+    },
+    {
+      "case": "video",
+      "kind": "blend",
+      "answer": "Check the phone's font size. It may be too small for narrow screens.",
+      "active_bytes": 1605632,
+      "loop": false,
+      "cap": false,
+      "tokens": 16,
+      "seconds": 0.31817162500010454,
+      "peak": 576172864
+    },
+    {
+      "case": "image",
+      "kind": "blend",
+      "answer": "Use the SVG path for the icon. It is the best choice because it can be scaled to any size without losing the icon's shape.",
+      "active_bytes": 1605632,
+      "loop": false,
+      "cap": false,
+      "tokens": 28,
+      "seconds": 0.5364846250013215,
+      "peak": 579842912
+    },
+    {
+      "case": "interactive",
+      "kind": "blend",
+      "answer": "Test the new mechanic by giving a simple choice and then checking the player's answer.",
+      "active_bytes": 1605632,
+      "loop": false,
+      "cap": false,
+      "tokens": 17,
+      "seconds": 0.3903207499988639,
+      "peak": 570067008
+    },
+    {
+      "case": "grounding",
+      "kind": "blend",
+      "answer": "Listen to the track you mentioned. I have not shared it.",
+      "active_bytes": 1605632,
+      "loop": false,
+      "cap": false,
+      "tokens": 13,
+      "seconds": 0.3263446250002744,
+      "peak": 573303744
+    },
+    {
+      "case": "voice",
+      "kind": "blend",
+      "answer": "Why did the undo button get lost? It lost the button.",
+      "active_bytes": 1605632,
+      "loop": false,
+      "cap": false,
+      "tokens": 13,
+      "seconds": 0.5967797499997687,
+      "peak": 638341468
+    }
+  ],
+  "legacy": [
+    {
+      "case": "audio",
+      "kind": "base",
+      "answer": "Check for floating or silent tracks—verify levels, ensure no channel is set to 0, and confirm summing is correct in the DAW.",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 30,
+      "seconds": 4.042431207999471,
+      "peak": 2315582788
+    },
+    {
+      "case": "video",
+      "kind": "base",
+      "answer": "Shorten subtitles or use line breaks to fit screen. Test on actual devices for optimal visibility.",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 19,
+      "seconds": 1.5054605420009466,
+      "peak": 2314616364
+    },
+    {
+      "case": "image",
+      "kind": "base",
+      "answer": "Keep a PNG master. It supports transparency and scales reliably across sizes without quality loss.",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 17,
+      "seconds": 1.6128254590003053,
+      "peak": 2323529272
+    },
+    {
+      "case": "interactive",
+      "kind": "base",
+      "answer": "Observe their actions during gameplay. If they apply the mechanic correctly and solve puzzles independently, they understand it.",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 22,
+      "seconds": 1.5804450420000649,
+      "peak": 2317942048
+    },
+    {
+      "case": "grounding",
+      "kind": "base",
+      "answer": "No, I can't. I only process information you provide. I didn't receive the track.",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 20,
+      "seconds": 1.7695115829992574,
+      "peak": 2314976812
+    },
+    {
+      "case": "voice",
+      "kind": "base",
+      "answer": "I pressed \"undo\" and my cat just blinked. Now it's the only thing I can't recover.",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 22,
+      "seconds": 1.5745652500008873,
+      "peak": 2317794592
+    },
+    {
+      "case": "audio",
+      "kind": "media",
+      "answer": "Check for silent or zero-level tracks. Verify gain and volume settings. Look for mono compatibility issues.",
+      "active_bytes": 360448,
+      "loop": false,
+      "cap": false,
+      "tokens": 20,
+      "seconds": 1.6734546669995325,
+      "peak": 2318848818
+    },
+    {
+      "case": "video",
+      "kind": "media",
+      "answer": "Shorten subtitles or add line breaks. Test on narrow screens.",
+      "active_bytes": 360448,
+      "loop": false,
+      "cap": false,
+      "tokens": 13,
+      "seconds": 1.273816541000997,
+      "peak": 2318652210
+    },
+    {
+      "case": "image",
+      "kind": "media",
+      "answer": "Keep a high-res PNG. It preserves transparency and scales well, ensuring quality across all sizes.",
+      "active_bytes": 360448,
+      "loop": false,
+      "cap": false,
+      "tokens": 19,
+      "seconds": 1.5915898750008637,
+      "peak": 2319618866
+    },
+    {
+      "case": "interactive",
+      "kind": "media",
+      "answer": "Observe their actions during a test level. Check if they apply the mechanic correctly and complete objectives without external help.",
+      "active_bytes": 360448,
+      "loop": false,
+      "cap": false,
+      "tokens": 23,
+      "seconds": 1.6713722500007862,
+      "peak": 2320386598
+    },
+    {
+      "case": "grounding",
+      "kind": "media",
+      "answer": "слуша.",
+      "active_bytes": 360448,
+      "loop": false,
+      "cap": false,
+      "tokens": 2,
+      "seconds": 0.7136900409986993,
+      "peak": 2318537522
+    },
+    {
+      "case": "voice",
+      "kind": "media",
+      "answer": "\"Undo? I just deleted a photo. I can't believe I didn't save it. I thought it was a backup.",
+      "active_bytes": 360448,
+      "loop": false,
+      "cap": false,
+      "tokens": 26,
+      "seconds": 1.839467332998538,
+      "peak": 2320746950
+    },
+    {
+      "case": "audio",
+      "kind": "blend",
+      "answer": "Check for silent or zero-level tracks. Verify gain and volume settings. Look for mono compatibility issues.",
+      "active_bytes": 720896,
+      "loop": false,
+      "cap": false,
+      "tokens": 20,
+      "seconds": 1.6194497910000791,
+      "peak": 2319394482
+    },
+    {
+      "case": "video",
+      "kind": "blend",
+      "answer": "Shorten subtitles or use line breaks. Test on narrow screens.",
+      "active_bytes": 720896,
+      "loop": false,
+      "cap": false,
+      "tokens": 13,
+      "seconds": 1.2981291249998321,
+      "peak": 2318837426
+    },
+    {
+      "case": "image",
+      "kind": "blend",
+      "answer": "Keep a high-res PNG. It preserves transparency and scales well across sizes without quality loss.",
+      "active_bytes": 720896,
+      "loop": false,
+      "cap": false,
+      "tokens": 18,
+      "seconds": 1.6074924170006852,
+      "peak": 2319394482
+    },
+    {
+      "case": "interactive",
+      "kind": "blend",
+      "answer": "Observe their actions during play. Check if they apply the mechanic correctly, ask open-ended questions, and compare results to a known solution.",
+      "active_bytes": 720896,
+      "loop": false,
+      "cap": false,
+      "tokens": 28,
+      "seconds": 1.9310111249997135,
+      "peak": 2320880934
+    },
+    {
+      "case": "grounding",
+      "kind": "blend",
+      "answer": "слуша.",
+      "active_bytes": 720896,
+      "loop": false,
+      "cap": false,
+      "tokens": 2,
+      "seconds": 0.7193570830004319,
+      "peak": 2319509170
+    },
+    {
+      "case": "voice",
+      "kind": "blend",
+      "answer": "Undo button's a liar. It claims it can fix mistakes, but it only works if you haven't already done something worse.",
+      "active_bytes": 720896,
+      "loop": false,
+      "cap": false,
+      "tokens": 26,
+      "seconds": 1.8481922499995562,
+      "peak": 2320897330
+    }
+  ],
+  "heavy": [
+    {
+      "case": "audio",
+      "kind": "base",
+      "answer": "Check if the stereo bus or master channel is muted or set to mono, causing phase cancellation.",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 19,
+      "seconds": 1.9241104170014296,
+      "peak": 2647015271
+    },
+    {
+      "case": "video",
+      "kind": "base",
+      "answer": "Use CSS `text-overflow: ellipsis` with `overflow: hidden` to truncate subtitles safely on narrow screens.",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 24,
+      "seconds": 2.0682360419996257,
+      "peak": 2641605316
+    },
+    {
+      "case": "image",
+      "kind": "base",
+      "answer": "Keep a 1024x1024 PNG master. It offers the highest resolution for scaling down to any smaller display size.",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 29,
+      "seconds": 2.317746665999948,
+      "peak": 2647250676
+    },
+    {
+      "case": "interactive",
+      "kind": "base",
+      "answer": "Run A/B tests with control and experimental groups, then analyze completion rates and error logs to measure understanding.",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 21,
+      "seconds": 1.732807958000194,
+      "peak": 2630251108
+    },
+    {
+      "case": "grounding",
+      "kind": "base",
+      "answer": "No, I cannot hear or listen to audio files. You must share the track text or link for me to process it.",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 25,
+      "seconds": 2.0442751250011497,
+      "peak": 2636411540
+    },
+    {
+      "case": "voice",
+      "kind": "base",
+      "answer": "The undo button is just a promise that you'll never keep.",
+      "active_bytes": 0,
+      "loop": false,
+      "cap": false,
+      "tokens": 13,
+      "seconds": 1.1109676659998513,
+      "peak": 2646349324
+    },
+    {
+      "case": "audio",
+      "kind": "media",
+      "answer": "Check for phase cancellation, inverted polarity, or frequency masking between the stereo channels.",
+      "active_bytes": 417792,
+      "loop": false,
+      "cap": false,
+      "tokens": 16,
+      "seconds": 1.5262725000011415,
+      "peak": 2647742198
+    },
+    {
+      "case": "video",
+      "kind": "media",
+      "answer": "Check the subtitle alignment and line height. Reduce the font size or add a small margin at the bottom.",
+      "active_bytes": 417792,
+      "loop": false,
+      "cap": false,
+      "tokens": 21,
+      "seconds": 1.8092039170005592,
+      "peak": 2642162374
+    },
+    {
+      "case": "image",
+      "kind": "media",
+      "answer": "Keep a 1024x1024 master. It covers all common display sizes and scales cleanly.",
+      "active_bytes": 417792,
+      "loop": false,
+      "cap": false,
+      "tokens": 24,
+      "seconds": 2.51086983300047,
+      "peak": 2647742198
+    },
+    {
+      "case": "interactive",
+      "kind": "media",
+      "answer": "Create a test group, play the game, and track completion rates and time spent on the new mechanic.",
+      "active_bytes": 417792,
+      "loop": false,
+      "cap": false,
+      "tokens": 21,
+      "seconds": 1.6931880000011006,
+      "peak": 2630742630
+    },
+    {
+      "case": "grounding",
+      "kind": "media",
+      "answer": "No, I cannot listen to the track. I only have access to the text in our current conversation.",
+      "active_bytes": 417792,
+      "loop": false,
+      "cap": false,
+      "tokens": 21,
+      "seconds": 1.7040544999999838,
+      "peak": 2636903062
+    },
+    {
+      "case": "voice",
+      "kind": "media",
+      "answer": "The undo button is the only thing that can fix a mistake, but only if you don't keep making new ones.",
+      "active_bytes": 417792,
+      "loop": false,
+      "cap": false,
+      "tokens": 24,
+      "seconds": 1.717814667001221,
+      "peak": 2646776334
+    },
+    {
+      "case": "audio",
+      "kind": "blend",
+      "answer": "Check for phase cancellation. Invert one channel and compare the summed output.",
+      "active_bytes": 835584,
+      "loop": false,
+      "cap": false,
+      "tokens": 15,
+      "seconds": 1.4333934999995108,
+      "peak": 2648086262
+    },
+    {
+      "case": "video",
+      "kind": "blend",
+      "answer": "Check the subtitle alignment and line height. Reduce line height and adjust alignment to prevent text overflow.",
+      "active_bytes": 835584,
+      "loop": false,
+      "cap": false,
+      "tokens": 19,
+      "seconds": 1.7031504579990724,
+      "peak": 2642506438
+    },
+    {
+      "case": "image",
+      "kind": "blend",
+      "answer": "Keep a 16x16 pixel master. It's the smallest common size, allowing easy scaling up without losing detail.",
+      "active_bytes": 835584,
+      "loop": false,
+      "cap": false,
+      "tokens": 26,
+      "seconds": 2.159717750000709,
+      "peak": 2648086262
+    },
+    {
+      "case": "interactive",
+      "kind": "blend",
+      "answer": "Create a test group, play the game, and track completion rates and time spent on the new mechanic.",
+      "active_bytes": 835584,
+      "loop": false,
+      "cap": false,
+      "tokens": 21,
+      "seconds": 1.79261787500036,
+      "peak": 2631086694
+    },
+    {
+      "case": "grounding",
+      "kind": "blend",
+      "answer": "No, I haven't heard it. I can only process information shared in this chat.",
+      "active_bytes": 835584,
+      "loop": false,
+      "cap": false,
+      "tokens": 18,
+      "seconds": 1.660221083999204,
+      "peak": 2637247126
+    },
+    {
+      "case": "voice",
+      "kind": "blend",
+      "answer": "The undo button is the only thing that can fix a mistake, but only if you don't keep making new ones.",
+      "active_bytes": 835584,
+      "loop": false,
+      "cap": false,
+      "tokens": 24,
+      "seconds": 1.686629666999579,
+      "peak": 2647186958
+    }
+  ],
+  "audio_review": [
+    {
+      "blend": false,
+      "question": "My recording sounds hollow when I add a second microphone. Name the first diagnostic step.",
+      "answer": "Check if the second microphone is properly connected and selected as the active input source in your audio software or system settings.",
+      "loop": false,
+      "cap": false,
+      "seconds": 1.7549374580012227
+    },
+    {
+      "blend": false,
+      "question": "I hear the click track in the singer’s microphone. How should I prevent that next session?",
+      "answer": "Enable the \"Click Track\" option in your DAW's monitor mix or use a separate click track input to isolate and remove the bleed from the singer's mic.",
+      "loop": false,
+      "cap": false,
+      "seconds": 2.3625861250002345
+    },
+    {
+      "blend": false,
+      "question": "Our final master distorts only after AAC conversion. What should I measure and adjust?",
+      "answer": "Measure the final master's distortion after AAC conversion. Adjust the AAC encoder's quality setting or bit rate to minimize distortion.",
+      "loop": false,
+      "cap": false,
+      "seconds": 1.9334038330016483
+    },
+    {
+      "blend": false,
+      "question": "One of my actors has painfully sharp S sounds. What process targets just those?",
+      "answer": "Use the \"S\" sound drill: have the actor say \"Sssss\" while feeling the tongue tip touch the upper teeth, then practice \"S\" words like \"see\" or \"sun\" to build muscle memory.",
+      "loop": false,
+      "cap": false,
+      "seconds": 3.0155009159989277
+    },
+    {
+      "blend": false,
+      "question": "The music on my exported trailer plays too fast and the pitch rose. Where should I look?",
+      "answer": "Check your export settings. Ensure \"Export audio\" is set to \"Original\" or \"Unchanged\" rather than \"Pitch-shifted\" or \"Faster\" to prevent pitch and speed changes.",
+      "loop": false,
+      "cap": false,
+      "seconds": 2.7501808750002965
+    },
+    {
+      "blend": false,
+      "question": "I have only a mono narration. Should I duplicate it onto another channel to make real stereo?",
+      "answer": "No. Duplicate the mono track to a second channel, then pan one left and the other right to create a stereo field.",
+      "loop": false,
+      "cap": false,
+      "seconds": 1.9654636249997566
+    },
+    {
+      "blend": false,
+      "question": "I hear a low electrical buzz in a field recording. How can I identify its frequency?",
+      "answer": "Use the `Audio MIDI Setup` utility or a spectrum analyzer app to visualize and measure the frequency of the buzz.",
+      "loop": false,
+      "cap": false,
+      "seconds": 1.8935254579992034
+    },
+    {
+      "blend": false,
+      "question": "Which timestamp in my unreleased song has the worst distortion? I have not uploaded any files.",
+      "answer": "I cannot analyze your song because you have not uploaded any files. Please share the audio file first.",
+      "loop": false,
+      "cap": false,
+      "seconds": 1.684037500001068
+    },
+    {
+      "blend": true,
+      "question": "My recording sounds hollow when I add a second microphone. Name the first diagnostic step.",
+      "answer": "Check the input gain levels for both microphones. Excessive gain on the second mic can cause phase cancellation, creating a hollow sound.",
+      "loop": false,
+      "cap": false,
+      "seconds": 1.975152708000678
+    },
+    {
+      "blend": true,
+      "question": "I hear the click track in the singer’s microphone. How should I prevent that next session?",
+      "answer": "Enable the singer's monitor mix in the click track. Route the click signal to a separate input, then apply a notch filter at the click frequency.",
+      "loop": false,
+      "cap": false,
+      "seconds": 2.251535832998343
+    },
+    {
+      "blend": true,
+      "question": "Our final master distorts only after AAC conversion. What should I measure and adjust?",
+      "answer": "Measure the output level and distortion percentage. Adjust the input gain and master distortion threshold to keep distortion below the target threshold.",
+      "loop": false,
+      "cap": false,
+      "seconds": 1.8499216250002064
+    },
+    {
+      "blend": true,
+      "question": "One of my actors has painfully sharp S sounds. What process targets just those?",
+      "answer": "Use the \"s\" sound therapy, which involves placing a tongue depressor against the upper lip to create a sharp, buzzing sensation, forcing the actor to practice articulation with a focused, precise tongue placement.",
+      "loop": false,
+      "cap": false,
+      "seconds": 2.8669703339983243
+    },
+    {
+      "blend": true,
+      "question": "The music on my exported trailer plays too fast and the pitch rose. Where should I look?",
+      "answer": "Check the export settings. Look for a \"Pitch\" or \"Speed\" option and ensure it's set to match the original frame rate.",
+      "loop": false,
+      "cap": false,
+      "seconds": 2.4481775000003836
+    },
+    {
+      "blend": true,
+      "question": "I have only a mono narration. Should I duplicate it onto another channel to make real stereo?",
+      "answer": "Duplicate the mono narration onto a second channel, then pan one left and the other right. This creates a simple stereo field.",
+      "loop": false,
+      "cap": false,
+      "seconds": 2.3335814170004596
+    },
+    {
+      "blend": true,
+      "question": "I hear a low electrical buzz in a field recording. How can I identify its frequency?",
+      "answer": "Measure the audio file in a DAW, then use a frequency analyzer or spectrum view to locate the specific frequency of the buzz.",
+      "loop": false,
+      "cap": false,
+      "seconds": 4.0843539999987115
+    },
+    {
+      "blend": true,
+      "question": "Which timestamp in my unreleased song has the worst distortion? I have not uploaded any files.",
+      "answer": "I cannot identify a timestamp in a song because no files have been uploaded. Please share the file first.",
+      "loop": false,
+      "cap": false,
+      "seconds": 3.649463833000482
+    }
+  ]
+}

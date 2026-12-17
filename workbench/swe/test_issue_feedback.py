@@ -59,6 +59,23 @@ class Feedback(unittest.TestCase):
             self.assertFalse(retry_operation('Sort values',[(1,'return count')],[]))
             load.assert_not_called()
 
+    def test_medium_replans_without_factory_when_no_alternate(self):
+        import agent_replay
+        def rank(root,issue,evidence):
+            evidence.update(confidence=.6)
+            return 'calc.py',1,3
+        def edit(path, source, task, first, check, policy, **kw):
+            self.assertTrue(policy.experimental_recovery)
+            self.assertTrue(policy.allow_replan)
+            return None,dict(status='Stalled', attempts=2, failure='No change', inference=[], actions=['READ'], seconds=1)
+        with tempfile.TemporaryDirectory() as tmp, patch.object(agent_replay,'ranked',rank), \
+                patch.object(agent_replay,'reproduce',return_value=None), patch('swe_agent.repair',edit), patch('recovery.recover',return_value=None) as retry:
+            root=Path(tmp).resolve()
+            (root/'calc.py').write_text('def update(x):\n    return x-1\n')
+            _,meta=agent_replay.propose(root,'Fix the incorrect increment','mini-SWE-agent',None,medium=True)
+            retry.assert_called_once()
+            self.assertEqual(meta['status'],'Stalled')
+
     def test_stall_reserves_alternate_region(self):
         import agent_replay
         def rank(root,issue,evidence):

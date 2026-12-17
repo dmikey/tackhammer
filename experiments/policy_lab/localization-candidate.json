@@ -1,0 +1,31 @@
+{
+  "feature": "qualified",
+  "threshold": 0.5,
+  "left": {
+    "feature": "shared",
+    "threshold": 2.5,
+    "left": {
+      "feature": "body_title",
+      "threshold": 1.5,
+      "left": {
+        "probability": 0.019157088122605363
+      },
+      "right": {
+        "probability": 0.21621621621621623
+      }
+    },
+    "right": {
+      "feature": "module",
+      "threshold": 0.5,
+      "left": {
+        "probability": 0.17647058823529413
+      },
+      "right": {
+        "probability": 0.9473684210526315
+      }
+    }
+  },
+  "right": {
+    "probability": 1.0
+  }
+}

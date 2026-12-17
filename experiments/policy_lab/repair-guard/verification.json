@@ -1,0 +1,125 @@
+{
+  "scores": {
+    "prior": {
+      "total": 186,
+      "separate": 12,
+      "counts": [
+        11,
+        15,
+        9,
+        36,
+        40,
+        36,
+        39,
+        12
+      ]
+    },
+    "guard": {
+      "total": 181,
+      "separate": 14,
+      "counts": [
+        11,
+        15,
+        7,
+        36,
+        40,
+        35,
+        37,
+        14
+      ]
+    },
+    "pairs": {
+      "total": 181,
+      "separate": 13,
+      "counts": [
+        11,
+        15,
+        9,
+        36,
+        39,
+        35,
+        36,
+        13
+      ]
+    },
+    "live": {
+      "total": 190,
+      "separate": 14,
+      "counts": [
+        13,
+        19,
+        11,
+        36,
+        40,
+        36,
+        35,
+        14
+      ]
+    }
+  },
+  "results": [
+    {
+      "case": "scikit-learn__scikit-learn-13241",
+      "standard": "verified",
+      "compatibility": null,
+      "preserved": 54,
+      "patch": "918ace77993faff657ad1d072eadce8dc80fec7590da0f119507abbc3fe301f4",
+      "records": {
+        "start": {
+          "advice": "protocol",
+          "identical": false
+        },
+        "control": {
+          "advice": "protocol",
+          "identical": true
+        },
+        "combined": {
+          "advice": "siblings",
+          "identical": true
+        }
+      }
+    },
+    {
+      "case": "sympy__sympy-14817",
+      "standard": "failed",
+      "compatibility": "legacy Python literal AST",
+      "preserved": 111,
+      "patch": "e4167ed97eaee971e1772697d62ec9b53fde3b1404026fe4fa797c3c24592e45",
+      "records": {
+        "start": {
+          "advice": null,
+          "identical": false
+        },
+        "control": {
+          "advice": "protocol",
+          "identical": true
+        },
+        "combined": {
+          "advice": "guard",
+          "identical": true
+        }
+      }
+    },
+    {
+      "case": "sympy__sympy-15345",
+      "standard": "verified",
+      "compatibility": null,
+      "preserved": 8,
+      "patch": "33e1f1075fdf41c903e2704d6d9a9491cb5fb485e20da9604fcc9a38c821fa10",
+      "records": {
+        "start": {
+          "advice": null,
+          "identical": false
+        },
+        "control": {
+          "advice": "callee",
+          "identical": true
+        },
+        "combined": {
+          "advice": "protocol",
+          "identical": true
+        }
+      }
+    }
+  ]
+}

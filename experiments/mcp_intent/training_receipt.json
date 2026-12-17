@@ -1,0 +1,44 @@
+{
+  "session": "731e7e31-be83-46ff-95de-c902668ac948",
+  "generation": "70852f99147d4ed0bcfc6a30c30c1685",
+  "source_sha256": "442994272439260530f8db9b5632110c1f79f6a8940469da0763b7d1a9ee4a3c",
+  "validation": {
+    "balanced_accuracy": 0.8966021072203285,
+    "false_positive_rate": 0.0596529284164859,
+    "true_positive_rate": 0.8528571428571429,
+    "precision": 0.9156441717791411,
+    "roc_auc": 0.945053455221568,
+    "tn": 867,
+    "fp": 55,
+    "fn": 103,
+    "tp": 597,
+    "rows": 1622
+  },
+  "test": {
+    "balanced_accuracy": 0.9034009916330958,
+    "false_positive_rate": 0.057483731019522775,
+    "true_positive_rate": 0.8642857142857143,
+    "precision": 0.9194528875379939,
+    "roc_auc": 0.95061124883793,
+    "tn": 869,
+    "fp": 53,
+    "fn": 95,
+    "tp": 605,
+    "rows": 1622
+  },
+  "parity": {
+    "rows_verified": 8109,
+    "test_rows_verified": 1622,
+    "max_absolute_probability_error": 0,
+    "class_prediction_disagreements": 0,
+    "input_conversion": "float32",
+    "model_sha256": "1af614cde6844b0d4825bd4ef154d96099eb0f73d8018de191c67980176e1f8b",
+    "json_sha256": "1f9c5bbc4a3ab7f7a778e11dc324c1f370f37f5f295d355da8a7f3862bead767",
+    "endpoint_created": false
+  },
+  "limitations": [
+    "Related synthetic templates can cross random splits; results are indicative, not independently established real-world generalization.",
+    "No operational false-positive ceiling or cost ratio supplied.",
+    "Feature generation provenance caller-confirmed, not independently verified."
+  ]
+}

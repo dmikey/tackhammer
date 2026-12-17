@@ -1,0 +1,566 @@
+{
+  "counts": {
+    "original": {
+      "failed": 23,
+      "blocked": 13,
+      "check_error": 1
+    },
+    "first": {
+      "failed": 1,
+      "blocked": 2
+    },
+    "refined": {
+      "failed": 2,
+      "verified": 2,
+      "blocked": 4
+    }
+  },
+  "rows": {
+    "pylint-dev__pylint-5859": {
+      "original": {
+        "status": "failed",
+        "seal": "9c5dbd3a142ee557358ac11689a44ca694158fa12287bdac1eb183980e76d301"
+      }
+    },
+    "pytest-dev__pytest-11143": {
+      "original": {
+        "status": "blocked",
+        "seal": "9c5dbd3a142ee557358ac11689a44ca694158fa12287bdac1eb183980e76d301"
+      }
+    },
+    "sphinx-doc__sphinx-10325": {
+      "original": {
+        "status": "failed",
+        "seal": "9c5dbd3a142ee557358ac11689a44ca694158fa12287bdac1eb183980e76d301"
+      }
+    },
+    "astropy__astropy-14182": {
+      "original": {
+        "status": "failed",
+        "seal": "9c5dbd3a142ee557358ac11689a44ca694158fa12287bdac1eb183980e76d301"
+      }
+    },
+    "scikit-learn__scikit-learn-13241": {
+      "original": {
+        "status": "failed",
+        "seal": "9f71530b82e39eed817e8cd1f2dd37f7c8049efc65a47760a0d2c778b3e5d751",
+        "base": true,
+        "resolved": false,
+        "collected": 55,
+        "regressions": 0,
+        "metadata": {}
+      },
+      "refined": {
+        "status": "failed",
+        "seal": "0c28efac8d298830a6c71da360d0a39374ff107f102a28c6d487503f81809bd9",
+        "base": true,
+        "resolved": false,
+        "collected": 55,
+        "regressions": 7,
+        "metadata": {
+          "advice": "protocol",
+          "line": 283,
+          "reason": "named class and method"
+        }
+      }
+    },
+    "scikit-learn__scikit-learn-13439": {
+      "original": {
+        "status": "failed",
+        "seal": "9f71530b82e39eed817e8cd1f2dd37f7c8049efc65a47760a0d2c778b3e5d751",
+        "base": true,
+        "resolved": false,
+        "collected": 41,
+        "regressions": 0,
+        "metadata": {}
+      },
+      "refined": {
+        "status": "verified",
+        "seal": "0c28efac8d298830a6c71da360d0a39374ff107f102a28c6d487503f81809bd9",
+        "base": true,
+        "resolved": true,
+        "collected": 41,
+        "regressions": 0,
+        "metadata": {
+          "advice": "protocol",
+          "chosen": "protocol",
+          "options": [
+            "protocol"
+          ]
+        }
+      }
+    },
+    "pytest-dev__pytest-7220": {
+      "original": {
+        "status": "failed",
+        "seal": "9f71530b82e39eed817e8cd1f2dd37f7c8049efc65a47760a0d2c778b3e5d751",
+        "base": true,
+        "resolved": false,
+        "collected": 12,
+        "regressions": 0,
+        "metadata": {}
+      }
+    },
+    "scikit-learn__scikit-learn-13497": {
+      "original": {
+        "status": "failed",
+        "seal": "9f71530b82e39eed817e8cd1f2dd37f7c8049efc65a47760a0d2c778b3e5d751",
+        "base": true,
+        "resolved": false,
+        "collected": 8,
+        "regressions": 0,
+        "metadata": {}
+      },
+      "first": {
+        "status": "failed",
+        "seal": "083f0426236dbcf374bc65c348b1e01751487b0eb9273f7d4937e1983b09aa3e",
+        "base": true,
+        "resolved": false,
+        "collected": 8,
+        "regressions": 0,
+        "metadata": {
+          "advice": "protocol",
+          "chosen": "guard",
+          "options": [
+            "guard"
+          ]
+        }
+      },
+      "refined": {
+        "status": "verified",
+        "seal": "0c28efac8d298830a6c71da360d0a39374ff107f102a28c6d487503f81809bd9",
+        "base": true,
+        "resolved": true,
+        "collected": 8,
+        "regressions": 0,
+        "metadata": {
+          "advice": "guard",
+          "chosen": "guard",
+          "options": [
+            "guard"
+          ]
+        }
+      }
+    },
+    "sphinx-doc__sphinx-8595": {
+      "original": {
+        "status": "failed",
+        "seal": "e8006e679216e23ae02dfdf196ca9ad88cf99cff534f43950b1b91a4992e2ca0",
+        "base": true,
+        "resolved": false,
+        "collected": 1,
+        "regressions": 0,
+        "metadata": {}
+      }
+    },
+    "sympy__sympy-13437": {
+      "original": {
+        "status": "failed",
+        "seal": "e8006e679216e23ae02dfdf196ca9ad88cf99cff534f43950b1b91a4992e2ca0",
+        "base": true,
+        "resolved": false,
+        "collected": 20,
+        "regressions": 1,
+        "metadata": {}
+      }
+    },
+    "pytest-dev__pytest-7490": {
+      "original": {
+        "status": "blocked",
+        "seal": "e8006e679216e23ae02dfdf196ca9ad88cf99cff534f43950b1b91a4992e2ca0",
+        "base": false,
+        "resolved": false,
+        "collected": null,
+        "regressions": null,
+        "metadata": {}
+      }
+    },
+    "django__django-11630": {
+      "original": {
+        "status": "failed",
+        "seal": "e8006e679216e23ae02dfdf196ca9ad88cf99cff534f43950b1b91a4992e2ca0",
+        "base": true,
+        "resolved": false,
+        "collected": 18,
+        "regressions": 0,
+        "metadata": {}
+      }
+    },
+    "matplotlib__matplotlib-25442": {
+      "original": {
+        "status": "blocked",
+        "seal": "552e7e9907ab5f7296ee843ed2a2a6579a6a4ca279dfdb53c6eff6a33ebe22d3",
+        "base": false,
+        "resolved": false,
+        "collected": null,
+        "regressions": null,
+        "metadata": {}
+      }
+    },
+    "scikit-learn__scikit-learn-25570": {
+      "original": {
+        "status": "blocked",
+        "seal": "552e7e9907ab5f7296ee843ed2a2a6579a6a4ca279dfdb53c6eff6a33ebe22d3",
+        "base": false,
+        "resolved": false,
+        "collected": null,
+        "regressions": null,
+        "metadata": {}
+      }
+    },
+    "sympy__sympy-14024": {
+      "original": {
+        "status": "failed",
+        "seal": "552e7e9907ab5f7296ee843ed2a2a6579a6a4ca279dfdb53c6eff6a33ebe22d3",
+        "base": true,
+        "resolved": false,
+        "collected": 0,
+        "regressions": 83,
+        "metadata": {}
+      }
+    },
+    "matplotlib__matplotlib-26020": {
+      "original": {
+        "status": "blocked",
+        "seal": "552e7e9907ab5f7296ee843ed2a2a6579a6a4ca279dfdb53c6eff6a33ebe22d3",
+        "base": false,
+        "resolved": false,
+        "collected": null,
+        "regressions": null,
+        "metadata": {}
+      }
+    },
+    "sympy__sympy-14817": {
+      "original": {
+        "status": "failed",
+        "seal": "b866770c105e8ae20ff0135185d2abf23656616d3dc35a448e6ebd66a8cd6c56",
+        "base": true,
+        "resolved": false,
+        "collected": 0,
+        "regressions": 111,
+        "metadata": {}
+      }
+    },
+    "sympy__sympy-15345": {
+      "original": {
+        "status": "failed",
+        "seal": "b866770c105e8ae20ff0135185d2abf23656616d3dc35a448e6ebd66a8cd6c56",
+        "base": true,
+        "resolved": false,
+        "collected": 10,
+        "regressions": 8,
+        "metadata": {}
+      }
+    },
+    "django__django-12747": {
+      "original": {
+        "status": "failed",
+        "seal": "b866770c105e8ae20ff0135185d2abf23656616d3dc35a448e6ebd66a8cd6c56",
+        "base": true,
+        "resolved": false,
+        "collected": 53,
+        "regressions": 4,
+        "metadata": {}
+      }
+    },
+    "django__django-12908": {
+      "original": {
+        "status": "blocked",
+        "seal": "b866770c105e8ae20ff0135185d2abf23656616d3dc35a448e6ebd66a8cd6c56",
+        "base": false,
+        "resolved": false,
+        "collected": null,
+        "regressions": null,
+        "metadata": {}
+      },
+      "first": {
+        "status": "blocked",
+        "seal": "d1fa0cdd31dfa970407f0d5d4669a80f2c0bd2ef5ac88b34400d34fcecda31de",
+        "base": false,
+        "resolved": false,
+        "collected": null,
+        "regressions": null,
+        "metadata": {
+          "advice": "protocol",
+          "chosen": "guard",
+          "options": [
+            "guard"
+          ]
+        }
+      },
+      "refined": {
+        "status": "blocked",
+        "seal": "588f3be2cf3c9900cde2eba080bc3c53ed30fdb477c913381b9d3d5f0d005272",
+        "base": false,
+        "resolved": true,
+        "collected": 29,
+        "regressions": 0,
+        "metadata": {
+          "advice": "protocol",
+          "chosen": "guard",
+          "options": [
+            "guard"
+          ]
+        }
+      }
+    },
+    "sympy__sympy-18057": {
+      "original": {
+        "status": "failed",
+        "seal": "189a32d337002bf6b37300ca40fba0ea92cbf559d42bea9fcdac7f897ed47582",
+        "base": true,
+        "resolved": false,
+        "collected": 0,
+        "regressions": 98,
+        "metadata": {}
+      }
+    },
+    "django__django-13220": {
+      "original": {
+        "status": "failed",
+        "seal": "189a32d337002bf6b37300ca40fba0ea92cbf559d42bea9fcdac7f897ed47582",
+        "base": true,
+        "resolved": false,
+        "collected": 5,
+        "regressions": 0,
+        "metadata": {}
+      }
+    },
+    "django__django-13447": {
+      "original": {
+        "status": "blocked",
+        "seal": "189a32d337002bf6b37300ca40fba0ea92cbf559d42bea9fcdac7f897ed47582",
+        "base": false,
+        "resolved": false,
+        "collected": null,
+        "regressions": null,
+        "metadata": {}
+      }
+    },
+    "django__django-14411": {
+      "original": {
+        "status": "failed",
+        "seal": "189a32d337002bf6b37300ca40fba0ea92cbf559d42bea9fcdac7f897ed47582",
+        "base": true,
+        "resolved": false,
+        "collected": 84,
+        "regressions": 0,
+        "metadata": {}
+      }
+    },
+    "django__django-14672": {
+      "original": {
+        "status": "blocked",
+        "seal": "c1d2d3482b76ee45444bfc9dabf6e4636bb7b4e7df72f1fc94330f4c88050347",
+        "base": false,
+        "resolved": false,
+        "collected": null,
+        "regressions": null,
+        "metadata": {}
+      },
+      "refined": {
+        "status": "blocked",
+        "seal": "1d6cd22ae773be314561e9a21747a4b563af196d94ee0851b25a8380af1ecf8c",
+        "base": false,
+        "resolved": true,
+        "collected": 178,
+        "regressions": 0,
+        "metadata": {
+          "advice": "protocol",
+          "chosen": "callee",
+          "options": [
+            "callee"
+          ]
+        }
+      }
+    },
+    "django__django-14787": {
+      "original": {
+        "status": "check_error",
+        "seal": "c1d2d3482b76ee45444bfc9dabf6e4636bb7b4e7df72f1fc94330f4c88050347",
+        "base": true,
+        "resolved": false,
+        "collected": null,
+        "regressions": null,
+        "metadata": {}
+      }
+    },
+    "sympy__sympy-24909": {
+      "original": {
+        "status": "failed",
+        "seal": "c1d2d3482b76ee45444bfc9dabf6e4636bb7b4e7df72f1fc94330f4c88050347",
+        "base": true,
+        "resolved": false,
+        "collected": 4,
+        "regressions": 0,
+        "metadata": {}
+      }
+    },
+    "django__django-14999": {
+      "original": {
+        "status": "failed",
+        "seal": "c1d2d3482b76ee45444bfc9dabf6e4636bb7b4e7df72f1fc94330f4c88050347",
+        "base": true,
+        "resolved": false,
+        "collected": 120,
+        "regressions": 9,
+        "metadata": {}
+      }
+    },
+    "django__django-15061": {
+      "original": {
+        "status": "failed",
+        "seal": "6e2c4399202b81c9f6cad64fdcaf32d87c3c1d0a9e4296e2e44c96c75f0ad407",
+        "base": true,
+        "resolved": false,
+        "collected": 116,
+        "regressions": 0,
+        "metadata": {}
+      }
+    },
+    "django__django-11001": {
+      "original": {
+        "status": "blocked",
+        "seal": "434b7f5ce3c9ec68aa34f1a69eaaf32424b9e34ac3532a812d4cb3477e705fb6",
+        "base": false,
+        "resolved": false,
+        "collected": null,
+        "regressions": null,
+        "metadata": {}
+      }
+    },
+    "psf__requests-2317": {
+      "original": {
+        "status": "blocked",
+        "seal": "434b7f5ce3c9ec68aa34f1a69eaaf32424b9e34ac3532a812d4cb3477e705fb6",
+        "base": false,
+        "resolved": false,
+        "collected": null,
+        "regressions": null,
+        "metadata": {}
+      },
+      "refined": {
+        "status": "blocked",
+        "seal": "d5d5e8fdaf336ae95375adb4ed24e5946720556abe638189d1e227e679f667e8",
+        "base": false,
+        "resolved": false,
+        "collected": null,
+        "regressions": null,
+        "metadata": {
+          "advice": "callee",
+          "line": 428,
+          "reason": "quoted line in named file"
+        }
+      }
+    },
+    "pydata__xarray-4248": {
+      "original": {
+        "status": "failed",
+        "seal": "434b7f5ce3c9ec68aa34f1a69eaaf32424b9e34ac3532a812d4cb3477e705fb6",
+        "base": true,
+        "resolved": false,
+        "collected": 19,
+        "regressions": 0,
+        "metadata": {}
+      }
+    },
+    "astropy__astropy-14995": {
+      "original": {
+        "status": "failed",
+        "seal": "434b7f5ce3c9ec68aa34f1a69eaaf32424b9e34ac3532a812d4cb3477e705fb6",
+        "base": true,
+        "resolved": false,
+        "collected": 180,
+        "regressions": 0,
+        "metadata": {}
+      }
+    },
+    "astropy__astropy-6938": {
+      "original": {
+        "status": "failed",
+        "seal": "e04d0f8888c74ae430103cf1d85d4760a3d2d0b6ccff50409faa312b101dab40",
+        "base": true,
+        "resolved": false,
+        "collected": 107,
+        "regressions": 0,
+        "metadata": {}
+      },
+      "refined": {
+        "status": "failed",
+        "seal": "798d889435c8cec8e3c77344f4128c6cf5bc5340f52aaf81684fc428480efef4",
+        "base": true,
+        "resolved": false,
+        "collected": 107,
+        "regressions": 0,
+        "metadata": {
+          "advice": "protocol",
+          "line": 1264,
+          "reason": "quoted line in named file"
+        }
+      }
+    },
+    "matplotlib__matplotlib-23314": {
+      "original": {
+        "status": "blocked",
+        "seal": "e04d0f8888c74ae430103cf1d85d4760a3d2d0b6ccff50409faa312b101dab40",
+        "base": false,
+        "resolved": false,
+        "collected": null,
+        "regressions": null,
+        "metadata": {}
+      }
+    },
+    "matplotlib__matplotlib-23476": {
+      "original": {
+        "status": "blocked",
+        "seal": "e04d0f8888c74ae430103cf1d85d4760a3d2d0b6ccff50409faa312b101dab40",
+        "base": false,
+        "resolved": false,
+        "collected": null,
+        "regressions": null,
+        "metadata": {}
+      }
+    },
+    "django__django-11099": {
+      "original": {
+        "status": "blocked",
+        "seal": "e04d0f8888c74ae430103cf1d85d4760a3d2d0b6ccff50409faa312b101dab40",
+        "base": false,
+        "resolved": false,
+        "collected": null,
+        "regressions": null,
+        "metadata": {}
+      },
+      "first": {
+        "status": "blocked",
+        "seal": "f6f50da7f1383a48504b022d7b2490b0bcdcaa3019334476333376d62f1aeb98",
+        "base": false,
+        "resolved": false,
+        "collected": null,
+        "regressions": null,
+        "metadata": {
+          "advice": "protocol",
+          "chosen": "siblings",
+          "options": [
+            "siblings"
+          ]
+        }
+      },
+      "refined": {
+        "status": "blocked",
+        "seal": "798d889435c8cec8e3c77344f4128c6cf5bc5340f52aaf81684fc428480efef4",
+        "base": false,
+        "resolved": true,
+        "collected": 22,
+        "regressions": 0,
+        "metadata": {
+          "advice": "abstain",
+          "chosen": "siblings",
+          "options": [
+            "siblings"
+          ]
+        }
+      }
+    }
+  }
+}

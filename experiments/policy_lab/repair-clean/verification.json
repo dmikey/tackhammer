@@ -1,0 +1,237 @@
+{
+  "cases": [
+    {
+      "id": "pylint-dev__pylint-5859",
+      "receipt": "new0",
+      "preserved": 10,
+      "batch": "4f57b4177e9d4dc990432c7090203912fa877f73f53a293abc254b9860e14cab",
+      "proposed": "protocol",
+      "chosen": "guard",
+      "sameold": {
+        "identical": true,
+        "advice": "protocol"
+      },
+      "sameblend": {
+        "identical": true,
+        "advice": "protocol"
+      },
+      "samecauses": {
+        "identical": true,
+        "advice": "protocol"
+      },
+      "sameretain": {
+        "identical": true,
+        "advice": "protocol"
+      },
+      "samebalanced": {
+        "identical": true,
+        "advice": "protocol"
+      },
+      "routed": {
+        "identical": true,
+        "advice": "protocol"
+      }
+    },
+    {
+      "id": "sphinx-doc__sphinx-10325",
+      "receipt": "new2",
+      "preserved": 5,
+      "batch": "071e6db1a147c7d4f4ab89a2479f986383ba4c8ae1a0f1896cc2ea4a273c0272",
+      "proposed": "siblings",
+      "chosen": "siblings",
+      "sameold": {
+        "identical": true,
+        "advice": "siblings"
+      },
+      "sameblend": {
+        "identical": true,
+        "advice": "siblings"
+      },
+      "samecauses": {
+        "identical": true,
+        "advice": "siblings"
+      },
+      "sameretain": {
+        "identical": true,
+        "advice": "siblings"
+      },
+      "samebalanced": {
+        "identical": true,
+        "advice": "siblings"
+      },
+      "routed": {
+        "identical": true,
+        "advice": "siblings"
+      }
+    },
+    {
+      "id": "sympy__sympy-13437",
+      "receipt": "domain17",
+      "preserved": 15,
+      "batch": "08fac4ef035a4d91225ad1c6a64504d468a03b4387d69d89565f259685813fe4",
+      "proposed": "protocol",
+      "chosen": "guard",
+      "sameold": {
+        "identical": true,
+        "advice": "protocol"
+      },
+      "sameblend": {
+        "identical": true,
+        "advice": "protocol"
+      },
+      "samecauses": {
+        "identical": true,
+        "advice": "protocol"
+      },
+      "sameretain": {
+        "identical": true,
+        "advice": "protocol"
+      },
+      "samebalanced": {
+        "identical": true,
+        "advice": "protocol"
+      },
+      "routed": {
+        "identical": true,
+        "advice": "protocol"
+      }
+    }
+  ],
+  "baseline": [
+    11,
+    15,
+    9,
+    36,
+    40,
+    36,
+    39
+  ],
+  "scores": {
+    "prior": {
+      "counts": [
+        11,
+        15,
+        7,
+        32,
+        36,
+        33,
+        39,
+        12
+      ],
+      "prior230": 173,
+      "extra20": 12
+    },
+    "new": {
+      "counts": [
+        11,
+        16,
+        9,
+        29,
+        36,
+        32,
+        30,
+        13
+      ],
+      "prior230": 163,
+      "extra20": 13
+    },
+    "full": {
+      "counts": [
+        9,
+        17,
+        10,
+        27,
+        36,
+        31,
+        28,
+        13
+      ],
+      "prior230": 158,
+      "extra20": 13
+    },
+    "blend": {
+      "counts": [
+        11,
+        16,
+        9,
+        36,
+        39,
+        34,
+        35,
+        13
+      ],
+      "prior230": 180,
+      "extra20": 13
+    },
+    "blend-compact": {
+      "counts": [
+        11,
+        16,
+        6,
+        36,
+        38,
+        32,
+        37,
+        13
+      ],
+      "prior230": 176,
+      "extra20": 13
+    },
+    "causes": {
+      "counts": [
+        10,
+        17,
+        10,
+        32,
+        40,
+        35,
+        35,
+        12
+      ],
+      "prior230": 179,
+      "extra20": 12
+    },
+    "retain": {
+      "counts": [
+        11,
+        15,
+        9,
+        36,
+        40,
+        36,
+        39,
+        12
+      ],
+      "prior230": 186,
+      "extra20": 12
+    },
+    "reference": {
+      "counts": [
+        11,
+        15,
+        9,
+        36,
+        40,
+        36,
+        39,
+        12
+      ],
+      "prior230": 186,
+      "extra20": 12
+    },
+    "balanced": {
+      "counts": [
+        10,
+        16,
+        9,
+        33,
+        39,
+        34,
+        35,
+        12
+      ],
+      "prior230": 176,
+      "extra20": 12
+    }
+  }
+}

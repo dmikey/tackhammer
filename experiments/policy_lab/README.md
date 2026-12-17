@@ -133,3 +133,59 @@ done
 "$P" seal_pilot.py "$NEXT"
 "$P" check_stack.py "$RT" "$NEXT"
 ```
+
+## Local memory and media follow-up evaluation
+
+The [paired results](media-results.json) contain synthetic prompts and local generations.
+The first pass used six questions per checkpoint and per arm. Each arm used the same
+56-token cap. The second pass used eight new audio questions on Qwen3.5 4B at 72 tokens.
+No private project data, conversation histories or SWE-bench cases were included.
+
+| Base | Media factors | Media and voice factors | Repetition stops in 18 responses |
+| --- | ---: | ---: | ---: |
+| Qwen3 0.6B | 1,152 KiB | 2,304 KiB | 0 |
+| Qwen3.5 0.8B | 784 KiB | 1,568 KiB | 1 |
+| Qwen3.5 4B | 408 KiB | 816 KiB | 0 |
+| Qwen3 4B | 352 KiB | 704 KiB | 0 |
+
+All four bases restored the original modules after each arm. Factor sizes exclude
+the model, KV cache and peak training memory. These short probes do not measure
+overall accuracy. No candidate qualified for default activation. On 4B the blend
+identified phase cancellation on one question but still missed de-essing,
+monitor bleed and the limits of duplicating mono audio. The lower-capacity models
+also gave weaker answers about missing media. Use the outputs for error analysis.
+
+To reproduce from this directory, set P to the runtime Python, RT to the bundled
+runtime, NEXT to the earlier dialogue pilot directory and include the checkout
+root and workbench directory in PYTHONPATH. Models must already be present locally.
+
+```sh
+OUT="$PWD/media-candidates"
+"$P" media_curriculum.py "$OUT" "$RT"
+for key in lite medium heavy legacy; do
+    "$P" -m mlx_lm.lora --config "$OUT/$key/media/run.yaml"
+done
+"$P" -m mlx_lm.lora --config "$OUT/legacy/voice/run.yaml"
+for key in lite medium heavy legacy; do
+    "$P" media_eval.py "$RT" "$OUT" "$NEXT" "$key"
+done
+"$P" audio_review.py "$RT" "$OUT" "$NEXT"
+```
+
+The media curriculum contains 24 training pairs and four validation pairs.
+The voice layer comes from the bundled chat adapter on Lite, the previous
+dialogue pilots for both Qwen3.5 sizes, and a new legacy Qwen3 4B run.
+The blended arm assigns 75% to media and 25% to voice. These experiments
+exercise composition directly and bypass live intent classification.
+
+## Local engineering router
+
+The development corpus consists of generated prompts and role labels. It excludes chat history and benchmark solutions. Train offline with the runtime Python and workbench, runtime, and policy_lab on PYTHONPATH. Set roles to the local training directory containing the original role_training.py training split and check_roles.py receipts. Use the candidate runtime first on PYTHONPATH when evaluating.
+
+    python role_corpus.py "$roles/train.jsonl" "$roles/more.jsonl"
+    python train_turn_policy.py "$roles/more.jsonl" /path/to/workbench/turn-policy.json
+    python evaluate_live_roles.py
+
+The three ridge outputs score implementation, tests and review independently. Scores are uncalibrated. The selector combines those scores with explicit role cues and can consult a compact Qwen3 adapter on uncertain requests. Exclusions are enforced after selection. The trained score file contains no actions, command text, model paths or permissions.
+
+The original 34 requests informed routing thresholds and count as development data. The candidate selected the full correct role set on 32/34 with eight intent adapter calls. The separate 37 requests scored 31/37 with five adapter calls on their first run. These two sets are regression fixtures going forward. A fresh evaluation is needed to measure generalization after changes. Scores measure role selection only. The model is called in project chats with source evidence. These results do not measure retrieval, repair success or SWE-bench.

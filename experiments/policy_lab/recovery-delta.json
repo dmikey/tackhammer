@@ -1,0 +1,30 @@
+{
+  "before": "5ae5f6714c1fcd4cc0dcb4124379a9b0a66de2bfef00e5a09b77ad900375dab8",
+  "after": "0e97bc7ec0cc6b474d80fd1649108509ab794015b10b052cece0a4fda8a5dfdd",
+  "sealed": false,
+  "counts": {
+    "predictions": 270,
+    "patches": 121,
+    "adapter_cases": 161,
+    "prior_no_patch": 184,
+    "new_candidates": 37,
+    "lost_candidates": 2,
+    "changed_candidates": 1,
+    "multi_file_attempts": 1
+  },
+  "adapter_calls": {
+    "role-implementation": 152,
+    "repair": 22,
+    "intent": 2,
+    "line": 2
+  },
+  "focus": {
+    "failure": 95,
+    "state": 3,
+    "definition": 44,
+    "caller": 9
+  },
+  "outcomes_on_new_candidates": {},
+  "grade_changes": {},
+  "errors": []
+}

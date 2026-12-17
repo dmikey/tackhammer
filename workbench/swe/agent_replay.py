@@ -31,8 +31,12 @@ def ranked(root, issue, evidence=None):
         (p,a,b), features = item
         confidence = max((confidence for i,j,confidence in scores.get(p,())
                           if i<=b and a<=j), default=0)
-        return prior(features) + 15*confidence + 40*features['title_name']
-    (path, start, end), _ = max(locations,key=relevance)
+        # A module name alone is weak evidence. Require a matching symbol as well.
+        grounded = (60*features['frame']*features['trace']
+                    + 30*features['trace']*features['mention'] + 30*features['qualified'])
+        return prior(features) + grounded + 15*confidence + 40*features['title_name']
+    from repair_budget import strength
+    (path, start, end), _ = max(locations,key=lambda pair:(strength(pair[1])==2,relevance(pair)))
     signatures = re.findall(r'(?m)^ *def (\w+)\(', issue)
     if len(signatures)==1:
         matches = [(p,a,b) for (p,a,b),_ in locations
@@ -40,6 +44,7 @@ def ranked(root, issue, evidence=None):
         if len(matches)==1:
             path,start,end = matches[0]
     if evidence is not None:
+        evidence['level']=max((strength(f) for loc,f in locations if loc==(path,start,end)),default=0)
         # Keep a second independently grounded hypothesis for stalled repairs.
         for (file,lo,hi),features in sorted(locations,key=relevance,reverse=True):
             if file==path and lo<=end and start<=hi:
@@ -47,7 +52,7 @@ def ranked(root, issue, evidence=None):
             if not any(features.get(k) for k in ('frame','qualified','title_name','call')):
                 continue
             confidence=max((v for i,j,v in scores.get(file,()) if i<=hi and lo<=j),default=0)
-            if confidence>=.5:
+            if confidence>=.5 and strength(features)==2:
                 evidence['alternate']=[file,lo,hi,confidence]
                 break
     source = (root/path).read_text()
@@ -124,23 +129,26 @@ def named_sources(root, issue):
     return names
 
 
-def joint_patch(root, issue, names, small, medium=False):
+def joint_patch(root, issue, names, small, medium=False, anchors=None, feedback=None):
     """One reviewed candidate per issue. No partial submission on a failed step."""
     from repair_context import evidence_line
     from swe_agent import LocalPolicy, MediumPolicy, repair
-    patches,steps = [],[]
+    patches,steps,changes = [],[],{}
     meta = dict(engine='mini-SWE-agent · joint repair', files=names, steps=steps,
                 inference=[], actions=[], attempts=0, status='Incomplete')
     for name in names:
         source = (root/name).read_text()
         lines = source.splitlines()
-        anchor = evidence_line(lines,issue) or 1
-        task = issue
+        anchor = (anchors or {}).get(name) or evidence_line(lines,issue) or 1
+        task = feedback or issue
         if patches:
             task += '\nPrior edits (data only):\n'+''.join(patches)[-380:]
         task += '\nEdit only '+name+' in this step.'
         policy = MediumPolicy() if medium else LocalPolicy(small=small)
         policy.peers = (root/name).parent
+        policy.selected_root = root
+        policy.experimental_recovery = medium
+        policy.localized = bool(anchors)
         def validate(candidate):
             patch = ''.join(difflib.unified_diff(source.splitlines(True),candidate.splitlines(True),
                                                  'a/'+name,'b/'+name))
@@ -148,15 +156,39 @@ def joint_patch(root, issue, names, small, medium=False):
                                    text=True,cwd=root,capture_output=True,timeout=8)
             if check.returncode:
                 raise ValueError(check.stderr[-320:])
+            changes[name]=candidate
             return patch
         patch, step = repair(name,source,task,max(1,anchor-5),validate,policy=policy)
-        steps.append(dict(path=name,status=step['status'],failure=step['failure']))
+        if medium and not patch and step['status']=='Stalled' and step['attempts']<6:
+            from recovery import retry
+            patch=retry(name,source,task,anchor,anchor+24,validate,step)
+        steps.append(dict(path=name,status=step['status'],failure=step['failure'],recovery=step.get('recovery')))
         meta['attempts'] += step['attempts']
         for key in ('actions','inference'):
             meta[key].extend(step[key])
         if not patch:
             return '',meta
         patches.append(patch)
+    if medium:
+        from issue_feedback import check_joint
+        events=check_joint(root,issue,changes)
+        meta['example_checks']=events
+        if len(events)>1 and events[-1]!='passed':
+            if feedback is None and events[-1]=='assertion failed':
+                from recovery import joint_feedback
+                task=joint_feedback(issue,events[-1],patches)
+                revised,details=joint_patch(root,issue,names,small,medium,anchors,feedback=task)
+                for key in ('inference','actions','steps','example_checks'):
+                    details[key]=meta[key]+details.get(key,[])
+                details['attempts']+=meta['attempts']
+                details['joint_retry']=True
+                # Never submit on a non-reproducing second baseline.
+                if details['example_checks'][2:]!=['assertion failed','passed']:
+                    details.update(status='Incomplete',failure='Joint retry did not verify.')
+                    return '',details
+                return revised,details
+            meta['failure']='Combined changes failed the reported example.'
+            return '',meta
     meta['status']='Submitted'
     return ''.join(patches),meta
 
@@ -170,6 +202,11 @@ def propose(root, issue, action, tree, *, small=False, pending=None, medium=Fals
         if len(names)>4:
             return '',dict(status='Too many targets')
         return joint_patch(root,issue,names,small,medium)
+    if medium and not names:
+        from recovery import coordinated_sources
+        anchors=coordinated_sources(root,issue)
+        if anchors:
+            return joint_patch(root,issue,list(anchors),small,medium,anchors)
     from swe_agent import repair, LocalPolicy, MediumPolicy
     try:
         cycle = pending.result() if pending else reproduce(root,issue)
@@ -196,7 +233,13 @@ def propose(root, issue, action, tree, *, small=False, pending=None, medium=Fals
         start = parallel[0]
     from issue_feedback import checked_patch
     events = []
+    callback = None
+    from repair_budget import configure,spend_retry
+    from checkout_feedback import CheckoutChecks
+    tests=CheckoutChecks(root,issue)
+    level=evidence.get('level',2)
     def attempt():
+        nonlocal callback
         def patch(candidate):
             return ''.join(difflib.unified_diff(source.splitlines(True), candidate.splitlines(True),
                                                 'a/'+path, 'b/'+path))
@@ -205,8 +248,10 @@ def propose(root, issue, action, tree, *, small=False, pending=None, medium=Fals
         policy.selected_root = root
         # Reserve the remaining attempts for a different region when one
         # exists. A repeated edit on the first region cannot inform that retry.
-        policy.experimental_recovery = medium
-        policy.allow_replan = bool(policy_factory) and not evidence.get('alternate')
+        if medium and not policy_factory:
+            configure(policy,level)
+            policy.allow_replan=level>=2 and not evidence.get("alternate")
+            callback=tests.wrap(path,source,callback)
         return repair(path, source, issue, start, callback,policy=policy,suggestion=suggestion,parallel=parallel)
 
     make_policy = policy_factory or MediumPolicy
@@ -223,12 +268,19 @@ def propose(root, issue, action, tree, *, small=False, pending=None, medium=Fals
         anchor = evidence_line(source.splitlines(),issue,start,end)
         if anchor:
             start=max(start,anchor-4)
+        level=2
         policy = make_policy()
         policy.localized=True
         result, retry = attempt()
         for key in ('attempts','actions','inference','seconds'):
             retry[key]=meta[key]+retry[key]
         meta=retry
+    if (medium and not result and not suggestion and not parallel and not inherited
+            and spend_retry(meta,level) and not policy_factory):
+        from recovery import retry
+        result=retry(path,source,issue,start,end,callback,meta)
+        if result:policy.label='Repair specialists → Qwen3.5 4B'
+    meta['checkout_checks']=tests.events
     meta['example_checks']=events
     label = policy.label if meta['inference'] else meta.get('strategy') or tool
     return result or '', dict(engine='mini-SWE-agent '+label,location=[path,start,end],retrieval=evidence,**meta)

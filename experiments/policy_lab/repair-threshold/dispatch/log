@@ -1,0 +1,20 @@
+train 0 480
+train 50 480
+train 100 480
+train 150 480
+train 200 480
+train 250 480
+train 300 480
+train 350 480
+train 400 480
+train 450 480
+dev 0 124
+dev 50 124
+dev 100 124
+dev 124 85 118 10 1 1
+test 0 250
+test 50 250
+test 100 250
+test 150 250
+test 200 250
+scores [(186, 12), (190, 12)]

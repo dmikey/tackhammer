@@ -1,0 +1,48 @@
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Go in a VM \u2014 port taken by another process"}, {"role": "assistant", "content": "busy"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Go in a VM \u2014 close all connections on exit"}, {"role": "assistant", "content": "stop"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Rust in a VM \u2014 GET gives a blank page"}, {"role": "assistant", "content": "http"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Node in a VM \u2014 package absent from cache"}, {"role": "assistant", "content": "build"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Node in a VM \u2014 close all connections on exit"}, {"role": "assistant", "content": "stop"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot local in a VM \u2014 health endpoint never responds"}, {"role": "assistant", "content": "health"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Rust in a VM \u2014 port taken by another process"}, {"role": "assistant", "content": "busy"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Cargo in a VM \u2014 port taken by another process"}, {"role": "assistant", "content": "busy"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Cargo in a VM \u2014 close all connections on exit"}, {"role": "assistant", "content": "stop"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Go in a VM \u2014 only accepts connections on ::1"}, {"role": "assistant", "content": "bind"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot local in a VM \u2014 only accepts connections on ::1"}, {"role": "assistant", "content": "bind"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot local in a VM \u2014 package absent from cache"}, {"role": "assistant", "content": "build"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot local in a VM \u2014 GET gives a blank page"}, {"role": "assistant", "content": "http"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Go in a VM \u2014 GET gives a blank page"}, {"role": "assistant", "content": "http"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot JavaScript in a VM \u2014 health endpoint never responds"}, {"role": "assistant", "content": "health"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Node.js in a VM \u2014 close all connections on exit"}, {"role": "assistant", "content": "stop"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Node.js in a VM \u2014 package absent from cache"}, {"role": "assistant", "content": "build"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Golang in a VM \u2014 health endpoint never responds"}, {"role": "assistant", "content": "health"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Cargo in a VM \u2014 package absent from cache"}, {"role": "assistant", "content": "build"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Rust in a VM \u2014 health endpoint never responds"}, {"role": "assistant", "content": "health"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot JavaScript in a VM \u2014 only accepts connections on ::1"}, {"role": "assistant", "content": "bind"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Node in a VM \u2014 port taken by another process"}, {"role": "assistant", "content": "busy"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot local in a VM \u2014 close all connections on exit"}, {"role": "assistant", "content": "stop"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Cargo in a VM \u2014 GET gives a blank page"}, {"role": "assistant", "content": "http"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Node in a VM \u2014 health endpoint never responds"}, {"role": "assistant", "content": "health"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Rust in a VM \u2014 only accepts connections on ::1"}, {"role": "assistant", "content": "bind"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Node.js in a VM \u2014 only accepts connections on ::1"}, {"role": "assistant", "content": "bind"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Golang in a VM \u2014 only accepts connections on ::1"}, {"role": "assistant", "content": "bind"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Cargo in a VM \u2014 health endpoint never responds"}, {"role": "assistant", "content": "health"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Golang in a VM \u2014 package absent from cache"}, {"role": "assistant", "content": "build"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Node.js in a VM \u2014 health endpoint never responds"}, {"role": "assistant", "content": "health"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Node.js in a VM \u2014 GET gives a blank page"}, {"role": "assistant", "content": "http"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Golang in a VM \u2014 port taken by another process"}, {"role": "assistant", "content": "busy"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot local in a VM \u2014 port taken by another process"}, {"role": "assistant", "content": "busy"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Node in a VM \u2014 only accepts connections on ::1"}, {"role": "assistant", "content": "bind"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot JavaScript in a VM \u2014 port taken by another process"}, {"role": "assistant", "content": "busy"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot JavaScript in a VM \u2014 package absent from cache"}, {"role": "assistant", "content": "build"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Golang in a VM \u2014 close all connections on exit"}, {"role": "assistant", "content": "stop"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot JavaScript in a VM \u2014 close all connections on exit"}, {"role": "assistant", "content": "stop"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Cargo in a VM \u2014 only accepts connections on ::1"}, {"role": "assistant", "content": "bind"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Rust in a VM \u2014 close all connections on exit"}, {"role": "assistant", "content": "stop"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Go in a VM \u2014 health endpoint never responds"}, {"role": "assistant", "content": "health"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Go in a VM \u2014 package absent from cache"}, {"role": "assistant", "content": "build"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot JavaScript in a VM \u2014 GET gives a blank page"}, {"role": "assistant", "content": "http"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Node.js in a VM \u2014 port taken by another process"}, {"role": "assistant", "content": "busy"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Node in a VM \u2014 GET gives a blank page"}, {"role": "assistant", "content": "http"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Rust in a VM \u2014 package absent from cache"}, {"role": "assistant", "content": "build"}]}
+{"messages": [{"role": "user", "content": "Server diagnosis: Troubleshoot Golang in a VM \u2014 GET gives a blank page"}, {"role": "assistant", "content": "http"}]}

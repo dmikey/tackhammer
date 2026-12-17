@@ -1,0 +1,19 @@
+Rows 264 40
+Loading fine-tuned weights from /Users/derekanderson/Documents/ChatGPT/impulse/outputs/m1-decode/experiments/policy_lab/repair-contrast/0.5/adapters.safetensors
+╭─ [1mmlx_lm.lora[0m ────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│    model           [1m/Users/derekanderson/Applications/Tackhammer.app/Contents/Resources/Runtime/model-fast[0m            │
+│    type            [1mlora · 8 layers · rank 8[0m                                                                          │
+│    dataset         [1mmlx-community/WikiSQL[0m                                                                             │
+│    optimizer       [1madam · lr 1.2e-07[0m                                                                                 │
+│    batch · iters   [1m4 · 66[0m                                                                                            │
+│    max seq         [1m256[0m                                                                                               │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+Trainable parameters: 0.099% (0.590M/596.050M)
+  [1miter   train_loss     tok/s     tokens[0m
+     1    [1mval[0m [1m0.429[0m    1.55s
+    20    [1m0.280 ▼[0m    [1m   15[0m      0.3k
+    40    [1m0.209 ▼[0m    [1m   13[0m      0.6k
+    60    [1m0.267 ▲[0m    [1m   13[0m      0.9k
+    66    [1mval[0m [1m0.345[0m    1.98s
+    66    [1m0.273 ▲[0m    [1m   13[0m      0.9k
+[1mtrain[0m ██████████████████████████████ [1m100%[0m · [1m   66[0m/66
