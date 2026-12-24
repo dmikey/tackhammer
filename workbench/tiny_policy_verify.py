@@ -2,7 +2,7 @@
 import re
 from dataclasses import dataclass, field
 
-START = re.compile(r'(?i)^(?:please |can you |could you )?(?:draft|write|compose|create|give me|craft)\b.{0,60}?\b(?:invite|invitation|welcome|announcement|notice|reminder|blurb|caption|greeting|post|headline|tagline|message|slogan|toast|pitch)\b')
+START = re.compile(r'(?i)^(?:please |can you |could you )?(?:draft|write|compose|create|give me|craft)\b.{0,60}?\b(?:invite|invitation|inviting(?= [\w -]{1,40} to (?:a|an|the|our) )|welcome|announcement|notice|reminder|blurb|caption|greeting|post|headline|tagline|message|slogan|toast|pitch)\b')
 EDIT = re.compile(r'(?i)^(?:please |can you |could you )?(?:make|change|replace|swap|switch|shorten|rewrite|move|use|keep|add|turn|revise|now|instead|remove|try|drop|update|more|less|actually|give it|polish)\b')
 SLOT_EDIT=re.compile(r'(?i)(?:please )?(?:change|move|switch|update|shift|reschedule|adjust) '
                           r'(?:it|the (?:time|day|date)) to ([a-z0-9:]+(?: [ap]m)?)'
@@ -154,7 +154,11 @@ class Brief:
                 self.required[literal.casefold()]=literal
                 self.forbidden.discard(literal.casefold())
         if not self.instructions:
-            tail=text[START.match(text).end():]
+            head=START.match(text)
+            tail=text[head.end():]
+            if head[0].lower().endswith('inviting'):
+                # The audience can be addressed directly without naming it in the copy.
+                tail=re.sub(r'(?i)^ [\w -]{1,40}? to (?=(?:an?|the|our) )','',tail)
             tail=QUOTE.sub('',TIME.sub('',DAY.sub('',COUNT.sub('',tail))))
             place=re.search(r'\b(?:in|at) ([A-Z][a-z]+(?: [A-Z][a-z]+)*)',tail)
             if place:self.required['place']=place[1]

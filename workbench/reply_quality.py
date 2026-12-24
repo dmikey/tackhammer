@@ -2,6 +2,7 @@
 import re
 from difflib import SequenceMatcher
 
+BRIEF_DEPTH = 12
 OFFER = re.compile(
     r"\b(?:(?:draft|write) (?:a |an )?(?:single|one|short|brief)[ -](?:sentence|invitation|message|caption)|suggest|recommend|propose|come up with|think of|name (?:a|an)|any ideas)\b|"
     r"\b(?:give (?:me|us)|what(?:'s| is| would be) (?:a|an))\b.{0,65}"
@@ -29,7 +30,7 @@ def applies(request, text):
                 'timer_candidate','_media_context','_game_script','_html_completion','main_history',
                 'handoffs','image_notes','pdf_pages','_unsent_draft','_word_rewrite','spoken_style'))):
         return False
-    for turn in [text]+[t.get('user','') for t in reversed((request.get('history') or [])[-4:]) if t.get('assistant') and t.get('outcome')!='needs-work']:
+    for turn in [text]+[t.get('user','') for t in reversed((request.get('history') or [])[-BRIEF_DEPTH:]) if t.get('assistant') and t.get('outcome')!='needs-work']:
         title_only=re.match(r'(?i)^(?:please )?(?:suggest|give me|propose|come up with) (?:a |one )?(?:[a-z-]+ ){0,2}(?:name|title|tagline|slogan) for ',turn or '')
         scope=re.sub(r'(?i)\b(?:essay|story|chapter|poem)\b','',turn) if title_only else turn
         if not turn or len(turn)>260 or OTHER.search(scope) or '\n' in turn or '://' in turn:
@@ -150,7 +151,7 @@ def outgoing(request, result):
     if not text or OTHER.search(text) or len(text)>260:
         return None
     if applies(request,text):
-        _,turns=brief(text,[(t['user'],t['assistant']) for t in (request.get('history') or [])[-4:]
+        _,turns=brief(text,[(t['user'],t['assistant']) for t in (request.get('history') or [])[-BRIEF_DEPTH:]
                             if t.get('user') and t.get('assistant') and t.get('outcome')!='needs-work'])
         if resource_free(text,turns) and resource_issue(answer):
             return ''
@@ -243,6 +244,23 @@ def empty_copy(brief,words):
     return all(word in terms for word in words)
 
 
+def recycled_phrase(text, turns, candidate):
+    if not turns or re.search(r"(?i)\b(?:restore|revert|back to|use the (?:first|original|previous)|repeat exactly)\b",text):
+        return False
+    def key(s):
+        return tuple(w for w in re.findall(r'\w+',s.casefold()) if w not in ('a','an','the'))
+    value=key(candidate)
+    fresh=re.search(r'(?i)\b(?:another|different|fresh|try again)\b',text) and not re.search(r'(?i)\b(?:keep|same|retain|preserve|include|only|must|exact|replace)\b',text)
+    for instruction,answer in turns:
+        old=key(answer)
+        if value==old:
+            return True
+        if (fresh and len(value)>=4 and len(old)>=4 and value[-3:]==old[-3:]
+                and not any(re.search(r'(?i)\b(?:end|ending|include|keep|use|must|mention)\b',u) for u,_ in turns)):
+            return True
+    return False
+
+
 def phrase_choice(text, turns, candidates):
     """Rank complete alternatives by relevance, then prefer the closest valid length."""
     limit=phrase_limit(text,turns)
@@ -264,7 +282,7 @@ def phrase_choice(text, turns, candidates):
     for line in candidates.splitlines():
         candidate=select_phrase(text,line,old).rstrip(' ,;:–—-')
         words=re.findall(r'\w+',candidate.lower())
-        if turns and empty_copy(turns[0][0],words):
+        if recycled_phrase(text,turns,candidate) or (turns and empty_copy(turns[0][0],words)):
             continue
         if not words or words[-1] in {'with','the','a','an','your','of','and','for','to'} or (limit and len(words)>limit):
             continue
@@ -440,7 +458,7 @@ def concept_choice(text, turns, options, *, semantic=True):
     for line in options.splitlines():
         item=select_phrase(text,line,previous[-1]).rstrip(' ,;–—-')
         words=tokens(item)
-        if (not words or empty_copy(turns[0][0],words) or (len(words)==1 and words[0] in tokens(turns[0][0]))
+        if (not words or recycled_phrase(text,turns,item) or empty_copy(turns[0][0],words) or (len(words)==1 and words[0] in tokens(turns[0][0]))
                 or any(len(old)>1 and set(words)==set(old) for old in frames)
                 or len(item.split())>6 or len(words)!=len(set(words))
                 or re.search(r'(?i)^(?:the )?(?:here|sure|try|option|idea|name|title|tagline|image|wordplay)\b',item)

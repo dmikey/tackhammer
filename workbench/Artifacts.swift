@@ -1285,6 +1285,36 @@ struct ProjectWork:View {
         }
     }
 
+    private func reviewButton(_ chat: EditSession, _ file: StudioArtifact, _ review: DesignReview) -> some View {
+        Button { open(chat,file.id) } label: {
+            VStack(alignment:.leading,spacing:6) {
+                Label((file.name ?? file.title)+" · "+review.label(file),systemImage:"bubble.left")
+                    .font(.caption).foregroundStyle(.secondary)
+                ForEach(review.open) { pin in
+                    Text(verbatim:pin.text).multilineTextAlignment(.leading).lineLimit(3)
+                }
+            }.frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
+        }.buttonStyle(.plain).padding(.vertical,12).disabled(!state.canBrowseChats).help("Open reviewed file")
+    }
+
+    @ViewBuilder private func pendingReviews(_ chats: [EditSession]) -> some View {
+        if chats.contains(where:{ $0.artifacts?.contains(where:{ $0.reviews?.contains(where:{!$0.open.isEmpty}) == true }) == true }) {
+            ScrollView {
+            LazyVStack(alignment:.leading,spacing:0) {
+                ForEach(chats) { chat in
+                    ForEach(chat.artifacts ?? []) { file in
+                        ForEach((file.reviews ?? []).filter{!$0.open.isEmpty}) { review in
+                            reviewButton(chat, file, review)
+                            Divider()
+                        }
+                    }
+                }
+            }
+        }
+        .frame(maxHeight:115)
+        }
+    }
+
     var body:some View {
         let available=visibleChats
         let keys=Set(available.flatMap { $0.projectTasks ?? [] }.compactMap { $0.featureKey }).sorted()
@@ -1351,29 +1381,7 @@ struct ProjectWork:View {
                     }.frame(minWidth:bounds.size.width).frame(height:bounds.size.height)
                 }
             }.frame(minHeight:180)
-            if chats.contains(where:{ $0.artifacts?.contains(where:{ $0.reviews?.contains(where:{!$0.open.isEmpty}) == true }) == true }) {
-                ScrollView {
-                LazyVStack(alignment:.leading,spacing:0) {
-                    ForEach(chats) { chat in
-                        ForEach(chat.artifacts ?? []) { file in
-                            ForEach((file.reviews ?? []).filter{!$0.open.isEmpty}) { review in
-                                Button { open(chat,file.id) } label: {
-                                    VStack(alignment:.leading,spacing:6) {
-                                        Label((file.name ?? file.title)+" · "+review.label(file),systemImage:"bubble.left")
-                                            .font(.caption).foregroundStyle(.secondary)
-                                        ForEach(review.open) { pin in
-                                            Text(verbatim:pin.text).multilineTextAlignment(.leading).lineLimit(3)
-                                        }
-                                    }.frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
-                                }.buttonStyle(.plain).padding(.vertical,12).disabled(!state.canBrowseChats).help("Open reviewed file")
-                                Divider()
-                            }
-                        }
-                    }
-                }
-            }
-            .frame(maxHeight:115)
-            }
+            pendingReviews(chats)
         }.padding(20).frame(maxWidth:1300).onExitCommand { state.panel=nil }
             .task {
                 guard state.checkingReview,let chat=state.active,let file=chat.artifacts?.first else { return }

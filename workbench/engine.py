@@ -1283,7 +1283,7 @@ def local_chat(request):
             system+=' A project folder is already open.'
         else:
             system+=' No project is selected. Click + beside Projects in the sidebar to choose a folder on this Mac.'
-    if 'main_history' in request:
+    if request.get('main_history'):
         system+=' This is a side chat about the current conversation. Use the main conversation as context. Answer follow-ups here without changing the main chat.'
     # Ordinary JSON answers are content. Only solicit a decision on request.
     lesson=[(t['user'],t['assistant']) for t in (request.get('history') or [])[-2:]
@@ -1927,7 +1927,7 @@ def local_chat(request):
                               or note_block or (state_hint and not revision) or exact_value or creative or dialogue):
         # Only decode text again. Never replay the turn dispatcher or tools.
         tier=1 if middle else (0 if small else 2)
-        turns=[(t['user'],t['assistant']) for t in (request.get('history') or [])[-4:]
+        turns=[(t['user'],t['assistant']) for t in (request.get('history') or [])[-reply_quality.BRIEF_DEPTH:]
                if t.get('user') and t.get('assistant') and t.get('outcome')!='needs-work']
         task,turns=reply_quality.brief(requested,turns)
         phrase,guide=reply_quality.directions(requested,turns)
@@ -2006,6 +2006,8 @@ def local_chat(request):
                     if alternative:
                         answer=alternative
                         reason=''
+                if phrase and not reason and reply_quality.recycled_phrase(requested,turns,answer):
+                    reason='Choose a new phrase. Avoid all earlier options in this brief.'
                 if not reason and empty_handed:
                     activity(request,'Checking what the activity requires')
                     try:
@@ -2868,6 +2870,8 @@ def repair_build(root,path,log,data,current=None):
 
 def handle(request, *, synthesize=False):
     from profiles import resolve_command
+    from chat_router import side_scope
+    request=side_scope(request)
     skill=resolve_command(request)
     if skill and skill[0]=='Skills':
         return dict(answer=skill[1],route='Skills')
@@ -3095,7 +3099,7 @@ def handle(request, *, synthesize=False):
                     report('Revising the answer · '+tier)
                     model,tok=resident(tier=='2B',coding=True,middle=tier=='2B')
                     text=scoped['instruction']
-                    pairs=[(t['user'],t['assistant']) for t in (scoped.get('history') or [])[-4:]
+                    pairs=[(t['user'],t['assistant']) for t in (scoped.get('history') or [])[-reply_quality.BRIEF_DEPTH:]
                            if t.get('user') and t.get('assistant') and t.get('outcome')!='needs-work']
                     task,pairs=reply_quality.brief(text,pairs)
                     phrase,guide=reply_quality.directions(text,pairs)
@@ -3119,6 +3123,8 @@ def handle(request, *, synthesize=False):
                             return dict(route='Redirected')
                         answer=reply_quality.without_optional_question(decoded(tok.decode(row['ids'])).strip())
                         reason=reply_quality.issue(text,answer,pairs[-1][1] if pairs else '',phrase=phrase)
+                        if phrase and not reason and reply_quality.recycled_phrase(text,pairs,answer):
+                            reason='Choose a new phrase. Avoid all earlier options in this brief.'
                         if not reason and empty_handed:
                             check=[dict(role='system',content=reply_quality.RESOURCE_REVIEW),dict(role='user',content=answer)]
                             review=generate(model,tok,check,'stream',40,emit=interrupted)
@@ -3192,6 +3198,12 @@ def _handle(request, *, synthesize=False, discourse_judge=None):
             if request.get('_interactive') and not any(request.get(k) for k in (
                     'scheduled_delivery','relative','pending_tool','timer_candidate','handoffs',
                     'image_notes','pdf_pages','attachments','main_history','spoken_style','_media_context')):
+                if not any(request.get(k) for k in ('root','browser_page','source_paths','_inline_code','_selected_skill')):
+                    from tiny_policy_verify import reconstruct as schedule_brief
+                    if (request.get('history') and (brief:=schedule_brief(request['instruction'],request['history']))
+                            and (edited:=brief.schedule_revision())):
+                        report('Checked the revised schedule')
+                        return dict(answer=edited,route='Local revision',tokens=0)
                 from draft_contract import reconstruct, rewrite_size
                 if rewrite_size(request['instruction'],request.get('history')):
                     report('Revising the previous answer and checking its length')
@@ -3280,7 +3292,7 @@ def _handle(request, *, synthesize=False, discourse_judge=None):
             if (reply_quality.EDIT.search(text) and reply_quality.applies(scope,text)
                     and not any(request.get(k) for k in ('browser_page','relative','source_paths','_inline_code'))
                     and all(not any(t.get(k) for k in ('observation','source_paths','timer_setup','attachments'))
-                            for t in (scope.get('history') or [])[-4:])):
+                            for t in (scope.get('history') or [])[-reply_quality.BRIEF_DEPTH:])):
                 return local_chat(dict(scope,_conversation_only=True,_fixture_hits=[],_turn_route='discuss',_suggestion_edit=True))
             if (operation in ('chat','side') and request.get('root') and request.get('mode')!='Literal'
                     and not any(request.get(k) for k in ('pending_tool','timer_candidate','browser_page','attachments','source_paths','handoffs')) and not request.get('scheduled_delivery')):

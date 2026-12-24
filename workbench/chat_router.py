@@ -70,7 +70,7 @@ _RECALL = re.compile(r"(?i)\b(?:back to|revisit|earlier|go back|previous topic|b
 
 def current_thread(request, prompt):
     """Scope implicit recall without erasing history or blocking explicit recall."""
-    if request.get('scheduled_delivery') or _RECALL.search(prompt):
+    if request.get('scheduled_delivery') or _RECALL.search(prompt) or (request.get('main_history') and _PARENT.search(prompt)):
         return request
     turns=request.get('history') or []
     if _BOUNDARY.match(prompt):
@@ -110,3 +110,30 @@ def exchanged_state(original, revision):
     if left.casefold()==right.casefold() or a.casefold()==b.casefold():
         return None
     return f'Current facts: {left} {verb} {b}. {right} {verb} {a}.\nOriginal question: {goal}\nCurrent question: {exchange[1]}'
+
+_PARENT = re.compile(r"(?i)\b(?:main|parent|original|primary|other) (?:chat|thread|conversation|window)\b")
+_IMPLICIT = re.compile(
+    r"(?i)\b(?:it|its|this|these|those|them|their|there|he|she|they|above|previous|same|again|earlier|another|"
+    r"that(?!\s+(?:is|has|includes|mentions|uses|says|will|can)\b)|what (?:did|was|were) (?:i|we|you)|"
+    r"(?:the|our|your|my) (?:draft|answer|code|plan|message|invitation|story|idea|result|example|proposal))\b"
+    r"|^\s*(?:please )?(?:continue|why|how so|what about|shorter|longer|revise|rewrite|summarize|shorten)\s*[?.!]*$")
+
+
+def side_scope(request):
+    """Share the parent on demand. An empty main_history still marks a side lane."""
+    if request.get('operation')!='side' or not request.get('main_history') or request.get('scheduled_delivery'):
+        return request
+    text=(request.get('instruction') or '').strip()
+    if not text or text.startswith(('/', '$', '@')) or _PARENT.search(text):
+        return request
+    local=any(t.get('assistant') and t.get('outcome')!='needs-work' for t in request.get('history') or [])
+    if not local and not _BOUNDARY.match(text):
+        from draft_contract import revision_instruction
+        if _IMPLICIT.search(text) or revision_instruction(text):
+            return request
+        # A named subject can refer back without a pronoun.
+        keys=set(re.findall(r"\b(?:[A-Z][\w-]{2,}|[\w-]+\.\w+)\b",text[1:]))
+        for pair in reversed(request['main_history'][-8:]):
+            if keys.intersection(re.findall(r'[\w.-]+',pair.get('user','')+' '+pair.get('assistant',''))):
+                return request
+    return dict(request,main_history=[])
