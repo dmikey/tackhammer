@@ -2487,11 +2487,7 @@ struct Workbench: View {
         }
         .task(id:offline) {
             guard !offline, !CommandLine.arguments.contains(where:{$0.hasPrefix("--verify-")}) else { return }
-            let location=bundledRuntime
-            while !Task.isCancelled {
-                _ = await Task.detached(priority:.background) { try? SpecialistRelease.read(location,"auto") }.value
-                do { try await Task.sleep(for:.seconds(21600)) } catch { return }
-            }
+            await refreshSpecialists(bundledRuntime)
         }
         .task {
             if !CommandLine.arguments.contains(where:{$0.hasPrefix("--verify-")}) {
@@ -2502,6 +2498,16 @@ struct Workbench: View {
                     try? await Task.sleep(for:.seconds(4))
                 }
             }
+        }
+    }
+
+    private func refreshSpecialists(_ location: URL) async {
+        while !Task.isCancelled {
+            let refresh = Task<Void, Never>.detached(priority: .background) {
+                _ = try? SpecialistRelease.read(location, "auto")
+            }
+            await refresh.value
+            do { try await Task.sleep(for: .seconds(21600)) } catch { return }
         }
     }
 
