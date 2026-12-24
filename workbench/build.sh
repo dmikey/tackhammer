@@ -33,7 +33,7 @@ codesign --force --sign - "$app/Contents/MacOS/TackhammerImage"
 mkdir -p "$app/Contents/Resources/Mermaid"
 [[ -f .local-library/Mermaid/mermaid.min.js ]] || { echo "Run zsh workbench/setup_mermaid.sh first."; exit 1; }
 cp .local-library/Mermaid/{mermaid.min.js,LICENSE} "$app/Contents/Resources/Mermaid/"
-icon_work="$(mktemp -d)"
+icon_work="$(mktemp -d "${app:h}/.tackhammer-stage.XXXXXXXX")"
 trap 'rm -rf "$icon_work"' EXIT
 mkdir "$icon_work/StudioIcon.iconset"
 for points in 16 32 128 256 512; do

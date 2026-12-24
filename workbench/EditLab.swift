@@ -2380,7 +2380,7 @@ struct Workbench: View {
             }
     }
 
-    private var workspace: some View {
+    private var workspaceSheets: some View {
         openingLayout
         .onChange(of:media.error) { _,value in
             if let value { state.error = value; media.error = nil }
@@ -2406,6 +2406,10 @@ struct Workbench: View {
         .sheet(isPresented:$clips.library) {
             MediaLibrary(items:state.active?.turns.compactMap(\.picture) ?? [], clips:recordings,history:state.history,open:openMemory)
         }
+    }
+
+    private var sessionWorkspace: some View {
+        workspaceSheets
         .onChange(of:state.session) { _,_ in
             research.close(); research.researchOwner=nil
             clips.clear(state.history); clips.library = false; clips.playback = nil
@@ -2440,6 +2444,10 @@ struct Workbench: View {
         }
         .onChange(of:state.confirmWeb) { _, open in if !open { drainQueue() } }
         .onChange(of:state.confirmBash) { _, open in if !open { drainQueue() } }
+    }
+
+    private var permissionWorkspace: some View {
+        sessionWorkspace
         .onChange(of:offline) { _, disabled in
             if disabled { downloads.pause() } else { downloads.start(offline:false) }
             if disabled { shell.end() } else { endTerminal() }
@@ -2467,6 +2475,10 @@ struct Workbench: View {
                 browser.shown = true
             }
         }
+    }
+
+    private var workspace: some View {
+        permissionWorkspace
         .task {
             if !CommandLine.arguments.contains(where:{$0.hasPrefix("--verify-")}) { downloads.start(offline:offline) }
             await observeWorkspace()
