@@ -203,7 +203,9 @@ def verdict_status(value):
 def select_phrase(text, candidates, previous):
     """Select one valid, distinct alternative without cutting off words."""
     for line in candidates.splitlines():
-        candidate = re.sub(r'^\s*(?:[-*•]+|\d+[.)])\s+', '', line).strip(' *"“”')
+        candidate = re.sub(r'^\s*(?:[-*•#]+|\d+[.)])\s*', '', line).strip(' *"“”')
+        if re.match(r'^\d+[.)]\s',candidate):
+            continue
         if (candidate and ':' not in candidate and not candidate.endswith('...')
                 and not re.match(r'(?i)^(?:here|option|sure|alternative|of course)\b', candidate)
                 and not issue(text,candidate,previous,phrase=True)):

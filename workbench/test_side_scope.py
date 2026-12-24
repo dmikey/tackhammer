@@ -22,6 +22,14 @@ class SideScope(unittest.TestCase):
         self.assertEqual(self.scope('What time was in the main chat?')['main_history'],self.parent)
         self.req['main_history']=None
         self.assertIsNone(self.scope('Summarize the main chat.')['main_history'])
+    def test_parent_observation_refresh(self):
+        self.assertEqual(self.scope('Please recheck')['main_history'], [])
+        self.req['main_history'] = [dict(user='Show changes', assistant='Clean', observation='DIFF')]
+        self.assertTrue(self.scope('Please recheck')['main_history'])
+        self.assertFalse(self.scope('Refresh the art club logo')['main_history'])
+        self.req['history'] = [dict(user='Show README', assistant='Here', observation='READ')]
+        self.assertFalse(self.scope('Please recheck')['main_history'])
+
     def test_cycle(self):
         pairs=[('Suggest a name for a bakery','The Rolling Pin'),('Another','Crust House')]
         self.assertTrue(recycled_phrase('Another',pairs,'Rolling Pin!'))
@@ -54,3 +62,9 @@ class SideScope(unittest.TestCase):
         self.req['history']=[dict(user='What date was in the main chat?',assistant='Thursday')]
         self.assertTrue(self.scope('Where is it?')['main_history'])
         self.assertFalse(self.scope('Suggest a name for a cafe.')['main_history'])
+    def test_repeat_user_facts(self):
+        from tiny_policy_verify import event_details
+        history=[dict(user='Write a single sentence inviting colleagues to a sale at Blue Hall on Sunday at noon.',assistant='Join us!'),dict(user='Move it to Friday at 8 AM.',assistant='Stale Wednesday text.')]
+        self.assertEqual(event_details('Where and when is the sale?',history),'Blue Hall on Friday at 8 AM.')
+        self.assertIsNone(event_details('When is the dance?',history))
+        self.assertIsNone(event_details('When is the sale?',history+[dict(user='Change the venue to Red Barn.')]))

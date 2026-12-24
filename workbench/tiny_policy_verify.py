@@ -693,3 +693,35 @@ def faithful_explanation(source,revision):
     old=content(source)
     new=content(revision)
     return bool(old and new and len(old & new)>=min(3,len(old)) and len(new-old)<=len(new)//2)
+
+
+def event_details(question, history):
+    """Only unambiguous event questions about an adjacent user-authored brief."""
+    m=re.fullmatch(r'(?i)(where and when|when and where|when|where|what time|what day) (?:is|was) (?:the |our )?([\w -]{2,52})[?!. ]*',question.strip())
+    if not m or not history:return
+    field,subject=(part.strip().lower() for part in m.groups())
+    if subject in ('this','it','that') and field=='what time':return
+    rows=list(history[-10:])
+    while rows and re.match(r'(?i)^(?:what time|what day|when|where)\b',rows[-1].get('user','')):
+        if rows[-1].get('observation') or rows[-1].get('attachments'):return
+        rows.pop()
+    if not rows:return
+    row=rows.pop()
+    if any(row.get(k) for k in ('observation','attachments','pending_tool','source_paths','timer_setup','handoffs','image_prompt','browser_page')):return
+    b=reconstruct(row.get('user',''),rows)
+    if not b:return
+    original=b.instructions[0]
+    if not re.search(r'(?i)\b(?:invitation|inviting|invite|notice|reminder|announcement)\b',START.match(original)[0]):return
+    if subject not in ('it','that','this','event') and not re.search(r'\b'+re.escape(subject)+r'\b',original,re.I):return
+    if any(re.search(r'(?i)\b(?:not|before|after|until|by|between|either|or|except|unless|cancel|remove|omit|instead of|drop|without|no longer|change the venue)\b',u) for u in b.instructions):return
+    for edit in b.instructions[1:]:
+        change=re.fullmatch(r'(?i)(?:please )?(?:move|change|shift|update|switch|reschedule) (?:it|the time|the day|the date) to (.+?)(?:[., ]+keep (?:everything else|every other detail))?[.! ]*',edit)
+        if not change or TIME.sub('CLOCK',DAY.sub('DAY',change[1])) not in ('DAY','CLOCK','DAY at CLOCK'):
+            return
+    day,time,place=(b.required.get(k) for k in ('day','time','place'))
+    if field=='what day':return day
+    if field=='what time':return time
+    if field=='where':return place
+    if day and time:
+        if field=='when':return f'{day} at {time}.'
+        if place:return f'{place} on {day} at {time}.'

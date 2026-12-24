@@ -1798,6 +1798,25 @@ def local_chat(request):
 
     draft.streams_prose=True
 
+    if request.get('_phrase_brief') and reply_quality.side_phrase_edit(request):
+        pairs=[(r['user'],r['assistant']) for r in request['history'][-reply_quality.BRIEF_DEPTH:]
+               if r.get('assistant') and r.get('user') and r.get('outcome')!='needs-work']
+        task,pairs=reply_quality.brief(requested,pairs)
+        limit=reply_quality.phrase_limit(requested,pairs)
+        if pairs and (limit or reply_quality.explore_phrase(requested,pairs)):
+            guide=reply_quality.CONCEPTS+' Use at most '+str(limit or 6)+' words each.'
+            try:
+                options=draft(guide,task,'',90,.62,None)
+                choice=reply_quality.phrase_choice if limit else reply_quality.concept_choice
+                answer=choice(requested,pairs,options)
+                if not answer:
+                    clean=reply_quality.positive_brief(requested,pairs)
+                    answer=choice(requested,pairs,draft(guide,clean,'',90,.7,None))
+                if answer:
+                    return dict(answer=answer,route=name,seconds=time.perf_counter()-started)
+            except Redirected:
+                return dict(route='Redirected')
+
     # Resolve short, extractive follow-ups before ordinary chat decoding.
     # Main history is supplied only when sharing is enabled by the user.
     if (main and not prior_turns and request.get('_interactive') and not any((
@@ -3058,7 +3077,7 @@ def handle(request, *, synthesize=False):
             from reply_quality import side_phrase_edit
             scoped=current_thread(request,request['instruction'])
             if side_phrase_edit(scoped):
-                result=local_chat(dict(scoped,_tiny_chat=True,_chat_operation='side',_conversation_only=True,
+                result=local_chat(dict(scoped,_tiny_chat=True,_chat_operation='side',_conversation_only=True,_phrase_brief=True,
                                        _fixture_hits=[],_turn_route='discuss',_suggestion_edit=True))
         if result is None:
             result=run_steps(request,dispatch,report,critique if synthesize and request.get('mode')=='Automatic' else None)
@@ -3205,7 +3224,9 @@ def _handle(request, *, synthesize=False, discourse_judge=None):
                     'scheduled_delivery','relative','pending_tool','timer_candidate','handoffs',
                     'image_notes','pdf_pages','attachments','main_history','spoken_style','_media_context')):
                 if not any(request.get(k) for k in ('root','browser_page','source_paths','_inline_code','_selected_skill')):
-                    from tiny_policy_verify import reconstruct as schedule_brief
+                    from tiny_policy_verify import reconstruct as schedule_brief, event_details
+                    if details:=event_details(request['instruction'],request.get('history')):
+                        return dict(answer=details,route='Conversation',tokens=0)
                     if (request.get('history') and (brief:=schedule_brief(request['instruction'],request['history']))
                             and (edited:=brief.schedule_revision())):
                         report('Checked the revised schedule')

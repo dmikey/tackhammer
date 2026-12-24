@@ -130,6 +130,12 @@ def side_scope(request):
     if local and _PARENT.search(local.get('user') or '') and _IMPLICIT.search(text) and not _BOUNDARY.match(text):
         return request
     if not local and not _BOUNDARY.match(text):
+        # A bare repeat can refer to a parent observation even in older sessions
+        # where only the user-supplied path was saved.
+        if re.fullmatch(r"(?i)(?:please )?(?:refresh|recheck|re[- ]?read|check again|run again|try again|repeat)(?: please)?[.!?]*", text):
+            from inspection import prior_tool, recent_paths
+            if prior_tool(request) or recent_paths(request):
+                return request
         from draft_contract import revision_instruction
         if _IMPLICIT.search(text) or revision_instruction(text):
             return request

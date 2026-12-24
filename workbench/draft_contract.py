@@ -270,6 +270,13 @@ class Contract:
                     trimmed = candidate[:-len(parts[-1])].rstrip()
                     if not self.issue(trimmed):
                         return trimmed
+            # Restore short, user-supplied facts omitted by a fluent draft.
+            fact=re.search(r'(?i)[.!?]\s+mention (?:that )?([a-z][\w ’-]{2,70})[.!]?\s*$',self.turns[0])
+            if (candidate and fact and not re.search(r'(?i)\b(?:remove|omit|drop|without|instead|replace)\b',' '.join(self.turns[1:]))
+                    and not re.search(DAY+'|'+TIME,fact[1],re.I)
+                    and not set(body_tokens(fact[1].lower()))<=set(body_tokens(candidate.lower()))):
+                extended=candidate.rstrip()+(' ' if candidate.endswith(('.','!','?')) else '. ')+fact[1][0].upper()+fact[1][1:]+'.'
+                if not self.issue(extended):return extended
             issue = self.issue(candidate)
             if not issue:
                 return candidate
