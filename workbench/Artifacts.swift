@@ -1297,21 +1297,37 @@ struct ProjectWork:View {
         }.buttonStyle(.plain).padding(.vertical,12).disabled(!state.canBrowseChats).help("Open reviewed file")
     }
 
-    @ViewBuilder private func pendingReviews(_ chats: [EditSession]) -> some View {
-        if chats.contains(where:{ $0.artifacts?.contains(where:{ $0.reviews?.contains(where:{!$0.open.isEmpty}) == true }) == true }) {
-            ScrollView {
-            LazyVStack(alignment:.leading,spacing:0) {
-                ForEach(chats) { chat in
-                    ForEach(chat.artifacts ?? []) { file in
-                        ForEach((file.reviews ?? []).filter{!$0.open.isEmpty}) { review in
-                            reviewButton(chat, file, review)
-                            Divider()
-                        }
-                    }
+    private struct PendingReview: Identifiable {
+        let chat: EditSession
+        let file: StudioArtifact
+        let review: DesignReview
+        var id: [UUID] { [chat.id, file.id, review.id] }
+    }
+
+    private func reviewRows(_ chats: [EditSession]) -> [PendingReview] {
+        var rows: [PendingReview] = []
+        for chat in chats {
+            for file in chat.artifacts ?? [] {
+                for review in file.reviews ?? [] where !review.open.isEmpty {
+                    rows.append(PendingReview(chat: chat, file: file, review: review))
                 }
             }
         }
-        .frame(maxHeight:115)
+        return rows
+    }
+
+    @ViewBuilder private func pendingReviews(_ chats: [EditSession]) -> some View {
+        let rows = reviewRows(chats)
+        if !rows.isEmpty {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(rows) { row in
+                        reviewButton(row.chat, row.file, row.review)
+                        Divider()
+                    }
+                }
+            }
+            .frame(maxHeight: 115)
         }
     }
 

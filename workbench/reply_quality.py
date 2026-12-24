@@ -45,6 +45,24 @@ def applies(request, text):
             return False
     return False
 
+def side_phrase_edit(request):
+    """A complete local phrase brief needs no expansion from unrelated goals."""
+    text=request.get('instruction','')
+    if (request.get('operation')!='side' or not EDIT.search(text) or not applies(request,text)
+            or any(request.get(k) for k in ('_goal','browser_page','relative','source_paths','_inline_code','_selected_skill'))
+            or re.search(r'(?i)\b(?:draw|generate|create|edit|export|upload|open|save|run|delete|install|render)\b',text)):
+        return False
+    turns=[]
+    for row in reversed((request.get('history') or [])[-BRIEF_DEPTH:]):
+        if any(row.get(k) for k in ('observation','source_paths','timer_setup','attachments','pending_tool','image_prompt')):
+            return False
+        if not row.get('assistant') or row.get('outcome')=='needs-work':continue
+        turns.append((row.get('user',''),row['assistant']))
+        if OFFER.search(turns[-1][0]) and not EDIT.search(turns[-1][0]):
+            return bool(FORMAT.search(turns[-1][0]) and directions(text,turns)[0])
+    return False
+
+
 def directions(text, turns):
     phrase=FORMAT.search(text) or (EDIT.search(text) and any(FORMAT.search(u) for u,_ in turns))
     phrase=phrase or re.search(r'(?i)\bgive (?:it|that|this) (?:a |an )?(?:\w+ ){0,2}(?:name|title|tagline|caption)\b',text)

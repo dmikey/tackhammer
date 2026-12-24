@@ -180,6 +180,15 @@ class Brief:
         for version in self.variants(self.old[-1]):
             if not self.check(version):return version
 
+        # A draft can contain a made-up daypart. Rebuild a simple event
+        # clause from the original user's words, never from the model's additions.
+        if len(self.instructions)!=2 or self.counts!={'sentence':1}:return
+        original=self.instructions[0]
+        event=re.fullmatch(r'(?i)(?:please )?(?:write|draft|compose|create) (?:a )?(?:single|one|1)[ -]sentence (?:inviting [\w -]{1,40}? to|invitation (?:for|to)) ((?:a|an|the|our) [\w ’:,-]+)[.!]?',original)
+        if not event or re.search(r'(?i)\b(?:include|avoid|omit|without|mention|ask|keep|instead|add|using|use|but|make|also|end|start)\b',event[1]):return
+        for version in self.variants('Join us for '+event[1]+'.'):
+            if not self.check(version):return version
+
     def statement(self):
         m=re.search(r"(?i)[.!?]\s+(?:mention|add|include|note|say) that ([\w ,’'-]{3,100})[.!]?\s*$",self.instructions[0])
         if not m:return ''

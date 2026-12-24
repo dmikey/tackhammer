@@ -3054,6 +3054,12 @@ def handle(request, *, synthesize=False):
             if action:=independent_action(current_thread(request,request.get('instruction') or '')):
                 report('Keeping the part that works without supplies')
                 result=dict(answer=action,route='Conversation',tokens=0)
+        if result is None and request.get('operation')=='side':
+            from reply_quality import side_phrase_edit
+            scoped=current_thread(request,request['instruction'])
+            if side_phrase_edit(scoped):
+                result=local_chat(dict(scoped,_tiny_chat=True,_chat_operation='side',_conversation_only=True,
+                                       _fixture_hits=[],_turn_route='discuss',_suggestion_edit=True))
         if result is None:
             result=run_steps(request,dispatch,report,critique if synthesize and request.get('mode')=='Automatic' else None)
         # Never evict an active larger model to choose a response style.

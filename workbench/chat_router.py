@@ -126,7 +126,9 @@ def side_scope(request):
     text=(request.get('instruction') or '').strip()
     if not text or text.startswith(('/', '$', '@')) or _PARENT.search(text):
         return request
-    local=any(t.get('assistant') and t.get('outcome')!='needs-work' for t in request.get('history') or [])
+    local=next((t for t in reversed(request.get('history') or []) if t.get('assistant') and t.get('outcome')!='needs-work'),None)
+    if local and _PARENT.search(local.get('user') or '') and _IMPLICIT.search(text) and not _BOUNDARY.match(text):
+        return request
     if not local and not _BOUNDARY.match(text):
         from draft_contract import revision_instruction
         if _IMPLICIT.search(text) or revision_instruction(text):

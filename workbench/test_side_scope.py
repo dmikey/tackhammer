@@ -38,3 +38,19 @@ class SideScope(unittest.TestCase):
         from tiny_policy_verify import reconstruct
         b=reconstruct('Move it to Friday at 8 AM.',[dict(user='Write a single sentence inviting colleagues to a sale at Blue Hall on Sunday at noon.',assistant='Join us for a sale at Blue Hall on Sunday at noon.')])
         self.assertEqual(b.schedule_revision(),'Join us for a sale at Blue Hall on Friday at 8 AM.')
+    def test_unrequested_daypart_removed_on_reschedule(self):
+        from tiny_policy_verify import reconstruct
+        b=reconstruct('Move it to Friday at 8 AM.',[dict(user='Write a single sentence inviting colleagues to a sale at Blue Hall on Sunday at noon.',assistant='Join us for lunch and a sale at Blue Hall on Sunday at noon.')])
+        self.assertEqual(b.schedule_revision(),'Join us for a sale at Blue Hall on Friday at 8 AM.')
+    def test_local_edit_does_not_intercept_tools(self):
+        from reply_quality import side_phrase_edit
+        row=dict(user='Suggest one name for a craft club.',assistant='Glue Crew')
+        self.req['history']=[row]
+        self.assertTrue(side_phrase_edit(self.scope('Give me another.')))
+        self.assertFalse(side_phrase_edit(self.scope('Generate another image.')))
+        row['attachments']=['file']
+        self.assertFalse(side_phrase_edit(self.scope('Another.')))
+    def test_followup_after_explicit_parent_question(self):
+        self.req['history']=[dict(user='What date was in the main chat?',assistant='Thursday')]
+        self.assertTrue(self.scope('Where is it?')['main_history'])
+        self.assertFalse(self.scope('Suggest a name for a cafe.')['main_history'])
