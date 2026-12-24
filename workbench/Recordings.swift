@@ -279,8 +279,14 @@ struct MediaMatch:Sendable {
     static func find(_ query:String, clips:[Recording], history:URL, recent:UUID?, explicit:Bool = false) -> Self? {
         let q = query.lowercased()
         if !explicit && q.contains("pdf") { return nil }
-        let stamp = q.firstMatch(of:#/\b(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)\b/#).map {
-            Double((Int($0.1 ?? "0") ?? 0)*3600 + (Int($0.2) ?? 0)*60 + (Int($0.3) ?? 0))
+        let stamp: Double?
+        if let match = q.firstMatch(of:#/\b(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)\b/#) {
+            let hours = match.1.flatMap { Int($0) } ?? 0
+            let minutes = Int(match.2) ?? 0
+            let seconds = Int(match.3) ?? 0
+            stamp = Double(hours * 3600 + minutes * 60 + seconds)
+        } else {
+            stamp = nil
         }
         let specific = explicit || stamp != nil || q.range(of:#"\b(audio|recording|video|transcript|clip|speaker|timestamp|whisper|footage)\b"#,options:.regularExpression) != nil
         let ask = specific || q.hasSuffix("?") || q.range(of:#"^(what|when|where|why|who|how|did|tell me|find|summarize|and|show me)\b"#,options:.regularExpression) != nil
@@ -295,7 +301,13 @@ struct MediaMatch:Sendable {
             guard let cues = try? clip.cues(history), !cues.isEmpty else { continue }
             var scored = [(Int,Int)]()
             for (i,cue) in cues.enumerated() {
-                let score = stamp.map { max(0,10000-Int(abs($0-cue.second))) } ?? terms.intersection(PDFMatch.terms(cue.text)).count
+                let score: Int
+                if let stamp {
+                    let distance = Int(abs(stamp - cue.second))
+                    score = max(0, 10000 - distance)
+                } else {
+                    score = terms.intersection(PDFMatch.terms(cue.text)).count
+                }
                 if score > 0 { scored.append((i,score)) }
             }
             scored.sort { $0.1 == $1.1 ? $0.0 < $1.0 : $0.1 > $1.1 }
