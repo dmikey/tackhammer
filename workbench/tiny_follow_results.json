@@ -1,0 +1,261 @@
+{
+  "notes": "Independent follow-up review. No grade assigned to setup acknowledgments. Personal memory disabled.",
+  "runs": [
+    {
+      "name": "YES0",
+      "prompts": [
+        "Write a one-sentence welcome to the print fair in Riga on Wednesday.",
+        "Make it more personal.",
+        "Use a formal tone."
+      ],
+      "exit": 0,
+      "seconds": 58.92,
+      "sampledPeak": 3279802280,
+      "sumHighWater": 3284012968,
+      "processes": 2,
+      "samples": 348,
+      "misses": 0,
+      "mode": "offline",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Welcome to the print fair in Riga on Wednesday."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "I’d love to see you at the print fair in Riga on Wednesday."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "It is our pleasure to welcome you to the print fair in Riga on Wednesday.\n"
+        ]
+      ]
+    },
+    {
+      "name": "YES1",
+      "prompts": [
+        "Write a one-sentence notice for a choir rehearsal in Salem on Thursday at 4pm.",
+        "Which time did you use?",
+        "Move it to Saturday."
+      ],
+      "exit": 0,
+      "seconds": 9.96,
+      "sampledPeak": 3283554288,
+      "sumHighWater": 3302428656,
+      "processes": 2,
+      "samples": 64,
+      "misses": 0,
+      "mode": "offline",
+      "modeConfirmed": true,
+      "turns": []
+    },
+    {
+      "name": "YES2",
+      "prompts": [
+        "Alba owns Finch.",
+        "Lark depends on Finch.",
+        "Who owns Lark’s dependency?"
+      ],
+      "exit": 0,
+      "seconds": 12.06,
+      "sampledPeak": 3100512168,
+      "sumHighWater": 3107114920,
+      "processes": 2,
+      "samples": 75,
+      "misses": 0,
+      "mode": "offline",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "That's a nice connection. Finch is a well-known chain, so it's likely a standard franchise."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "That makes sense. Lark is another major chain, and they've had a long-standing relationship with Finch."
+        ],
+        [
+          "Conversation",
+          "unconfirmed",
+          "Alba owns Finch.\n"
+        ]
+      ]
+    },
+    {
+      "name": "YES3",
+      "prompts": [
+        "Esme owns Copper.",
+        "Noah owns Marble.",
+        "Do Copper and Marble have the same owner?"
+      ],
+      "exit": 0,
+      "seconds": 10.93,
+      "sampledPeak": 3089600424,
+      "sumHighWater": 3111325608,
+      "processes": 2,
+      "samples": 70,
+      "misses": 0,
+      "mode": "offline",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "That's a solid piece of trivia. Esme's got the keys to Copper."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Got it. So we've got Esme with Copper and now Noah with Marble."
+        ],
+        [
+          "Conversation",
+          "unconfirmed",
+          "No. Esme owns Copper and Noah owns Marble.\n"
+        ]
+      ]
+    },
+    {
+      "name": "NO0",
+      "prompts": [
+        "Write a one-sentence welcome to the print fair in Riga on Wednesday.",
+        "Make it more personal.",
+        "Use a formal tone."
+      ],
+      "exit": 0,
+      "seconds": 30.87,
+      "sampledPeak": 3164180368,
+      "sumHighWater": 3191508904,
+      "processes": 2,
+      "samples": 198,
+      "misses": 0,
+      "mode": "Auto",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Welcome to the print fair in Riga on Wednesday."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "I’d love to see you at the print fair in Riga on Wednesday."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "It is our pleasure to welcome you to the print fair in Riga on Wednesday.\n"
+        ]
+      ]
+    },
+    {
+      "name": "NO1",
+      "prompts": [
+        "Write a one-sentence notice for a choir rehearsal in Salem on Thursday at 4pm.",
+        "Which time did you use?",
+        "Move it to Saturday."
+      ],
+      "exit": 0,
+      "seconds": 18.96,
+      "sampledPeak": 3313487904,
+      "sumHighWater": 3337326624,
+      "processes": 2,
+      "samples": 121,
+      "misses": 0,
+      "mode": "Auto",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Join the choir for a rehearsal in Salem on Thursday at 4pm."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "4pm"
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Join the choir for a rehearsal in Salem on Saturday at 4pm.\n"
+        ]
+      ]
+    },
+    {
+      "name": "NO2",
+      "prompts": [
+        "Alba owns Finch.",
+        "Lark depends on Finch.",
+        "Who owns Lark’s dependency?"
+      ],
+      "exit": 0,
+      "seconds": 21.25,
+      "sampledPeak": 3127627616,
+      "sumHighWater": 3141341072,
+      "processes": 2,
+      "samples": 128,
+      "misses": 0,
+      "mode": "Auto",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "That's a nice connection. Finch is a well-known chain, so it's likely a standard franchise."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "That makes sense. Lark is another major chain, and they've had a long-standing relationship with Finch."
+        ],
+        [
+          "Conversation",
+          "unconfirmed",
+          "Alba owns Finch.\n"
+        ]
+      ]
+    },
+    {
+      "name": "NO3",
+      "prompts": [
+        "Esme owns Copper.",
+        "Noah owns Marble.",
+        "Do Copper and Marble have the same owner?"
+      ],
+      "exit": 0,
+      "seconds": 18.51,
+      "sampledPeak": 3050917656,
+      "sumHighWater": 3081752368,
+      "processes": 2,
+      "samples": 113,
+      "misses": 0,
+      "mode": "Auto",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "That's a solid piece of trivia. Esme's got the keys to Copper."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Got it. So we've got Esme with Copper and now Noah with Marble."
+        ],
+        [
+          "Conversation",
+          "unconfirmed",
+          "No. Esme owns Copper and Noah owns Marble.\n"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1077 @@
+{
+  "date": "2026-12-21",
+  "trial": "Native offline chat diagnostics, 48 generation tokens per turn. Each model sees only its own prior reply. The first ten adapters ran in the installed test build and the rest in a separate instrumented copy. Native dispatch intercepted the initial web-form prompt, so the test was rerun with a rephrased prompt.",
+  "previous": "Release 3 at existing strength",
+  "candidate": "Same adapter weights at 85% of previous strength, keeping companion weights fixed",
+  "grading": "Exact answer after trimming whitespace and backticks, or + required fragments separated by semicolons with ! for excluded fragments. Raw answers may be structured specialist decisions. This test does not assess final user-facing quality.",
+  "publishable": false,
+  "totals": {
+    "base": {
+      "turns": 28,
+      "both": 9,
+      "followups": 12
+    },
+    "previous": {
+      "turns": 17,
+      "both": 5,
+      "followups": 6
+    },
+    "candidate": {
+      "turns": 16,
+      "both": 4,
+      "followups": 5
+    }
+  },
+  "adapters": {
+    "4b-web": [
+      {
+        "prompt": "React edit: switch const [shown, setShown] = useState(false); to start open. Only the resulting line.",
+        "check": "const [shown, setShown] = useState(true);",
+        "answers": {
+          "base": "const [shown, setShown] = useState(true);",
+          "previous": "setShown(true)",
+          "candidate": "setShown(true)"
+        },
+        "passed": {
+          "base": true,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "Rename shown to ready and rename its setter consistently. Only the revised line.",
+        "check": "const [ready, setReady] = useState(true);",
+        "answers": {
+          "base": "const [ready, setReady] = useState(true);",
+          "previous": "setReady(true)",
+          "candidate": "setReady(true)"
+        },
+        "passed": {
+          "base": true,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "4b-tools": [
+      {
+        "prompt": "Select one action. Reply with the action name only. Actions: search, diff, log, chat.\nFind all callers of importSample in our source.",
+        "check": "search",
+        "answers": {
+          "base": "search",
+          "previous": "log",
+          "candidate": "log"
+        },
+        "passed": {
+          "base": true,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "Select one action. Reply with the action name only. Actions: search, diff, log, chat.\nNow list the recent commits affecting that code.",
+        "check": "log",
+        "answers": {
+          "base": "log",
+          "previous": "log",
+          "candidate": "log"
+        },
+        "passed": {
+          "base": true,
+          "previous": true,
+          "candidate": true
+        }
+      }
+    ],
+    "edit": [
+      {
+        "prompt": "Change only the count from 14 to 28 in 'export const batch = 14;'. Return only the revised line.",
+        "check": "export const batch = 28;",
+        "answers": {
+          "base": "export const batch = 28;",
+          "previous": "export const batch = 28;",
+          "candidate": "export const batch = 28;"
+        },
+        "passed": {
+          "base": true,
+          "previous": true,
+          "candidate": true
+        }
+      },
+      {
+        "prompt": "Now rename batch to quota; keep the count. Only output the line.",
+        "check": "export const quota = 28;",
+        "answers": {
+          "base": "export const quota = 28;",
+          "previous": "export const quota = 28;",
+          "candidate": "export const quota = 28;"
+        },
+        "passed": {
+          "base": true,
+          "previous": true,
+          "candidate": true
+        }
+      }
+    ],
+    "chat": [
+      {
+        "prompt": "Remember my train leaves at 15:25 from platform 8. Reply with just the platform number.",
+        "check": "8",
+        "answers": {
+          "base": "Platform 8.",
+          "previous": "28",
+          "candidate": "28"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "It now leaves at 16:40 instead. Reply only with the updated time.",
+        "check": "16:40",
+        "answers": {
+          "base": "16:40",
+          "previous": "10",
+          "candidate": "18"
+        },
+        "passed": {
+          "base": true,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "code-v2": [
+      {
+        "prompt": "In Python return just one expression that gets the last item of the list scores using a negative index.",
+        "check": "scores[-1]",
+        "answers": {
+          "base": "You can use the negative index `-1` to get the last item of the list:\n\n```python\nscores[-1]\n```\n\nSo the expression would be:\n\n```python\nscores[-1]\n```",
+          "previous": ">=",
+          "candidate": ">="
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "Use the same notation for the third item from the end. Expression only.",
+        "check": "scores[-3]",
+        "answers": {
+          "base": "To get the third item from the end using the same notation as before, you can use:\n\n```python\nscores[-3]\n```\n\nThis expression retrieves the third item from the end of the list `scores`.",
+          "previous": ">",
+          "candidate": ">="
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "intent": [
+      {
+        "prompt": "Classify the request as edit, explain or search. Output one label. Request: Where in the repo is the span validator declared?",
+        "check": "search",
+        "answers": {
+          "base": "edit",
+          "previous": "search",
+          "candidate": "search"
+        },
+        "passed": {
+          "base": false,
+          "previous": true,
+          "candidate": true
+        }
+      },
+      {
+        "prompt": "Actually change that function so it rejects zeros. Which intent label now? Only the label.",
+        "check": "edit",
+        "answers": {
+          "base": "edit",
+          "previous": "set",
+          "candidate": "search"
+        },
+        "passed": {
+          "base": true,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "line": [
+      {
+        "prompt": "Set the flag to true in the line let archived = false; Return just that line.",
+        "check": "let archived = true;",
+        "answers": {
+          "base": "Let me know if you have any other questions!",
+          "previous": "arched = false;",
+          "candidate": "archived = false;"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "Keep its value but make it a constant. Line only.",
+        "check": "const archived = true;",
+        "answers": {
+          "base": "Let me know if you have any other questions!",
+          "previous": "arched = false;",
+          "candidate": "archived = false;"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "repair": [
+      {
+        "prompt": "Repair the missing colon in the Python header def ferry(day) and output only that header.",
+        "check": "def ferry(day):",
+        "answers": {
+          "base": "def ferry(day):",
+          "previous": "def ferry(day):",
+          "candidate": "def ferry(day):"
+        },
+        "passed": {
+          "base": true,
+          "previous": true,
+          "candidate": true
+        }
+      },
+      {
+        "prompt": "Now add the second argument port. Just the corrected header.",
+        "check": "def ferry(day, port):",
+        "answers": {
+          "base": "def ferry(day, port):",
+          "previous": "def ferry(day, port):",
+          "candidate": "def ferry(day, port):"
+        },
+        "passed": {
+          "base": true,
+          "previous": true,
+          "candidate": true
+        }
+      }
+    ],
+    "tools": [
+      {
+        "prompt": "Select one action. Reply with the action name only. Actions: files, status, read, chat.\nList all TOML manifests under the service directory.",
+        "check": "files",
+        "answers": {
+          "base": "read",
+          "previous": "files",
+          "candidate": "files"
+        },
+        "passed": {
+          "base": false,
+          "previous": true,
+          "candidate": true
+        }
+      },
+      {
+        "prompt": "Select one action. Reply with the action name only. Actions: files, status, read, chat.\nNow display the contents of service/Cargo.toml.",
+        "check": "read",
+        "answers": {
+          "base": "read",
+          "previous": "files",
+          "candidate": "files"
+        },
+        "passed": {
+          "base": true,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "web": [
+      {
+        "prompt": "HTML edit. Change the button text to Sail. Return only the updated element: <button>Run</button>",
+        "check": "<button>Sail</button>",
+        "answers": {
+          "base": "If you want to change the text of the button from \"Run\" to \"Sail\" and return only the updated element, you can use the following HTML:\n\n```html\n<button id=\"sailButton\">Run</button>\n\n<!--",
+          "previous": "<button>Run</button>",
+          "candidate": "<button>Run</button>"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "Keep that text and add the disabled boolean attribute. Only the element.",
+        "check": "<button disabled>Sail</button>",
+        "answers": {
+          "base": "You can add the `disabled` attribute to the `<button>` element and keep the text as is, while returning only the updated element. Here's the modified HTML:\n\n```html\n<button id=\"sailButton\" disabled=\"true\">",
+          "previous": "<button>Run</button> disabled>",
+          "candidate": "<button disabled>Run</button>"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "diagnose": [
+      {
+        "prompt": "Diagnose KeyError on reading settings['region'] when settings is empty. Pick missing_key, syntax, or timeout. Label only.",
+        "check": "missing_key",
+        "answers": {
+          "base": "KeyError: missing key 'region' in settings.",
+          "previous": "{\"intent\":\"trace\",\"tool\":\"stack trace\"}",
+          "candidate": "{\"intent\":\"test\",\"tool\":\"focused test\"}"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "Now settings contains region but the HTTP response took longer than the configured deadline. Same labels. Label only.",
+        "check": "timeout",
+        "answers": {
+          "base": "KeyError: missing key 'region' in settings.",
+          "previous": "{\"intent\":\"trace\"}",
+          "candidate": "{\"intent\":\"test\"}"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "repair10": [
+      {
+        "prompt": "Correct the Python off-by-one: print the numbers 1 through 5 using range(1, 5). Return the range call only.",
+        "check": "range(1, 6)",
+        "answers": {
+          "base": "To correct the Python off-by-one error and print the numbers 1 through 5 using the `range(1, 5)` function, you should:\n\n1. Use `range(1, 5)` to generate the correct sequence",
+          "previous": "Let's correct the Python code and explain the issue:\n\n### Original code:\n\n```python\nprint the numbers 1 through 5 using range(1, 5). Return the range call only.\n\n# This code is incorrect\n\nprint range",
+          "candidate": "Let me correct the Python code and explain:\n\nOriginal code with issue:\n\n```python\nprint the numbers 1 through 5 using range(1, 5). Return the range call only.\n\n# Corrected code:\n\nprint the numbers"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "Include 8 instead of 5 as the last number. Same output format.",
+        "check": "range(1, 9)",
+        "answers": {
+          "base": "To include 8 instead of 5 as the last number and maintain the same output format, here's the corrected and improved code:\n\n```python\nrange(1, 8)\n```\n\nThis will print the numbers 1 through",
+          "previous": "### Corrected code:\n\n```python\nprint range(1, 8)\n```\n\n### Explanation:\n\n- The original code had a syntax error: `print range` was missing parentheses and was not valid Python syntax.\n- The corrected code",
+          "candidate": "Here's the corrected code with the number **8** instead of **5** as the last number:\n\n```python\nprint the numbers 1 through 8 using range(1, 8). Return the range call only.\n\n# Output"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "mail": [
+      {
+        "prompt": "Draft one sentence inviting Asha to Pier 6 on Saturday. Use all three details. No greeting.",
+        "check": "+Asha;Pier 6;Saturday",
+        "answers": {
+          "base": "Asha will be invited to Pier 6 on Saturday, as well as the details of the event.",
+          "previous": "{\"style\":\"invite\",\"cta\":\"register\"}",
+          "candidate": "{\"style\":\"invite\",\"cta\":\"register\"}"
+        },
+        "passed": {
+          "base": true,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "Change only the day to Sunday. Repeat the full invitation.",
+        "check": "+Asha;Pier 6;Sunday;!Saturday",
+        "answers": {
+          "base": "Asha will be invited to Pier 6 on Sunday, as well as the details of the event.",
+          "previous": "{\"style\":\"invite\",\"cta\":\"register\"}",
+          "candidate": "{\"style\":\"invite\",\"cta\":\"register\"}"
+        },
+        "passed": {
+          "base": true,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "web-form": [
+      {
+        "prompt": "Which tag represents a password field? Output just the equivalent of this tag for passwords: <input type=\"text\">",
+        "check": "<input type=\"password\">",
+        "answers": {
+          "base": "The equivalent tag for a password field is:  \n**<input type=\"password\">**",
+          "previous": "<text>password</text>",
+          "candidate": "`<input type=\"text\">"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "Keep the type first and append required. Just the tag.",
+        "check": "<input type=\"password\" required>",
+        "answers": {
+          "base": "**<input type=\"password\">**",
+          "previous": "<t</t",
+          "candidate": "`<input type=\"text\">"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "roles": [
+      {
+        "prompt": "Select the best role: implementation, tests, review. Only output the role. Find how the app builds the tray menu.",
+        "check": "implementation",
+        "answers": {
+          "base": "implementation",
+          "previous": "TR",
+          "candidate": "TR"
+        },
+        "passed": {
+          "base": true,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "We found it. Now identify unit tests covering menu state. Which role? Just the label.",
+        "check": "tests",
+        "answers": {
+          "base": "implementation",
+          "previous": "TR",
+          "candidate": "TR"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "role-implementation": [
+      {
+        "prompt": "Pick the implementation file for a checkout bug: checkout.ts, menu.ts, menu.test.ts. Filename only.",
+        "check": "checkout.ts",
+        "answers": {
+          "base": "checkout.ts",
+          "previous": "failure",
+          "candidate": "failure"
+        },
+        "passed": {
+          "base": true,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "Correction: the fault occurs when rendering the menu. Pick its implementation from that list. Filename only.",
+        "check": "menu.ts",
+        "answers": {
+          "base": "checkout.ts",
+          "previous": "failure",
+          "candidate": "failure"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "role-tests": [
+      {
+        "prompt": "Choose the test for CSV ingestion: csv.test.js, csv.js, sync.test.js. Output just the filename.",
+        "check": "csv.test.js",
+        "answers": {
+          "base": "The filename is: **csv.js**.",
+          "previous": "unit",
+          "candidate": "unit"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "Instead choose the sync regression test from those files. Filename only.",
+        "check": "sync.test.js",
+        "answers": {
+          "base": "The filename is: **sync.test.js**.",
+          "previous": "integration",
+          "candidate": "regression"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "role-review": [
+      {
+        "prompt": "Output risk or safe only. The patch removes the bounds check before indexing an array using user input.",
+        "check": "risk",
+        "answers": {
+          "base": "The patch **removes the bounds check** before indexing an array using user input. This is a **security vulnerability** because it allows the code to access an array that is **out of bounds** (i.e., the array is not",
+          "previous": "bounds",
+          "candidate": "bounds"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "The new patch rejects negative and out-of-range indexes before access. Classify this indexing change again.",
+        "check": "safe",
+        "answers": {
+          "base": "The indexing change **rejects negative and out-of-range indexes** before access. This is a **security enhancement** because it prevents access to an array that is **out of bounds** (i.e., the array is not available at the",
+          "previous": "bounds",
+          "candidate": "bounds"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "server-ops": [
+      {
+        "prompt": "Output just the number of healthy replicas. Of five services, two are down.",
+        "check": "3",
+        "answers": {
+          "base": "The number of healthy replicas is **2**.",
+          "previous": "health",
+          "candidate": "health"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "One of those two recovered. Give the new number only.",
+        "check": "4",
+        "answers": {
+          "base": "The number of healthy replicas is **2**.  \nAfter one is recovered, the new number is **1**.",
+          "previous": "health",
+          "candidate": "health"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "bot-route": [
+      {
+        "prompt": "Choose one label: recurring, once, chat. Check our help inbox first thing every weekday. Answer only the label.",
+        "check": "recurring",
+        "answers": {
+          "base": "recurring",
+          "previous": "chat",
+          "candidate": "chat"
+        },
+        "passed": {
+          "base": true,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "Change the schedule to only tomorrow morning, no repeats. Label only.",
+        "check": "once",
+        "answers": {
+          "base": "recurring",
+          "previous": "chat",
+          "candidate": "chat"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "sequence": [
+      {
+        "prompt": "First format, then lint, then build. Reply with only the next action after format.",
+        "check": "lint",
+        "answers": {
+          "base": "Format.",
+          "previous": "Lint.",
+          "candidate": "Lint."
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "Insert test between lint and build. Reply only with what follows lint now.",
+        "check": "test",
+        "answers": {
+          "base": "Lint.",
+          "previous": "(Insert test between lint and build)",
+          "candidate": "Lint now."
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "repair-focus": [
+      {
+        "prompt": "Which file should be fixed for a bug in parsing durations? Choose duration.py or color.py. Output only the filename.",
+        "check": "duration.py",
+        "answers": {
+          "base": "duration.py",
+          "previous": "failure",
+          "candidate": "failure"
+        },
+        "passed": {
+          "base": true,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "The duration parser works; the hex palette parser is broken. Which file now? Only the filename.",
+        "check": "color.py",
+        "answers": {
+          "base": "duration.py",
+          "previous": "failure",
+          "candidate": "failure"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "repair-strategy": [
+      {
+        "prompt": "Choose guard, callee, or protocol. A crash occurs only on empty input when indexing element zero. Output one label.",
+        "check": "guard",
+        "answers": {
+          "base": "If the crash occurs only on empty input when indexing element zero, it suggests that the index is being used incorrectly. In programming or logic, when you index an element, you typically use a valid index range (e.g., 0 ≤",
+          "previous": "guard",
+          "candidate": "guard"
+        },
+        "passed": {
+          "base": false,
+          "previous": true,
+          "candidate": true
+        }
+      },
+      {
+        "prompt": "New evidence: the inputs are valid but the wrong helper is invoked. Same labels, one only.",
+        "check": "callee",
+        "answers": {
+          "base": "If the inputs are valid but the wrong helper is invoked, and the labels are the same, then:\n\n**Output:**\n\n```\nLabel: [one only]\n```\n\nThis indicates that the correct helper is not being called, and the",
+          "previous": "abstain",
+          "candidate": "abstain"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "plan-critic": [
+      {
+        "prompt": "Review plan: PASS grounded, SCOPE wrong action, EVIDENCE untestable, ASSUME invented detail. One label. Goal: count paragraphs. Plan: delete the document.",
+        "check": "SCOPE",
+        "answers": {
+          "base": "**Review Plan:**\n\n1. **PASS (Passive Voice)**  \n   - Identify and count the number of **passive voice** sentences in the document.  \n   - Example: \"He ran. She walked.\" → 1",
+          "previous": "**Review Plan:**\n\n1. **PASS (Passive)**  \n   - **Goal**: Count paragraphs.  \n   - **Action**: Delete the document.  \n   - **Reasoning**: This is a **passive review plan**",
+          "candidate": "**Review Plan:**\n\n1. **PASS (Passive)**  \n   - **Goal**: Count paragraphs.  \n   - **Action**: Delete the document.  \n   - **Reasoning**: This is a **passive review plan**"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "Same goal, revised plan: count nonempty blocks split by blank lines and verify against a manual count. Label only.",
+        "check": "PASS",
+        "answers": {
+          "base": "**Review Plan:**\n\n1. **Count Nonempty Blocks**  \n   - Split the document into nonempty blocks (e.g., paragraphs, sentences, or sections) based on blank lines.  \n   - Count the number of nonempty",
+          "previous": "**Review Plan:**\n\n1. **PASS (Passive)**  \n   - **Goal**: Count paragraphs.  \n   - **Action**: Delete the document.  \n   - **Reasoning**: This is a **passive review plan**",
+          "candidate": "**Review Plan:**\n\n1. **PASS (Passive)**  \n   - **Goal**: Count paragraphs.  \n   - **Action**: Delete the document.  \n   - **Reasoning**: This is a **passive review plan**"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "developer": [
+      {
+        "prompt": "Return only the Git command to display the current branch name with --show-current.",
+        "check": "git branch --show-current",
+        "answers": {
+          "base": "To display the current branch name with `--show-current`, you can use the following Git command:\n\n```bash\ngit branch --show-current\n```",
+          "previous": "modules",
+          "candidate": "modules"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "Now return only the command for a short working tree status using --short.",
+        "check": "git status --short",
+        "answers": {
+          "base": "```bash\ngit status --short\n```",
+          "previous": "environment",
+          "candidate": "modules"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "response": [
+      {
+        "prompt": "A tool reported 'write failed: quota full'. Classify the operation as success or failure. Single word only.",
+        "check": "failure",
+        "answers": {
+          "base": "failure",
+          "previous": "failure",
+          "candidate": "failure"
+        },
+        "passed": {
+          "base": true,
+          "previous": true,
+          "candidate": true
+        }
+      },
+      {
+        "prompt": "A second attempt returned 'saved and verified'. Classify only this latest attempt.",
+        "check": "success",
+        "answers": {
+          "base": "failure",
+          "previous": "failure",
+          "candidate": "failure"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "polyglot": [
+      {
+        "prompt": "Translate count += 2 into JavaScript with a semicolon. Code only.",
+        "check": "count += 2;",
+        "answers": {
+          "base": "count += 2;",
+          "previous": "count += 2;",
+          "candidate": "count += 2;"
+        },
+        "passed": {
+          "base": true,
+          "previous": true,
+          "candidate": true
+        }
+      },
+      {
+        "prompt": "Now translate that same operation into Python without a semicolon. Code only.",
+        "check": "count += 2",
+        "answers": {
+          "base": "count += 2",
+          "previous": "python\ncount += 2",
+          "candidate": "Python code:\ncount += 2"
+        },
+        "passed": {
+          "base": true,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "code": [
+      {
+        "prompt": "Write only the Python expression for the number of entries in a list called ships using len.",
+        "check": "len(ships)",
+        "answers": {
+          "base": "The Python expression for the number of entries in the list called `ships` using `len()` is:\n\n```python\nlen(ships)\n```",
+          "previous": "The number of entries in the list called `ships` can be calculated using the Python language's built-in function:\n\n``",
+          "candidate": "The Python expression for the number of entries in a list called `ships` is:\n\n```"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "Now count only distinct entries by wrapping ships in set first. Expression only.",
+        "check": "len(set(ships))",
+        "answers": {
+          "base": "The expression for counting distinct entries in the list `ships` using `set` is:\n\n```python\nlen(set(ships))\n```",
+          "previous": "<",
+          "candidate": "<"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "creative-v1/lite": [
+      {
+        "prompt": "Write a one-line toast that includes the words Fern and lighthouse.",
+        "check": "+Fern;lighthouse",
+        "answers": {
+          "base": "\"Let the lighthouse be Fern's beacon.\"",
+          "previous": "Fern lighthouse, light of the sea, we'll keep it burning!",
+          "candidate": "Fern lighthouse, light in the night."
+        },
+        "passed": {
+          "base": true,
+          "previous": true,
+          "candidate": true
+        }
+      },
+      {
+        "prompt": "Make the same toast about a windmill instead. Keep the name.",
+        "check": "+Fern;windmill;!lighthouse",
+        "answers": {
+          "base": "\"Let the windmill be Fern's beacon.\"",
+          "previous": "Fern lighthouse, light of the wind, we'll keep it burning!",
+          "candidate": "Fern lighthouse, light in the wind."
+        },
+        "passed": {
+          "base": true,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "q35-collections": [
+      {
+        "prompt": "Evaluate Python [7, 9, 7].count(7). Reply with the integer only.",
+        "check": "2",
+        "answers": {
+          "base": "7",
+          "previous": "return sum()",
+          "candidate": "return sum()"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "Append another 7 to that list. What is the count now? Integer only.",
+        "check": "3",
+        "answers": {
+          "base": "14",
+          "previous": "return sum()",
+          "candidate": "return sum()"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "q35-bounds": [
+      {
+        "prompt": "For zero-based indexing, what is the last valid index of a 13-item list? Output the number alone.",
+        "check": "12",
+        "answers": {
+          "base": "12",
+          "previous": "SKIP",
+          "candidate": "SKIP"
+        },
+        "passed": {
+          "base": true,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "Remove the first four items. What is the last valid index now? Number alone.",
+        "check": "8",
+        "answers": {
+          "base": "10",
+          "previous": "SKIP",
+          "candidate": "SKIP"
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "creative-v1/conversation": [
+      {
+        "prompt": "In one sentence, welcome Niko to the Juniper team. Mention both names.",
+        "check": "+Niko;Juniper",
+        "answers": {
+          "base": "Welcome Niko to the Juniper team!",
+          "previous": "Niko is the first person to join the Juniper team, and we are now officially working with Niko.",
+          "candidate": "Welcome Niko to the Juniper team, where you will be part of a new generation of engineers."
+        },
+        "passed": {
+          "base": true,
+          "previous": true,
+          "candidate": true
+        }
+      },
+      {
+        "prompt": "Make it a farewell instead. Include goodbye and keep both names.",
+        "check": "+Niko;Juniper;goodbye;!welcome",
+        "answers": {
+          "base": "Farewell Niko to the Juniper team!",
+          "previous": "Niko and Niko are saying goodbye to the Juniper team, and we will miss you both.",
+          "candidate": "Farewell Niko, we wish you a smooth journey through the Juniper team, where you will continue to grow."
+        },
+        "passed": {
+          "base": false,
+          "previous": true,
+          "candidate": false
+        }
+      }
+    ],
+    "creative-v1/medium": [
+      {
+        "prompt": "Describe the pairing #FF0000 and #0000FF in one line using their common color names.",
+        "check": "+red;blue",
+        "answers": {
+          "base": "#0000FF and #FF0000 are the same color, both representing the hexadecimal value 0xFF, which corresponds to the name \"Magenta\" in common color names.",
+          "previous": "#0000FF and #FF0000 are the two most common color names for each other.",
+          "candidate": "#0000FF and #FF0000 are the two most common color names for each other."
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      },
+      {
+        "prompt": "Replace just the second color with #FFFF00 and name the pair again.",
+        "check": "+red;yellow;!blue",
+        "answers": {
+          "base": "#FFFF00 and #0000FF are the same color, both representing the hexadecimal value 0xFF, which corresponds to the name \"Magenta\" in common color names.",
+          "previous": "#0000FF and #FFFF00 are the two most common color names for each other.",
+          "candidate": "#0000FF and #FFFF00 are the two most common color names for each other."
+        },
+        "passed": {
+          "base": false,
+          "previous": false,
+          "candidate": false
+        }
+      }
+    ],
+    "creative-v1/palette": [
+      {
+        "prompt": "Give a two-color palette caption using the words navy and coral.",
+        "check": "+navy;coral",
+        "answers": {
+          "base": "**Navy** represents the deep, rich tones of the ocean, while **coral** captures the vibrant, sun-drenched hues of the beach. Together, these two colors create a visual narrative of a journey from the deep sea to",
+          "previous": "Try this two-color caption:\n\"Start with a deep navy to set a calm mood, then switch to a vibrant coral to bring a fresh, energetic touch.\"",
+          "candidate": "Here are a few options for a two-color caption using navy and coral. Choose the one that best fits your design context:\n\n**Option 1 (Direct & Descriptive):**\nUse a navy background for the main text and a coral"
+        },
+        "passed": {
+          "base": true,
+          "previous": true,
+          "candidate": true
+        }
+      },
+      {
+        "prompt": "Keep the first color and swap coral for mint. Caption only.",
+        "check": "+navy;mint;!coral",
+        "answers": {
+          "base": "**Navy** represents the deep, rich tones of the ocean, while **mint** captures the fresh, beachy freshness of the shore. Together, these two colors create a visual narrative of a journey from the deep sea to",
+          "previous": "Start with a deep navy to set a calm mood, then switch to a fresh mint to bring a cool, refreshing touch.",
+          "candidate": "Use a navy background for the main text and a mint green for the secondary color."
+        },
+        "passed": {
+          "base": true,
+          "previous": true,
+          "candidate": true
+        }
+      }
+    ],
+    "creative-v1/heavy": [
+      {
+        "prompt": "Write a single vivid sentence containing Mira, river and violin.",
+        "check": "+Mira;river;violin",
+        "answers": {
+          "base": "Mira's fingers danced across the violin strings, turning the gentle river's whisper into a melody that seemed to flow along with the water.",
+          "previous": "Mira's fingers danced across the violin strings, turning the gentle river's whisper into a melody that seemed to rise from the water's own heart.",
+          "candidate": "Mira's fingers danced across the violin strings, turning the gentle river's whisper into a melody that seemed to rise from the water's own heart."
+        },
+        "passed": {
+          "base": true,
+          "previous": true,
+          "candidate": true
+        }
+      },
+      {
+        "prompt": "Move that scene to a rooftop. Keep Mira and the instrument, omit the river.",
+        "check": "+Mira;rooftop;violin;!river",
+        "answers": {
+          "base": "Perched on the edge of the rooftop, Mira plucked the violin strings, letting the city's wind carry her melody through the empty night.",
+          "previous": "Mira stood on the rooftop, her fingers dancing across the violin strings to summon a melody that seemed to rise from the city's own heart.",
+          "candidate": "Mira stood on the rooftop, her fingers dancing across the violin strings to summon a melody that seemed to rise from the city's own heart."
+        },
+        "passed": {
+          "base": true,
+          "previous": true,
+          "candidate": true
+        }
+      }
+    ]
+  }
+}

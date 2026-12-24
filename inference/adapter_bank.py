@@ -5,9 +5,21 @@ import mlx.core as mx
 from mlx.utils import tree_unflatten
 from mlx_lm.tuner.lora import LoRALinear
 
+def adapter_release():
+    runtime=Path(__file__).resolve().parents[1]
+    if not (runtime/'specialist-release.json').is_file():
+        return runtime,None
+    from workbench.specialist_releases import selected_root,folder
+    chosen=selected_root(runtime)
+    if chosen==runtime:return runtime,None
+    return runtime,{folder(runtime,k):folder(chosen,k)
+                    for k in json.loads((chosen/'adapter-inventory.json').read_bytes())}
+
+
 class AdapterBank:
     def __init__(self,model):
         self.model=model
+        _,self.release=adapter_release()
         self.original={}
         self.active=None
 
@@ -29,6 +41,8 @@ class AdapterBank:
         signature=None
         for path,weight in parts:
             root=Path(path).expanduser()
+            if self.release:
+                root=self.release.get(root.resolve(),root)
             cfg=json.loads((root/'adapter_config.json').read_text())
             if cfg.get('fine_tune_type','lora')!='lora':
                 raise ValueError('Only linear LoRA adapters are supported')

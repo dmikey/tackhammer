@@ -1,0 +1,194 @@
+[
+  [
+    "Which kettle should I buy if I need to fill it without lifting it from the counter?",
+    "Vessa kettle has a hinged lid and a wide opening that accepts water from a pitcher.",
+    "Mirel kettle has a removable lid, but its product listing does not show the opening width.",
+    "Choose Vessa: the wide opening is confirmed to accept water from a pitcher [1], while Mirel's opening width is unknown [2]. Before buying, check that Vessa's hinged lid can swing open under your cupboard."
+  ],
+  [
+    "I need a shoe repair shop I can visit after work on Thursday. Which is safer to plan around?",
+    "Tavren Shoe Repair's current booking page lists Thursday drop-offs until seven and shows evening appointments available.",
+    "An older directory lists Selwick Cobbler as open late Thursdays, but its current hours are not shown.",
+    "Plan around Tavren: its current booking page shows Thursday evening availability [1]. Selwick's older listing is weaker evidence for a time-sensitive trip [2]. Check that Tavren still has a slot after you finish work."
+  ],
+  [
+    "Which apartment should I tour first if I want a quiet bedroom more than a balcony?",
+    "At Ordel Court, the bedroom faces an interior courtyard, and the unit has no private balcony.",
+    "The available Pelmar Flats unit has a balcony, and its bedroom windows face the bus stop.",
+    "Tour Ordel first. Its bedroom faces the courtyard [1], while Pelmar's faces the bus stop [2]. Neither description establishes how quiet the room is, so listen inside the bedroom during the hours you usually sleep."
+  ],
+  [
+    "Which venue entrance should I use if I need step-free access and want to arrive independently?",
+    "Neral Hall's east entrance has a level threshold and push-button doors during public opening hours.",
+    "The west entrance has a portable ramp that staff can place when visitors call from outside.",
+    "Use the east entrance during public hours: its level threshold and push-button doors don't require arranging ramp placement [1]. The west entrance depends on staff assistance [2]. Check whether your arrival falls within public hours."
+  ],
+  [
+    "Which event should I choose if my friend may arrive late and we want to sit together?",
+    "The Sovel recital assigns seats but holds late arrivals in the lobby until the scheduled interval.",
+    "The Brinor reading allows entry throughout, but seating is unreserved and the venue prohibits saving seats.",
+    "Choose Sovel if your friend can wait until the interval; book adjacent assigned seats [1]. Brinor lets them enter sooner, but you can't save them a seat [2]. If both immediate entry and sitting together matter, neither fits."
+  ],
+  [
+    "Which van rental should I book for a move that might run past closing?",
+    "Kelven Van Hire accepts after-hours returns at the depot and provides a key drop beside the gate.",
+    "Rovik Rentals quotes a lower day rate but requires the vehicle and keys back before closing.",
+    "Book Kelven if you may finish late. Its key drop makes an after-hours return possible [1], while Rovik's lower rate comes with a closing-time deadline [2]. Check whether your expected return fits Kelven's rental window."
+  ],
+  [
+    "Which headphones should I buy if I want to replace the ear cushions myself?",
+    "Edrin's manual shows how to unclip the cushions, and its store lists matching replacements in stock.",
+    "The Mavro review praises the cushions' comfort but does not show whether they detach from the headphones.",
+    "Buy Edrin for confirmed replaceability: the manual shows how the cushions unclip, and matching replacements are listed in stock [1]. Mavro's comfort review doesn't answer the repair question [2]. Verify the pads match the exact model."
+  ],
+  [
+    "Which cleaner should I hire if I want the oven interior done without a surprise add-on?",
+    "Fenwicka Cleaning's written quote includes the oven interior and identifies it as part of the total.",
+    "The lower quote from Ombrel Home covers kitchen surfaces but does not mention the oven interior.",
+    "Take Fenwicka's quote if certainty about the oven matters most: it explicitly includes the interior in the total [1]. Ombrel's lower price isn't directly comparable [2]. Compare them again only if Ombrel provides a total that includes the oven."
+  ],
+  [
+    "Which apartment should I apply for if I need written permission for my cat?",
+    "Lurden Court's advertisement says pets welcome, but the sample lease does not list any permitted animals.",
+    "Velmora's draft lease permits one indoor cat in the listed unit, subject to a pet deposit.",
+    "Start with Velmora if the deposit is acceptable: its draft names both the permitted pet and the unit [2]. Lurden's advertisement isn't matched by explicit permission in the sample lease [1]. Verify that Velmora's final lease retains the clause."
+  ],
+  [
+    "Which workshop can I book if live captions are essential?",
+    "Nimrel Studio's event listing promises a written transcript after the workshop but does not mention live captions.",
+    "The Vordel workshop offers live captions on request, pending confirmation that a captioner is available.",
+    "Don't book either as a confirmed fit yet. Vordel is worth checking first because it offers live captions conditionally [2]. Nimrel's transcript arrives afterward [1]. Look for confirmation that a captioner is booked for your session."
+  ],
+  [
+    "Which market should I visit if I mainly want to talk with the makers rather than browse their products?",
+    "Ivrin Makers Market says participating makers staff their own stalls during the advertised morning session.",
+    "Dalmere Craft Arcade lists products from several makers but describes its stalls as staffed by shop employees.",
+    "Pick Ivrin's morning session: that's when the makers are listed as staffing their own stalls [1]. Dalmere offers their products, but shop employees staff the stalls [2]. If you have a maker in mind, check the session roster."
+  ],
+  [
+    "Which camera rental is better if I already own lenses with the Senvar mount and won't rent an adapter?",
+    "Orelix Camera Hire lists a camera body with a native Senvar mount, supplied without a kit lens.",
+    "Bravik Photo Rentals offers a cheaper body with the Delnor mount and lists a separate Senvar adapter.",
+    "Choose Orelix: its native Senvar mount meets your no-adapter requirement [1]. Bravik's lower-priced body uses a different mount and lists the adapter separately [2]. Before paying, confirm the reservation names the native-mount body you selected."
+  ],
+  [
+    "Which raincoat should I choose if it has to fit over a bulky sweater?",
+    "Talven's sizing chart gives garment chest measurements, and the listing describes a straight cut through the torso.",
+    "The Meravo listing shows the coat over a thin shirt and gives only letter sizes.",
+    "Shortlist Talven because it gives garment measurements you can compare with a coat that fits over your sweater [1]. Meravo's styling photo and letter sizes don't settle layering room [2]. Don't commit until the measurements look workable."
+  ],
+  [
+    "Which bike shop makes more sense if I need to know whether I can collect my bike by Saturday?",
+    "The Bellovar workshop posts Saturday opening hours but does not list turnaround times for brake adjustments.",
+    "Ternavo Cycles offers a Saturday collection slot for brake adjustments booked into its Friday service window.",
+    "Start with Ternavo: it ties Saturday collection to a specific Friday service window [2]. Bellovar's Saturday hours show when the shop opens, not when the repair will be finished [1]. Check that the Friday window still has room."
+  ],
+  [
+    "Which apartment works better if reliable video calls matter and I can't wait for a new installation?",
+    "The Nivora unit has an active wired internet connection available to the incoming tenant, with no speed test supplied.",
+    "At Caldrin Place, the listing advertises fiber availability, but the incoming tenant must schedule a new installation.",
+    "Investigate Nivora first: the active connection avoids waiting for installation [1], unlike Caldrin's fiber option [2]. Reliability is still unverified, so try a video call from the unit before committing rather than treating an active line as proof."
+  ],
+  [
+    "Which screening should I pick if I need audio description but would rather not use a personal headset?",
+    "Virel Cinema's screening plays audio description through the auditorium speakers as part of the main soundtrack.",
+    "At Hestavo Cinema, audio description is offered for the screening through loan headsets collected at the counter.",
+    "Pick Virel: the auditorium soundtrack includes audio description without requiring you to wear a headset [1]. Hestavo offers description too, but only through a loan headset [2]. Verify that the ticket is for the described screening."
+  ],
+  [
+    "Which event should I choose if bad weather would make me want my money back rather than a credit?",
+    "The Rellivar garden concert returns ticket payments to the original payment method if organizers cancel for weather.",
+    "The Molven outdoor film offers credit for organizer cancellations and no refund when guests choose not to attend.",
+    "Choose Rellivar if your concern is an organizer cancellation: it returns payments to the original method [1], unlike Molven's credit [2]. If you'd skip an event that goes ahead in bad weather, check Rellivar's voluntary cancellation terms before buying."
+  ],
+  [
+    "Which table rental is less risky if our hall has a narrow entrance?",
+    "Dorevin Rentals lists each folded table's width and confirms that delivery staff carry tables into the hall.",
+    "Kelmora Events lists tabletop dimensions only and describes delivery as curbside, with no indoor carrying service.",
+    "Check Dorevin first: it gives the folded width and includes indoor carrying [1]. Kelmora lists only tabletop dimensions and leaves the carrying to you [2]. Measure the clear doorway and compare it with Dorevin's folded dimensions before booking."
+  ],
+  [
+    "Which lunch container should I get for soup in a bag that often tips sideways?",
+    "A Rovena container's instructions say to transport liquids upright, although the lid seals tightly for storage.",
+    "The Jorvik product page calls its container leakproof, while the linked manual restricts it to solid foods.",
+    "Neither is a good choice for sideways soup. Rovena requires liquids to stay upright [1], and Jorvik's manual excludes liquids despite the leakproof claim [2]. Look for instructions that explicitly allow transporting liquids on their side."
+  ],
+  [
+    "Which tailoring service should I use if I want to approve the finished trouser length before anything is cut?",
+    "Mirevan Tailoring pins hems during a fitting and records the customer's approval before cutting fabric.",
+    "Tavora Alterations accepts drop-offs with a written inseam measurement and does not include a fitting.",
+    "Choose Mirevan. Its fitting lets you approve the pinned hem before cutting [1], whereas Tavora works from the inseam you supply [2]. Bring the shoes you intend to wear so you can judge the hem at the fitting."
+  ],
+  [
+    "Which flat is better if I commute by bike and won't leave it outdoors overnight?",
+    "Varnel House lists a locked indoor bike room, but spaces are allocated separately from the tenancy.",
+    "Osvora Court offers a reserved bike space with the flat, in an uncovered rack outside the entrance.",
+    "Follow up on Varnel first: it has indoor storage, but the tenancy doesn't guarantee a space [1]. Osvora guarantees only an outdoor spot [2]. Confirm that an indoor space can be assigned to you before committing."
+  ],
+  [
+    "Which library branch should I use if I need a quiet room with an adjustable-height desk?",
+    "Solmira Library lists adjustable-height desks in its shared study area, where quiet conversation is permitted.",
+    "The Bravora branch lists bookable quiet rooms, but its room descriptions do not specify desk height or adjustability.",
+    "Neither branch confirms both requirements. Solmira provides adjustable desks in a shared area that allows conversation [1]. Bravora provides quiet rooms [2], so check whether one of those rooms contains an adjustable desk before booking."
+  ],
+  [
+    "Which exhibit should I book if I can't count on standing for the whole visit?",
+    "Velrin Gallery offers timed entry and lists benches in every room on its visitor access map.",
+    "The Dovara exhibit has a seated introduction, followed by a guided route with no seating listed.",
+    "Book Velrin if you want places to sit throughout the visit: the map lists benches in every room [1]. Dovara confirms seating only for the introduction [2]. If you need a seat without waiting, check whether portable stools are available."
+  ],
+  [
+    "Which projector rental is better if my laptop has only USB-C and I don't own an adapter?",
+    "Neralis Rentals includes a USB-C-to-HDMI adapter with its projector and lists the projector's HDMI input.",
+    "The Voren projector package includes an HDMI cable but lists USB-C adapters as separately reserved accessories.",
+    "Choose Neralis if you want the adapter included [1]. Voren supplies the HDMI cable but requires a separate adapter reservation [2]. Before booking, check that your laptop supports video over USB-C and that the Neralis package includes an HDMI cable."
+  ],
+  [
+    "Which desk lamp should I buy if I want to replace the bulb myself later?",
+    "Esmorin's lamp accepts a replaceable bulb, and its manual specifies the socket type and permitted wattage.",
+    "The Luvarek lamp has an integrated light module that the manufacturer describes as not user-replaceable.",
+    "Buy Esmorin: the manual identifies the socket and permitted wattage for a replacement bulb [1]. Luvarek's integrated module isn't user-replaceable [2]. Use the manual's specifications when choosing a spare instead of relying on how the bulb looks."
+  ],
+  [
+    "Which print shop should I use if I want to inspect a physical proof before committing to the full run?",
+    "Drelva Press offers a physical proof for pickup and begins the full run only after approval.",
+    "Orvena Print sends a digital proof before printing and lists physical samples only for its display papers.",
+    "Use Drelva: you can inspect a physical proof of your job before approving the run [1]. Orvena's digital proof and paper samples don't confirm that option [2]. Check that Drelva's proof will use the stock you intend to order."
+  ],
+  [
+    "Which rental should I tour first if I need to know the laundry arrangement before I apply?",
+    "The Elnavor listing says laundry available, and its photos show washers without identifying where they are.",
+    "Ravella's listing specifies a shared laundry room in the building for residents, with access by resident key.",
+    "Tour Ravella first if shared laundry is acceptable: the listing identifies where it is and how residents enter [2]. Elnavor's photos don't establish the arrangement [1]. At Ravella, check the laundry hours and whether payment is required."
+  ],
+  [
+    "Which pool should I try if I need both a pool lift and a private accessible changing room?",
+    "Ivorel Aquatics lists a working pool lift on its current access page and shows only shared changing areas.",
+    "The Marniva pool lists a private accessible changing room, but its latest notice says the lift is unavailable.",
+    "Neither is confirmed to meet both needs. Marniva has the private room but no available lift [2]. Ivorel has a working lift [1], so check whether it also offers a private accessible changing room before making the trip."
+  ],
+  [
+    "Which festival ticket should I get if I only care about the evening performance?",
+    "The Talmora day pass includes the evening performance, but its sales page says seats require a separate reservation.",
+    "The Talmora evening ticket includes a reserved seat for the performance and excludes daytime access to the festival.",
+    "Get the evening ticket: it includes a reserved seat for the performance you want [2]. The day pass buys access you don't need and still requires a seat reservation [1]. Check the performance listing before selecting your seat."
+  ],
+  [
+    "Which costume rental gives me a better fallback if the listed size is wrong?",
+    "The Vellorin rental allows a size exchange before the event, subject to availability, and offers pickup fittings.",
+    "Neravo Costumes ships rentals and accepts size exchanges only if the original costume is returned before replacement dispatch.",
+    "Choose Vellorin if you can attend a pickup fitting: you can check the fit in person and exchange sizes if stock permits [1]. Neravo requires the first costume back before dispatching a replacement [2]. Check availability in adjacent sizes."
+  ],
+  [
+    "Which grocer should I pick if I'd rather miss an item than get an unsolicited substitute?",
+    "Selvora Grocer lets shoppers disable substitutions on each item and removes unavailable items from the order total.",
+    "The Brinel Market checkout allows substitution preferences but says staff may choose replacements when preferred alternatives are unavailable.",
+    "Choose Selvora and disable substitutions on each item: unavailable items are removed rather than replaced [1]. Brinel leaves some substitution decisions to staff [2]. Review the settings on every line item before submitting the order."
+  ],
+  [
+    "Which luggage storage service should I use if my return time might slip into the evening?",
+    "Dravena Lockers lists evening self-service collection and displays the latest retrieval time before payment for each booking.",
+    "At Orelva Bag Desk, the listing advertises evening collection, but the booking confirmation says collection ends in the afternoon.",
+    "Start with Dravena, where you can check the cutoff for your booking before paying [1]. Don't rely on Orelva's evening advertisement against its earlier confirmation cutoff [2]. Compare Dravena's displayed deadline with the latest time you expect to return."
+  ]
+]

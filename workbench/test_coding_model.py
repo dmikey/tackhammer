@@ -15,7 +15,7 @@ class CodingModelTest(unittest.TestCase):
             base = Path(temp)
             source = base / 'source'
             spec = {}
-            for size in ('0.8B','4B'):
+            for size in ('0.8B','2B','4B'):
                 folder = source / size
                 folder.mkdir(parents=True)
                 hashes = {}
@@ -31,12 +31,33 @@ class CodingModelTest(unittest.TestCase):
             (base/'runtime').rename(base/'relocated')
             with patch.object(engine, 'HOME', base/'relocated'):
                 for size in spec:
-                    self.assertEqual(engine.coding_path(size=='0.8B'),engine.HOME/'model-q35'/size)
+                    self.assertEqual(engine.coding_path(size!='4B',middle=size=='2B'),engine.HOME/'model-q35'/size)
                 spec['4B']['path'] = '../source/4B'
                 (engine.HOME/'coding-model.json').write_text(json.dumps(spec))
                 self.assertIsNone(engine.coding_path(False))
                 (engine.HOME/'model-q35/0.8B/model.safetensors').write_text('invalid')
                 self.assertIsNone(engine.coding_path(True))
+
+    def test_shell_rebuild_keeps_optional_model_registered_and_checked(self):
+        import model_bundle
+        import os
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ):
+            runtime = Path(temp)
+            manifest = runtime / 'coding-model.json'
+            os.environ.pop('TACKHAMMER_BUNDLE_2B', None)
+            with patch.object(model_bundle, 'assets', return_value=[]) as assets:
+                model_bundle.bundle(runtime)
+                assets.assert_called_with(middle=True)
+                os.environ['TACKHAMMER_BUNDLE_2B'] = '1'
+                model_bundle.bundle(runtime)
+                self.assertIn('2B', json.loads(manifest.read_text()))
+                del os.environ['TACKHAMMER_BUNDLE_2B']
+                model_bundle.bundle(runtime)
+                assets.assert_called_with(middle=True)
+                self.assertIn('2B', json.loads(manifest.read_text()))
+                os.environ['TACKHAMMER_BUNDLE_2B'] = '0'
+                model_bundle.bundle(runtime)
+                self.assertNotIn('2B', json.loads(manifest.read_text()))
 
     def test_optional_model_integrity_and_invalidation(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(engine, 'HOME', Path(temp)):

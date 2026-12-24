@@ -31,9 +31,10 @@ struct GuestRunner {
                 }
                 shared = folder
             }
-            let terminal = arguments.count == 4 && arguments.last == "--terminal"
+            let preview = arguments.count == 4 && arguments.last == "--preview" && !network && shared == nil
+            let terminal = preview || (arguments.count == 4 && arguments.last == "--terminal")
             let parent = getppid()
-            let build = arguments.count == 4 && arguments.last == "--build"
+            let build = preview || (arguments.count == 4 && arguments.last == "--build")
             let compact = arguments.count == 4 && arguments.last == "--verify-compact" && !network && shared == nil
             guard arguments.count == 3 || build || terminal || compact else { throw CocoaError(.fileReadInvalidFileName) }
             let boot = VZLinuxBootLoader(kernelURL: URL(fileURLWithPath: arguments[0]))

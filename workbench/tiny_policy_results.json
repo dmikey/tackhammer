@@ -1,0 +1,489 @@
+{
+  "speed": {
+    "first_after_encoder_ms": 12.166792002972215,
+    "median_ms": 0.0873955141287297,
+    "p95_ms": 0.5240107217105104,
+    "calls": 1200,
+    "peak_rss_increase_bytes": 2949120,
+    "weight_bytes": 35468
+  },
+  "experiment": {
+    "job_id": "j-2000acdcc77a4e9e",
+    "task_id": "t-502ab93163fb5e10",
+    "status": "failed",
+    "accelerator": "cpu",
+    "budget": {
+      "usd": 15,
+      "hours": 0.12,
+      "gpu_hours": 2
+    },
+    "failure_code": "incumbent_not_delivered",
+    "failure_message": "Your program could not be run: the isolated sandbox that runs customer programs is not available on this worker. This is a platform issue, not a problem with your program.",
+    "parent_job_id": null,
+    "reuses_final": false,
+    "created_at": "2026-12-20T03:44:39Z",
+    "spent": {
+      "hours": 0.0076,
+      "gpu_hours": 0,
+      "usd": 14.9191,
+      "basis": "measured"
+    },
+    "next": null
+  },
+  "results": {
+    "baseline": [
+      {
+        "mode": "offline",
+        "prompt": "How do bicycle gears work? Keep it to two sentences.",
+        "guided": false,
+        "restored": false,
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Bicycle gears work by changing the ratio of the number of teeth on the driver and the driven gear. By adjusting the teeth, you can change the speed at which the bike moves."
+      },
+      {
+        "mode": "offline",
+        "prompt": "Why does that matter on a hill?",
+        "guided": false,
+        "restored": false,
+        "result": "2 Qwen3.5 0.8B unconfirmed Changing the gear ratio on a hill allows you to control the bike's speed by selecting a lower gear for a steep incline, which reduces the effort required to climb the slope."
+      },
+      {
+        "mode": "offline",
+        "prompt": "What changes on the way down?",
+        "guided": false,
+        "restored": false,
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed On a descent, you select a higher gear to reduce the effort required to move the bike down the hill."
+      },
+      {
+        "mode": "offline",
+        "prompt": "What is the capital of Latvia?",
+        "guided": false,
+        "restored": false,
+        "result": "1 Offline Wikipedia observed Latvia’s capital is Riga."
+      },
+      {
+        "mode": "offline",
+        "prompt": "And Estonia?",
+        "guided": false,
+        "restored": false,
+        "result": "2 Offline Wikipedia observed Tallinn is the capital of Estonia."
+      },
+      {
+        "mode": "offline",
+        "prompt": "Which currency do they share?",
+        "guided": false,
+        "restored": false,
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Estonia and Latvia use the same currency: the Euro (€)."
+      },
+      {
+        "mode": "offline",
+        "prompt": "Explain how a database transaction works in two sentences.",
+        "guided": false,
+        "restored": false,
+        "result": "1 Qwen3.5 0.8B unconfirmed A database transaction is a unit of work that ensures data consistency by executing a specific operation, such as reading, writing, or updating records, and ensuring that all changes are committed to the database before the transaction ends."
+      },
+      {
+        "mode": "offline",
+        "prompt": "What happens if it fails halfway through?",
+        "guided": false,
+        "restored": false,
+        "result": "2 Qwen3.5 0.8B unconfirmed If a database transaction fails halfway through, the system will typically roll back the partial operation, undoing the changes made so far, rather than attempting to commit the incomplete state."
+      },
+      {
+        "mode": "offline",
+        "prompt": "Describe that in a single sentence.",
+        "guided": false,
+        "restored": false,
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed If a transaction fails halfway through, the system will roll back the partial operation, undoing the changes made so far."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "How do bicycle gears work? Keep it to two sentences.",
+        "guided": false,
+        "restored": false,
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Bicycle gears work by changing the ratio of the number of teeth on the driver and the driven gear. By adjusting the teeth, you can change the speed at which the bike moves."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "Why does that matter on a hill?",
+        "guided": false,
+        "restored": false,
+        "result": "2 Qwen3.5 0.8B unconfirmed Changing the gear ratio on a hill allows you to control the bike's speed by selecting a lower gear for a steep incline, which reduces the effort required to climb the slope."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "What changes on the way down?",
+        "guided": false,
+        "restored": false,
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed On a descent, you select a higher gear to reduce the effort required to move the bike down the hill."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "Write a 14-word invitation for a library fundraiser on Friday at noon.",
+        "guided": false,
+        "restored": false,
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed We'd love to join you for a Friday afternoon fundraiser."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "Make it more playful.",
+        "guided": false,
+        "restored": false,
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Make it more playful."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "Change the day to Thursday and keep the time.",
+        "guided": false,
+        "restored": false,
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Thursday at noon, we'll grab a Friday afternoon fundraiser."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "What is the capital of Latvia?",
+        "guided": false,
+        "restored": false,
+        "result": "1 Offline Wikipedia observed Latvia’s capital is Riga."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "And Estonia?",
+        "guided": false,
+        "restored": false,
+        "result": "2 Offline Wikipedia observed Tallinn is the capital of Estonia."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "Which currency do they share?",
+        "guided": false,
+        "restored": false,
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Estonia and Latvia use the same currency: the Euro (€)."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "Explain how a database transaction works in two sentences.",
+        "guided": false,
+        "restored": false,
+        "result": "1 Qwen3.5 0.8B unconfirmed A database transaction is a unit of work that ensures data consistency by executing a specific operation, such as reading, writing, or updating records, and ensuring that all changes are committed to the database before the transaction ends."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "What happens if it fails halfway through?",
+        "guided": false,
+        "restored": false,
+        "result": "2 Qwen3.5 0.8B unconfirmed If a database transaction fails halfway through, the system will typically roll back the partial operation, undoing the changes made so far, rather than attempting to commit the incomplete state."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "Describe that in a single sentence.",
+        "guided": false,
+        "restored": false,
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed If a transaction fails halfway through, the system will roll back the partial operation, undoing the changes made so far."
+      }
+    ],
+    "guided": [
+      {
+        "mode": "offline",
+        "prompt": "How do bicycle gears work? Keep it to two sentences.",
+        "guided": true,
+        "restored": false,
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Bicycle gears work by changing the ratio of the number of teeth on the driver and the driven gear. For instance, if you have a 5-tooth driver and a 10-tooth driven gear, the driver will turn once for every ten turns of the driven gear."
+      },
+      {
+        "mode": "offline",
+        "prompt": "Why does that matter on a hill?",
+        "guided": true,
+        "restored": false,
+        "result": "2 Qwen3.5 0.8B unconfirmed Changing the gear ratio allows you to control the speed at which the bike climbs a hill. By selecting a lower gear, you reduce the speed of the wheels, which helps you maintain a steady pace on a steep incline."
+      },
+      {
+        "mode": "offline",
+        "prompt": "What changes on the way down?",
+        "guided": true,
+        "restored": false,
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed On a descent, you select a higher gear to increase the speed of the wheels, allowing you to climb back up the hill more quickly."
+      },
+      {
+        "mode": "offline",
+        "prompt": "Write a 14-word invitation for a library fundraiser on Friday at noon.",
+        "guided": false,
+        "restored": false,
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed We'd love to join you for a Friday afternoon fundraiser."
+      },
+      {
+        "mode": "offline",
+        "prompt": "Make it more playful.",
+        "guided": true,
+        "restored": false,
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Make it more playful."
+      },
+      {
+        "mode": "offline",
+        "prompt": "Change the day to Thursday and keep the time.",
+        "guided": false,
+        "restored": false,
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Thursday at noon, we'll grab a Friday afternoon fundraiser."
+      },
+      {
+        "mode": "offline",
+        "prompt": "What is the capital of Latvia?",
+        "guided": false,
+        "restored": false,
+        "result": "1 Offline Wikipedia observed Latvia’s capital is Riga."
+      },
+      {
+        "mode": "offline",
+        "prompt": "And Estonia?",
+        "guided": false,
+        "restored": false,
+        "result": "2 Offline Wikipedia observed Tallinn is the capital of Estonia."
+      },
+      {
+        "mode": "offline",
+        "prompt": "Which currency do they share?",
+        "guided": false,
+        "restored": false,
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Estonia and Latvia use the same currency: the Euro (€)."
+      },
+      {
+        "mode": "offline",
+        "prompt": "Explain how a database transaction works in two sentences.",
+        "guided": false,
+        "restored": false,
+        "result": "1 Qwen3.5 0.8B unconfirmed A database transaction is a unit of work that ensures data consistency by executing a specific operation, such as reading, writing, or updating records, and ensuring that all changes are committed to the database before the transaction ends."
+      },
+      {
+        "mode": "offline",
+        "prompt": "What happens if it fails halfway through?",
+        "guided": false,
+        "restored": false,
+        "result": "2 Qwen3.5 0.8B unconfirmed If a database transaction fails halfway through, the system will typically roll back the partial operation, undoing the changes made so far, rather than attempting to commit the incomplete state."
+      },
+      {
+        "mode": "offline",
+        "prompt": "Describe that in a single sentence.",
+        "guided": true,
+        "restored": false,
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed If a transaction fails halfway through, the system will roll back the partial operation, undoing the changes made so far."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "How do bicycle gears work? Keep it to two sentences.",
+        "guided": true,
+        "restored": false,
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Bicycle gears work by changing the ratio of the number of teeth on the driver and the driven gear. For instance, if you have a 5-tooth driver and a 10-tooth driven gear, the driver will turn once for every ten turns of the driven gear."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "Why does that matter on a hill?",
+        "guided": true,
+        "restored": false,
+        "result": "2 Qwen3.5 0.8B unconfirmed Changing the gear ratio allows you to control the speed at which the bike climbs a hill. By selecting a lower gear, you reduce the speed of the wheels, which helps you maintain a steady pace on a steep incline."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "What changes on the way down?",
+        "guided": true,
+        "restored": false,
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed On a descent, you select a higher gear to increase the speed of the wheels, allowing you to climb back up the hill more quickly."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "Write a 14-word invitation for a library fundraiser on Friday at noon.",
+        "guided": false,
+        "restored": false,
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed We'd love to join you for a Friday afternoon fundraiser."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "Make it more playful.",
+        "guided": true,
+        "restored": false,
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Make it more playful."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "Change the day to Thursday and keep the time.",
+        "guided": false,
+        "restored": false,
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Thursday at noon, we'll grab a Friday afternoon fundraiser."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "What is the capital of Latvia?",
+        "guided": false,
+        "restored": false,
+        "result": "1 Offline Wikipedia observed Latvia’s capital is Riga."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "And Estonia?",
+        "guided": false,
+        "restored": false,
+        "result": "2 Offline Wikipedia observed Tallinn is the capital of Estonia."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "Which currency do they share?",
+        "guided": false,
+        "restored": false,
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Estonia and Latvia use the same currency: the Euro (€)."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "Explain how a database transaction works in two sentences.",
+        "guided": false,
+        "restored": false,
+        "result": "1 Qwen3.5 4B unconfirmed A database transaction is a logical unit of work that groups multiple SQL operations into a single, indivisible block. It enforces the ACID properties—Atomicity, Consistency, Isolation, and Durability—ensuring that either all operations within the block succeed and commit, or none execute if any failure occurs, thereby maintaining data integrity."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "What happens if it fails halfway through?",
+        "guided": false,
+        "restored": false,
+        "result": "2 Qwen3.5 4B unconfirmed If a transaction fails halfway through, the database automatically rolls back all uncommitted changes, reverting the state to exactly what it was before the transaction began. This ensures that no partial updates remain in the database, preserving data consistency and preventing corrupted or incomplete records."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "Describe that in a single sentence.",
+        "guided": true,
+        "restored": false,
+        "result": "3 Qwen3.5 4B + Conversation & writing LoRA unconfirmed When a transaction fails halfway through, the database automatically rolls back all uncommitted changes, ensuring no partial updates remain and data consistency is preserved."
+      }
+    ],
+    "revision": [
+      {
+        "mode": "offline",
+        "prompt": "Write a 14-word invitation for a library fundraiser on Friday at noon.",
+        "guided": false,
+        "restored": false,
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed We'd love to join you for a Friday afternoon fundraiser."
+      },
+      {
+        "mode": "offline",
+        "prompt": "Make it more playful.",
+        "guided": true,
+        "restored": true,
+        "result": "2 Tackhammer unconfirmed I repeated an earlier reply twice. Could you clarify what you want to do next?"
+      },
+      {
+        "mode": "offline",
+        "prompt": "Change the day to Thursday and keep the time.",
+        "guided": false,
+        "restored": false,
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Thursday at noon, we'll grab a Friday afternoon fundraiser."
+      },
+      {
+        "mode": "offline",
+        "prompt": "Draft a one-sentence welcome to the ceramics festival in Leeds on Sunday.",
+        "guided": false,
+        "restored": false,
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed The Sunday afternoon is here, and we're expecting a lot of hands-on work."
+      },
+      {
+        "mode": "offline",
+        "prompt": "Make it more personal.",
+        "guided": true,
+        "restored": true,
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed The Sunday afternoon is here, and I'm hoping to see the hands-on work by the makers."
+      },
+      {
+        "mode": "offline",
+        "prompt": "Use a more formal tone.",
+        "guided": true,
+        "restored": false,
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed The Sunday afternoon is here, and we look forward to a day of hands-on work."
+      },
+      {
+        "mode": "offline",
+        "prompt": "What is the capital of Belize?",
+        "guided": false,
+        "restored": false,
+        "result": "1 Offline Wikipedia observed Belmopan is the capital city of Belize."
+      },
+      {
+        "mode": "offline",
+        "prompt": "And Honduras?",
+        "guided": false,
+        "restored": false,
+        "result": "2 Offline Wikipedia observed Honduras’s capital and largest city is Tegucigalpa."
+      },
+      {
+        "mode": "offline",
+        "prompt": "What language is official in the second country?",
+        "guided": true,
+        "restored": false,
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Honduras's official language is Spanish."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "Write a 14-word invitation for a library fundraiser on Friday at noon.",
+        "guided": false,
+        "restored": false,
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed We'd love to join you for a Friday afternoon fundraiser."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "Make it more playful.",
+        "guided": true,
+        "restored": true,
+        "result": "2 Tackhammer unconfirmed I repeated an earlier reply twice. Could you clarify what you want to do next?"
+      },
+      {
+        "mode": "Auto",
+        "prompt": "Change the day to Thursday and keep the time.",
+        "guided": false,
+        "restored": false,
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Thursday at noon, we'll grab a Friday afternoon fundraiser."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "Draft a one-sentence welcome to the ceramics festival in Leeds on Sunday.",
+        "guided": false,
+        "restored": false,
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed The Sunday afternoon is here, and we're expecting a lot of hands-on work."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "Make it more personal.",
+        "guided": true,
+        "restored": true,
+        "result": "2 Tackhammer unconfirmed I repeated an earlier reply twice. Could you clarify what you want to do next?"
+      },
+      {
+        "mode": "Auto",
+        "prompt": "Use a more formal tone.",
+        "guided": true,
+        "restored": false,
+        "result": "3 Tackhammer unconfirmed I repeated an earlier reply twice. Could you clarify what you want to do next?"
+      },
+      {
+        "mode": "Auto",
+        "prompt": "What is the capital of Belize?",
+        "guided": false,
+        "restored": false,
+        "result": "1 Offline Wikipedia observed Belmopan is the capital city of Belize."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "And Honduras?",
+        "guided": false,
+        "restored": false,
+        "result": "2 Offline Wikipedia observed Honduras’s capital and largest city is Tegucigalpa."
+      },
+      {
+        "mode": "Auto",
+        "prompt": "What language is official in the second country?",
+        "guided": true,
+        "restored": false,
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Honduras's official language is Spanish."
+      }
+    ]
+  },
+  "notes": [
+    "Synthetic diagnostic app runs only, not production certification.",
+    "Baseline missing one offline writing dialogue.",
+    "Guided ran after fixing request tagging. Revision ran after moving recovery outside clarification exclusions.",
+    "Automatic selection permitted different Qwen sizes. Auto permits network but does not prove live web access.",
+    "Local training and cloud experiment are independent."
+  ]
+}

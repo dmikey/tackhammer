@@ -1,0 +1,236 @@
+[
+ [
+  "Is the new Paper Moons album out yet?",
+  "web",
+  "It should be coming soon.",
+  "Yes, it dropped Friday. https://example.org/music/releases"
+ ],
+ [
+  "Find me a shop selling teal headphones under $60.",
+  "web",
+  "I'd check electronics retailers.",
+  "Soundcart has a teal pair for $49. https://example.org/shop/teal"
+ ],
+ [
+  "Where can I stream Harbor Nights season 3?",
+  "web",
+  "Streaming availability varies by region.",
+  "Season 3 is on FlickBay in the US. https://example.org/tv/harbor"
+ ],
+ [
+  "Any jazz gigs downtown this weekend?",
+  "web",
+  "There are usually a few downtown.",
+  "The Blue Lantern has a Saturday jazz set at 8 PM. https://example.org/events/jazz"
+ ],
+ [
+  "Look up when the old Westbridge station opened.",
+  "web",
+  "Probably sometime in the nineteenth century.",
+  "The municipal archive dates its opening to May 1887. https://example.org/history/station"
+ ],
+ [
+  "Are those discontinued Cedar keyboards still available anywhere?",
+  "web",
+  "I can't guarantee anyone has stock.",
+  "Found two refurbished units at KeyDepot for $75 each. https://example.org/shop/cedar"
+ ],
+ [
+  "Who's hiring remote audio editors right now? No freelance gigs.",
+  "web",
+  "Try searching remote job boards.",
+  "Wavehouse lists a full-time remote audio editor role. https://example.org/jobs/audio"
+ ],
+ [
+  "Did they cancel Moonlit Avenue or renew it?",
+  "web",
+  "I haven't heard anything definitive.",
+  "The network announced a fourth season yesterday. https://example.org/tv/renewal"
+ ],
+ [
+  "Check whether the museum still does free Sundays.",
+  "web",
+  "Museums sometimes change their admission policies.",
+  "Yes, admission is free on the first Sunday monthly. https://example.org/museum/admission"
+ ],
+ [
+  "Don't buy anything, just see if festival passes are sold out.",
+  "web",
+  "I won't make a purchase.",
+  "Weekend passes are sold out; Friday tickets remain. https://example.org/festival/tickets"
+ ],
+ [
+  "Find that concert receipt in my Downloads.",
+  "tool",
+  "It might be a PDF.",
+  "Found ~/Downloads/Concert_Receipt_042.pdf, dated May 12."
+ ],
+ [
+  "Run the project tests and tell me what broke.",
+  "tool",
+  "I'll run the test suite.",
+  "npm test exited 1: 38 passed, 2 failed in playlist.test.js."
+ ],
+ [
+  "Move Friday's team sync to 3 PM, please.",
+  "tool",
+  "Three sounds like a reasonable time.",
+  "Moved Friday's team sync to 3 PM. Calendar event evt_482 updated."
+ ],
+ [
+  "Anything in our private Slack about the office reopening?",
+  "tool",
+  "You could check the announcements channel.",
+  "Found a pinned #announcements post: reopening Monday, badges required."
+ ],
+ [
+  "Make a folder called TV Notes on my desktop.",
+  "tool",
+  "You can create one from the desktop menu.",
+  "Created ~/Desktop/TV Notes and verified it exists."
+ ],
+ [
+  "How much disk space have I got left?",
+  "tool",
+  "I can't tell just from your question.",
+  "df -h reports 84 GB available on the main volume."
+ ],
+ [
+  "Check our internal tracker for overdue remote onboarding tasks.",
+  "tool",
+  "There may be unfinished onboarding items.",
+  "Tracker returned two overdue tasks: ONB-14 laptop setup and ONB-19 orientation."
+ ],
+ [
+  "Don't edit the file. Just count the rows in sales.csv.",
+  "tool",
+  "I'll leave the file untouched.",
+  "Counted 1,248 data rows, excluding the header. File unchanged."
+ ],
+ [
+  "Remind me in 20 minutes to tune my guitar.",
+  "tool",
+  "Sure, tuning before practice is a good idea.",
+  "Reminder scheduled for 20 minutes from now: Tune guitar. ID rem_731."
+ ],
+ [
+  "Write a punchy tagline for a vinyl shop.",
+  "write",
+  "I'd focus on nostalgia and sound quality.",
+  "Good grooves. Great finds."
+ ],
+ [
+  "Make this less stiff: 'Your attendance is requested at the meeting.'",
+  "write",
+  "It could sound a little friendlier.",
+  "We'd love for you to join the meeting."
+ ],
+ [
+  "Draft a polite refusal to a weekend shift. No excuses.",
+  "write",
+  "You should be direct but courteous.",
+  "Thanks for asking, but I won't be available for the weekend shift."
+ ],
+ [
+  "Give me a two-line intro for a history podcast.",
+  "write",
+  "Start with something mysterious.",
+  "Every century leaves clues.\nLet's follow them back in time."
+ ],
+ [
+  "Turn 'concert postponed' into a short customer email.",
+  "write",
+  "Customers will want to know about rescheduling.",
+  "Hi there, our concert has been postponed. We'll share the new date as soon as it's confirmed. Thanks for understanding."
+ ],
+ [
+  "Write a fake sitcom episode title about a broken printer.",
+  "write",
+  "Office equipment makes for good comedy.",
+  "The One-Toner Town"
+ ],
+ [
+  "No research, just compose a cozy description for a handmade scarf.",
+  "write",
+  "I'd emphasize warmth and texture.",
+  "Wrap yourself in soft, handmade comfort, perfect for chilly walks and slow mornings."
+ ],
+ [
+  "Need a Slack status saying I'm working remotely until noon.",
+  "write",
+  "You could mention when you'll be back.",
+  "🏠 Working remotely until noon."
+ ],
+ [
+  "Rewrite 'this song is boring' as constructive feedback.",
+  "write",
+  "Avoid sounding overly negative.",
+  "The melody could use a little more variation to keep listeners engaged."
+ ],
+ [
+  "Invent a tiny invitation for a backyard movie night. Saturday at eight.",
+  "write",
+  "Keep it casual and include the time.",
+  "Backyard movie night this Saturday at 8! Bring a blanket and your favorite snack."
+ ],
+ [
+  "Why do vinyl records sometimes crackle? Don't look it up.",
+  "chat",
+  "There are several possible reasons.",
+  "Dust, static, and groove damage can all produce little pops as the stylus moves across a record."
+ ],
+ [
+  "What's the difference between a reboot and a spin-off?",
+  "chat",
+  "They're both ways to expand a TV franchise.",
+  "A reboot restarts an existing story; a spin-off follows a related character or setting in a new story."
+ ],
+ [
+  "Brainstorm three themes for a virtual team social.",
+  "chat",
+  "Virtual socials can be really fun.",
+  "Retro game night, mystery trivia, or a bring-your-own-snack tasting."
+ ],
+ [
+  "Explain inflation like I'm twelve.",
+  "chat",
+  "It's a pretty important economic concept.",
+  "Inflation means prices generally rise, so the same allowance buys fewer things than before."
+ ],
+ [
+  "Should I get wired or wireless headphones for home recording? General advice only.",
+  "chat",
+  "Both have advantages.",
+  "Go wired for recording. You'll avoid Bluetooth delay and won't need to worry about battery life."
+ ],
+ [
+  "Why did ancient cities often grow near rivers?",
+  "chat",
+  "Rivers played an important historical role.",
+  "Rivers supplied water, supported farming, and made moving goods easier."
+ ],
+ [
+  "No browsing: how can I make remote meetings less awkward?",
+  "chat",
+  "That's a common remote-work problem.",
+  "Send a short agenda, open with an easy question, and give people a moment to respond before filling silences."
+ ],
+ [
+  "What does a showrunner actually do?",
+  "chat",
+  "It's a major television production role.",
+  "A showrunner leads the creative direction of a series and oversees its writing and production."
+ ],
+ [
+  "Can you suggest party games that don't involve buying anything?",
+  "chat",
+  "You don't need expensive supplies.",
+  "Try charades, twenty questions, or a collaborative story where each person adds one sentence."
+ ],
+ [
+  "Don't check listings. Is working remotely the same as having flexible hours?",
+  "chat",
+  "It depends on the employer.",
+  "No. Remote work describes where you work; flexible hours describe when you work. A remote job can still require a fixed schedule."
+ ]
+]

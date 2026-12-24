@@ -43,3 +43,39 @@ class ProbeTests(unittest.TestCase):
         self.assertFalse(spend_retry(m,0))
         self.assertTrue(spend_retry(dict(m,failure='Checkout test failed.'),0))
         self.assertFalse(spend_retry(dict(m,status='Stopped'),2))
+
+    def test_call_site_with_unrelated_name(self):
+        from checkout_feedback import targets
+        (self.root/'test_ledger.py').write_text(
+            'from ledger import balance as compute\n'
+            'def test_untouched():\n    """balance(3)"""\n'
+            'def test_month_end():\n    assert compute(3)==4\n')
+        self.assertEqual(targets(self.root,'ledger.py',self.src,self.src,'',anchor=2),
+                         ['test_ledger.py','-k','test_month_end'])
+
+    def test_method_call_and_different_test_module(self):
+        from checkout_feedback import targets
+        (self.root/'test_ledger.py').write_text('def test_stale(): pass')
+        (self.root/'test_statement.py').write_text(
+            'from ledger import balance\nclass TestRows:\n'
+            '    def test_total(self):\n        assert balance(3)==4\n')
+        self.assertEqual(targets(self.root,'ledger.py',self.src,self.src,'',anchor=2),
+                         ['test_statement.py','-k','test_total'])
+
+    def test_prebuilt_dependencies_keep_project_profile(self):
+        from checkout_feedback import run_tests
+        from unittest.mock import patch
+        with patch('harness.runtime_profile',return_value='sample'), \
+                patch('guest_profiles.native',{'sample':'libc libpng'}), \
+                patch('harness.guest',return_value=(0,{'one':'passed'},[])) as guest:
+            self.assertEqual(run_tests(self.root,['tests'])[0],{'one':'passed'})
+            self.assertEqual(guest.call_args.kwargs['project'],'sample')
+
+    def test_do_not_compile_project_for_a_probe(self):
+        from checkout_feedback import run_tests
+        from unittest.mock import patch
+        with patch('harness.runtime_profile',return_value='sample'), \
+                patch('guest_profiles.native',{'sample':'libc gcc g++'}), \
+                patch('harness.guest') as guest:
+            self.assertIsNone(run_tests(self.root,['tests']))
+            guest.assert_not_called()

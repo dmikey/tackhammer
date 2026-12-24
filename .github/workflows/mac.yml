@@ -26,15 +26,21 @@ jobs:
         with:
           persist-credentials: false
       - name: Compile the Apple Silicon app and VM helper
-        working-directory: workbench
         run: |
           test "$(uname -m)" = arm64
-          swiftc -parse-as-library EditLab.swift Transcript.swift Browser.swift Extensions.swift WorkspacePane.swift ScheduledTasks.swift -o "$RUNNER_TEMP/Tackhammer"
-          swiftc -parse-as-library VM.swift -o "$RUNNER_TEMP/ImpulseGuest"
+          swiftc -parse-as-library $(cat workbench/app-sources.txt) -o "$RUNNER_TEMP/Tackhammer"
+          swiftc -parse-as-library workbench/VM.swift -o "$RUNNER_TEMP/ImpulseGuest"
       - name: Run offline inference tests and policy replay
         run: |
-          python3 -B -m unittest discover -s tests
-          python3 -B -m experiments.verify_v2
+          test -x /opt/homebrew/bin/python3.12 || brew install python@3.12
+          /opt/homebrew/bin/python3.12 -m venv .ci
+          .ci/bin/python -m pip install -r requirements.txt -r workbench/requirements.txt
+          .ci/bin/python -B -m unittest discover -s tests
+          .ci/bin/python -B -m experiments.verify_v2
+      - name: Test live workspace routing without models
+        run: |
+          test -x /opt/homebrew/bin/python3.12 || brew install python@3.12
+          /opt/homebrew/bin/python3.12 -BS -m unittest discover -s workbench -p test_inspection.py
       - name: Test transcript and navigation
         run: make test-swift
 
@@ -58,6 +64,8 @@ jobs:
           /opt/homebrew/bin/python3.12 -m venv .venv
           .venv/bin/python -m pip install -r requirements.txt -r workbench/requirements.txt
           .venv/bin/python -m pip install --only-binary=:all: --target .mcp-sdk mcp==2.3.0
+          zsh workbench/setup_mermaid.sh
+          zsh workbench/setup_whisper.sh
           .venv/bin/python workbench/setup_guest.py
           .venv/bin/python setup_models.py
       - name: Build and test the bundled interpreter
@@ -70,8 +78,14 @@ jobs:
           rt=Tackhammer.app/Contents/Resources/Runtime
           "$rt/.venv/bin/python" -IB -c 'import numpy, mlx.core, mlx_lm'
           (cd "$rt" && .venv/bin/python -B -c 'import run, inference.planner; import sys; sys.path.insert(0, "workbench"); import engine, project_agent, swe.attached')
-          (cd "$rt" && .venv/bin/python -B -c 'import sys; sys.path.insert(0, "workbench"); import engine; assert all(engine.coding_path(s) for s in (True, False))')
+          (cd "$rt" && .venv/bin/python -B -c 'import sys; sys.path.insert(0, "workbench"); import engine; assert all(engine.coding_path(s) for s in (True, False)) and engine.coding_path(True,middle=True)')
           test -s "$rt/model/config.json" && test -s "$rt/model-fast/config.json" || exit 1
+          .venv/bin/python workbench/model_packs.py --prepare "$rt"
+          test -s "$rt/model-packs.json" && test -s "$rt/model-fast/model.safetensors" && test ! -e "$rt/model" || exit 1
+          test -x Tackhammer.app/Contents/MacOS/TackhammerWhisper
+          test -s Tackhammer.app/Contents/Resources/Whisper/base.bin
+          test -s "$rt/workbench/impulse_media_plan.py"
+          .venv/bin/python workbench/sync_runtime.py --verify "$rt"
           ditto -c -k --keepParent Tackhammer.app "$RUNNER_TEMP/unsigned.zip"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "servers": [
+    {
+      "id": "impulse",
+      "name": "Impulse",
+      "icon": "waveform.path.ecg",
+      "summary": "Analyze data, train models and compare predictions.",
+      "address": "https://api.impulselabs.ai/api/mcp-http",
+      "requiredTools": [
+        "impulse_auth_status",
+        "impulse_get_overview"
+      ],
+      "skills": [
+        {
+          "name": "impulse-mle",
+          "uri": "impulse://skills/impulse-mle/SKILL.md",
+          "sha256": "a498b89f65971f0d31f67b5d2d175886bbae76a3173ab17605471a8af531c8a5"
+        },
+        {
+          "name": "impulse-connect",
+          "uri": "impulse://skills/impulse-connect/SKILL.md",
+          "sha256": "674b16b95b50bdf23dfd477e74519349bb103d8153700c362c8f8219e29946ac"
+        },
+        {
+          "name": "impulse-analyze",
+          "uri": "impulse://skills/impulse-analyze/SKILL.md",
+          "sha256": "82a9e429d3564c2b16791dad37bd225e53286366190e3a3a9ec8954dd4b5b67e"
+        },
+        {
+          "name": "impulse-clean",
+          "uri": "impulse://skills/impulse-clean/SKILL.md",
+          "sha256": "01bb1cdb33426a98231601d0a16d765cb115a32bd42589faabd73db189cb8093"
+        },
+        {
+          "name": "impulse-features",
+          "uri": "impulse://skills/impulse-features/SKILL.md",
+          "sha256": "ddc7398705c3adeee64e40285aa7803b14424410da10b16a6a9232b2b7351d96"
+        },
+        {
+          "name": "impulse-model",
+          "uri": "impulse://skills/impulse-model/SKILL.md",
+          "sha256": "538e26d8b0b975f7f20366154ea475573d1291a94a703734e8a8bee689b07d69"
+        },
+        {
+          "name": "impulse-improve",
+          "uri": "impulse://skills/impulse-improve/SKILL.md",
+          "sha256": "0809ca4ce493c2b0c89414abe736285f7ae86e5213033484e71f745449e53c18"
+        },
+        {
+          "name": "impulse-report",
+          "uri": "impulse://skills/impulse-report/SKILL.md",
+          "sha256": "de3b4b01a3f396fe9e8c80ac9c95b8ec1d81ec5389e96b3de0733cb74bdcb29a"
+        },
+        {
+          "name": "impulse-status",
+          "uri": "impulse://skills/impulse-status/SKILL.md",
+          "sha256": "370df6b71725d7abbdb76e6a5d451a8f64be95600c87561a45157c884169c8af"
+        },
+        {
+          "name": "impulse-evaluate",
+          "uri": "impulse://skills/impulse-evaluate/SKILL.md",
+          "sha256": "1901c439089543f272117d81b8a343bdc7983700cf1251abc7ba1c7e6a8ad215"
+        },
+        {
+          "name": "impulse-deploy",
+          "uri": "impulse://skills/impulse-deploy/SKILL.md",
+          "sha256": "0143dd90dea6d6cb15a48cfbcb7b71e400214cac81b7653ac83c8a4a6d893d18"
+        },
+        {
+          "name": "impulse-verify",
+          "uri": "impulse://skills/impulse-verify/SKILL.md",
+          "sha256": "fa14f6dc4bbfdd655ac9fa6f5214f9c80143e5040647c405d6438a90b5b28d27"
+        }
+      ]
+    },
+    {
+      "id": "kody",
+      "name": "Kody",
+      "icon": "cloud",
+      "summary": "Your agents’ cloud. Discover saved packages, memory, apps and automations. Ask for the Kody onboarding guide.",
+      "address": "https://kody.codes/mcp",
+      "requiredTools": ["search", "execute"]
+    },
+    {
+      "id": "linear",
+      "name": "Linear",
+      "icon": "circle.lefthalf.filled",
+      "summary": "Find issues, track projects and update your team’s work.",
+      "address": "https://mcp.linear.app/mcp",
+      "requiredTools": [
+        "get_issue"
+      ]
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "icon": "doc.text",
+      "summary": "Search pages, organize notes and work with databases.",
+      "address": "https://mcp.notion.com/mcp",
+      "requiredTools": [
+        "notion-search"
+      ]
+    },
+    {
+      "id": "sentry",
+      "name": "Sentry",
+      "icon": "exclamationmark.triangle",
+      "summary": "Investigate errors, releases and affected projects.",
+      "address": "https://mcp.sentry.dev/mcp",
+      "requiredTools": [
+        "find_organizations"
+      ]
+    }
+  ]
+}

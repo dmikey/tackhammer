@@ -55,10 +55,12 @@ class EditModel:
 
 def run(request,provider=local_model):
     from time import perf_counter
+    from project_checkpoint import current
+    persistent=current.get() is not None
     start=perf_counter()
     env=EditEnvironment(request,provider)
     agent=DefaultAgent(EditModel(),env,system_template='Reviewable local edits.',
-                       instance_template='{{task}}',step_limit=0,wall_time_limit_seconds=180)
+                       instance_template='{{task}}',step_limit=4 if persistent else 0,wall_time_limit_seconds=0 if persistent else 180)
     result=agent.run(request['instruction'])
     if result.get('exit_status')!='Submitted':
         failures=[x['content'] for x in agent.messages if x['role']=='tool']

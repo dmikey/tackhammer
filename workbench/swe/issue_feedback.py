@@ -4,22 +4,60 @@ import re
 import subprocess
 
 
-def example(issue):
-    text = issue[:16000]
-    blocks = re.findall(r'(?ms)^[ \t]*```(?:py|python)?[ \t]*\n(.{1,4096}?)^[ \t]*```', text)
-    # Console transcripts often include the observed (broken) output. Only
-    # assertions supplied by the author count as behavioral evidence.
-    console = [m[1] for m in re.finditer(r'(?m)^[ \t]*(?:>>>|\.\.\.) (.*)$', text)]
-    if console and sum(map(len, console)) <= 4096:
-        blocks.append('\n'.join(console))
-    for block in blocks:
-        try:
-            tree = ast.parse(block)
-        except (SyntaxError, ValueError, RecursionError):
-            continue
-        if (tree.body and isinstance(tree.body[-1], ast.Assert)
-                and any(isinstance(s, (ast.Import, ast.ImportFrom)) for s in tree.body)):
-            return block
+from repair_reproduction import extract as example
+
+
+def observe(root,code):
+    from harness import CHECK,guest,runtime_profile
+    from repair_reproduction import script,receipt
+    runner=CHECK.split(b'os.chdir')[0]+b"""
+import contextlib,io
+os.chdir('/repo')
+capture=io.StringIO()
+with contextlib.redirect_stdout(capture):
+    exec(json.load(open('/targets')))
+with open('/receipt','w') as out:
+    print(base64.b64encode(zlib.compress(json.dumps(capture.getvalue()[-5000:]).encode())).decode(),file=out)
+"""
+    try:
+        output=guest(root,script(code),script=runner,project=runtime_profile(root))
+        return receipt(output)
+    except (OSError,RuntimeError,ValueError,subprocess.TimeoutExpired):
+        return {'status':'unavailable'}
+
+
+class Reproduction:
+    def __init__(self,root,issue,run=observe):
+        from repair_reproduction import reproduced
+        self.root=root
+        self.code=example(issue)
+        self.run=run
+        self.baseline=run(root,self.code) if self.code else {'status':'absent'}
+        self.active=reproduced(self.baseline,issue)
+        self.events=[self.baseline['status']] if self.code else []
+        self.rejected={}
+
+    def wrap(self,path,submit):
+        if not self.active:return submit
+        file=self.root/path
+        original=file.read_bytes()
+        def check(candidate):
+            if candidate in self.rejected:raise ValueError(self.rejected[candidate])
+            if len(self.events)>=4:raise ValueError('Issue example still fails. Reproduction budget exhausted.')
+            output=submit(candidate)
+            if file.read_bytes()!=original:raise RuntimeError('Source changed during verification')
+            try:
+                file.write_text(candidate)
+                result=self.run(self.root,self.code)
+            finally:
+                file.write_bytes(original)
+            self.events.append(result['status'])
+            if result['status']!='passed':
+                failure='Issue example still fails ('+result['status']+'). '+str(result.get('message',''))[:240]
+                self.rejected[candidate]=failure
+                raise ValueError(failure)
+            return output
+        return check
 
 
 def probe(root, code):

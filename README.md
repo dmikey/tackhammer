@@ -30,9 +30,9 @@ Tackhammer runs Qwen on your Mac through MLX. The native SwiftUI app puts chat, 
 
 The current source build runs Implementation, Tests and Review sequentially on one shared Qwen3 0.6B chat LoRA. It then switches to the main answer model when needed. Qwen3 4B has separate adapters for focused web edits and tool selection. [See how routing works](workbench/README.md#web-specialist).
 
-**Source builds after 0.1.1** bundle both [Qwen3.5 0.8B](https://huggingface.co/mlx-community/Qwen3.5-0.8B-4bit/tree/da28692b5f139cb0ec58a356b437486b7dac7462) and [Qwen3.5 4B](https://huggingface.co/mlx-community/Qwen3.5-4B-4bit/tree/0e7ffd5c629ef7719d4cbc04069232580bfa9d9c) in MLX 4-bit format. Medium can use either size. Heavy uses 4B. Lite uses Qwen3 0.6B. The original Qwen3 models remain available for compatible specialists and fallback. Settings lists the bundled weights. The signed 0.1.1 release predates this change.
+**Model downloads**. The starter build includes Qwen3 0.6B for Lite. With internet access enabled, Tackhammer fetches Qwen3.5 0.8B, 2B and 4B in that order, then Qwen3 4B for compatible specialists. Pause or resume from Settings → Runtime. Inference stays on your Mac. Heavy requests 4B for ordinary chat and may pause under memory pressure. Medium chooses among the available models.
 
-Model setup needs internet access once. The build checks the [pinned SHA-256 digests](coding-model.example.json) and packages both checkpoints inside the app, adding about 3.7 GB. Inference works offline without an external model volume. To reuse verified local files at build time, set `TACKHAMMER_Q35_DIR` to a folder containing `0.8B` and `4B` subdirectories.
+The signed manifest pins the files and 16 MiB chunks. Up to three chunks download at once. Downloads resume in `~/Library/Application Support/Tackhammer/Models`. A pack becomes available after verification. For offline use from first launch, build the full app from source. Setup includes all three [pinned Qwen3.5 sizes](coding-model.example.json) by default. To reuse local weights, set `TACKHAMMER_Q35_DIR` to a folder containing `0.8B`, `2B` and `4B` subdirectories.
 
 The hybrid model uses native MLX prefill in 128-token chunks. Switching bases clears the previous model and prompt cache. The Lite benchmark defaults stay unchanged. Pass `--medium` to both `lite300.py predict` and `check` to select the same mini-SWE policy as Studio. This freezes both Qwen3.5 checkpoints and the Qwen3 0.6B specialist dependencies. Use a fresh output folder for each configuration.
 
@@ -71,6 +71,30 @@ For unresolved project questions in Automatic or 4B mode, the model can select a
 Open **Scheduled** in the sidebar (⇧⌘J) to search, add, edit, pause or remove recurring tasks. Choose the main chat, follow-up message, interval and optional first run. You can also type “Check the build every 15 minutes” or `/schedule every hour run tests` directly in that chat. Use `/schedule list` to find task IDs, then `/schedule edit ID every 2 hours`, `/schedule pause ID`, `/schedule resume ID` or `/schedule remove ID`.
 
 Tackhammer runs these turns locally while the window is open, using the owning chat’s project and the current approval and network settings. A busy agent waits until free. After sleep or relaunch, each overdue task sends one follow-up and continues on its original cadence. Archiving a chat or detaching its project pauses its tasks. Deleting the chat removes them.
+
+### Bots
+
+Open **Bots** to describe a routine and review its schedule. For a connected report, choose **Review setup**, enable **Internet access**, then select **Add a connected tool**, select a saved server, then choose the tool and review its inputs. For example, you can ask for an hourly team summary and select a team listing tool. Use **Run now** to check the report without moving the next deadline. Replies stay in that bot’s conversation. **Scheduled** also lists recurring bots.
+
+**Bot notifications** in **Bots → Routine and access** applies to all bots. Choose **Finished or needs attention**, **Needs attention only**, or **Off**. Allow notifications in macOS when prompted. Alerts include the bot name and status. Tool results and questions stay in the conversation. Click the alert to open that bot without starting another run. If a bot needs input, use **Review routine** to update its instructions and review permissions before resuming.
+
+**Run scheduled bots after quitting** in **Bots → Routine and access** controls background scheduling for all bots on this Mac. The per-user login agent checks every 30 seconds while you’re signed in, including after you restart and sign back in. Keep Tackhammer installed in the same location. If you move it, turn the setting off and on again. The Mac must be awake. Missed intervals become one run. Results appear in the bot conversation when you return. Ordinary scheduled chat turns still require an open window.
+
+The app and background worker share a run lock. Each due run saves its ID and advances its deadline before starting. A retry keeps that ID. An interrupted edit or potentially mutating connected call pauses for review because the destination may already have changed. Verify the destination before approving another run.
+
+**Internet access** starts off for new bots. Turning it off removes web search and connected tools from the draft. Review and save to apply the change. Global Offline mode takes priority. Existing approvals retain their original scope.
+
+Enable **Let Qwen choose the steps** to let the bot select tools, inspect results and decide what to try next. **Bash** runs generated commands in a disposable offline Linux VM. It can read the entire selected project, including hidden files. **Edit named text files** grants separate permission to modify up to eight existing files, one project-relative path per line. The bot checks the original content before saving and reads each change back. Interrupted edits pause for review. Use a dedicated project folder and review its changes before running modified code.
+
+Approval covers the selected skills, project permissions, fixed web query and connected calls. A connected tool may change external data on every run. Review its inputs carefully. Chat questions do not trigger connected calls. Changing a tool definition, removing a server or clearing its approvals requires review. A network routine waits while offline. After an interruption, an approved repeatable read can recover once. A routine with a potentially mutating tool pauses for review instead of replaying it.
+
+### Local memory and live checks
+
+**Settings → Profile** asks only for an optional name. **Settings → Memory** is on by default. Main chat can save short statements about you, your preferences and project decisions with local search vectors. Review or forget individual memories there. Turning memory off pauses learning and recall. Your name and the current conversation remain available. Removing a saved memory leaves the original chat intact. Keep secrets out of chat.
+
+**Use related chats in the same project** defaults to on and respects an existing opt-out. When enabled, main chat can search up to 12 recent eligible exchanges from each of eight other active chats in the same project. When an answer includes context from another project chat, open **Related chats** beneath the answer to revisit the source. Session details show the connection in both directions. Archived chats are hidden. Side chats keep their existing sharing controls. Local embeddings rank relevant notes, earlier turns and related decisions. The cache holds up to 512 half-precision vectors and searches only material in the current request.
+
+For follow-ups about current state, the agent can reopen a file, check Git status, diff or history, read recent output from the current terminal, or inspect the visible built-in browser page. These checks never rerun terminal commands, click controls or reload the page. Browser inspection requires web access. Preview only disables both pane snapshots. A snapshot can include up to 3,200 characters in chat history. Clear sensitive terminal output before asking for a check.
 
 ### Security by default with Apple Virtualization
 
@@ -121,12 +145,14 @@ python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt -r workbench/requirements.txt
 .venv/bin/python setup_models.py
 .venv/bin/python workbench/setup_guest.py
+zsh workbench/setup_mermaid.sh
+zsh workbench/setup_whisper.sh
 .venv/bin/python -m pip install --only-binary=:all: --target .mcp-sdk mcp==2.3.0
 ./workbench/build.sh
-open Tackhammer.app
+open "$HOME/Applications/Tackhammer.app"
 ```
 
-**Work offline.** Move the complete `Tackhammer.app` to `~/Applications`. The bundle carries Python, MLX, models, adapters, the MCP SDK, and VM assets. This is a local build, unsigned for distribution.
+**Work offline.** Local builds install and update `~/Applications/Tackhammer.app` after verification. Quit and reopen the app to load an update. The bundle carries Python, MLX, models, adapters, the MCP SDK, and VM assets. This is a local build, unsigned for distribution.
 
 Shell and build VMs have internet and local network access by default. Project code can transmit files. **Offline Mode** removes the network device and disables downloads, web tools and MCP. Patch checks and benchmark guests always run offline. The Mac app runs with your usual file permissions. Browsing, web searches, remote MCP connections, and new downloads need a connection and can send data off your Mac. [Read about external tools and sign-in](workbench/MCP.md).
 

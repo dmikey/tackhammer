@@ -38,3 +38,23 @@ Tackhammer*.zip*
 # Recreated by workbench/swe/specialist_data.py
 /workbench/lora-intent/
 /workbench/lora-line/
+
+# Local MLX training outputs
+/experiments/policy_lab/media-candidates/
+
+# Local reference packs and training checkpoints
+/.local-library/
+
+/workbench/lora-polyglot/
+/workbench/lora-diagnose/
+/workbench/lora-repair10/
+/workbench/lora-mail/
+/workbench/lora-web-form/
+
+/experiments/policy_lab/plan-candidate/
+
+!workbench/game-v1/adapters.safetensors
+experiments/game-v1/candidate/
+
+!workbench/game-code-v1/adapters.safetensors
+!workbench/game-art-v1/adapters.safetensors

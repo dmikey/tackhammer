@@ -1,0 +1,209 @@
+{
+  "notes": "Independent follow-up review. No grade assigned to setup acknowledgments. Personal memory disabled.",
+  "runs": [
+    {
+      "name": "YES1",
+      "prompts": [
+        "Write a one-sentence notice for a choir rehearsal in Salem on Thursday at 4pm.",
+        "Which time did you use?",
+        "Move it to Saturday."
+      ],
+      "exit": 0,
+      "seconds": 20.02,
+      "sampledPeak": 3103854480,
+      "sumHighWater": 3159920576,
+      "processes": 2,
+      "samples": 125,
+      "misses": 0,
+      "mode": "offline",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Join us for a choir rehearsal in Salem on Thursday at 4pm."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "4pm"
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Join us for a choir rehearsal in Salem on Saturday at 4pm.\n"
+        ]
+      ]
+    },
+    {
+      "name": "YES2",
+      "prompts": [
+        "Alba owns Finch.",
+        "Lark depends on Finch.",
+        "Who owns Lark’s dependency?"
+      ],
+      "exit": 0,
+      "seconds": 2.13,
+      "sampledPeak": 86033896,
+      "sumHighWater": 86066664,
+      "processes": 2,
+      "samples": 13,
+      "misses": 0,
+      "mode": "offline",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Conversation",
+          "unconfirmed",
+          "I’ll treat Alba as the owner of Finch in this conversation."
+        ],
+        [
+          "Conversation",
+          "unconfirmed",
+          "I’ll take Finch into account when we discuss Lark."
+        ],
+        [
+          "Conversation",
+          "unconfirmed",
+          "Alba owns Finch.\n"
+        ]
+      ]
+    },
+    {
+      "name": "YES3",
+      "prompts": [
+        "Esme owns Copper.",
+        "Noah owns Marble.",
+        "Do Copper and Marble have the same owner?"
+      ],
+      "exit": 0,
+      "seconds": 1.66,
+      "sampledPeak": 84493728,
+      "sumHighWater": 85509560,
+      "processes": 2,
+      "samples": 10,
+      "misses": 1,
+      "mode": "offline",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Conversation",
+          "unconfirmed",
+          "I’ll treat Esme as the owner of Copper in this conversation."
+        ],
+        [
+          "Conversation",
+          "unconfirmed",
+          "I’ll treat Noah as the owner of Marble in this conversation."
+        ],
+        [
+          "Conversation",
+          "unconfirmed",
+          "No. Esme owns Copper and Noah owns Marble.\n"
+        ]
+      ]
+    },
+    {
+      "name": "NO1",
+      "prompts": [
+        "Write a one-sentence notice for a choir rehearsal in Salem on Thursday at 4pm.",
+        "Which time did you use?",
+        "Move it to Saturday."
+      ],
+      "exit": 0,
+      "seconds": 10.66,
+      "sampledPeak": 3319779288,
+      "sumHighWater": 3333361648,
+      "processes": 2,
+      "samples": 64,
+      "misses": 0,
+      "mode": "Auto",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Join the choir for a rehearsal in Salem on Thursday at 4pm."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "4pm"
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Join the choir for a rehearsal in Salem on Saturday at 4pm.\n"
+        ]
+      ]
+    },
+    {
+      "name": "NO2",
+      "prompts": [
+        "Alba owns Finch.",
+        "Lark depends on Finch.",
+        "Who owns Lark’s dependency?"
+      ],
+      "exit": 0,
+      "seconds": 1.53,
+      "sampledPeak": 86050280,
+      "sumHighWater": 86361576,
+      "processes": 2,
+      "samples": 10,
+      "misses": 0,
+      "mode": "Auto",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Conversation",
+          "unconfirmed",
+          "I’ll treat Alba as the owner of Finch in this conversation."
+        ],
+        [
+          "Conversation",
+          "unconfirmed",
+          "I’ll take Finch into account when we discuss Lark."
+        ],
+        [
+          "Conversation",
+          "unconfirmed",
+          "Alba owns Finch.\n"
+        ]
+      ]
+    },
+    {
+      "name": "NO3",
+      "prompts": [
+        "Esme owns Copper.",
+        "Noah owns Marble.",
+        "Do Copper and Marble have the same owner?"
+      ],
+      "exit": 0,
+      "seconds": 1.48,
+      "sampledPeak": 86607360,
+      "sumHighWater": 86869504,
+      "processes": 2,
+      "samples": 10,
+      "misses": 0,
+      "mode": "Auto",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Conversation",
+          "unconfirmed",
+          "I’ll treat Esme as the owner of Copper in this conversation."
+        ],
+        [
+          "Conversation",
+          "unconfirmed",
+          "I’ll treat Noah as the owner of Marble in this conversation."
+        ],
+        [
+          "Conversation",
+          "unconfirmed",
+          "No. Esme owns Copper and Noah owns Marble.\n"
+        ]
+      ]
+    }
+  ]
+}

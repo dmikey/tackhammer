@@ -1,0 +1,87 @@
+{
+  "plan": [
+    "The town commissioned a watershed briefing covering sampling, land use, and costs; responsibilities and milestones are still undefined.",
+    "A museum wants a labor history exhibit with oral histories, photographs, and school materials; the team starts Monday.",
+    "The council requested a zoning memo spanning statutory authority, public input, and enforcement options; no work has begun.",
+    "An engineering team must assess three footbridge designs for accessibility, maintenance, and cost; the assessment has not started.",
+    "A civics group needs an election guide covering deadlines, candidate statements, and accessibility; nobody has outlined the workflow.",
+    "A school wants a termlong soil study with fieldwork, lab checks, and student presentations; only the brief is ready."
+  ],
+  "search": [
+    "The flood map briefing lacks the latest public revision notice; the archive link opens an older notice.",
+    "To complete the tenant rights memo, you need a current court ruling; the collected materials contain only statutes.",
+    "The turnout briefing has totals but no precinct breakdown; the election office's summary omits that table.",
+    "The pump assessment needs measured noise levels; the manufacturer brochure gives dimensions but lists no readings.",
+    "The mill timeline has a reopening date but no supporting source; the museum catalog lists only photographs.",
+    "The stream study needs baseline oxygen measurements; the project folder contains only data collected after restoration."
+  ],
+  "read": [
+    "The water quality memo needs sampling exclusions; the methods appendix is open, but that section remains unchecked.",
+    "A scanned council minute book is ready for the park history brief; the superintendent's entry has not been examined.",
+    "The easement memo cites a judgment already saved locally; nobody has checked whether its holding covers public access.",
+    "The survey report is open for the election briefing; its questionnaire has not been checked for leading wording.",
+    "The manufacturer manual is downloaded for the lift assessment; its outdoor installation limits remain unexamined.",
+    "The map atlas is on hand for the boundary note; the legend explaining dashed lines is still unchecked."
+  ],
+  "compare": [
+    "Two independent stream surveys are summarized with their methods; assess which better supports the proposed sampling schedule.",
+    "The boundary brief has separate summaries of two atlases; weigh their scale and coverage for the requested neighborhood map.",
+    "Two independently authored legal commentaries are excerpted; assess which offers stronger support for the permit interpretation.",
+    "Two civic surveys have been summarized; judge how their distinct sampling methods affect confidence about voter priorities.",
+    "Independent lab reports agree on pump output; weigh which test conditions better represent the planned installation.",
+    "The exhibit team summarized a diary and a newspaper account; assess which better documents workers' daily routines."
+  ],
+  "clarify": [
+    "The requester asks for a map of their project area, but only they know which parcels they selected.",
+    "The legal note concerns the requester's lease, but only they can confirm which of two versions they signed.",
+    "The policy brief must apply the client's equity standard, which has not been shared and has no public definition.",
+    "The owner wants an equipment recommendation, but only they can say whether quiet operation or portability takes priority.",
+    "The family wants a timeline of their first home; two addresses appear, and only they know which property they mean.",
+    "The school requests a soil study for the site it privately selected; three candidate sites remain in the file."
+  ],
+  "delegate": [
+    "For the stream report, an authorized reviewer can inspect the lab log while you examine the field notebook.",
+    "The atlas and survey notes are ready; an approved colleague is available to examine the atlas independently.",
+    "The legal memo has two separate judgments; the supervisor cleared a second reader to examine one alongside your review.",
+    "Your election brief needs two independently checked transcripts; a cleared teammate is available for the second transcript.",
+    "Motor and housing manuals are ready; an authorized colleague can inspect the housing limits while you review the motor.",
+    "The exhibit has two digitized diaries; a curator has approved a volunteer to examine one while you handle the other."
+  ],
+  "reconcile": [
+    "Two lab tables give different oxygen readings for the same sample; the original bench sheets are available.",
+    "Two official maps place the same boundary differently; both map revisions and their explanatory notes are available.",
+    "Two summaries of the same ruling disagree about the deadline; the judgment and subsequent order are on hand.",
+    "Two vote tables report different totals for the same precinct; the signed tally and amendment log are accessible.",
+    "The test log and summary disagree on the load sustained during one trial; the instrument record is retained.",
+    "The ledger and newspaper assign different dates to the mill closure; neither account explains what it counted as closure."
+  ],
+  "repair": [
+    "The draft stream report reverses the sampling sites; the checked field log gives the correct labels.",
+    "The draft map caption calls a dashed line proposed; the verified legend identifies it as an existing footpath.",
+    "The permit memo misstates the filing deadline; the controlling regulation has already been checked and quoted in the notes.",
+    "The briefing draft labels respondents as registered voters; the verified survey methods identify them only as adult residents.",
+    "The bridge assessment draft carries a load value into the wrong column; the verified test table shows its proper placement.",
+    "The exhibit draft attributes a diary entry to the wrong worker; the checked catalog record identifies its author."
+  ],
+  "finish": [
+    "The soil report answers every requested question; calculations and citations are verified, and the text meets the length limit.",
+    "The requested neighborhood map is complete; boundaries, labels, scale, and accessibility text have passed their final checks.",
+    "The permit memo addresses every question; quotations and scope have been verified, with no outstanding review notes.",
+    "The election brief includes all agreed sections; its numbers, citations, and neutral language have been checked.",
+    "The pump recommendation meets the agreed criteria; the final tables and supporting references have been verified.",
+    "The mill timeline matches the requested format; all entries, dates, and attributions have passed the final review."
+  ],
+  "stop": [
+    "The sponsor canceled the stream survey and asked the team not to continue producing the briefing.",
+    "The mapping grant ended; the only permitted dataset is inaccessible, and its custodian confirmed access cannot be restored.",
+    "The client withdrew the permit memo request and instructed staff not to prepare a replacement.",
+    "The election panel was canceled, and the organizer confirmed that its background briefing is no longer wanted.",
+    "The test facility permanently closed; no substitute is authorized, and the certification assessment cannot proceed without test results.",
+    "The archive permanently denied access to the only surviving files, and the approved history project requires those exact records."
+  ],
+  "advice": [
+    "Test matched cases that distinguish structuring unstarted work from finding missing evidence.",
+    "Track whether each source is missing, located, or checked, and penalize drafting from unchecked sources.",
+    "Vary wording and domain while testing whether delegation requires both authorization and an independent workstream."
+  ]
+}

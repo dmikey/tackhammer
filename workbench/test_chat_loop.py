@@ -28,6 +28,13 @@ class ChatLoopTests(unittest.TestCase):
                                             instruction=prompt))
         return result['answer'], attempts
 
+    def test_internal_tool_query_is_never_the_answer(self):
+        with patch('tool_catalog.hints', return_value='Find available tools'):
+            for marker in ('TOOL_QUERY: ', 'TOOL_QUERY '):
+                answer, attempts = self.simulate(marker+'catalog', marker+'catalog')
+                self.assertEqual(answer, 'Find available tools')
+                self.assertEqual(len(attempts), 2)
+
     def test_retry(self):
         answer, attempts = self.simulate('wheels '*200, 'A human-powered vehicle.')
         self.assertEqual(answer, 'A human-powered vehicle.')
@@ -81,12 +88,14 @@ class ChatLoopTests(unittest.TestCase):
     def test_elliptical_question_keeps_subject(self):
         prior = dict(user='How do I open a folder?',assistant='Choose + beside Projects.')
         with patch.object(engine,'coding_path',return_value=None):
-            for mode in ('Automatic','0.6B local'):
-                self.simulate('Beside Projects.',history=[prior],prompt='Where?',mode=mode)
+            from turn_policy import Budget
+            for mode,lean in [('Automatic',False),('Automatic',True),('0.6B local',False)]:
+                with patch('turn_policy.budget',return_value=Budget(lean,False,2 if lean else 4,1)):
+                    self.simulate('Beside Projects.',history=[prior],prompt='Where?',mode=mode)
                 context=self.prompts[0]
                 self.assertIn(prior['assistant'],[m['content'] for m in context])
                 self.assertIn('Resolve the missing subject',context[-1]['content'])
-                self.assertEqual(self.load.call_args.args[0],mode=='0.6B local')
+                self.assertEqual(self.load.call_args.args[0],lean or mode=='0.6B local')
                 self.assertNotIn('Apple VM',context[0]['content'])
 
     def test_explicit_subject_unchanged(self):
@@ -96,13 +105,19 @@ class ChatLoopTests(unittest.TestCase):
 
     def test_auto_retries_long_loop_with_other_family(self):
         intro='A ship was sailing through the night when a sailor noticed the distant lighthouse. '
-        with patch.object(engine,'coding_path',return_value=True):
-            answer,attempts=self.simulate(intro+'more '*120,'The sailor made it home.',
-                                          mode='Automatic',prompt='Tell me a story')
-        self.assertEqual(answer,'The sailor made it home.')
-        self.assertEqual(len(attempts),2)
-        self.assertTrue(self.load.call_args_list[0].kwargs['coding'])
-        self.load.assert_called_with(False,coding=False)
+        from turn_policy import Budget
+        for lean in (False,True):
+            with self.subTest(lean=lean), patch.object(engine,'coding_path',return_value=True), patch(
+                    'turn_policy.budget',return_value=Budget(lean,False,2 if lean else 4,1)):
+                answer,attempts=self.simulate(intro+'more '*120,'The sailor made it home.',
+                                              mode='Automatic',prompt='Tell me a story')
+                self.assertEqual(answer,'The sailor made it home.')
+                self.assertEqual(len(attempts),2)
+                self.assertTrue(self.load.call_args_list[0].kwargs['coding'])
+                if lean:
+                    self.assertTrue(all(call.args[0] for call in self.load.call_args_list))
+                else:
+                    self.load.assert_called_with(False,coding=False)
 
     def test_auto_preserves_clean_prefix_if_both_fail(self):
         intro='A ship was sailing through the night when a sailor noticed the distant lighthouse. '

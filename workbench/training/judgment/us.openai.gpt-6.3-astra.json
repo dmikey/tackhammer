@@ -1,0 +1,194 @@
+[
+  [
+    "Should we use Brindle or Veyra for the checkout service if latency matters most?",
+    "Brindle averaged 84 milliseconds during checkout load tests using the current production traffic profile.",
+    "Veyra averaged 116 milliseconds under the same load but consumed less memory.",
+    "Choose Brindle for lower checkout latency [1]. Veyra uses less memory but responds more slowly under the same load [2]. Check whether Brindle's memory consumption fits the deployment budget."
+  ],
+  [
+    "Can we safely remove the old reporting endpoint this week?",
+    "The migration dashboard shows all registered reporting clients using the replacement endpoint since Monday.",
+    "Yesterday's access logs still contain requests to the old endpoint from unidentified clients.",
+    "Hold off on removal. Registered clients have migrated [1], but unidentified clients still use the old endpoint [2]. Trace those requests before deciding whether removal would interrupt anyone."
+  ],
+  [
+    "Which database should we select if recovery speed takes priority?",
+    "Orvane restored the benchmark dataset in eighteen minutes during the latest recovery exercise.",
+    "Kelric completed the same restoration in eleven minutes but required additional temporary storage.",
+    "Pick Kelric if the temporary storage is available. Its restoration took eleven minutes [2], compared with eighteen for Orvane [1]. Confirm available storage against Kelric's recovery requirements before committing."
+  ],
+  [
+    "Should we deploy the new build tonight to fix the export failure?",
+    "Build 8.4 passed regression tests covering dashboard rendering and account preference changes.",
+    "The export failure occurs when customers download reports containing archived transaction records.",
+    "Don't treat the regression results as clearance for tonight's fix. They cover dashboards and preferences [1], while the failure involves archived records [2]. Run an export with those records against build 8.4 first."
+  ],
+  [
+    "Is Tavrix still the best hosting option for keeping monthly costs predictable?",
+    "Last year's Tavrix proposal included a fixed monthly charge covering all anticipated traffic.",
+    "The current Tavrix pricing page lists usage charges above a monthly traffic allowance.",
+    "Don't budget from the old fixed-charge proposal [1]. Current pricing includes potential usage charges [2]. Ask Tavrix which terms would apply and compare the allowance with anticipated traffic before choosing."
+  ],
+  [
+    "Should we prioritize offline editing or dashboard customization to help field technicians?",
+    "Field technicians reported losing access to work orders whenever connectivity dropped during site visits.",
+    "Dashboard customization ranked highest in a preference survey completed primarily by office administrators.",
+    "Prioritize offline editing for field technicians, provided it includes access to work orders during outages [1]. The customization preference mainly reflects administrators [2]. Validate the proposed offline workflow with technicians before defining its scope."
+  ],
+  [
+    "Which onboarding design should we ship if successful setup is our main goal?",
+    "In the onboarding experiment, 78 percent of participants completed setup using the guided checklist.",
+    "The shorter welcome screen achieved 65 percent setup completion and received higher visual appeal ratings.",
+    "Ship the guided checklist for setup completion: it reached 78 percent [1] versus 65 percent for the welcome screen [2]. The shorter design's advantage was visual appeal [2], which isn't the priority here."
+  ],
+  [
+    "Do we have enough evidence to make shared folders a paid-only feature?",
+    "Shared folders are frequently used by teams currently subscribed to the free plan.",
+    "Paid customers interviewed last month described advanced permissions as a reason for upgrading.",
+    "Keep shared folders available while investigating willingness to pay. Free teams use them frequently [1], but the upgrade evidence concerns advanced permissions [2]. Ask free teams how restricting shared folders would affect their subscription decisions."
+  ],
+  [
+    "Should we launch the mobile redesign now or wait for accessibility fixes?",
+    "The redesigned mobile checkout reduced completion time in moderated usability sessions last week.",
+    "Accessibility testing found that screen reader users could not activate the redesigned payment button.",
+    "Wait for the accessibility fix. Faster checkout in usability sessions [1] doesn't outweigh a payment button that screen reader users cannot activate [2]. Retest payment completion with a screen reader before launch."
+  ],
+  [
+    "Which feature should we build first to reduce manual invoice processing?",
+    "Bulk invoice approval removed repeated approval steps during trials with finance operations staff.",
+    "The proposed invoice search redesign received positive comments about navigation from trial participants.",
+    "Build bulk approval first because it removed repeated processing steps in finance trials [1]. The search redesign improved perceptions of navigation [2], but its effect on manual processing remains unclear."
+  ],
+  [
+    "Should we spend more on the Luvren newsletter or the Peldra podcast to generate qualified leads?",
+    "The Luvren newsletter campaign produced 24 sales-qualified leads from the latest sponsored placement.",
+    "The Peldra podcast sponsorship generated 41 inquiries, but qualification reviews are still pending.",
+    "Favor Luvren for now because it produced confirmed sales-qualified leads [1]. Peldra's inquiries haven't been qualified [2]. Finish those reviews and compare placement costs before deciding where to increase spending."
+  ],
+  [
+    "Which campaign message should we use if trial signups matter more than clicks?",
+    "The time-saving headline attracted more clicks but converted fewer visitors into trial users.",
+    "The simplified-workflow headline generated more trial signups during the same campaign experiment.",
+    "Use the simplified-workflow headline because it generated more trial signups [2]. The time-saving message won on clicks but converted fewer visitors [1], making it less suitable for this campaign's objective."
+  ],
+  [
+    "Can we advertise that our service is the fastest in the market?",
+    "Internal benchmarks show the latest release completes batch imports faster than our previous release.",
+    "The competitor comparison covers subscription prices and support availability but excludes performance measurements.",
+    "Avoid the market-wide claim. The benchmark supports faster batch imports relative to your previous release [1], not competitors [2]. Use that narrower comparison or obtain comparable market performance measurements."
+  ],
+  [
+    "Should we repeat the spring promotion to improve profit?",
+    "The spring promotion increased order volume compared with the preceding sales period.",
+    "Finance has not completed the margin analysis covering promotional discounts and fulfillment expenses.",
+    "Wait for the margin analysis before repeating the promotion for profit. Order volume increased [1], but the effects of discounts and fulfillment expenses remain unresolved [2]. Review the resulting profit comparison rather than relying on order counts."
+  ],
+  [
+    "Which audience should receive our campaign for the new accounting integration?",
+    "Existing accounting software users requested automatic transaction synchronization during recent customer interviews.",
+    "General business subscribers opened the previous newsletter more frequently than accounting software users.",
+    "Target existing accounting software users if the integration supports the synchronization they requested [1]. General subscribers opened more newsletters [2], but that doesn't establish interest in this integration. Verify the feature match before drafting the campaign."
+  ],
+  [
+    "Should I offer a refund or replacement to a customer whose device arrived damaged?",
+    "The current damage policy permits either a refund or replacement for verified delivery damage.",
+    "The customer provided delivery photographs and explicitly requested a replacement rather than a refund.",
+    "Offer a replacement once the damage is verified. Policy permits either remedy [1], and the customer specifically prefers replacement [2]. Review the submitted photographs against the verification requirements before confirming eligibility."
+  ],
+  [
+    "Can I promise this customer delivery by Friday?",
+    "The warehouse expects to dispatch the customer's order on Wednesday afternoon.",
+    "The carrier tracking page currently shows no estimated delivery date for this shipment.",
+    "Don't promise Friday delivery. Wednesday is the expected dispatch time [1], and the carrier hasn't provided a delivery estimate [2]. Explain that distinction and check tracking again once the shipment is dispatched."
+  ],
+  [
+    "Should we escalate this login complaint or recommend another password reset?",
+    "The customer completed two password resets and still receives the same login error.",
+    "The support handbook directs agents to escalate persistent login failures after a completed reset.",
+    "Escalate the complaint. The error persisted through two resets [1], meeting the handbook's escalation condition [2]. Include the reset history and exact login error in the escalation notes rather than recommending another reset."
+  ],
+  [
+    "Is this customer eligible for a free return under our current policy?",
+    "An archived support article allows free returns on all purchases within thirty days.",
+    "The current returns page says free return eligibility depends on product category and purchase location.",
+    "Eligibility is unresolved. The archived article offers broader coverage [1], but current rules depend on category and purchase location [2]. Get those details and check the applicable terms before offering a free return."
+  ],
+  [
+    "Should I recommend the premium plan to solve a customer's slow exports?",
+    "Premium subscriptions include additional user accounts and access to priority customer support.",
+    "The customer's export history shows longer processing times for reports containing more records.",
+    "Don't recommend premium as an export speed fix. Its listed benefits concern accounts and support [1], while processing times increase with record counts [2]. Check whether export performance actually differs by subscription plan."
+  ],
+  [
+    "Should we schedule the design review Tuesday or Thursday if engineering attendance is essential?",
+    "The engineering lead and implementation team confirmed availability for Thursday afternoon.",
+    "Tuesday morning works for the design team, but the engineering lead has a conflicting workshop.",
+    "Schedule Thursday afternoon to secure engineering attendance [1]. Tuesday suits design but conflicts with the engineering lead's workshop [2]. Confirm the design team's Thursday availability before finalizing the review."
+  ],
+  [
+    "Can we bring the release forward without skipping required testing?",
+    "The implementation team expects to finish development ahead of the original milestone.",
+    "The required integration testing environment remains reserved by another project until the original testing date.",
+    "Keep the existing release plan for now. Development may finish early [1], but the required testing environment remains unavailable until the original date [2]. Check whether another suitable environment can be reserved earlier."
+  ],
+  [
+    "Should we hold the planning workshop before or after the customer interviews?",
+    "The workshop agenda requires participants to prioritize problems identified during customer interviews.",
+    "The research team expects to finish summarizing interview findings next Wednesday.",
+    "Hold the workshop after the interview summary is ready. Prioritization depends on those findings [1], and the summary is expected next Wednesday [2]. Confirm readiness with research before fixing the workshop date."
+  ],
+  [
+    "Which contractor should we choose if meeting the installation deadline is critical?",
+    "Ferlin can begin immediately but has not provided an estimated installation completion date.",
+    "Dovren submitted an installation schedule showing completion before the deadline, subject to equipment availability.",
+    "Favor Dovren provisionally because its schedule addresses the completion deadline [2]. Ferlin's immediate start doesn't establish when installation will finish [1]. Verify equipment availability before relying on Dovren's proposed schedule."
+  ],
+  [
+    "Should we move the training session online to avoid delaying the rollout?",
+    "The booked classroom is unavailable until after the planned rollout date.",
+    "The online training platform supports demonstrations, but practical assessment capabilities have not been verified.",
+    "Explore online delivery first because the classroom misses the rollout date [1]. Demonstrations are supported, but practical assessments remain unverified [2]. Test the assessment workflow before committing to an online session."
+  ],
+  [
+    "Can we schedule both migration projects for the same weekend?",
+    "Both migration plans require the same database specialist throughout their respective cutover windows.",
+    "The proposed cutover windows overlap, and no substitute database specialist has been confirmed.",
+    "Stagger the migrations unless substitute coverage is confirmed. Both plans require the same specialist throughout cutover [1], and the proposed windows overlap [2]. Check which project can move without disrupting its dependencies."
+  ],
+  [
+    "Should I take Velora's evening course or Nestrin's intensive course while working full-time?",
+    "Velora offers evening classes with weekly assignments and no required daytime attendance.",
+    "Nestrin's intensive course requires weekday afternoon workshops throughout the teaching period.",
+    "Choose Velora if protecting daytime work hours is the priority. Its classes run in the evening [1], whereas Nestrin requires afternoon attendance [2]. Check whether the weekly assignments fit your available study time."
+  ],
+  [
+    "Which statistics course is better if I want hands-on experience analyzing data?",
+    "The Marven course includes assessed projects using datasets supplied by participating organizations.",
+    "The Solven course emphasizes mathematical derivations and uses written examinations for assessment.",
+    "Take Marven for applied data analysis because its assessed projects use organizational datasets [1]. Solven emphasizes derivations and written exams [2], making it a better match for a different learning priority."
+  ],
+  [
+    "Will either certificate qualify me for admission to the advanced program?",
+    "The advanced program requires an approved introductory qualification or a successful placement assessment.",
+    "Both certificate providers describe their courses as introductory but do not mention program approval.",
+    "Neither certificate's eligibility is established. Admission requires an approved qualification or successful placement assessment [1], and introductory labeling doesn't confirm approval [2]. Ask admissions to verify both certificates before enrolling."
+  ],
+  [
+    "Should I choose the cheaper textbook or the latest edition for this class?",
+    "The instructor assigns exercises using chapter and problem numbers from the latest edition.",
+    "The older edition costs less, but several chapters and exercise sets have been reorganized.",
+    "Choose the latest edition if following assignments easily matters most [1]. The older edition saves money but has reorganized material [2]. If cost is decisive, ask whether the instructor provides an exercise cross-reference."
+  ],
+  [
+    "Which language program should I choose to improve conversational confidence?",
+    "Reldin students practice speaking in small groups during every scheduled class.",
+    "Avorin provides extensive grammar exercises and optional conversation sessions when tutors are available.",
+    "Pick Reldin for consistent speaking practice during scheduled classes [1]. Avorin offers more emphasis on grammar, while conversation sessions depend on tutor availability [2]. Check Reldin's class timetable against your schedule."
+  ],
+  [
+    "Is the self-paced course a better choice if I need feedback before submitting my portfolio?",
+    "The self-paced course offers recorded lessons and automated checks for completed exercises.",
+    "The instructor-led course includes individual portfolio reviews, but review appointment dates are not published.",
+    "Favor the instructor-led course for individual portfolio feedback [2]. The self-paced option lists automated exercise checks instead [1]. Confirm that a review appointment is available before your submission deadline; otherwise neither option clearly meets your timing requirement."
+  ]
+]

@@ -180,6 +180,7 @@ struct ProjectIndex: Sendable {
     var files = [String]()
     var changed = [String]()
     var states = [String:String]()
+    var isRepository = false
     var branch = ""
     var limited = false
 
@@ -227,6 +228,7 @@ struct ProjectIndex: Sendable {
         git.waitUntilExit()
         guard git.terminationStatus == 0 else { return index }
         guard let prefix = try? GitChanges.git(base.path,["rev-parse","--show-prefix"]).dropLast() else { return index }
+        index.isRepository = true
         for record in String(decoding:data,as:UTF8.self).split(separator:"\0") {
             if record.hasPrefix("## ") {
                 index.branch = String(record.dropFirst(3)).components(separatedBy:"...")[0].replacingOccurrences(of:"No commits yet on ",with:"")
@@ -287,6 +289,7 @@ struct FileBadge: View {
 
 struct SourcePreview: View {
     let text:String
+    var follow = false
     // Match only short, single-line tokens. Long or minified lines stay plain.
     private static let tokens = try! NSRegularExpression(pattern:#""(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|//.*|#.*|\b(?:true|false|null|nil|def|class|function|return|let|const|var|import|from|if|else|func|struct|async|await|[0-9]+)\b"#)
     static func highlight(_ line:String) -> AttributedString {
@@ -305,6 +308,7 @@ struct SourcePreview: View {
     }
     var body: some View {
         let lines = text.components(separatedBy:"\n")
+        ScrollViewReader { proxy in
         GeometryReader { size in
             ScrollView([.horizontal,.vertical]) {
                 LazyVStack(alignment:.leading,spacing:0) {
@@ -318,21 +322,155 @@ struct SourcePreview: View {
                     .frame(minWidth:size.size.width,alignment:.leading)
             }
         }
+        .onChange(of:text,initial:true) { _,_ in
+            if follow { proxy.scrollTo(lines.count-1,anchor:.bottomLeading) }
+        }
+        .onChange(of:follow) { _,on in
+            if on { proxy.scrollTo(lines.count-1,anchor:.bottomLeading) }
+        }
+        }
     }
 }
 
 
+// Observe the visible folder and selected file only. Reopen after atomic replacement.
+enum WorkspaceWatch {
+    static func events(root:String,path:String) -> AsyncStream<Void> {
+        AsyncStream(bufferingPolicy:.bufferingNewest(1)) { continuation in
+            guard !root.isEmpty else { continuation.finish(); return }
+            let base = URL(fileURLWithPath:root).standardizedFileURL.resolvingSymlinksInPath()
+            var targets = [base]
+            let url = base.appendingPathComponent(path)
+            if !path.isEmpty, ProjectFiles.inside(url,root:root), url.resolvingSymlinksInPath().path == url.path {
+                targets.append(url)
+            }
+            let watches = targets.compactMap { target -> DispatchSourceFileSystemObject? in
+                let fd = open(target.path,O_EVTONLY | O_NOFOLLOW)
+                guard fd >= 0 else { return nil }
+                let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor:fd,eventMask:[.write,.rename,.delete,.extend],queue:.global(qos:.utility))
+                source.setEventHandler { continuation.yield(()); continuation.finish() }
+                source.setCancelHandler { close(fd) }
+                source.resume()
+                return source
+            }
+            continuation.onTermination = { _ in watches.forEach { $0.cancel() } }
+        }
+    }
+    static func changed(root:String,path:String) async -> Bool {
+        for await _ in events(root:root,path:path) {
+            try? await Task.sleep(for:.milliseconds(300))
+            return !Task.isCancelled
+        }
+        return false
+    }
+}
+
+// Keep token updates local to the source area. Drafts are never run or used as project paths.
+struct LiveSource: View {
+    @MainActor static var displayed = 0
+    @MainActor static var shownKey = ""
+    let directory:URL
+    let key:String
+    let follow:Bool
+    private final class Buffer: ObservableObject { @Published var source = "" }
+    @StateObject private var buffer = Buffer()
+    var body:some View {
+        SourcePreview(text:buffer.source,follow:follow)
+            .onChange(of:buffer.source) { _,text in
+                if CommandLine.arguments.contains("--verify-draft-stream") { Self.displayed = text.count; Self.shownKey = key }
+            }
+            .task(id:key) {
+                let url = directory.appendingPathComponent(key)
+                var previous:Date?
+                while !Task.isCancelled {
+                    let stamp = try? url.resourceValues(forKeys:[.contentModificationDateKey]).contentModificationDate
+                    if let stamp, stamp != previous {
+                        let next = await Task.detached(priority:.utility) { () -> String? in
+                            guard let input = try? FileHandle(forReadingFrom:url) else { return nil }
+                            defer { try? input.close() }
+                            guard let size = try? input.seekToEnd() else { return nil }
+                            let offset = size > 65536 ? size - 65536 : 0
+                            try? input.seek(toOffset:offset)
+                            let bytes = (try? input.read(upToCount:65536)) ?? Data()
+                            return (offset > 0 ? "… Showing latest 64 KB\n" : "") + String(decoding:bytes,as:UTF8.self)
+                        }.value
+                        guard !Task.isCancelled else { return }
+                        if let next { buffer.source = next; previous = stamp }
+                    }
+                    try? await Task.sleep(for:.milliseconds(220))
+                }
+            }
+    }
+}
+
 struct ProjectBrowser: View {
+    struct DraftIndex: Decodable {
+        let name,key:String
+        let files:[String:String]?
+        static func safe(_ name:String,_ key:String) -> Bool {
+            !name.isEmpty && name.utf8.count <= 1024 && !name.contains(where:{$0.isNewline}) &&
+            name.split(separator:"/",omittingEmptySubsequences:false).allSatisfy { !$0.isEmpty && $0 != "." && $0 != ".." } &&
+            key.utf8.count == 64 && key.allSatisfy { $0.isHexDigit }
+        }
+    }
+    private var visibleIndex:ProjectIndex {
+        guard !view.drafts.isEmpty else { return view.index }
+        var merged = view.index
+        merged.files = Set(merged.files).union(view.drafts.keys).sorted()
+        return merged
+    }
     let root:String
-    let outputs:[String]
     let attach:(String)->Void
+    @ObservedObject var studio:WorkbenchState
+    let restore:(StudioArtifact,ArtifactDraft,String)->Void
+    let editText:(StudioArtifact,DesignReview,String,String,[String:String])throws->Void
+    private var generated:StudioArtifact? {
+        studio.active?.artifacts?.first { $0.folder == root && $0.name == view.selected }
+    }
     final class BrowserState: ObservableObject {
+    @Published var drafts = [String:String]()
+    var pendingSelection:String?
+    @Published var writing = ""
+    @Published var following = true
+    func accept(_ snapshot:DraftIndex) -> Bool {
+        guard DraftIndex.safe(snapshot.name,snapshot.key) else { return false }
+        var entries = (snapshot.files ?? [:]).filter { DraftIndex.safe($0.key,$0.value) }
+        entries[snapshot.name] = snapshot.key
+        if drafts != entries { drafts = entries }
+        if writing != snapshot.name {
+            if writing.isEmpty { tree = true }
+            writing = snapshot.name
+            if following { followCurrent() }
+        }
+        return true
+    }
+    func followCurrent() {
+        guard !writing.isEmpty else { return }
+        following = true
+        selected = writing
+        rendered = false
+        showingChanges = false
+        allOpen = true
+        var prefix = ""
+        for part in writing.split(separator:"/").dropLast() {
+            prefix += part + "/"
+            expanded.insert(prefix)
+        }
+    }
+    func endDrafts() {
+        guard !drafts.isEmpty else { return }
+        if drafts[selected] != nil { pendingSelection = selected }
+        drafts = [:]; writing = ""; following = true; revision = UUID()
+    }
     @Published var hovered:String?
+    @Published var rendered = false
     @Published var showingChanges = false
     @Published var scope = "Working tree"
     @Published var loadedRevision:UUID?
     func reset() {
-        showingChanges = false; hovered = nil; scope = "Working tree"; loadedRevision = nil
+        pendingSelection = nil
+        drafts = [:]; writing = ""; following = true
+        rendered = false; showingChanges = false; hovered = nil; scope = "Working tree"; loadedRevision = nil
         index = ProjectIndex()
         filter = ""; expanded = []; changesOpen = false; allOpen = true
         tree = true; selected = ""; preview = ""; revision = UUID()
@@ -348,13 +486,14 @@ struct ProjectBrowser: View {
     @Published var revision = UUID()
     }
     @ObservedObject var view: BrowserState
+    var taskPreview=false
     @FocusState private var searching:Bool
 
     private var file:URL? {
         let path = view.selected
         let base = URL(fileURLWithPath:root).standardizedFileURL.resolvingSymlinksInPath()
         let url = base.appendingPathComponent(path)
-        guard view.index.files.contains(path), url.resolvingSymlinksInPath().path == url.path else { return nil }
+        guard !root.isEmpty, view.drafts[path] == nil, view.index.files.contains(path), url.resolvingSymlinksInPath().path == url.path else { return nil }
         return url
     }
 
@@ -364,14 +503,25 @@ struct ProjectBrowser: View {
         let depth = flat ? 0 : path.dropLast().filter { $0 == "/" }.count
         let active = view.selected == path
         let state = view.index.states[path] ?? ""
+        let badge:(label:String,icon:String,tint:Color)? = {
+            if view.drafts[path] != nil {
+                return path == view.writing ? ("Writing","pencil.line",.accentColor) : ("Draft","doc.badge.ellipsis",.secondary)
+            }
+            if state.isEmpty { return nil }
+            if state.contains("D") { return ("Deleted","minus.circle.fill",.red) }
+            if state.contains("?") || state.contains("A") { return ("New","plus.circle.fill",TackPalette.success) }
+            return ("Modified","pencil.circle.fill",.blue)
+        }()
         return Button {
             if folder {
                 if !view.expanded.insert(path).inserted { view.expanded.remove(path) }
             } else {
+                view.rendered = false
+                if !view.writing.isEmpty { view.following = false }
                 view.selected = path
                 view.scope = state.last == " " ? "Staged" : "Working tree"
                 view.showingChanges = full || state.contains("D")
-                if state.isEmpty { view.showingChanges = false }
+                if state.isEmpty && !full { view.showingChanges = false }
             }
         } label: {
             HStack(spacing:6) {
@@ -382,20 +532,42 @@ struct ProjectBrowser: View {
                 Text(flat ? path : (path as NSString).lastPathComponent)
                     .lineLimit(1).truncationMode(.middle)
                 Spacer(minLength:0)
-                if !state.isEmpty {
-                    let status = state.contains("D") ? "Deleted" : state.contains("?") || state.contains("A") ? "New" : "Modified"
-                    Text(status).font(.caption2).foregroundStyle(status == "New" ? Color.green : status == "Deleted" ? .red : .blue)
+                if let badge {
+                    Image(systemName:badge.icon).font(.system(size:12,weight:.medium))
+                        .foregroundStyle(badge.tint).frame(width:15,height:15).fixedSize()
+                        .accessibilityHidden(true)
                 }
             }.padding(.leading,CGFloat(min(depth,5))*12+5).padding(.trailing,5)
                 .frame(maxWidth:.infinity,minHeight:29,alignment:.leading)
-                .contentShape(Rectangle()).background(Color.accentColor.opacity(active ? 0.11 : view.hovered == path ? 0.06 : 0),in:RoundedRectangle(cornerRadius:6))
-                .overlay(RoundedRectangle(cornerRadius:6).strokeBorder(Color.accentColor.opacity(active ? 0.8 : 0)))
-        }.buttonStyle(.plain).help(path).onHover { view.hovered = $0 ? path : nil }
+                .contentShape(Rectangle()).background(Color.blue.opacity(active ? 0.11 : view.hovered == path ? 0.06 : 0),in:RoundedRectangle(cornerRadius:6))
+                .overlay(RoundedRectangle(cornerRadius:6).strokeBorder(Color.blue.opacity(active ? 0.8 : 0)))
+        }.accessibilityIdentifier(full ? "change:"+path : "file:"+path)
+        .keyboardShortcut(FileProbe.enabled && !full && view.drafts.keys.sorted().first(where:{$0 != view.writing}) == path ? KeyboardShortcut("j",modifiers:[.command,.option]) : nil)
+        .buttonStyle(.plain).help(badge.map { path+" · "+$0.label } ?? path)
+        .accessibilityValue(Text(badge?.label ?? ""))
+        .onHover { view.hovered = $0 ? path : nil }
     }
 
     private func actions(compact:Bool) -> some View {
         HStack(spacing:8) {
-            if !view.selected.isEmpty {
+            if !view.writing.isEmpty {
+                Button {
+                    if view.following { view.following = false } else { view.followCurrent() }
+                } label: {
+                    Label(view.following ? "Following" : "Follow",systemImage:view.following ? "pause.circle" : "arrow.down.circle")
+                }.accessibilityIdentifier("file::follow")
+                .keyboardShortcut(FileProbe.enabled ? KeyboardShortcut("k",modifiers:[.command,.option]) : nil)
+                .help(view.following ? "Pause automatic scrolling and switching" : "Follow the file being written")
+            }
+            if generated != nil && view.drafts[view.selected] == nil {
+                Button {
+                    view.rendered = view.showingChanges || !view.rendered
+                    view.showingChanges = false
+                } label: {
+                    Image(systemName:view.rendered && !view.showingChanges ? "chevron.left.forwardslash.chevron.right" : "eye")
+                }.help(view.rendered && !view.showingChanges ? "Show source" : "Preview")
+            }
+            if !view.selected.isEmpty && view.drafts[view.selected] == nil {
                 Button { view.showingChanges.toggle() } label: {
                     HStack(spacing:5) {
                         Image(systemName:view.showingChanges ? "doc" : "plus.forwardslash.minus")
@@ -406,7 +578,7 @@ struct ProjectBrowser: View {
             Button { view.tree = true; searching = true } label: { Image(systemName:"doc.text.magnifyingglass") }.help("Find a file")
             if let url = file {
                 Menu {
-                    Button("Attach to chat") { attach(view.selected) }
+                    if !taskPreview { Button("Attach to chat") { attach(view.selected) } }
                     Button("Reveal in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
                     if let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier:"com.microsoft.VSCode") {
                         Button("Open in Visual Studio Code") {
@@ -417,7 +589,7 @@ struct ProjectBrowser: View {
             }
             Button { view.revision = UUID() } label: { Image(systemName:"arrow.clockwise") }.help("Refresh files")
             Button { view.tree.toggle() } label: {
-                Image(systemName:view.tree ? "folder.fill" : "folder").foregroundStyle(view.tree ? Color.accentColor : .secondary)
+                Image(systemName:view.tree ? "folder.fill" : "folder").foregroundStyle(view.tree ? Color.blue : .secondary)
             }.help("Toggle file tree")
         }.buttonStyle(.plain)
     }
@@ -452,13 +624,19 @@ struct ProjectBrowser: View {
                             Text("Open file").font(.headline)
                             Text("Select a file from the project tree.").foregroundStyle(.secondary).multilineTextAlignment(.center).padding(.horizontal,12)
                         } else {
-                            if view.showingChanges {
+                            if let key = view.drafts[view.selected] {
+                                LiveSource(directory:studio.draftDirectory,key:key,follow:view.following).id(key)
+                            } else if view.showingChanges {
                                 Picker("Compare",selection:$view.scope) {
                                     ForEach(["Working tree","Staged","Branch"],id:\.self) { Text($0) }
                                 }.labelsHidden()
                                 if view.preview.hasPrefix("diff ") || view.preview.hasPrefix("--- ") {
                                     DiffBody(patch:view.preview).padding(.horizontal,8)
                                 } else { Text(view.preview).foregroundStyle(.secondary); Spacer() }
+                            } else if view.rendered, let entry = generated {
+                                ArtifactPanel(state:studio,item:entry,root:root,restore:{ value,original in
+                                    restore(entry,value,original)
+                                },editText:editText).id([entry.id,view.revision])
                             } else {
                                 SourcePreview(text:view.preview).id(view.selected)
                             }
@@ -474,32 +652,61 @@ struct ProjectBrowser: View {
                             ScrollView {
                                 LazyVStack(alignment:.leading,spacing:1) {
                                     DisclosureGroup("Changed files",isExpanded:$view.changesOpen) {
-                                        let paths = Set(view.index.changed + outputs.compactMap { $0.hasPrefix(root+"/") ? String($0.dropFirst(root.count+1)) : nil })
+                                        let paths = Set(view.index.changed)
                                         if paths.isEmpty { Text("No changes").foregroundStyle(.secondary) }
                                         ForEach(paths.sorted().filter { view.filter.isEmpty || $0.localizedStandardContains(view.filter) },id:\.self) { row($0,full:true) }
                                     }
                                     Divider()
                                     DisclosureGroup("All files",isExpanded:$view.allOpen) {
-                                        ForEach(view.index.rows(expanded:view.expanded,filter:view.filter),id:\.self) { row($0) }
+                                        ForEach(visibleIndex.rows(expanded:view.expanded,filter:view.filter),id:\.self) { row($0) }
                                         if view.index.limited { Text("First 10,000 files").font(.caption) }
                                     }
                                 }
                             }
-                        }.padding(10).frame(width:min(300,size.size.width*0.57))
+                        }.padding(10).frame(width:min(270,max(138,size.size.width*0.36)))
                     }
                 }
             }
+        }.task(id:[root,view.selected,view.revision.uuidString]) {
+            guard !root.isEmpty else { return }
+            if await WorkspaceWatch.changed(root:root,path:view.drafts[view.selected] == nil ? view.selected : "") { view.revision = UUID() }
         }.task(id:[root,view.revision.uuidString]) {
+            guard !root.isEmpty else { return }
             let project = root
-            let result = await Task.detached(priority:.utility) { ProjectIndex.read(project) }.value
-            if !Task.isCancelled { view.index = result; view.loadedRevision = view.revision }
-        }.task(id:[root,view.selected,view.loadedRevision?.uuidString ?? "",view.scope,view.showingChanges.description]) {
+            let owned = project == EditSession.sandbox(for:studio.session)
+            let events = studio.active?.fileEvents ?? [:]
+            let result = await Task.detached(priority:.utility) {
+                var tree = ProjectIndex.read(project)
+                if !tree.isRepository {
+                    tree.changed = tree.files.filter { name in
+                        let event = events[project+"/"+name]
+                        return owned || event == .created || event == .modified || event == .saved || event == .exported
+                    }
+                    for name in tree.changed {
+                        tree.states[name] = owned || events[project+"/"+name] == .created ? "??" : " M"
+                    }
+                }
+                return tree
+            }.value
+            if !Task.isCancelled {
+                if let pending = view.pendingSelection, pending == view.selected,
+                   !result.files.contains(pending), view.drafts[pending] == nil { view.selected = "" }
+                view.pendingSelection = nil
+                view.index = result
+                view.loadedRevision = view.revision
+            }
+        }.task(id:[root,view.selected,view.loadedRevision?.uuidString ?? "",view.scope,view.showingChanges.description,view.rendered.description]) {
             let path = view.selected, project = root, comparison = view.scope, changes = view.showingChanges
             view.preview = ""
-            guard !path.isEmpty, view.loadedRevision == view.revision else { return }
+            guard !root.isEmpty, !path.isEmpty, view.drafts[path] == nil, view.loadedRevision == view.revision else { return }
+            if view.rendered && !changes && generated != nil { return }
             let selectedFile = file
+            let newFile = !view.index.isRepository && view.index.states[path] == "??"
             let text = await Task.detached(priority:.utility) {
                 if changes {
+                    if newFile && comparison == "Working tree" {
+                        return (try? GitChanges.newFileDiff(project,path:path)) ?? "Comparison unavailable or larger than 1 MB."
+                    }
                     guard let patch = try? GitChanges.diff(project,scope:comparison,path:path) else { return "Comparison unavailable or larger than 1 MB." }
                     return patch.isEmpty ? "No changes in this comparison." : patch
                 }
@@ -516,7 +723,7 @@ struct ProjectBrowser: View {
 }
 
 enum PaneTab: Hashable {
-    case launcher, side(UUID), terminal, files, web, changes, page(UUID)
+    case launcher, bots, side(UUID), terminal, files, web, changes, page(UUID), coding(UUID)
 }
 
 struct WikiPage: Codable, Identifiable {
@@ -647,13 +854,14 @@ struct DiffBody: View {
 struct GitChanges: View {
     let root:String
     let session:EditSession?
+    let openFile:(String)->Void
     struct Entry: Identifiable {
         let path:String
         let status:String
         var id:String { path }
         var color:Color {
             switch status {
-            case "New": return .green
+            case "New": return TackPalette.success
             case "Deleted", "Missing": return .orange
             case "Changed": return .blue
             default: return .secondary
@@ -668,6 +876,7 @@ struct GitChanges: View {
         @Published var scope = "Working tree"
         @Published var patch = ""
         @Published var status = ""
+        @Published var loaded = UUID()
         @Published var revision = UUID()
     }
     @StateObject private var model = Model()
@@ -723,6 +932,11 @@ struct GitChanges: View {
         guard scope == "Working tree", tracked.isEmpty else { return tracked }
         let others = try git(root,["ls-files","--others","--exclude-standard","-z","--",path])
         guard others == path + "\0" else { return tracked }
+        return try newFileDiff(root,path:path)
+    }
+
+    nonisolated static func newFileDiff(_ root:String,path:String) throws -> String {
+        guard !root.isEmpty, !path.hasPrefix("/"), !path.split(separator:"/").contains("..") else { throw CocoaError(.fileReadNoPermission) }
         let base = URL(fileURLWithPath:root).standardizedFileURL.resolvingSymlinksInPath()
         let file = base.appendingPathComponent(path)
         guard file.resolvingSymlinksInPath().path == file.path,
@@ -760,6 +974,11 @@ struct GitChanges: View {
                                             .background(entry.color.opacity(0.12),in:Capsule())
                                     }.frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
                                 }.buttonStyle(.plain).help(path)
+                                if !missing, !root.isEmpty, file.path.hasPrefix(root+"/") {
+                                    Button { openFile(String(file.path.dropFirst(root.count+1))) } label: {
+                                        Image(systemName:"arrow.up.right").frame(width:22,height:26)
+                                    }.buttonStyle(.plain).help("Open in Files")
+                                }
                                 Button {
                                     NSWorkspace.shared.activateFileViewerSelecting([missing ? file.deletingLastPathComponent() : file])
                                 } label: {
@@ -768,14 +987,14 @@ struct GitChanges: View {
                                     .help(missing ? "Show parent folder in Finder" : "Reveal in Finder")
                                     .accessibilityLabel("Show \(file.lastPathComponent) in Finder")
                             }.padding(.horizontal,6).frame(height:32)
-                                .background(Color.accentColor.opacity(model.path == path ? 0.14 : 0),in:RoundedRectangle(cornerRadius:6))
+                                .background(Color.blue.opacity(model.path == path ? 0.14 : 0),in:RoundedRectangle(cornerRadius:6))
                         }
                     }
                 }.frame(height:min(160,CGFloat(model.entries.count)*35))
                 Divider()
-                if model.fallback {
+                if model.fallback && model.patch.isEmpty {
                     if model.entries.contains(where: { $0.path == model.path && $0.status != "Missing" }) {
-                        ProjectPreview(url:URL(fileURLWithPath:model.path)).id(model.path)
+                        ProjectPreview(url:URL(fileURLWithPath:model.path)).id([model.path,model.revision.uuidString])
                     }
                 } else {
                     DiffBody(patch:model.patch).id(model.path)
@@ -783,9 +1002,13 @@ struct GitChanges: View {
             }
             Spacer(minLength:0)
         }.frame(maxWidth:.infinity,maxHeight:.infinity)
-        .task(id:[root,model.scope,model.revision.uuidString] + (session?.outputs ?? [])) {
+        .task(id:[root,model.path,model.revision.uuidString]) {
+            let path = model.fallback ? String(model.path.dropFirst(root.count+1)) : model.path
+            if await WorkspaceWatch.changed(root:root,path:path) { model.revision = UUID() }
+        }
+        .task(id:[root,model.scope,model.revision.uuidString,session?.artifacts?.compactMap { $0.versions.last?.id.uuidString }.joined() ?? ""] + (session?.outputs ?? [])) {
             let scope = model.scope, folder = root
-            model.entries = []; model.patch = ""; model.status = ""
+            model.status = ""
             let rows = await Task.detached(priority:.utility) {
                 folder.isEmpty ? nil : try? Self.entries(folder,scope:scope)
             }.value
@@ -794,22 +1017,66 @@ struct GitChanges: View {
             if let rows {
                 model.entries = rows
                 if rows.isEmpty { model.status = "No changes." }
-            } else if model.fallback, let session, let outputs = session.outputs, !outputs.isEmpty {
-                model.entries = outputs.map { path in
+            } else if model.fallback, let session, !folder.isEmpty {
+                let owned = folder == EditSession.sandbox(for:session.id)
+                let files = owned ? await Task.detached(priority:.utility) { ProjectIndex.read(folder).files }.value : []
+                guard !Task.isCancelled else { return }
+                let known = (session.outputs ?? []).filter { $0.hasPrefix(folder+"/") && session.fileEvents?[$0] != .viewed }
+                let paths = Set(known + files.map { folder+"/"+$0 })
+                model.entries = paths.sorted().map { path in
                     let exists = FileManager.default.fileExists(atPath:path) && URL(fileURLWithPath:path).resolvingSymlinksInPath().path == path
-                    return Entry(path:path,status:exists ? (session.fileEvents?[path] ?? .saved).rawValue : "Missing")
+                    return Entry(path:path,status:exists ? (owned ? "New" : (session.fileEvents?[path] ?? .saved).rawValue) : "Missing")
                 }
-                model.status = "Git comparison unavailable. Showing session files."
+                model.status = model.entries.isEmpty ? "No changes." : "Session files"
             } else {
+                model.entries = []
                 model.status = scope == "Branch" ? "No upstream comparison available." : "Open a Git project to compare files."
             }
             if !model.entries.contains(where: { $0.path == model.path }) { model.path = model.entries.first?.path ?? "" }
-        }.task(id:[root,model.scope,model.path,model.revision.uuidString,model.fallback.description]) {
+            model.loaded = UUID()
+        }.task(id:[root,model.scope,model.path,model.loaded.uuidString,model.fallback.description]) {
             let name = model.path, scope = model.scope, folder = root
-            guard !model.fallback, !name.isEmpty, !folder.isEmpty else { return }
             model.patch = ""
+            guard !name.isEmpty, !folder.isEmpty else { return }
+            if model.fallback {
+                guard name.hasPrefix(folder+"/"), model.entries.contains(where:{ $0.path == name && $0.status == "New" }) else { return }
+                let relative = String(name.dropFirst(folder.count+1))
+                let patch = await Task.detached(priority:.utility) { try? Self.newFileDiff(folder,path:relative) }.value
+                if !Task.isCancelled { model.patch = patch ?? "" }
+                return
+            }
             let text = await Task.detached(priority:.utility) { try? Self.diff(folder,scope:scope,path:name) }.value
             if !Task.isCancelled { model.patch = text ?? "Diff unavailable or larger than 1 MB." }
         }
+    }
+}
+
+
+// Use the native accessibility action or a test-only keyboard equivalent on the same button.
+@MainActor enum FileProbe {
+    static let enabled = CommandLine.arguments.contains("--verify-files-node") && CommandLine.arguments.contains("--verify-draft-stream")
+    static func click(_ key:String) -> Bool {
+        guard enabled,let window=NSApp.windows.first(where:{$0.isVisible && $0.contentView != nil && $0.canBecomeKey}) else {return false}
+        var visited=Set<ObjectIdentifier>()
+        func press(_ object:NSObject) -> Bool {
+            guard visited.count < 1200, visited.insert(ObjectIdentifier(object)).inserted else {return false}
+            let id=NSSelectorFromString("accessibilityIdentifier")
+            if object.responds(to:id), object.perform(id)?.takeUnretainedValue() as? String == "file:"+key,
+               let button=object as? NSAccessibilityButton, button.accessibilityPerformPress() {
+                print("Pressed",key); return true
+            }
+            let children=NSSelectorFromString("accessibilityChildren")
+            guard object.responds(to:children),
+                  let elements=object.perform(children)?.takeUnretainedValue() as? [NSObject] else {return false}
+            for element in elements where press(element) {return true}
+            return false
+        }
+        if press(window) {return true}
+        let follow=key==":follow", letter=follow ? "k" : "j"
+        guard let event=NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:[.command,.option],
+            timestamp:ProcessInfo.processInfo.systemUptime,windowNumber:window.windowNumber,context:nil,
+            characters:letter,charactersIgnoringModifiers:letter,isARepeat:false,keyCode:follow ? 40 : 38) else {return false}
+        let handled=window.performKeyEquivalent(with:event)
+        print("Keyboard",key,handled); return handled
     }
 }

@@ -1,0 +1,30 @@
+{
+  "base": "5fb9acd0246866381cf8c5c354c6db1019f6498eec4ccb4f5edcc71ffeacb2db",
+  "input_suffix": "\nMain gameplay mechanic:",
+  "sha256": "77f03ccf19a3e05644922e6226bfa849fd33d8602b5696ff0044f15ef7427e2b",
+  "labels": [
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+  ],
+  "categories": [
+    "collect",
+    "dodge",
+    "jump",
+    "shoot",
+    "race",
+    "paddle",
+    "grid",
+    "scene"
+  ],
+  "lora_parameters": {
+    "rank": 16,
+    "scale": 4.0
+  },
+  "fine_tune_type": "lora"
+}

@@ -1,0 +1,9 @@
+{
+  "base": "5fb9acd0246866381cf8c5c354c6db1019f6498eec4ccb4f5edcc71ffeacb2db",
+  "sha256": "49bbde1d7a4400352fa15b24018f374a0158aa8b1431d4fe039fd69f555b9a16",
+  "lora_parameters": {
+    "rank": 16,
+    "scale": 2.0
+  },
+  "fine_tune_type": "lora"
+}

@@ -1,0 +1,242 @@
+[
+ [
+  "Is the North Arch architecture exhibition still running?",
+  "web",
+  "I can check the exhibition dates.",
+  "Yes, the exhibition runs through September 28. https://example.org/north-arch"
+ ],
+ [
+  "Find a public library near Cedar Square that's open Sundays.",
+  "web",
+  "Some libraries offer Sunday hours.",
+  "Cedar Square Library opens Sundays from noon to 5 p.m. https://example.org/cedar-library"
+ ],
+ [
+  "Any pottery workshops available this weekend in Westhaven?",
+  "web",
+  "I'd look at local pottery studios.",
+  "Clay Corner has three Saturday workshop spots available at $35 each. https://example.org/clay-corner"
+ ],
+ [
+  "Look up the latest stable release of Nimbus Server.",
+  "web",
+  "The official release page should list it.",
+  "The latest stable release is 4.8.2, according to the release notes. https://example.org/nimbus-releases"
+ ],
+ [
+  "Which publishers are currently accepting unsolicited fantasy manuscripts?",
+  "web",
+  "Several independent publishers accept unsolicited work.",
+  "Both Lantern Press and Birch Books have open fantasy submissions. https://example.org/lantern https://example.org/birch"
+ ],
+ [
+  "Does the Copper Spoon have gluten-free pasta on its menu?",
+  "web",
+  "You could check the restaurant's online menu.",
+  "Yes, its dinner menu lists gluten-free penne for a $2 surcharge. https://example.org/copper-menu"
+ ],
+ [
+  "Don't book anything; just see whether Harbor Table has seats tonight.",
+  "web",
+  "I won't make a reservation.",
+  "Harbor Table shows tables for two at 6:30 and 8:15 tonight. Nothing was booked. https://example.org/harbor-table"
+ ],
+ [
+  "What are people charging for used tabletop looms these days?",
+  "web",
+  "Prices depend on condition and brand.",
+  "Five current listings range from $85 to $210, with a median of $140. https://example.org/used-looms"
+ ],
+ [
+  "Search for the official accessibility guidelines for the Eastport public library system.",
+  "web",
+  "I'll prioritize official sources.",
+  "The library's accessibility guide covers entrances, assistive devices, and accessible formats. https://example.org/eastport-access"
+ ],
+ [
+  "Can you verify whether the Glass Courtyard design competition deadline was extended?",
+  "web",
+  "I can't confirm that without checking the organizer's announcement.",
+  "Yes. The organizer extended the deadline from May 10 to May 24. https://example.org/glass-courtyard"
+ ],
+ [
+  "Count the PDFs in my architecture reference folder.",
+  "tool",
+  "I can scan the folder for PDFs.",
+  "Found 37 PDFs in ~/Architecture/References, including subfolders."
+ ],
+ [
+  "Move tomorrow's editorial meeting to 3 p.m. on my calendar.",
+  "tool",
+  "I'll check your calendar for conflicts.",
+  "Moved Editorial Review to 3–4 p.m. tomorrow. Calendar event EVT-204 updated."
+ ],
+ [
+  "Check our private library inventory for spare barcode scanners.",
+  "tool",
+  "The inventory system should have that information.",
+  "Inventory lists four spare scanners in cabinet B12, asset group LIB-SCN."
+ ],
+ [
+  "Run the test suite in my knitting-pattern app.",
+  "tool",
+  "The tests can be run from the project directory.",
+  "Ran npm test in ~/Projects/knitbook: 86 passed, 0 failed."
+ ],
+ [
+  "Don't restart anything. Just check the local web server status.",
+  "tool",
+  "I'll avoid restarting the service.",
+  "systemctl reports nginx active and running for 6 days. No services were changed."
+ ],
+ [
+  "Save a copy of my manuscript before I edit it.",
+  "tool",
+  "Making a backup first is a good idea.",
+  "Copied ~/Books/Draft.docx to ~/Books/Draft-backup.docx and verified matching file sizes."
+ ],
+ [
+  "What's on my connected restaurant shift calendar this Friday?",
+  "tool",
+  "I can pull up your scheduled shifts.",
+  "Friday shows lunch service from 11 a.m. to 3 p.m. and inventory from 4 to 5 p.m."
+ ],
+ [
+  "Search our internal design wiki for the approved facade materials.",
+  "tool",
+  "I'll look through the internal documentation.",
+  "Wiki page ARC-118 lists approved materials: terracotta, limestone, and recycled aluminum."
+ ],
+ [
+  "Please create a recurring reminder to return library books every Thursday.",
+  "tool",
+  "Thursday sounds like a good reminder day.",
+  "Created a weekly Thursday reminder titled Return library books, starting this Thursday."
+ ],
+ [
+  "Check disk usage on this machine, not online storage.",
+  "tool",
+  "I can use a local disk command.",
+  "Local disk report: / uses 128 GB of 256 GB; /data uses 410 GB of 500 GB."
+ ],
+ [
+  "Write a two-sentence description of a minimalist courtyard house.",
+  "write",
+  "I'd emphasize simplicity and natural light.",
+  "A quiet courtyard anchors the house, drawing daylight into every room. Pale walls and slender timber frames keep the spaces calm and open."
+ ],
+ [
+  "Rewrite 'Books must be returned immediately' to sound friendlier.",
+  "write",
+  "A softer tone would make it more welcoming.",
+  "Please return your books as soon as you can. Thank you!"
+ ],
+ [
+  "Draft an invitation to our neighborhood model railway meetup.",
+  "write",
+  "I can make it sound inviting.",
+  "All aboard! Join our neighborhood model railway meetup this Saturday at 2 p.m. Bring a favorite model or just come explore."
+ ],
+ [
+  "Compose a maintenance notice for a planned server outage from 9 to 10 tonight.",
+  "write",
+  "The notice should include the outage window.",
+  "Scheduled maintenance: Our server will be unavailable tonight from 9 to 10 p.m. Please save your work beforehand. Thank you for your patience."
+ ],
+ [
+  "Give me a punchier headline for 'Our New Spring Publishing Catalogue Is Available'.",
+  "write",
+  "I'd shorten it and use an active verb.",
+  "Discover Our Spring Books"
+ ],
+ [
+  "Write a polite refusal to a restaurant catering request because we're fully booked.",
+  "write",
+  "It's best to decline graciously.",
+  "Thank you for considering us. Unfortunately, we're fully booked for your requested date and cannot accommodate the event. We hope to serve you another time."
+ ],
+ [
+  "No research needed: draft a fictional architect's portfolio tagline.",
+  "write",
+  "A good tagline should communicate a design philosophy.",
+  "Thoughtful spaces for everyday living."
+ ],
+ [
+  "Turn this into a formal library notice: 'No snacks by the computers.'",
+  "write",
+  "I can make that more formal.",
+  "Please refrain from consuming food near the library computers."
+ ],
+ [
+  "Create a short product description for my handmade ceramic mug.",
+  "write",
+  "I'd focus on its handmade appeal.",
+  "Enjoy your daily brew in a handmade ceramic mug with a distinctive character all its own."
+ ],
+ [
+  "Draft an email asking a publisher for a two-week extension. Don't send it.",
+  "write",
+  "I won't send anything.",
+  "Subject: Extension Request\n\nDear Editorial Team,\nCould I have an additional two weeks to complete my manuscript? Thank you for considering my request.\n\nBest regards"
+ ],
+ [
+  "Why do architects use courtyards in hot climates?",
+  "chat",
+  "There are several architectural reasons.",
+  "Courtyards can provide shade, encourage airflow, and reduce direct sunlight entering surrounding rooms."
+ ],
+ [
+  "Explain the difference between a library catalogue and a bibliography.",
+  "chat",
+  "Both are useful for finding books.",
+  "A catalogue describes items held by a collection. A bibliography lists works associated with a topic, author, or publication."
+ ],
+ [
+  "Brainstorm three hobbies that don't require much storage space.",
+  "chat",
+  "There are plenty of compact hobbies.",
+  "Try origami, digital sketching, or birdwatching. Each needs little equipment and minimal storage."
+ ],
+ [
+  "Without looking anything up, explain what a reverse proxy does.",
+  "chat",
+  "I can explain that from general knowledge.",
+  "A reverse proxy receives client requests and forwards them to backend servers. It can also handle caching, load balancing, and TLS termination."
+ ],
+ [
+  "Should I choose hardcover or paperback for a small print run?",
+  "chat",
+  "That depends on your publishing goals.",
+  "Choose paperback to keep production costs low. Choose hardcover if durability and a premium presentation justify the higher unit cost."
+ ],
+ [
+  "Why might a restaurant deliberately keep its menu small?",
+  "chat",
+  "A smaller menu can have several advantages.",
+  "A smaller menu simplifies preparation, reduces ingredient waste, and helps the kitchen maintain consistent quality."
+ ],
+ [
+  "Don't search for examples. What makes a building feel welcoming?",
+  "chat",
+  "Welcoming architecture involves several design principles.",
+  "Visible entrances, comfortable lighting, human-scale proportions, and accessible pathways help visitors feel oriented and comfortable."
+ ],
+ [
+  "Is it reasonable to refuse a donated box of damaged library books?",
+  "chat",
+  "Donation policies can vary.",
+  "Yes. Damaged books can require costly repairs or introduce mold. A brief explanation of the library's acceptance criteria is appropriate."
+ ],
+ [
+  "Help me think through watercolor versus acrylic painting as a beginner.",
+  "chat",
+  "Both are popular among beginners.",
+  "Watercolor is portable and easy to clean but less forgiving of mistakes. Acrylic allows easier corrections and works well for bold, opaque colors."
+ ],
+ [
+  "I don't want commands or changes. What does a full disk do to a server?",
+  "chat",
+  "I won't run any commands.",
+  "A full disk can prevent logging, interrupt database writes, block updates, and cause applications to fail when they cannot create temporary files."
+ ]
+]

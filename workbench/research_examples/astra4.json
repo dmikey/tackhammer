@@ -1,0 +1,87 @@
+{
+  "plan": [
+    "Assess irrigation needs across twelve farms, accounting for crop stages, rainfall records, and soil differences; work has not begun.",
+    "Prepare a compliance assessment covering three standards, multiple facilities, and overlapping documentation requirements; nothing has been organized yet.",
+    "Develop a village migration history from interviews, archival records, and family timelines; the project remains entirely unstarted.",
+    "Evaluate eight suppliers against pricing, delivery reliability, sustainability requirements, and contractual exceptions; no assessment structure exists yet.",
+    "Investigate recurring customer complaints across four products, three support channels, and two reporting periods; analysis has not started.",
+    "Design a regional bus service assessment covering accessibility, passenger demand, operating costs, and neighborhood coverage; all work remains outstanding."
+  ],
+  "search": [
+    "Determine last season's wheat yield for Brookfield Farm; no harvest record or other supporting source has been located.",
+    "Establish the applicable inspection frequency for warehouse equipment; the governing standard has not been identified.",
+    "Confirm when the village cooperative opened; no interview transcript, dated photograph, or archival account is available yet.",
+    "Determine whether Northbridge Supplies offers educational discounts; no relevant pricing document or supplier statement has been found.",
+    "Establish the refund deadline for annual subscriptions; no applicable policy document has been located.",
+    "Calculate weekday departures from Riverside Station; no current timetable or equivalent service record is available."
+  ],
+  "read": [
+    "Determine last season's wheat yield for Brookfield Farm; its annual harvest ledger is available but remains unopened.",
+    "Establish the applicable inspection frequency for warehouse equipment; the governing standard is downloaded but its provisions remain unexamined.",
+    "Confirm when the village cooperative opened; an interview transcript covering its founding is available but unexamined.",
+    "Determine whether Northbridge Supplies offers educational discounts; its current pricing handbook is attached but has not been examined.",
+    "Establish the refund deadline for annual subscriptions; the applicable policy document is open but its terms remain unchecked.",
+    "Calculate weekday departures from Riverside Station; the current timetable is available but nobody has examined its entries."
+  ],
+  "compare": [
+    "Assess orchard production estimates; independent farm ledgers and packing-house summaries have been examined separately but not evaluated together.",
+    "Evaluate compliance with storage requirements; separate auditor reports and facility inspection records are summarized without assessing their respective coverage.",
+    "Establish the cooperative's founding circumstances; three independently recorded eyewitness accounts have been summarized separately, with agreement still unknown.",
+    "Assess supplier delivery reliability; independent warehouse logs and carrier records are summarized, but their consistency remains unknown.",
+    "Evaluate reported outage duration; customer ticket summaries and independently maintained monitoring records have each been examined in isolation.",
+    "Estimate peak passenger demand; independent manual counts and automated boarding records are summarized without assessing their correspondence."
+  ],
+  "clarify": [
+    "Calculate the requested farm's fertilizer expenditure; the user owns two farms and has not specified which one.",
+    "Assess compliance against the user's preferred certification scheme; two eligible alternatives exist and neither has been selected.",
+    "Prepare the requested family history; two relatives share the supplied name, and only the user knows the intended subject.",
+    "Recommend a supplier under the user's budget ceiling; no spending limit was provided or recorded elsewhere.",
+    "Draft a response reflecting the customer's preferred remedy; both replacement and credit are available, but their preference is unknown.",
+    "Optimize the user's commute; the fastest route costs more, and the user has not specified which priority matters."
+  ],
+  "delegate": [
+    "Validate crop-loss estimates from two independent ledgers; an authorized second analyst is available while you examine the first.",
+    "Assess two separate certification annexes concurrently; an approved reviewer can independently examine one while you handle the other.",
+    "Extract dates from two unrelated interview collections; a consent-cleared researcher is available to examine the second collection independently.",
+    "Evaluate separate technical and financial submissions; an authorized procurement colleague can independently assess pricing while you examine technical qualifications.",
+    "Investigate complaints across two independent ticket queues; a permitted support analyst is available to examine the second queue concurrently.",
+    "Assess accessibility at two unrelated transit corridors; an approved field reviewer can independently evaluate one while you examine the other."
+  ],
+  "reconcile": [
+    "Determine Brookfield Farm's wheat yield; examined harvest and storage records report different totals for the same season.",
+    "Establish mandatory inspection intervals; two apparently applicable provisions specify different frequencies, and their precedence remains unresolved.",
+    "Date the cooperative's opening; two firsthand witnesses independently give different years, with neither account yet established as stronger.",
+    "Determine the agreed delivery deadline; the signed order and supplier acknowledgment specify different dates without an established amendment history.",
+    "Establish refund eligibility; the published policy and current internal guidance prescribe incompatible outcomes for the same subscription.",
+    "Confirm Riverside's final weekday departure; the operator timetable and station notice disagree, and both appear current."
+  ],
+  "repair": [
+    "Finalize Brookfield Farm's yield summary; the polished draft says  eighty tonnes, although both verified records establish seventy tonnes.",
+    "Complete the compliance report; its conclusion claims quarterly inspections despite the verified governing clause requiring monthly inspections.",
+    "Publish the cooperative's history; the completed narrative gives 1984, although authenticated founding records and corroborated testimony establish 1986.",
+    "Submit the supplier recommendation; the finished table lists a twelve-day lead time despite the confirmed contract specifying twenty days.",
+    "Send the refund explanation; the polished response promises thirty days, although the verified applicable policy allows fourteen days.",
+    "Release the Riverside timetable summary; the completed draft lists nine departures, but the checked official schedule contains eleven."
+  ],
+  "finish": [
+    "Finalize Brookfield Farm's yield summary; both verified records establish seventy tonnes, matching the complete draft and its citations.",
+    "Complete the compliance report; every applicable clause is checked, monthly inspections are accurately stated, and all supporting references are included.",
+    "Publish the cooperative's history; authenticated records and corroborated testimony establish 1986, correctly reflected throughout the approved narrative.",
+    "Submit the supplier recommendation; all evaluation criteria are addressed, and the confirmed twenty-day contractual lead time is accurately reported.",
+    "Send the refund explanation; the complete response accurately states the verified fourteen-day deadline and addresses every customer question.",
+    "Release the Riverside timetable summary; all eleven departures match the current official schedule, and every requested detail is included."
+  ],
+  "stop": [
+    "Calculate individual farm yields; the owner withdrew authorization, and the required private harvest records cannot lawfully be accessed.",
+    "Complete the confidential compliance assessment; access authorization was revoked, and no permitted evidence source remains available.",
+    "Prepare the interviewee's oral history; the participant withdrew publication consent and explicitly prohibited further use of the recording.",
+    "Continue evaluating supplier bids; the purchasing authority formally cancelled the tender and instructed reviewers to cease all work.",
+    "Investigate a private customer account; identity verification failed, and policy prohibits further access or alternative investigation.",
+    "Complete the proposed route assessment; the commissioning authority cancelled the project and expressly withdrew the research request."
+  ],
+  "advice": [
+    "Balance minimal contrast pairs so a single evidence-state change determines the correct action.",
+    "Randomize domain order and wording to reduce positional shortcuts and superficial lexical cues.",
+    "Measure per-label confusion, especially source availability, unresolved contradictions, and verified completion."
+  ]
+}

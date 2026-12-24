@@ -23,18 +23,26 @@ def sources(root):
             yield Path(entry.path)
 
 
-def functions(root,issue,anchors_only=False):
+def functions(root,issue,anchors_only=False,paths=None):
     title=issue.splitlines()[0]
     lower=issue.lower()
     primary,words=terms(title),terms(issue)
     calls=set(re.findall(r'(\w+)\s*\(',title.lower()))
     qualified=set(re.findall(r'\b(\w+)\.(\w+)\s*\(',lower))
+    qualified.update((owner.lower(),method.lower()) for owner,method in
+                     re.findall(r'`(\w+)\.(\w+)`',title))
+    # A sentence-initial verb can collide with a method of the same name.
+    # Keep lexical overlap, but require symbol evidence for the name bonus.
+    leading=re.match(r'^([A-Z][a-z]+)\s+',title)
+    prose=leading[1].lower() if leading else None
+    if prose and re.search(r'(?i)(?:`|\.)'+re.escape(prose)+r'(?:`|\s*\()',issue):
+        prose=None
     stack=set(re.findall(r'in (\w+)\s*\n',issue.lower()))
-    paths=set(re.findall(r'(\w+\.py)',issue.lower()))
+    mentioned_files=set(re.findall(r'(\w+\.py)',issue.lower()))
     anchors = re.findall(r'(\w+)\s*\(\)',title) if anchors_only else ()
-    for p in sources(root):
+    for p in (sources(root) if paths is None else paths):
         rel = str(p.relative_to(root))
-        trace = int(p.name.lower() in paths)
+        trace = int(p.name.lower() in mentioned_files)
         module = int(p.stem.lower() in words)
         src=p.read_text(errors='replace')
         if anchors_only and not any('def '+n+'(' in src or 'class '+n in src for n in anchors):continue
@@ -53,7 +61,8 @@ def functions(root,issue,anchors_only=False):
             shared=words&tok
             if not shared and name not in calls:continue
             parts=set(name.split('_'))-{''}
-            f=dict(qualified=int((container,name) in qualified),call=int(name in calls),title_name=int(name in primary),mention=int(name in words),
+            title_match=name in primary and (name!=prose or m[3]==leading[1] or name in calls)
+            f=dict(qualified=int((container,name) in qualified),call=int(name in calls),title_name=int(title_match),mention=int(name in words),
                    trace=trace,frame=int(name in stack),
                    module=module,owner=int(container in words),
                    partial=len(parts&primary),body_title=len(tok&primary),shared=len(shared),
@@ -64,6 +73,17 @@ def functions(root,issue,anchors_only=False):
 def prior(f):
     return (60*f.get('qualified',0)+50*f['call']+18*f['title_name']+8*f['frame']+5*f['trace']+3*f['module']+
             3*f['mention']+2*f['owner']+f['partial']+f['body_title']+0.15*f['shared'])
+
+def grounded_site(root,issue,paths):
+    """Resolve a source definition only when the strongest evidence is unique."""
+    from repair_budget import strength
+    ranked=heapq.nlargest(2,((loc,features) for loc,features in functions(root,issue,paths=paths)
+                           if strength(features)==2),key=lambda item:prior(item[1]))
+    if not ranked or len(ranked)==2 and prior(ranked[0][1])==prior(ranked[1][1]):
+        return
+    (path,first,_),_=ranked[0]
+    return path,first
+
 
 def shortlist(root,issue):
     return heapq.nlargest(25,functions(root,issue),key=lambda pair:prior(pair[1]))

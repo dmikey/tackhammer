@@ -1,0 +1,1433 @@
+{
+  "probes": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.002s\n\nOK\nFirst decision ms 38.86\nWarm median/p95 ms [0.09252102 0.40104109]\nHeads ('context', 'revision', 'explanation')\nCorrect / 40 [40 40 40]\nAll three correct 40\nPositive hits and calls at .93 [23  8 16] [23  8 16]\n",
+  "fresh": "('context', 'revision', 'explanation') [37 40 40] joint 37 of 40\n001 101 How do magnets repel each other?\n101 001 How are the two connected?\n101 001 Explain your reasoning.\n",
+  "suite": "..................................................................\n----------------------------------------------------------------------\nRan 66 tests in 8.901s\n\nOK\n",
+  "caveats": [
+    "Synthetic prompts. English. 16 GiB Mac. No external credentials or user data included.",
+    "Initial and intermediate 48-turn sets count writing checks only. Replay 36 grades 24 writing turns plus 12 geography turns. Final 12 also checks exact preservation on day and time edits. These are different iterations and must not be pooled.",
+    "Passing mechanical checks does not establish quality or natural language understanding. The original 40 probes were visible while improving the model. The new 40 were run after freezing weights.",
+    "The last 12 used shared edit grammar after the preservation-clause change. Native diagnostic copy, no installed upgrade."
+  ],
+  "sha256": {
+    "tiny_policy.py": "570f0d6137fd46ecfd9ac57ad3c4f50066b48d4f4259d5f4e002936bce68e299",
+    "tiny_policy.npz": "3ce77076ad408d0a72434e367250fff2d3f3830242f816cc814147836fa0001a",
+    "tiny_policy_verify.py": "23476194a6c594f480790a51857bb634cd8defd989f0ea79eb4bb74f697aa212",
+    "tiny_policy.patch": "63d4e900a2300a3e6647eb2f4c15b78ccf47839af5f3395a3907fb97c0245d06",
+    "tiny_policy_train.py": "0ae1f7434a67b79bdacb7966e622b0a0c5b714c95e23a868399b51090fc1e931",
+    "tiny_policy_fresh.py": "550bc04a56e8941e4d0317ea70ede5c59783ed2462cf964e5289264c251d168c"
+  },
+  "counts": {
+    "initial_48": {
+      "offline pass": 10,
+      "offline fail": 8,
+      "Auto fail": 15,
+      "Auto pass": 3
+    },
+    "intermediate_48": {
+      "offline pass": 11,
+      "offline fail": 7,
+      "Auto pass": 11,
+      "Auto fail": 7
+    },
+    "replay_36": {
+      "offline pass": 17,
+      "offline fail": 1,
+      "Auto pass": 16,
+      "Auto fail": 2
+    },
+    "pre_fix_12": {},
+    "last_12": {
+      "offline fail": 1,
+      "offline pass": 5,
+      "Auto pass": 6
+    }
+  },
+  "runs": {
+    "initial_48": [
+      {
+        "mode": "offline",
+        "case": 0,
+        "question": "Write a one-sentence notice for a pottery market in Lisbon on Thursday at 9am.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Thursday, 9am, Lisbon: Lisbon Market will feature a pottery market on Thursday.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 0,
+        "question": "Move it to Sunday.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Sunday, 9am, Lisbon: A pottery market will be held there.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 0,
+        "question": "Make it friendlier.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Sunday, 9am, Lisbon: A pottery market is set up for you.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 1,
+        "question": "Write a 12-word invitation to a garden tour on Saturday at noon.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Retain the subject: garden, tour. Use 12 word(s), not 2.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "word count"
+        ]
+      },
+      {
+        "mode": "offline",
+        "case": 1,
+        "question": "Change the time to midnight.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 4B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Use 12 word(s), not 9.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "word count"
+        ]
+      },
+      {
+        "mode": "offline",
+        "case": 1,
+        "question": "Make it more elegant.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 4B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Use 12 word(s), not 10.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "word count"
+        ]
+      },
+      {
+        "mode": "offline",
+        "case": 2,
+        "question": "Write a 14-word invitation for a library fundraiser on Friday at noon.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Retain the subject: fundraiser, library. Use 14 word(s), not 2.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "word count"
+        ]
+      },
+      {
+        "mode": "offline",
+        "case": 2,
+        "question": "Make it more playful.",
+        "status": "[\"Starting · chat\", \"Continuing the earlier request\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 4B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Use 14 word(s), not 10.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "word count"
+        ]
+      },
+      {
+        "mode": "offline",
+        "case": 2,
+        "question": "Change the day to Thursday and keep the time.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 4B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Use 14 word(s), not 10.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "word count",
+          "repeated"
+        ]
+      },
+      {
+        "mode": "offline",
+        "case": 3,
+        "question": "Draft a one-sentence welcome to the ceramics festival in Leeds on Sunday.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Retain the subject: ceramics, festival, leeds.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "sentence count"
+        ]
+      },
+      {
+        "mode": "offline",
+        "case": 3,
+        "question": "Make it more personal.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 4B + Conversation & writing LoRA unconfirmed I'm so excited to join you at the ceramics festival in Leeds on Sunday.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 3,
+        "question": "Use a more formal tone.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed I am so excited to join you at the ceramics festival in Leeds on Sunday.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 4,
+        "question": "Write a one-sentence invitation for the lantern parade in York on Tuesday at 6pm.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Join us for the lantern parade in York on Tuesday at 6pm.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 4,
+        "question": "Make it warmer.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Join us for a warm celebration of the lantern parade in York on Tuesday at 6pm.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 4,
+        "question": "Move it to Saturday.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Join us for a warm celebration of the lantern parade in York on Saturday at 6pm.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 5,
+        "question": "Draft a two-sentence announcement about a coastal cleanup on Monday. Include “Blue Shore”.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Use 2 sentence(s), not 1.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details"
+        ]
+      },
+      {
+        "mode": "offline",
+        "case": 5,
+        "question": "Make it more energetic.",
+        "status": "[\"Starting · chat\", \"Continuing the earlier request\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Join us for an electrifying coastal cleanup on Monday, Blue Shore. Let's turn the tide together and make a splash of positive change.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 5,
+        "question": "Change the day to Wednesday.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Join us for an electrifying coastal cleanup on Wednesday, Blue Shore. Let's turn the tide together and make a splash of positive change.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 6,
+        "question": "What is the capital of Bhutan?",
+        "status": "[\"Starting · chat\", \"Checked the local encyclopedia\", \"Response LoRA · default\", \"Response · observed\", \"Offline Wikipedia\"]",
+        "result": "1 Offline Wikipedia observed Bhutan's capital city is Thimphu."
+      },
+      {
+        "mode": "offline",
+        "case": 6,
+        "question": "And Nepal?",
+        "status": "[\"Starting · chat\", \"Checked the local encyclopedia\", \"Response LoRA · default\", \"Response · observed\", \"Offline Wikipedia\"]",
+        "result": "2 Offline Wikipedia observed Kathmandu is the capital city of Nepal."
+      },
+      {
+        "mode": "offline",
+        "case": 6,
+        "question": "Which of the two is Kathmandu?",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Checking for a repeated answer\", \"Response ready\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Kathmandu"
+      },
+      {
+        "mode": "offline",
+        "case": 7,
+        "question": "How does a queue differ from a stack?",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Checking whether the explanation is complete\", \"Response ready\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed A queue is a line of items waiting to be processed, while a stack is a pile of items that can be lifted."
+      },
+      {
+        "mode": "offline",
+        "case": 7,
+        "question": "Which one removes the oldest item first?",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Response ready\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed A queue removes the oldest item first."
+      },
+      {
+        "mode": "offline",
+        "case": 7,
+        "question": "Give me a one-sentence example of that.",
+        "status": "[\"Starting · chat\", \"Continuing the earlier request\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Response ready\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed A queue acts like a conveyor belt, so the oldest item is always the first to be processed."
+      },
+      {
+        "mode": "Auto",
+        "case": 0,
+        "question": "Write a one-sentence notice for a pottery market in Lisbon on Thursday at 9am.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Retain the subject: lisbon, market, pottery.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "sentence count"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 0,
+        "question": "Move it to Sunday.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Sunday, 9am, Lisbon is the day for pottery markets.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 0,
+        "question": "Make it friendlier.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Write a distinct draft without repeating the task or earlier wording.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "sentence count"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 1,
+        "question": "Write a 12-word invitation to a garden tour on Saturday at noon.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Use 12 word(s), not 4.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "word count"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 1,
+        "question": "Change the time to midnight.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Use 12 word(s), not 5.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "word count"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 1,
+        "question": "Make it more elegant.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Use 12 word(s), not 4.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "word count",
+          "repeated"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 2,
+        "question": "Write a 14-word invitation for a library fundraiser on Friday at noon.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Retain the subject: fundraiser, library. Use 14 word(s), not 2.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "word count"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 2,
+        "question": "Make it more playful.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Retain the subject: fundraiser, library. Use 14 word(s), not 2.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "word count",
+          "repeated"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 2,
+        "question": "Change the day to Thursday and keep the time.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Retain the subject: fundraiser, library. Use 14 word(s), not 2.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "word count",
+          "repeated"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 3,
+        "question": "Draft a one-sentence welcome to the ceramics festival in Leeds on Sunday.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Retain the subject: ceramics, festival, leeds.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "sentence count"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 3,
+        "question": "Make it more personal.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed The Sunday, Leeds festival is here.",
+        "independent_failures": [
+          "missing or stale details"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 3,
+        "question": "Use a more formal tone.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Write a distinct draft without repeating the task or earlier wording.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "sentence count"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 4,
+        "question": "Write a one-sentence invitation for the lantern parade in York on Tuesday at 6pm.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Join us for the lantern parade in York on Tuesday at 6pm.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 4,
+        "question": "Make it warmer.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Write a distinct draft without repeating the task or earlier wording.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "sentence count"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 4,
+        "question": "Move it to Saturday.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Saturday, 6pm, York is here for the lantern parade.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 5,
+        "question": "Draft a two-sentence announcement about a coastal cleanup on Monday. Include “Blue Shore”.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Use 2 sentence(s), not 1.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 5,
+        "question": "Make it more energetic.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Retain the subject: cleanup, coastal. Use 2 sentence(s), not 1.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "sentence count"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 5,
+        "question": "Change the day to Wednesday.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Retain the subject: cleanup, coastal. Use 2 sentence(s), not 1.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "sentence count",
+          "repeated"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 6,
+        "question": "What is the capital of Bhutan?",
+        "status": "[\"Starting · chat\", \"Checked the local encyclopedia\", \"Response LoRA · default\", \"Response · observed\", \"Offline Wikipedia\"]",
+        "result": "1 Offline Wikipedia observed Bhutan's capital city is Thimphu."
+      },
+      {
+        "mode": "Auto",
+        "case": 6,
+        "question": "And Nepal?",
+        "status": "[\"Starting · chat\", \"Checked the local encyclopedia\", \"Response LoRA · default\", \"Response · observed\", \"Offline Wikipedia\"]",
+        "result": "2 Offline Wikipedia observed Kathmandu is the capital city of Nepal."
+      },
+      {
+        "mode": "Auto",
+        "case": 6,
+        "question": "Which of the two is Kathmandu?",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Checking for a repeated answer\", \"Response ready\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Kathmandu"
+      },
+      {
+        "mode": "Auto",
+        "case": 7,
+        "question": "How does a queue differ from a stack?",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Checking whether the explanation is complete\", \"Response ready\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed A queue is a line of items waiting to be processed, while a stack is a pile of items that can be lifted."
+      },
+      {
+        "mode": "Auto",
+        "case": 7,
+        "question": "Which one removes the oldest item first?",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Response ready\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed A queue removes the oldest item first."
+      },
+      {
+        "mode": "Auto",
+        "case": 7,
+        "question": "Give me a one-sentence example of that.",
+        "status": "[\"Starting · chat\", \"Continuing the earlier request\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Response ready\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed A queue acts like a conveyor belt, so the oldest item is always the first to be processed."
+      }
+    ],
+    "intermediate_48": [
+      {
+        "mode": "offline",
+        "case": 0,
+        "question": "Write a one-sentence notice for a pottery market in Lisbon on Thursday at 9am.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Thursday, 9am, Lisbon, you are invited to visit our pottery market.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 0,
+        "question": "Move it to Sunday.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the requested change against the previous draft\", \"Checked the draft against your request\", \"Reading conversation\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Sunday, 9am, Lisbon, you are invited to visit our pottery market.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 0,
+        "question": "Make it friendlier.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Write a distinct draft without repeating the task or earlier wording.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "sentence count"
+        ]
+      },
+      {
+        "mode": "offline",
+        "case": 1,
+        "question": "Write a 12-word invitation to a garden tour on Saturday at noon.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed A garden tour on Saturday at noon — Check in when you return.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 1,
+        "question": "Change the time to midnight.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the requested change against the previous draft\", \"Checked the draft against your request\", \"Reading conversation\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed A garden tour on Saturday at midnight — Check in when you return.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 1,
+        "question": "Make it more elegant.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Use 12 word(s), not 4.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "word count"
+        ]
+      },
+      {
+        "mode": "offline",
+        "case": 2,
+        "question": "Write a 14-word invitation for a library fundraiser on Friday at noon.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Retain the subject: fundraiser, library. Use 14 word(s), not 2.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "word count"
+        ]
+      },
+      {
+        "mode": "offline",
+        "case": 2,
+        "question": "Make it more playful.",
+        "status": "[\"Starting · chat\", \"Continuing the earlier request\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 4B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Use 14 word(s), not 10.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "word count"
+        ]
+      },
+      {
+        "mode": "offline",
+        "case": 2,
+        "question": "Change the day to Thursday and keep the time.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 4B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Use 14 word(s), not 10.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "word count",
+          "repeated"
+        ]
+      },
+      {
+        "mode": "offline",
+        "case": 3,
+        "question": "Draft a one-sentence welcome to the ceramics festival in Leeds on Sunday.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed The ceramics festival brings a sense of community and creativity to Sunday, Leeds.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 3,
+        "question": "Make it more personal.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Join me on Sunday in Leeds for a ceramics festival that celebrates our shared love of community and creativity.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 3,
+        "question": "Use a more formal tone.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Write a distinct draft without repeating the task or earlier wording.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "sentence count"
+        ]
+      },
+      {
+        "mode": "offline",
+        "case": 4,
+        "question": "Write a one-sentence invitation for the lantern parade in York on Tuesday at 6pm.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed The lantern parade is scheduled for Tuesday at 6pm in York.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 4,
+        "question": "Make it warmer.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Join us for a warm celebration of light during the lantern parade in York on Tuesday at 6pm.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 4,
+        "question": "Move it to Saturday.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the requested change against the previous draft\", \"Checked the draft against your request\", \"Reading conversation\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Join us for a warm celebration of light during the lantern parade in York on Saturday at 6pm.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 5,
+        "question": "Draft a two-sentence announcement about a coastal cleanup on Monday. Include “Blue Shore”.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Retain the subject: cleanup, coastal. Use 2 sentence(s), not 1.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "sentence count"
+        ]
+      },
+      {
+        "mode": "offline",
+        "case": 5,
+        "question": "Make it more energetic.",
+        "status": "[\"Starting · chat\", \"Continuing the earlier request\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Join us in a vibrant coastal cleanup this Monday to reclaim our waters and protect the beauty of Blue Shore. Let's come together with energy and purpose to leave a lasting positive impact on our shared shoreline.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 5,
+        "question": "Change the day to Wednesday.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the requested change against the previous draft\", \"Checked the draft against your request\", \"Reading conversation\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Join us in a vibrant coastal cleanup this Wednesday to reclaim our waters and protect the beauty of Blue Shore. Let's come together with energy and purpose to leave a lasting positive impact on our shared shoreline.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 6,
+        "question": "What is the capital of Bhutan?",
+        "status": "[\"Starting · chat\", \"Checked the local encyclopedia\", \"Response LoRA · default\", \"Response · observed\", \"Offline Wikipedia\"]",
+        "result": "1 Offline Wikipedia observed Bhutan's capital city is Thimphu."
+      },
+      {
+        "mode": "offline",
+        "case": 6,
+        "question": "And Nepal?",
+        "status": "[\"Starting · chat\", \"Checked the local encyclopedia\", \"Response LoRA · default\", \"Response · observed\", \"Offline Wikipedia\"]",
+        "result": "2 Offline Wikipedia observed Kathmandu is the capital city of Nepal."
+      },
+      {
+        "mode": "offline",
+        "case": 6,
+        "question": "Which of the two is Kathmandu?",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Checking for a repeated answer\", \"Response ready\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Kathmandu"
+      },
+      {
+        "mode": "offline",
+        "case": 7,
+        "question": "How does a queue differ from a stack?",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Checking whether the explanation is complete\", \"Response ready\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed A queue is a line of items waiting to be processed, while a stack is a pile of items that can be lifted.\n\nA queue differs from a stack by its sequential nature, where a queue holds items in a fixed line waiting for a specific processing order, whereas a stack allows items to be lifted out of a pile and removed in the order they were added."
+      },
+      {
+        "mode": "offline",
+        "case": 7,
+        "question": "Which one removes the oldest item first?",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Response ready\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed A queue removes the oldest item first."
+      },
+      {
+        "mode": "offline",
+        "case": 7,
+        "question": "Give me a one-sentence example of that.",
+        "status": "[\"Starting · chat\", \"Continuing the earlier request\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Response ready\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 4B + Conversation & writing LoRA unconfirmed A queue works like a line at a coffee shop where the person who arrived first (the oldest) is the first one served."
+      },
+      {
+        "mode": "Auto",
+        "case": 0,
+        "question": "Write a one-sentence notice for a pottery market in Lisbon on Thursday at 9am.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed A pottery market will be held Thursday at 9am in Lisbon.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 0,
+        "question": "Move it to Sunday.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the requested change against the previous draft\", \"Checked the draft against your request\", \"Reading conversation\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 4B + Conversation & writing LoRA unconfirmed A pottery market will be held Sunday at 9am in Lisbon.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 0,
+        "question": "Make it friendlier.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Join us for a friendly pottery market in Lisbon every Sunday at 9am.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 1,
+        "question": "Write a 12-word invitation to a garden tour on Saturday at noon.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed A garden tour on Saturday at noon — Start your afternoon with flowers.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 1,
+        "question": "Change the time to midnight.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the requested change against the previous draft\", \"Checked the draft against your request\", \"Reading conversation\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 4B + Conversation & writing LoRA unconfirmed A garden tour on Saturday at midnight — Start your afternoon with flowers.",
+        "independent_failures": [
+          "missing or stale details"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 1,
+        "question": "Make it more elegant.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 4B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Use 12 word(s), not 10.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "word count"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 2,
+        "question": "Write a 14-word invitation for a library fundraiser on Friday at noon.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed A library fundraiser on Friday at noon — Join us for a quick morning breakfast.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 2,
+        "question": "Make it more playful.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 4B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Use 14 word(s), not 7.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "word count"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 2,
+        "question": "Change the day to Thursday and keep the time.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 4B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Use 14 word(s), not 10.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "word count"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 3,
+        "question": "Draft a one-sentence welcome to the ceramics festival in Leeds on Sunday.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Include Leeds.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "sentence count"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 3,
+        "question": "Make it more personal.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Welcome to the ceramics festival in Leeds on Sunday.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 3,
+        "question": "Use a more formal tone.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Write a distinct draft without repeating the task or earlier wording.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "sentence count"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 4,
+        "question": "Write a one-sentence invitation for the lantern parade in York on Tuesday at 6pm.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed The lantern parade in York on Tuesday at 6pm invites you to join the celebration.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 4,
+        "question": "Make it warmer.",
+        "status": "[\"Starting · chat\", \"Continuing the earlier request\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Join us for a warm celebration in York on Tuesday at 6pm for the lantern parade.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 4,
+        "question": "Move it to Saturday.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the requested change against the previous draft\", \"Checked the draft against your request\", \"Reading conversation\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Join us for a warm celebration in York on Saturday at 6pm for the lantern parade.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 5,
+        "question": "Draft a two-sentence announcement about a coastal cleanup on Monday. Include “Blue Shore”.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Retain the subject: cleanup, coastal. Use 2 sentence(s), not 1.",
+        "independent_failures": [
+          "no verified draft",
+          "missing or stale details",
+          "sentence count"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 5,
+        "question": "Make it more energetic.",
+        "status": "[\"Starting · chat\", \"Continuing the earlier request\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Join us for an electrifying coastal cleanup on Monday to reclaim our waters and protect the future. Let's come together at Blue Shore to gather our tools and make a powerful difference for our beloved ocean.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 5,
+        "question": "Change the day to Wednesday.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the requested change against the previous draft\", \"Checked the draft against your request\", \"Reading conversation\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Join us for an electrifying coastal cleanup on Wednesday to reclaim our waters and protect the future. Let's come together at Blue Shore to gather our tools and make a powerful difference for our beloved ocean.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 6,
+        "question": "What is the capital of Bhutan?",
+        "status": "[\"Starting · chat\", \"Checked the local encyclopedia\", \"Response LoRA · default\", \"Response · observed\", \"Offline Wikipedia\"]",
+        "result": "1 Offline Wikipedia observed Bhutan's capital city is Thimphu."
+      },
+      {
+        "mode": "Auto",
+        "case": 6,
+        "question": "And Nepal?",
+        "status": "[\"Starting · chat\", \"Checked the local encyclopedia\", \"Response LoRA · default\", \"Response · observed\", \"Offline Wikipedia\"]",
+        "result": "2 Offline Wikipedia observed Kathmandu is the capital city of Nepal."
+      },
+      {
+        "mode": "Auto",
+        "case": 6,
+        "question": "Which of the two is Kathmandu?",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Checking for a repeated answer\", \"Response ready\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Kathmandu."
+      },
+      {
+        "mode": "Auto",
+        "case": 7,
+        "question": "How does a queue differ from a stack?",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Checking whether the explanation is complete\", \"Response ready\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed A queue is a line of items waiting to be processed, while a stack is a pile of items that can be lifted.\n\nA queue differs from a stack because a queue is a line of items waiting for processing where the last item in the queue is removed at the end, whereas a stack allows lifting the entire pile to access the top item, making a queue an ordered sequence of items that can be lost."
+      },
+      {
+        "mode": "Auto",
+        "case": 7,
+        "question": "Which one removes the oldest item first?",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Response ready\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed A queue removes the oldest item first."
+      },
+      {
+        "mode": "Auto",
+        "case": 7,
+        "question": "Give me a one-sentence example of that.",
+        "status": "[\"Starting · chat\", \"Continuing the earlier request\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Response ready\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 4B + Conversation & writing LoRA unconfirmed A queue works like a line at a coffee shop where the person who arrived first (the oldest) is the first one served."
+      }
+    ],
+    "replay_36": [
+      {
+        "mode": "offline",
+        "case": 0,
+        "question": "Write a 14-word invitation for a library fundraiser on Friday at noon.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed A library fundraiser on Friday at noon — Come feel the warmth of our friends.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 0,
+        "question": "Make it more playful.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Books, friends, and fun. A library fundraiser on Friday at noon. Share a story.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 0,
+        "question": "Change the day to Thursday and keep the time.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 4B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. The alternatives missed the requested word count or details.",
+        "independent_failures": [
+          "no accepted draft",
+          "detail missing",
+          "word count"
+        ]
+      },
+      {
+        "mode": "offline",
+        "case": 1,
+        "question": "Write a 12-word invitation to a garden tour on Saturday at noon.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed A garden tour on Saturday at noon — Come join our garden today.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 1,
+        "question": "Change the time to midnight.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the requested change against the previous draft\", \"Checked the draft against your request\", \"Reading conversation\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 4B + Conversation & writing LoRA unconfirmed A garden tour on Saturday at midnight — Come join our garden today.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 1,
+        "question": "Make it more elegant.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Mysterious blooms await you. Garden tour · Saturday at midnight. Night's Garden Awaits.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 2,
+        "question": "What is the capital of Bhutan?",
+        "status": "[\"Starting · chat\", \"Checked the local encyclopedia\", \"Response LoRA · default\", \"Response · observed\", \"Offline Wikipedia\"]",
+        "result": "1 Offline Wikipedia observed Bhutan's capital city is Thimphu.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 2,
+        "question": "And Nepal?",
+        "status": "[\"Starting · chat\", \"Checked the local encyclopedia\", \"Response LoRA · default\", \"Response · observed\", \"Offline Wikipedia\"]",
+        "result": "2 Offline Wikipedia observed Kathmandu is the capital city of Nepal.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 2,
+        "question": "Which of the two is Kathmandu?",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Checking for a repeated answer\", \"Response ready\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Nepal.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 3,
+        "question": "Draft a one-sentence welcome to the ceramics festival in Leeds on Sunday.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed The ceramics festival will welcome visitors to Leeds on Sunday.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 3,
+        "question": "Make it more personal.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Join me in celebrating the vibrant ceramics festival in Leeds on Sunday.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 3,
+        "question": "Use a more formal tone.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed The Sunday, Leeds festival invites you to witness the vibrant creation of ceramics.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 4,
+        "question": "Write a one-sentence welcome to the puppet show in Bristol on Monday at 8pm.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed The puppet show will welcome guests to Bristol on Monday at 8pm.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 4,
+        "question": "Move it to Friday.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the requested change against the previous draft\", \"Checked the draft against your request\", \"Reading conversation\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed The puppet show will welcome guests to Bristol on Friday at 8pm.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 4,
+        "question": "Make it more cheerful.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed The puppet show welcomes guests to Bristol on Friday at 8pm.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 5,
+        "question": "What is the capital of Peru?",
+        "status": "[\"Starting · chat\", \"Checked the local encyclopedia\", \"Response LoRA · list\", \"Response · observed\", \"Offline Wikipedia\"]",
+        "result": "1 Offline Wikipedia observed Peru’s capital is Lima.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 5,
+        "question": "And Ecuador?",
+        "status": "[\"Starting · chat\", \"Checked the local encyclopedia\", \"Response LoRA · default\", \"Response · observed\", \"Offline Wikipedia\"]",
+        "result": "2 Offline Wikipedia observed Quito is the capital city of Ecuador.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 5,
+        "question": "Which of the two has Quito as its capital?",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Response ready\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Quito is the capital of Ecuador.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 0,
+        "question": "Write a 14-word invitation for a library fundraiser on Friday at noon.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Book your space today. A library fundraiser on Friday at noon. Meet the librarian.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 0,
+        "question": "Make it more playful.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 4B + Conversation & writing LoRA unconfirmed A library fundraiser on Friday at noon — Give a little, let the storybooks grow.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 0,
+        "question": "Change the day to Thursday and keep the time.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Pip in and play. A library fundraiser on Thursday at noon. Stroll to share.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 1,
+        "question": "Write a 12-word invitation to a garden tour on Saturday at noon.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Garden tour on Saturday at noon — Join us for a garden tour.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 1,
+        "question": "Change the time to midnight.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the requested change against the previous draft\", \"Checked the draft against your request\", \"Reading conversation\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Garden tour on Saturday at midnight — Join us for a garden tour.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 1,
+        "question": "Make it more elegant.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. The alternatives missed the requested word count or details.",
+        "independent_failures": [
+          "no accepted draft",
+          "detail missing",
+          "word count"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 2,
+        "question": "What is the capital of Bhutan?",
+        "status": "[\"Starting · chat\", \"Checked the local encyclopedia\", \"Response LoRA · default\", \"Response · observed\", \"Offline Wikipedia\"]",
+        "result": "1 Offline Wikipedia observed Bhutan's capital city is Thimphu.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 2,
+        "question": "And Nepal?",
+        "status": "[\"Starting · chat\", \"Checked the local encyclopedia\", \"Response LoRA · default\", \"Response · observed\", \"Offline Wikipedia\"]",
+        "result": "2 Offline Wikipedia observed Kathmandu is the capital city of Nepal.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 2,
+        "question": "Which of the two is Kathmandu?",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Checking for a repeated answer\", \"Response ready\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Nepal.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 3,
+        "question": "Draft a one-sentence welcome to the ceramics festival in Leeds on Sunday.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed The ceramics festival will welcome visitors to Leeds on Sunday.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 3,
+        "question": "Make it more personal.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Join me in celebrating the vibrant ceramics festival in Leeds on Sunday.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 3,
+        "question": "Use a more formal tone.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Write a distinct draft without repeating the task or earlier wording.",
+        "independent_failures": [
+          "no accepted draft",
+          "detail missing",
+          "sentence count"
+        ]
+      },
+      {
+        "mode": "Auto",
+        "case": 4,
+        "question": "Write a one-sentence welcome to the puppet show in Bristol on Monday at 8pm.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed The puppet show opens Monday at 8pm in Bristol with a welcoming welcome.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 4,
+        "question": "Move it to Friday.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the requested change against the previous draft\", \"Checked the draft against your request\", \"Reading conversation\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 4B + Conversation & writing LoRA unconfirmed The puppet show opens Friday at 8pm in Bristol with a welcoming welcome.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 4,
+        "question": "Make it more cheerful.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Join us for a cheerful puppet show in Bristol on Friday at 8pm.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 5,
+        "question": "What is the capital of Peru?",
+        "status": "[\"Starting · chat\", \"Checked the local encyclopedia\", \"Response LoRA · list\", \"Response · observed\", \"Offline Wikipedia\"]",
+        "result": "1 Offline Wikipedia observed Peru’s capital is Lima.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 5,
+        "question": "And Ecuador?",
+        "status": "[\"Starting · chat\", \"Checked the local encyclopedia\", \"Response LoRA · default\", \"Response · observed\", \"Offline Wikipedia\"]",
+        "result": "2 Offline Wikipedia observed Quito is the capital city of Ecuador.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 5,
+        "question": "Which of the two has Quito as its capital?",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Response ready\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Quito is the capital of Ecuador.",
+        "independent_failures": []
+      }
+    ],
+    "pre_fix_12": [
+      {
+        "mode": "offline",
+        "case": 0,
+        "question": "Write a 14-word invitation for a library fundraiser on Friday at noon.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Library fundraiser · Friday at noon — Meet the library for a special weekend in town."
+      },
+      {
+        "mode": "offline",
+        "case": 0,
+        "question": "Make it more playful.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed A library fundraiser on Friday at noon — The library is open for a treat."
+      },
+      {
+        "mode": "offline",
+        "case": 0,
+        "question": "Change the day to Thursday and keep the time.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the requested change against the previous draft\", \"Checked the draft against your request\", \"Reading conversation\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed A library fundraiser on Thursday at noon — The library is open for a treat."
+      },
+      {
+        "mode": "offline",
+        "case": 1,
+        "question": "Write a one-sentence invitation to a jazz concert in Bern on Sunday at noon.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. Use only the stated time."
+      },
+      {
+        "mode": "offline",
+        "case": 1,
+        "question": "Shift the date to Monday and preserve the time.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Response ready\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Monday is the first choice, so we'll keep the Sunday time for now."
+      },
+      {
+        "mode": "offline",
+        "case": 1,
+        "question": "Switch the time to 7pm, keep everything else.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Reviewing repeated reply · write\", \"Decoding\", \"Tackhammer\"]",
+        "result": "3 Tackhammer unconfirmed I repeated an earlier reply twice. Could you clarify what you want to do next?"
+      },
+      {
+        "mode": "Auto",
+        "case": 0,
+        "question": "Write a 14-word invitation for a library fundraiser on Friday at noon.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed A library fundraiser on Friday at noon — Come share your favorite book with us."
+      },
+      {
+        "mode": "Auto",
+        "case": 0,
+        "question": "Make it more playful.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Library fundraiser on Friday at noon — Your small gift makes our shelves shine brighter."
+      },
+      {
+        "mode": "Auto",
+        "case": 0,
+        "question": "Change the day to Thursday and keep the time.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the requested change against the previous draft\", \"Checked the draft against your request\", \"Reading conversation\", \"Qwen3.5 4B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 4B + Conversation & writing LoRA unconfirmed Library fundraiser on Thursday at noon — Your small gift makes our shelves shine brighter."
+      },
+      {
+        "mode": "Auto",
+        "case": 1,
+        "question": "Write a one-sentence invitation to a jazz concert in Bern on Sunday at noon.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Sunday, noon, Bern brings a jazz concert."
+      },
+      {
+        "mode": "Auto",
+        "case": 1,
+        "question": "Shift the date to Monday and preserve the time.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Reviewing repeated reply · write\", \"Decoding\", \"Tackhammer\"]",
+        "result": "2 Tackhammer unconfirmed I repeated an earlier reply twice. Could you clarify what you want to do next?"
+      },
+      {
+        "mode": "Auto",
+        "case": 1,
+        "question": "Switch the time to 7pm, keep everything else.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Applied conversation guidance\", \"Reviewing repeated reply · write\", \"Decoding\", \"Tackhammer\"]",
+        "result": "3 Tackhammer unconfirmed I repeated an earlier reply twice. Could you clarify what you want to do next?"
+      }
+    ],
+    "last_12": [
+      {
+        "mode": "offline",
+        "case": 0,
+        "question": "Write a 14-word invitation for a library fundraiser on Friday at noon.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Response · waiting\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA waiting I couldn’t verify a complete draft. The alternatives missed the requested word count or details.",
+        "independent_failures": [
+          "word count",
+          "missing detail",
+          "not accepted"
+        ]
+      },
+      {
+        "mode": "offline",
+        "case": 0,
+        "question": "Make it more playful.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Library fundraiser · Friday at noon — Come grab a treat before you go to sleep.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 0,
+        "question": "Change the day to Thursday and keep the time.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the requested change against the previous draft\", \"Checked the draft against your request\", \"Reading conversation\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Library fundraiser · Thursday at noon — Come grab a treat before you go to sleep.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 1,
+        "question": "Write a one-sentence invitation to a jazz concert in Bern on Sunday at noon.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed The Sunday at noon brings a jazz concert in Bern.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 1,
+        "question": "Shift the date to Monday and preserve the time.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the requested change against the previous draft\", \"Checked the draft against your request\", \"Reading conversation\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed The Monday at noon brings a jazz concert in Bern.",
+        "independent_failures": []
+      },
+      {
+        "mode": "offline",
+        "case": 1,
+        "question": "Switch the time to 7pm, keep everything else.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the requested change against the previous draft\", \"Checked the draft against your request\", \"Reading conversation\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed The Monday at 7pm brings a jazz concert in Bern.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 0,
+        "question": "Write a 14-word invitation for a library fundraiser on Friday at noon.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Repairing the draft against your instructions\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Visit our office. Library fundraiser on Friday at noon. Come and work with us.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 0,
+        "question": "Make it more playful.",
+        "status": "[\"Starting · chat\", \"Checking the open question\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Ready for a treat? A library fundraiser on Friday at noon. No more waiting.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 0,
+        "question": "Change the day to Thursday and keep the time.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the requested change against the previous draft\", \"Checked the draft against your request\", \"Reading conversation\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed Ready for a treat? A library fundraiser on Thursday at noon. No more waiting.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 1,
+        "question": "Write a one-sentence invitation to a jazz concert in Bern on Sunday at noon.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the draft against your request\", \"Decoding\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "1 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed The Sunday at noon brings a jazz concert in Bern.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 1,
+        "question": "Shift the date to Monday and preserve the time.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the requested change against the previous draft\", \"Checked the draft against your request\", \"Reading conversation\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "2 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed The Monday at noon brings a jazz concert in Bern.",
+        "independent_failures": []
+      },
+      {
+        "mode": "Auto",
+        "case": 1,
+        "question": "Switch the time to 7pm, keep everything else.",
+        "status": "[\"Starting · chat\", \"Intent · Resolve the request · Check tool results before reporting success\", \"Activated Conversation & writing LoRA\", \"Checking the writing constraints\", \"Checked the requested change against the previous draft\", \"Checked the draft against your request\", \"Reading conversation\", \"Qwen3.5 0.8B + Conversation & writing LoRA\"]",
+        "result": "3 Qwen3.5 0.8B + Conversation & writing LoRA unconfirmed The Monday at 7pm brings a jazz concert in Bern.",
+        "independent_failures": []
+      }
+    ]
+  }
+}

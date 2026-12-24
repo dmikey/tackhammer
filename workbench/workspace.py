@@ -7,7 +7,9 @@ import sqlite3
 import subprocess
 import time
 
-EXTENSIONS = set(".py .swift .rs .sol .js .jsx .ts .tsx .go .mod .ex .exs .rb .java .kt .c .cpp .h .hpp .md .toml .yaml .yml .json .sh .css .html .sql .vue .svelte .txt .ipynb".split())
+from polyglot_line import LANGUAGES
+
+EXTENSIONS = {"."+ext for ext in LANGUAGES} | set(".py .swift .rs .sol .js .jsx .ts .tsx .go .mod .ex .exs .rb .java .kt .c .cpp .h .hpp .md .toml .yaml .yml .json .sh .css .html .svg .mmd .csv .tsv .sql .vue .svelte .txt .ipynb".split())
 EXCLUDE = {'.git','node_modules','.venv','vendor','dist','build','fixtures','package-lock.json','Cargo.lock','yarn.lock'}
 WORD = re.compile(r"[A-Za-z_][A-Za-z_0-9]{1,63}|[0-9]{2,8}")
 STOP = set("where what which how who can does is are this the that about with from for show explain find could would when please file code implemented implementation repository".split())
@@ -70,6 +72,8 @@ def tools(root, request):
             if first>len(lines):
                 raise ValueError('The line range starts beyond the end of the file.')
             return '\n'.join(f'{n}: {line}' for n,line in enumerate(lines[first-1:last],first))
+        if Path(relative).suffix.lower()=='.log':
+            return log_excerpt(root,relative) or '(No complete log entries)'
         source = read(root,relative,16000)
         return source or '(Empty file)'
     if command in ('/files','/findfile'):
@@ -89,9 +93,46 @@ def tools(root, request):
         return '\n'.join(result) or 'No indexed source files match that prefix.' 
     if command=='/search':
         if not argument.strip(): raise ValueError('Enter a symbol or phrase after /search.')
-        hits = index(str(root)).search(argument)
+        if argument.startswith('--auto '):
+            query = argument[7:].strip()
+            if not query: raise ValueError('Enter a search phrase.')
+            hits = index(str(root)).search(query, gate=True)
+        else:
+            hits = index(str(root)).search(argument)
         return '\n\n'.join(f"{h['path']}:{h['start']}–{h['end']}\n{h['text']}" for h in hits) or 'No matching indexed source.'
     raise ValueError('Use /status, /diff, /log, /read path, /files, or /search query.')
+
+
+def log_excerpt(root,relative):
+    """Read only the named project log. Missing data can be checked on a later tick."""
+    import stat
+    from diagnosis import excerpt
+    name=Path(relative)
+    if (name.is_absolute() or str(name)!=relative or name.suffix.lower()!='.log'
+            or any(p.startswith('.') or p in EXCLUDE for p in name.parts)):
+        raise ValueError('Choose a relative project log.')
+    flags=os.O_RDONLY|os.O_NOFOLLOW|os.O_DIRECTORY
+    fd=os.open(root,flags)
+    try:
+        for part in name.parts[:-1]:
+            child=os.open(part,flags,dir_fd=fd)
+            os.close(fd)
+            fd=child
+        with os.fdopen(os.open(name.name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=fd),'rb') as f:
+            info=os.fstat(f.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink!=1 or info.st_uid!=os.getuid():
+                raise ValueError('Choose a regular, user-owned log.')
+            f.seek(max(0,info.st_size-128000))
+            data=f.read(128000)
+        if b'\0' in data:raise ValueError('Choose a text log.')
+        if info.st_size>128000:data=data.partition(b'\n')[2]
+        return excerpt(data.decode('utf-8','replace'),1250)
+    except FileNotFoundError:
+        return ''
+    except OSError as exc:
+        raise ValueError('Check access to the approved log path.') from exc
+    finally:
+        os.close(fd)
 
 
 def safe_path(root, relative):

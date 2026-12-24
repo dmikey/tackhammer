@@ -1,0 +1,270 @@
+{
+  "face": {
+    "advances": [
+      "mono",
+      2.0
+    ],
+    "apertures": [
+      "humanist",
+      3.17
+    ],
+    "book": [
+      "classic",
+      3.0
+    ],
+    "bracketed": [
+      "classic",
+      3.91
+    ],
+    "calligraphic": [
+      "humanist",
+      2.33
+    ],
+    "classic": [
+      "classic",
+      2.0
+    ],
+    "clean": [
+      "modern",
+      2.58
+    ],
+    "compressed": [
+      "condensed",
+      2.0
+    ],
+    "condensed": [
+      "condensed",
+      3.81
+    ],
+    "contemporary": [
+      "modern",
+      3.17
+    ],
+    "contrast": [
+      "display",
+      3.46
+    ],
+    "crisp": [
+      "modern",
+      1.58
+    ],
+    "cursive": [
+      "editorial",
+      2.0
+    ],
+    "display": [
+      "display",
+      4.09
+    ],
+    "dramatic": [
+      "display",
+      3.46
+    ],
+    "editorial": [
+      "editorial",
+      3.58
+    ],
+    "equal": [
+      "mono",
+      2.0
+    ],
+    "feet": [
+      "classic",
+      2.0
+    ],
+    "fixed": [
+      "mono",
+      4.0
+    ],
+    "geometric": [
+      "modern",
+      4.09
+    ],
+    "hairline": [
+      "display",
+      1.58
+    ],
+    "hairlines": [
+      "display",
+      2.32
+    ],
+    "heavy": [
+      "display",
+      2.0
+    ],
+    "humanist": [
+      "humanist",
+      4.09
+    ],
+    "italic": [
+      "editorial",
+      3.0
+    ],
+    "italics": [
+      "editorial",
+      2.58
+    ],
+    "literary": [
+      "editorial",
+      2.58
+    ],
+    "modern": [
+      "modern",
+      2.58
+    ],
+    "narrow": [
+      "condensed",
+      4.0
+    ],
+    "open": [
+      "humanist",
+      3.17
+    ],
+    "proportions": [
+      "condensed",
+      2.54
+    ],
+    "roman": [
+      "classic",
+      1.58
+    ],
+    "rounded": [
+      "rounded",
+      4.09
+    ],
+    "serifs": [
+      "classic",
+      1.5
+    ],
+    "slant": [
+      "editorial",
+      2.0
+    ],
+    "slanted": [
+      "editorial",
+      1.58
+    ],
+    "soft": [
+      "rounded",
+      3.58
+    ],
+    "softly": [
+      "rounded",
+      2.32
+    ],
+    "stems": [
+      "display",
+      2.0
+    ],
+    "stroke": [
+      "display",
+      2.99
+    ],
+    "strokes": [
+      "humanist",
+      2.41
+    ],
+    "sweeping": [
+      "editorial",
+      1.58
+    ],
+    "terminals": [
+      "rounded",
+      3.75
+    ],
+    "traditional": [
+      "classic",
+      3.7
+    ],
+    "typewriter": [
+      "mono",
+      2.81
+    ],
+    "width": [
+      "mono",
+      4.0
+    ]
+  },
+  "tone": {
+    "amber": [
+      "warm",
+      3.46
+    ],
+    "apricot": [
+      "warm",
+      1.58
+    ],
+    "black": [
+      "dark",
+      2.58
+    ],
+    "blue": [
+      "cool",
+      4.0
+    ],
+    "charcoal": [
+      "dark",
+      4.0
+    ],
+    "cool": [
+      "cool",
+      1.58
+    ],
+    "deep": [
+      "dark",
+      3.58
+    ],
+    "ember": [
+      "warm",
+      1.58
+    ],
+    "glacier": [
+      "cool",
+      3.91
+    ],
+    "honey": [
+      "warm",
+      1.58
+    ],
+    "ivory": [
+      "light",
+      3.81
+    ],
+    "near": [
+      "dark",
+      2.58
+    ],
+    "ochre": [
+      "warm",
+      2.32
+    ],
+    "pale": [
+      "light",
+      3.91
+    ],
+    "saffron": [
+      "warm",
+      2.0
+    ],
+    "slate": [
+      "cool",
+      4.0
+    ],
+    "terracotta": [
+      "warm",
+      3.7
+    ],
+    "unbleached": [
+      "light",
+      2.0
+    ],
+    "violet": [
+      "cool",
+      1.58
+    ],
+    "warm": [
+      "warm",
+      1.58
+    ]
+  }
+}

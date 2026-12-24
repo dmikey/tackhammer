@@ -8,6 +8,45 @@ from swe_agent import repair
 
 
 class RepairTests(unittest.TestCase):
+    def test_sequence_routing_and_fallback(self):
+        from swe_agent import MediumPolicy
+        from unittest.mock import MagicMock
+        line = 'if data[0] == item:'
+        expected = 'if data and data[0] == item:'
+        with tempfile.TemporaryDirectory() as tmp, patch.object(engine, 'HOME', Path(tmp)), \
+                patch.object(engine, 'resident') as load, patch.dict('sys.modules', {'run': MagicMock()}) as modules, \
+                patch('telemetry.decode_monitor'):
+            weights = Path(tmp)/'workbench/lora-sequence/adapter/adapters.safetensors'
+            weights.parent.mkdir(parents=True)
+            weights.touch()
+            tok = MagicMock()
+            load.return_value = (None, tok)
+            modules['run'].generate.return_value = dict(ids=[1], prompt=1,ttft_ms=1,tps=1,seconds=1,peak=1,prefix_reused=0)
+            for outputs, adapters in [
+                (['empty',expected], ['intent','line-sequence']),
+                (['empty','if wrong:',expected], ['intent','line-sequence','line']),
+                (['copy'], ['intent']),
+            ]:
+                tok.decode.side_effect = outputs
+                policy = MediumPolicy()
+                result = policy.specialist_retry('empty',line,'Do not crash on empty data')
+                self.assertEqual(result, expected if len(adapters)>1 else None)
+                self.assertEqual([m['adapter'] for m in policy.metrics],adapters)
+
+    def test_relative_numbered_block_requires_matching_indent(self):
+        from swe_agent import Workspace, align_python_block
+        original = 'def f(x):\n    if x:\n        return 1\n    return 0\n'
+        for action in ('2|if x > 2:\n3|    return 3', '2: if x > 2:\n3:     return 3'):
+            env = Workspace('calc.py',original,str,lambda _:None)
+            env.recover=True
+            env.read(1)
+            self.assertEqual(env.execute(dict(text=action))[0], 'Submitted')
+            self.assertEqual(env.result, 'def f(x):\n    if x > 2:\n        return 3\n    return 0\n')
+        for body in ['if x:\nreturn 3','if x:\n        return 2','if x:\n\treturn 4']:
+            self.assertEqual(align_python_block(original.splitlines(True),2,3,body),body)
+        strings = 'value = """\n    left\n    right\n"""'.splitlines(True)
+        self.assertEqual(align_python_block(strings,2,3,'c\nd'),'c\nd')
+
     def test_bare_visible_correction(self):
         from swe_agent import Workspace
         source = 'def valid(n):\n    return n > 0\n'
@@ -76,9 +115,10 @@ class RepairTests(unittest.TestCase):
                     return '2|return a*b'
                 self.assertIn('expected 3',messages[-1]['content'])
                 return '2|return a+b'
-            with patch('swe_agent.LocalPolicy.__call__',reply), patch('tool_guest.manifest',return_value=path), \
+            with patch('repair_advisor.advise', return_value=''), patch('swe_agent.LocalPolicy.__call__',reply), patch('tool_guest.manifest',return_value=path), \
                     patch('tool_guest.run',side_effect=[(1,'expected 3'),(0,'passed')]) as vm:
                 result = engine.handle(request.copy())
+                self.assertIn('patch',result)
                 self.assertIn('+    return a+b',result['patch'])
                 self.assertEqual(result['attempts'],2)
                 self.assertEqual(vm.call_count,2)
@@ -101,10 +141,11 @@ class RepairTests(unittest.TestCase):
             path = root/'calc.py'
             path.write_text('def add(a,b):\n    return a-b\n')
             result = ('def add(a,b):\n    return a+b\n',dict(peak=0,tps=0,ttft_ms=0),'fallback')
-            with patch('swe_agent.LocalPolicy.__call__',return_value='invalid'), \
+            with patch('repair_advisor.advise', return_value=''), patch('swe_agent.LocalPolicy.__call__',return_value='invalid'), \
                     patch('engine.local_model',return_value=result), patch('tool_guest.run') as vm:
                 reply = engine.handle(dict(operation='preview',mode='Automatic',root=str(root),
                                            relative='calc.py',instruction='Fix addition'))
+                self.assertIn('patch',reply)
                 self.assertIn('+    return a+b',reply['patch'])
                 self.assertEqual(reply['attempts'],3)
                 vm.assert_not_called()
@@ -157,7 +198,7 @@ class GroupTests(unittest.TestCase):
             (root/'test_values.py').write_text('from left import value\nassert value == 1\n')
             request=dict(operation='chat',mode='Automatic',permissions='Auto',root=str(root),
                          instruction='Fix both left.py and right.py to set value to 1')
-            with patch('swe_agent.LocalPolicy.__call__',return_value='1|value = 1'), \
+            with patch('repair_advisor.advise', return_value=''), patch('swe_agent.LocalPolicy.__call__',return_value='1|value = 1'), \
                  patch('tool_guest.manifest',return_value=root/'left.py'), \
                  patch('tool_guest.run',return_value=(0,'passed')) as vm:
                 reply=engine.handle(request)
@@ -209,7 +250,7 @@ class ImpulseLookupTests(unittest.TestCase):
 
 class ActionDecodingTests(unittest.TestCase):
     def test_action_headers_wait_for_payload(self):
-        from run import multiline_action
+        from inference.prompts import multiline_action
         for header in ('STAGE 2 3', ' EDIT 1 1', '```python'):
             self.assertTrue(multiline_action(header+'\n'))
         for action in ('READ 4', 'FIND ready', '4|return True'):

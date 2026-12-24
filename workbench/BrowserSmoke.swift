@@ -26,11 +26,32 @@ struct BrowserSmoke {
         let runtime = URL(fileURLWithPath:FileManager.default.currentDirectoryPath).deletingLastPathComponent()
         func ask(_ prompt:String) async throws -> String {
             let request = EditRequest(root:"",relative:"",instruction:prompt,mode:"Automatic",needle:"",replacement:"",operation:"browser",network_allowed:true,permissions:"Ask first")
-            let answer = try await Worker.shared.run(request,id:UUID(),runtime:runtime,telemetry:runtime.appendingPathComponent("workbench/browser-test.json"),browser:browser,interaction:{ _ in nil },progress:{ _ in })
+            let answer = try await Worker.shared.run(request,id:UUID(),runtime:runtime,telemetry:runtime.appendingPathComponent("workbench/browser-test.json"),browser:browser,mcpAllowed:{true},interaction:{ _ in nil },progress:{ _ in })
             print(answer.answer ?? answer.error ?? "Empty")
             print("Status",browser.status,browser.address)
             return answer.answer ?? answer.error ?? ""
         }
+        let mail = EditRequest(root:"",relative:"",instruction:"Can you write me an email news letter, show me a preview in the web browser",mode:"Automatic",needle:"",replacement:"",operation:"chat",browser_page:false,network_allowed:false,permissions:"Ask first")
+        let draft = try await Worker.shared.run(mail,id:UUID(),runtime:runtime,telemetry:runtime.appendingPathComponent("workbench/browser-test.json"),browser:nil,interaction:{ _ in nil },progress:{ _ in })
+        guard draft.email_preview == true, draft.email_draft != nil, let html = draft.email_html else {
+            print("Draft failed",draft.error ?? draft.answer ?? "empty")
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        let delegate = EmailPreview.Guard()
+        let preview = EmailPreview.makeViewer(delegate)
+        window.contentView = preview
+        EmailPreview.render(html,in:preview)
+        for _ in 0..<100 {
+            try await Task.sleep(nanoseconds:50_000_000)
+            if !preview.isLoading && preview.title != nil { break }
+        }
+        guard let title = preview.title, !title.isEmpty, preview.url?.absoluteString == "about:blank",
+              !preview.configuration.defaultWebpagePreferences.allowsContentJavaScript else {
+            print("Preview failed",preview.title ?? "nil",preview.url as Any)
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        print("Offline preview",title)
+        window.contentView = browser.web
         let prompt = "Can you open the browser and navigate to " + CommandLine.arguments[1]
         let request = EditRequest(root:"",relative:"",instruction:prompt,mode:"Automatic",needle:"",replacement:"",operation:"chat",browser_page:false,network_allowed:true,permissions:"Ask first")
         let routed = try await Worker.shared.run(request,id:UUID(),runtime:runtime,telemetry:FileManager.default.temporaryDirectory.appendingPathComponent("th-browser-test.json"),browser:nil,interaction:{ _ in nil },progress:{ _ in })
@@ -55,6 +76,12 @@ struct BrowserSmoke {
         _ = try await browser.invoke("browser_type",["id":3,"text":"sample"])
         let text = try await browser.web.evaluateJavaScript("document.querySelector('input').value") as? String
         guard text=="sample" else { throw CocoaError(.fileReadCorruptFile) }
+        _ = try await ask("inspect")
+        _ = try await browser.invoke("browser_type",["id":4,"text":"fixture@example.org"])
+        _ = try await ask("inspect")
+        _ = try await browser.invoke("browser_type",["id":5,"text":"Draft only"])
+        let filled=try await browser.web.evaluateJavaScript("document.querySelector('[type=email]').value+' '+document.querySelector('[contenteditable]').innerText") as? String
+        guard filled=="fixture@example.org Draft only" else { throw CocoaError(.fileReadCorruptFile) }
         let again = try await ask(CommandLine.arguments[1])
         guard again.contains("Initial view") else { throw CocoaError(.fileReadCorruptFile) }
         let decision = try await ask("Press the Toggle test button once, then tell me what happened.")

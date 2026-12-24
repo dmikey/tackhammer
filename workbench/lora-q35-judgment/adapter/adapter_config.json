@@ -1,0 +1,16 @@
+{
+  "fine_tune_type": "lora",
+  "lora_parameters": {
+    "rank": 4,
+    "scale": 8.0,
+    "dropout": 0.0,
+    "keys": [
+      "mlp.up_proj"
+    ]
+  },
+  "num_layers": 6,
+  "domain": "judgment",
+  "iterations": 112,
+  "base_sha256": "f5a0d9dd3efa73510542a8023d610ff26be2b4b020d181cfc4bedaa1fcc5dd9e",
+  "weights_sha256": "9d90a066e3bdb24dd3d58fa539467b604d933c959af5a00fb8b2f2b64fba2a1f"
+}

@@ -77,14 +77,17 @@ class HybridTests(unittest.TestCase):
 
     def test_automatic_residency_is_scoped_and_expires(self):
         from pathlib import Path
-        with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "workbench"), *sys.path]):
-            import engine
-            import telemetry, chat_router, project_prompts
+        # local_chat also imports routing modules lazily during each request.
+        self.enterContext(patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "workbench"), *sys.path]))
+        import engine
+        import turn_policy
         self.slot.hybrid = (ref(self.model), (None, "first"), self.prefix, [])
         def route(chat):
             return engine.local_chat(dict(mode="Automatic", session_id=chat,
                 instruction="What model is this?", _fixture_hits=[]))["answer"]
-        with patch.multiple(engine, active_checkpoint=False, active_runtime=(self.model, None),
+        # Model residency and pressure are independent inputs. Exercise both
+        # deterministically even when native model tests run at the same time.
+        with patch.object(turn_policy, 'budget', return_value=turn_policy.Budget(False,False,4,3)) as budget, patch.multiple(engine, active_checkpoint=False, active_runtime=(self.model, None),
                             prompt_prefix=self.stream, small_streak=0, coding_path=lambda _: True):
             self.assertIn("4B", route("first"))
             self.assertIn("4B", route("first"))
@@ -92,3 +95,9 @@ class HybridTests(unittest.TestCase):
             engine.small_streak = 0
             self.assertIn("0.8B", route("other"))
             self.assertIn("0.8B", route(None))
+            engine.small_streak = 0
+            budget.return_value=turn_policy.Budget(True,False,2,1)
+            self.assertIn("0.8B", route("first"))
+            engine.small_streak = 0
+            budget.return_value=turn_policy.Budget(False,False,4,3)
+            self.assertIn("4B", route("first"))

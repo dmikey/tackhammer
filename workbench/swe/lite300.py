@@ -16,6 +16,57 @@ from next_suite import tasks
 from regrade import check
 
 
+def yield_for_chat(slot, unload):
+    """Yield between complete repair phases, never midway through a decode."""
+    if slot.foreground_waiting():
+        unload()
+        slot.release()
+        slot.acquire()
+
+
+class CooperativeTurn:
+    """Measure every acquisition, including reacquisition after VM checks."""
+    def __init__(self, slot, unload, quantum=12, clock=time.monotonic):
+        self.slot, self.unload, self.quantum, self.clock = slot, unload, quantum, clock
+        self.vm_seconds = 0.
+        self.wait_seconds = 0.
+        self.started = None
+        self.handoffs = 0
+
+    @property
+    def active(self):
+        return self.slot.active
+
+    def acquire(self, **kwargs):
+        if self.active is not None:
+            return
+        start = self.clock()
+        self.slot.acquire(**kwargs)
+        self.started = self.clock()
+        self.wait_seconds += self.started-start
+
+    def release(self):
+        self.slot.release()
+
+    def pending(self):
+        return (self.slot.foreground_waiting() or
+                (self.started is not None and self.clock()-self.started >= self.quantum
+                 and self.slot.waiting()))
+
+    def __call__(self):
+        if self.pending():
+            self.unload()
+            self.release()
+            self.handoffs += 1
+            self.acquire()
+
+    def active_time(self):
+        return self.clock()-self.wait_seconds
+
+    def metrics(self):
+        return dict(queue_seconds=round(self.wait_seconds,3),vm_seconds=round(self.vm_seconds,3),handoffs=self.handoffs)
+
+
 def sha(path):
     with path.open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
@@ -168,6 +219,8 @@ def run_suite(args):
         if Path(decoder.__file__).resolve() != Path('../../run.py').resolve():
             raise RuntimeError('Prediction requires the frozen runtime decoder')
         from run import mx
+        from model_slot import ModelSlot
+        slot = ModelSlot()
     if args.stage in ('check','recheck'):
         if args.stage == 'recheck':
             if (not (out/'sealed.json').exists() or manifest['dataset'] != hashlib.sha256(encode(db)).hexdigest()
@@ -226,16 +279,23 @@ def run_suite(args):
         group = 'previous' if key in manifest['known'] else 'additional'
         start = time.monotonic()
         if args.stage == 'predict' and not path.exists():
+            checkpoint=CooperativeTurn(slot,engine.release_model)
+            checkpoint.acquire()
             clean = {k:row[k] for k in ('instance_id','base_commit','repo','problem_statement')}
             result = dict(id=key, run=run, patch='')
             try:
-                with tempfile.TemporaryDirectory() as tmp:
+                with tempfile.TemporaryDirectory() as tmp, harness.prediction_owner(checkpoint,engine.release_model):
                     harness.extract(clean, Path(tmp))
                     result['patch'], result['trace'] = agent_replay.propose(
-                        Path(tmp), clean['problem_statement'], 'mini-SWE-agent', None, small=args.small, medium=medium)
+                        Path(tmp), clean['problem_statement'], 'mini-SWE-agent', None, small=args.small, medium=medium,
+                        checkpoint=checkpoint)
             except Exception as exc:
                 result['error'] = repr(exc)[:300]
-            result.update(seconds=time.monotonic()-start, mlx_peak_bytes=mx.get_peak_memory())
+            finally:
+                if slot.waiting():
+                    engine.release_model()
+                    slot.release()
+            result.update(seconds=time.monotonic()-start, mlx_peak_bytes=mx.get_peak_memory(), **checkpoint.metrics())
             freeze(path, dict(value=result, digest=hashlib.sha256(encode(result)).hexdigest()))
             print(key, result.get('error') or result.get('trace', {}).get('status'), flush=True)
             done += 1
@@ -256,11 +316,17 @@ def run_suite(args):
         progress['multi_file_attempts'] += int(bool(pred.get('trace', {}).get('files')))
         peak = max(peak, pred['mlx_peak_bytes'])
         if args.stage in ('check','recheck') and not grade.exists():
-            base = check(row, '')
-            receipt = check(row, pred['patch']) if base.get('baseline') and pred['patch'] else {}
-            status = outcome(base, pred, receipt)
-            freeze(grade, dict(id=key, prediction=sealed[key], base=base, receipt=receipt,
-                               seconds=time.monotonic()-start))
+            record = None
+            if args.stage == 'check':
+                from rolling_grades import staged
+                record = staged(out/'live', key, run, sealed[key])
+            if record is None:
+                base = check(row, '')
+                receipt = check(row, pred['patch']) if (base.get('baseline') or base.get('supplemental')) and pred['patch'] else {}
+                record = dict(id=key, prediction=sealed[key], base=base, receipt=receipt,
+                              seconds=time.monotonic()-start)
+            status = outcome(record['base'], pred, record['receipt'])
+            freeze(grade, record)
             print(key, status, flush=True)
             done += 1
         status = 'ungraded'
@@ -276,7 +342,13 @@ def run_suite(args):
         counts[group][status] += 1
         repos[row['repo']][status] += 1
         if args.limit and done >= args.limit:
+            if args.stage=='predict':
+                engine.release_model()
+                slot.release()
             return
+    if args.stage=='predict':
+        engine.release_model()
+        slot.release()
     print(json.dumps(dict(progress=progress, peak_mlx_bytes=peak, elapsed=elapsed,
                           run=run, verifier=grades.name if grades.parent.name=='rechecks' else 'original',
                           groups=counts, repositories=repos), indent=2))

@@ -1,0 +1,87 @@
+{
+  "plan": [
+    "The farm cooperative needs a crop rotation proposal covering field trials, staffing, and costs; none of the work has started.",
+    "The workshop needs a compliance submission spanning procedures, training records, and inspections; dependencies and ownership are still unmapped.",
+    "The library wants an oral history exhibit with consent tracking, interview selection, and captions; no work sequence exists.",
+    "The council needs a joint purchasing policy for three departments; requirements, approvals, and rollout have yet to be organized.",
+    "The support team must redesign intake, escalation, and follow-up together; nobody has defined the work packages or milestones.",
+    "The town wants a weekend bus proposal covering routes, staffing, and public feedback; the work has not been broken down."
+  ],
+  "search": [
+    "The irrigation brief needs last season\u2019s watering totals; no copy of the North Field watering ledger has been located.",
+    "The compliance checklist needs the current calibration rule; no copy of the applicable equipment standard has been located.",
+    "The oral history caption needs a quotation checked; no copy of the Rivera interview transcript has been located.",
+    "The purchasing memo needs the supplier\u2019s return terms; no copy of the Alder quotation has been located.",
+    "The support reply needs the customer\u2019s promised callback window; no copy of the handover note has been located.",
+    "The shuttle brief needs the proposed first departure; no copy of the revised Saturday timetable has been located."
+  ],
+  "read": [
+    "The irrigation brief needs last season\u2019s watering totals; the North Field watering ledger is on hand but unopened.",
+    "The compliance checklist needs the current calibration rule; the applicable equipment standard is on hand but unopened.",
+    "The oral history caption needs a quotation checked; the Rivera interview transcript is on hand but unopened.",
+    "The purchasing memo needs the supplier\u2019s return terms; the Alder quotation is on hand but unopened.",
+    "The support reply needs the customer\u2019s promised callback window; the handover note is on hand but unopened.",
+    "The shuttle brief needs the proposed first departure; the revised Saturday timetable is on hand but unopened."
+  ],
+  "compare": [
+    "For the irrigation recommendation, two independent trial reports are summarized; their relevance to the cooperative\u2019s fields remains unassessed.",
+    "For the compliance evidence list, two independent assessments are summarized; their coverage of the required checks needs weighing.",
+    "For the exhibit caption, two witnesses\u2019 accounts of the same celebration are transcribed; each emphasizes different details.",
+    "For the purchase recommendation, three suppliers\u2019 offers are tabulated on identical terms; their cost and delivery tradeoffs remain unassessed.",
+    "For the support revision, customer interviews and ticket audits are summarized separately; their coverage of recurring problems remains unassessed.",
+    "For the shuttle recommendation, independent rider surveys and boarding counts are summarized; their relevance to Saturday demand remains unassessed."
+  ],
+  "clarify": [
+    "The irrigation brief can optimize yield or water savings; only the requesting grower can choose which objective takes priority.",
+    "Both compliance scopes are documented; only the requester knows whether the submission should include the new annex.",
+    "Both Rivera interviews are cleared for publication; only the requesting curator knows which interview belongs in this exhibit.",
+    "Two approved budget ceilings cover different purchase scopes; only the requester knows which scope the memo should use.",
+    "Both replacement and refund are authorized; only the customer can say which outcome they want the reply to arrange.",
+    "Both shuttle proposals meet the stated budget; only the requester can decide whether direct service or wider coverage matters more."
+  ],
+  "delegate": [
+    "For the irrigation brief, an approved reviewer is free to independently extract pump hours while I check watering totals.",
+    "For the compliance packet, an authorized assessor can independently check calibration clauses while I review inspection records.",
+    "For the exhibit, a consent-cleared archivist is available to independently check interview permissions while I verify quotations.",
+    "For the purchasing memo, an approved colleague can independently read warranty terms while I check delivery costs.",
+    "For the support review, a privacy-cleared teammate can independently inspect callback notes while I check resolution records.",
+    "For the shuttle brief, an authorized planner can independently read driver rosters while I check the proposed timetable."
+  ],
+  "reconcile": [
+    "The irrigation ledger and meter export give different totals for the same field and week; their cutoff times remain unchecked.",
+    "Two signed inspection reports disagree on whether the same scale passed; the underlying measurements are available but unchecked.",
+    "Two witnesses give different dates for the same opening ceremony; recording context and event programs are available for checking.",
+    "The order and supplier confirmation show different quantities for the same purchase; their revision histories remain unchecked.",
+    "The callback log marks the same call completed that the case audit marks missed; timestamps and ticket links remain unchecked.",
+    "The revised timetable and driver roster disagree on Saturday\u2019s first departure; their effective dates remain unchecked."
+  ],
+  "repair": [
+    "The irrigation brief looks complete but says 40 hours; the checked North Field ledger records 30.",
+    "The compliance checklist looks complete but says annual calibration; the checked governing clause requires quarterly calibration.",
+    "The exhibit caption looks complete but quotes \u201cmarket day\u201d; the checked Rivera transcript says \u201cfair day.\u201d",
+    "The purchasing memo looks complete but promises free returns; the checked Alder quotation requires a return fee.",
+    "The support reply looks complete but promises a morning callback; the checked handover note confirms an afternoon callback.",
+    "The shuttle brief looks complete but gives a 7:00 departure; the checked Saturday timetable gives 8:00."
+  ],
+  "finish": [
+    "The irrigation brief is complete; its 30 hours match the checked North Field ledger, and all other claims were verified.",
+    "The compliance checklist is complete; quarterly calibration matches the checked governing clause, and every other item was verified.",
+    "The exhibit caption is complete; \u201cfair day\u201d matches the checked Rivera transcript, and attribution and consent were verified.",
+    "The purchasing memo is complete; the return fee matches the checked Alder quotation, and costs and approvals were verified.",
+    "The support reply is complete; its afternoon callback matches the checked handover note, and all other commitments were verified.",
+    "The shuttle brief is complete; its 8:00 departure matches the checked Saturday timetable, and all other details were verified."
+  ],
+  "stop": [
+    "The irrigation brief was canceled after the field trial was abandoned; the grower explicitly requested no further work.",
+    "The compliance submission requires a sealed inspection record that cannot be released or substituted; the case is closed.",
+    "The narrator withdrew permission, and the curator canceled the requested exhibit caption rather than substituting another interview.",
+    "The department withdrew the purchase request and confirmed that neither a recommendation nor a revised scope is wanted.",
+    "The customer withdrew the support request and declined further contact; no required follow-up remains.",
+    "The council canceled the shuttle study and closed the project; no brief or handoff is requested."
+  ],
+  "advice": [
+    "Hold the task fixed in paired tests and vary only whether the named source is available.",
+    "Score work breakdown separately from evidence discovery; require explicit authorization for parallel readers.",
+    "Test polished drafts with one contradicted claim against fully verified drafts, not against unfinished ones."
+  ]
+}

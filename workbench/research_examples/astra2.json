@@ -1,0 +1,87 @@
+{
+  "plan": [
+    "Investigate duplicate billing complaints across three subscription tiers; no tickets, payment records, or refund policies examined yet.",
+    "Prepare launch messaging covering pricing, performance, and migration benefits; evidence requirements and research sequence remain undefined.",
+    "Assess community reaction to the dashboard redesign across four forums; collection scope and evaluation criteria remain unset.",
+    "Develop migration guidance for developers using three legacy authentication methods; compatibility requirements and documentation coverage remain unmapped.",
+    "Diagnose intermittent export failures across browsers and account sizes; no reproduction strategy or evidence collection sequence established.",
+    "Prepare outage communications for customers across three regions; impact assessment, timeline verification, and notification requirements remain unorganized."
+  ],
+  "search": [
+    "Explain duplicate subscription charges; reviewed customer receipts show two transactions, but current billing rules remain unavailable locally.",
+    "Substantiate launch performance claims; reviewed product brief contains percentages without supporting benchmarks or methodology links.",
+    "Assess dashboard redesign sentiment; reviewed internal feedback summary lacks recent firsthand comments from public community forums.",
+    "Document legacy authentication migration; reviewed archived guide predates the current API, and replacement documentation remains unidentified.",
+    "Investigate intermittent export failures; reviewed application logs identify a browser error, but relevant upstream reports remain undiscovered.",
+    "Explain regional outage duration; reviewed customer reports establish symptoms, but no authoritative incident timeline has been located."
+  ],
+  "read": [
+    "Resolve duplicate billing complaint; customer receipts reviewed, and the applicable subscription renewal policy link remains unopened.",
+    "Validate launch performance claims; product brief reviewed, with an unopened link to the original benchmark report.",
+    "Assess dashboard redesign reception; relevant public discussion threads located, but only their titles have been examined.",
+    "Explain legacy authentication migration; current developer guide located through the documentation index, but its compatibility section remains unopened.",
+    "Diagnose intermittent export failures; application logs reviewed, and a matching browser issue report awaits inspection.",
+    "Confirm regional outage duration; customer reports reviewed, with an unopened incident timeline linked from the status page."
+  ],
+  "compare": [
+    "Determine whether duplicate billing occurred; independently maintained processor records and subscription ledger entries reviewed, but not evaluated together.",
+    "Assess launch performance claims; internal benchmark results and independent laboratory measurements reviewed under apparently similar testing conditions.",
+    "Summarize dashboard redesign reception; firsthand discussions from three unrelated forums reviewed, but recurring themes remain unassessed.",
+    "Evaluate legacy authentication migration reliability; official compatibility documentation and independently maintained integration test results reviewed separately.",
+    "Identify likely export failure triggers; internal reproduction results and independent browser maintainer observations collected but not jointly assessed.",
+    "Estimate regional outage impact; provider incident records and independently operated monitoring reports reviewed, with coverage differences still unexamined."
+  ],
+  "clarify": [
+    "Investigate duplicate billing; two subscriptions match the supplied receipts, and only the customer knows which subscription they intended.",
+    "Prepare launch messaging; verified evidence supports both audiences, but the requester has not specified developers or purchasing managers.",
+    "Assess dashboard redesign sentiment; requester references their preferred community, but several forums qualify and no preference is recorded.",
+    "Provide legacy authentication migration guidance; both supported deployment models are documented, but the developer's private configuration remains unspecified.",
+    "Diagnose intermittent export failures; available logs cover two workspaces, and only the requester knows which export failed.",
+    "Draft regional outage notification; verified timelines are available, but the customer has not identified their affected deployment region."
+  ],
+  "delegate": [
+    "Investigate duplicate billing; approved colleague can independently inspect processor receipts while I examine subscription ledger entries.",
+    "Validate launch claims; authorized analyst is available to examine benchmark methodology independently while I verify pricing evidence.",
+    "Assess dashboard redesign sentiment; approved second reviewer can independently code forum comments while I evaluate the same sample.",
+    "Check legacy authentication guidance; authorized developer advocate can independently examine migration examples while I inspect compatibility requirements.",
+    "Investigate intermittent export failures; approved engineer can independently reproduce browser behavior while I examine application logs.",
+    "Verify regional outage communications; authorized colleague can independently inspect monitoring records while I establish the provider's incident timeline."
+  ],
+  "reconcile": [
+    "Resolve duplicate billing complaint; reviewed processor records show two settled charges, while the subscription ledger records only one.",
+    "Verify launch performance claims; reviewed benchmark report states 30 percent improvement, but its accompanying results table indicates 18 percent.",
+    "Assess dashboard redesign reception; reviewed forum summary reports widespread approval, yet its cited discussion sample contains predominantly negative comments.",
+    "Confirm legacy authentication migration requirements; current developer guide permits old tokens, while reviewed release notes explicitly reject them.",
+    "Diagnose intermittent export failures; reviewed server logs record successful completion, but corresponding browser traces show terminated downloads.",
+    "Establish regional outage duration; reviewed status report declares recovery at noon, while independent monitors record failures until 12:40."
+  ],
+  "repair": [
+    "Update duplicate billing response; draft promises two refunds, but verified processor records establish only one refundable charge.",
+    "Revise launch copy; draft claims universal performance gains, although reviewed benchmarks support improvements only for large workloads.",
+    "Amend dashboard redesign summary; draft describes unanimous criticism despite verified comments documenting several favorable accessibility experiences.",
+    "Correct legacy authentication instructions; draft uses a retired endpoint, and the reviewed migration guide supplies its confirmed replacement.",
+    "Update export troubleshooting guidance; draft blames all browsers, but completed reproduction tests isolate failures to one browser version.",
+    "Revise regional outage notification; draft lists the wrong recovery time, and verified incident records establish the correct timestamp."
+  ],
+  "finish": [
+    "Answer duplicate billing complaint; transaction identities, refund eligibility, and processing dates verified, with accurate customer response ready.",
+    "Deliver launch messaging; every performance and pricing claim matches reviewed primary evidence, with necessary qualifications already included.",
+    "Submit dashboard redesign sentiment summary; representative discussions reviewed, independent observations assessed, and sampling limitations accurately disclosed.",
+    "Publish legacy authentication migration guidance; current documentation verified, examples tested, and all requested deployment scenarios covered.",
+    "Report intermittent export diagnosis; failure reproduced, root cause independently confirmed, and proposed workaround successfully tested.",
+    "Send regional outage notification; affected regions, incident duration, and recovery status independently verified and accurately reflected in approved copy."
+  ],
+  "stop": [
+    "Investigate duplicate billing complaint; customer withdrew the request and explicitly prohibited further examination of transaction records.",
+    "Prepare launch messaging; product release cancelled, and the campaign owner has withdrawn authorization for further research.",
+    "Monitor dashboard redesign discussions; approved collection window expired, and continued monitoring is prohibited under the research agreement.",
+    "Develop legacy authentication migration guidance; integration project cancelled, and the requesting developer has withdrawn the assignment.",
+    "Diagnose intermittent export failures; required logs permanently deleted, reproduction impossible, and no authorized alternative evidence exists.",
+    "Prepare regional outage notification; incident commander cancelled the communication request and prohibited further customer outreach."
+  ],
+  "advice": [
+    "Randomize label order while preserving topic alignment across minimal pairs.",
+    "Track source availability, inspection status, independence, and contradictions as separate harness variables.",
+    "Test ambiguous boundaries with blinded reviewers and maintain a confusion matrix for adjacent actions."
+  ]
+}

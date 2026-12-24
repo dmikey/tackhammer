@@ -1,0 +1,1450 @@
+{
+ "us.openai.gpt-6.2-solmoretrain": [
+  [
+   "Plan a sunset sail.",
+   "Leave Gull Pier at six with four guests.",
+   "Remind me where we cast off.",
+   "Move departure to seven.",
+   "Why leave at six?",
+   "Why do onions make eyes water?",
+   "Would beginners enjoy this outing?"
+  ],
+  [
+   "Pick two practice knots.",
+   "Start with the bowline, then teach the cleat hitch.",
+   "What comes after the opener?",
+   "Reverse the teaching order.",
+   "Why put the bowline first?",
+   "Explain why shadows change length.",
+   "How much practice rope should each sailor get?"
+  ],
+  [
+   "Suggest a sheltered sailing stop.",
+   "Anchor in Fern Cove for a twenty-minute picnic.",
+   "Recover the length of that shore break.",
+   "Make the picnic forty minutes.",
+   "Why choose that cove for lunch?",
+   "Name three flightless birds.",
+   "Could guests who dislike dinghies stay aboard?"
+  ],
+  [
+   "Pack three items for sailing.",
+   "Bring sunscreen, a fleece, and a reusable bottle.",
+   "List the middle item again.",
+   "Replace the fleece with a windbreaker.",
+   "Why include a warm layer?",
+   "When do deciduous trees lose leaves?",
+   "Should everyone pack their own bag?"
+  ],
+  [
+   "Choose a sailboat for lessons.",
+   "Use the blue dinghy with two learners per trip.",
+   "How many learners get aboard each time?",
+   "Choose the yellow dinghy instead.",
+   "Tell me why you paired the learners.",
+   "Which planet has the shortest day?",
+   "How should waiting learners spend their time?"
+  ],
+  [
+   "Set our first rehearsal.",
+   "Read Act One on Tuesday in Studio B.",
+   "Which room is booked for the opening session?",
+   "Move it to Studio C.",
+   "Why begin with a read-through?",
+   "Who wrote The Time Machine?",
+   "Should understudies attend the first session?"
+  ],
+  [
+   "Order three rehearsal tasks.",
+   "Warm up, block entrances, then rehearse the final scene.",
+   "Give me the step immediately before scene work.",
+   "Block exits instead of entrances.",
+   "Why does blocking belong before scene work?",
+   "Can penguins taste sweetness?",
+   "How long should late arrivals warm up independently?"
+  ],
+  [
+   "Choose a rehearsal prop.",
+   "Use a red umbrella for the garden scene.",
+   "What color was the thing they carry?",
+   "Make the umbrella striped.",
+   "Why bring an umbrella into that scene?",
+   "Why does bread go stale?",
+   "Would a smaller prop suit a cramped stage?"
+  ],
+  [
+   "Schedule notes after rehearsal.",
+   "Gather by the stage door for ten minutes.",
+   "Point us to the post-rehearsal meeting spot.",
+   "Hold notes in the lobby instead.",
+   "Why keep the notes session so brief?",
+   "Explain how tides work.",
+   "How can absent cast members receive the notes?"
+  ],
+  [
+   "Assign two chorus entrances.",
+   "The altos enter left; the tenors follow from right.",
+   "Which singers come in second?",
+   "Send the tenors in from left.",
+   "Why stagger those entrances?",
+   "List two uses for cork.",
+   "Where should singers wait for their cues?"
+  ],
+  [
+   "Suggest a tart filling.",
+   "Fill six tartlets with lemon curd and raspberries.",
+   "Which fruit goes over the curd?",
+   "Swap raspberries for blackberries.",
+   "Why pair those berries with lemon?",
+   "When is the next leap year?",
+   "Can we fill them before guests arrive?"
+  ],
+  [
+   "Plan a pastry tasting order.",
+   "Serve palmiers first, then éclairs, then pear turnovers.",
+   "What lands between the crisp starter and turnovers?",
+   "Put the turnovers first.",
+   "Why save the pear turnovers for last?",
+   "Which mammals lay eggs?",
+   "How many samples should each guest receive?"
+  ],
+  [
+   "Choose a glaze for buns.",
+   "Brush twelve buns with orange glaze after cooling.",
+   "How many buns get brushed?",
+   "Use a maple glaze instead.",
+   "Why wait until the buns cool?",
+   "Who illustrated the original Winnie-the-Pooh books?",
+   "Would these travel well in a stacked tin?"
+  ],
+  [
+   "Pick a shape for hand pies.",
+   "Cut three-inch circles and crimp them with a fork.",
+   "Repeat the size of the cutouts.",
+   "Make the cutouts square.",
+   "Why use a fork on the edges?",
+   "Can trees communicate through fungal networks?",
+   "What can children help with during assembly?"
+  ],
+  [
+   "Design a bakery window display.",
+   "Stack six croissants beside two apricot galettes.",
+   "Identify the pastries beside the stack.",
+   "Display three galettes instead.",
+   "Why stack the croissants rather than line them up?",
+   "Why do cats knead blankets?",
+   "How often should staff refresh the display?"
+  ],
+  [
+   "Suggest a beginner dance sequence.",
+   "Try two side steps, a clap, then a turn.",
+   "Recover the move just before the turn.",
+   "Replace the clap with a finger snap.",
+   "Why put the turn at the end?",
+   "Explain the difference between fog and mist.",
+   "Could seated dancers adapt this sequence?"
+  ],
+  [
+   "Set a waltz practice time.",
+   "Meet Thursday at seven in the upstairs hall.",
+   "Give the day, not the hour.",
+   "Start at half past seven.",
+   "Why use the upstairs hall?",
+   "Compare granite and marble.",
+   "Should partners sign up together or individually?"
+  ],
+  [
+   "Arrange dancers for the opening.",
+   "Place three pairs diagonally, facing the front windows.",
+   "Which way does everyone look?",
+   "Put the pairs in a straight line.",
+   "Why start on a diagonal?",
+   "When do monarch butterflies migrate?",
+   "Could a seventh dancer join the opening?"
+  ],
+  [
+   "Pick music for tap drills.",
+   "Use a ninety-beat swing track with a clear downbeat.",
+   "What tempo was specified?",
+   "Slow it to eighty beats per minute.",
+   "Why favor a clear downbeat here?",
+   "Which ocean is smallest?",
+   "How much rest should dancers get between drills?"
+  ],
+  [
+   "Plan a folk dance warmup.",
+   "Circle left, circle right, then practice heel taps.",
+   "Name the second direction.",
+   "Start by circling right instead.",
+   "Why leave heel taps until both circles finish?",
+   "Who painted The Starry Night?",
+   "How wide should the circle be for twelve dancers?"
+  ],
+  [
+   "Choose plants for a shady border.",
+   "Plant ferns behind hostas along the north wall.",
+   "Name the plants in the front row.",
+   "Replace the hostas with heucheras.",
+   "Why place the ferns behind the hostas?",
+   "Can a cello be tuned in fourths?",
+   "Would this border suit a low-maintenance garden?"
+  ],
+  [
+   "Pick a seed tray layout.",
+   "Put basil left, dill center, and parsley right.",
+   "Which herb sits two positions after basil?",
+   "Trade places for dill and parsley.",
+   "Why give dill the central slot?",
+   "Why are some beaches black?",
+   "Should volunteers label trays before sowing?"
+  ],
+  [
+   "Plan a botany walk stop.",
+   "Pause at the willow pond to compare leaf shapes.",
+   "Where is the leaf comparison happening?",
+   "Switch the stop to the oak grove.",
+   "Why focus on shape rather than color?",
+   "Explain how a sundial tells time.",
+   "What should participants bring besides notebooks?"
+  ],
+  [
+   "Suggest a climbing plant support.",
+   "Give sweet peas a five-foot bamboo trellis.",
+   "How tall is the support again?",
+   "Use willow instead of bamboo.",
+   "Why choose a trellis for these plants?",
+   "Name two common types of clouds.",
+   "Can this setup work on a windy balcony?"
+  ],
+  [
+   "Choose specimens for a leaf press.",
+   "Press maple, birch, and ivy in that order.",
+   "Which specimen precedes the ivy?",
+   "Press the ivy first.",
+   "Why start the press with maple?",
+   "When did decimal currency reach Britain?",
+   "How should a group share one press?"
+  ],
+  [
+   "Design a felt bookmark.",
+   "Cut a green rectangle and stitch three gold stars.",
+   "Count the stitched decorations for me.",
+   "Make the stars silver.",
+   "Why use felt for this bookmark?",
+   "Which animals build lodges?",
+   "Is this suitable for first-time stitchers?"
+  ],
+  [
+   "Order steps for paper lanterns.",
+   "Fold the sheet, cut slits, then glue the seam.",
+   "What happens directly after folding?",
+   "Tape the seam instead.",
+   "Why fold before cutting the slits?",
+   "Who composed The Four Seasons?",
+   "Should children work individually or in pairs?"
+  ],
+  [
+   "Pick colors for a woven coaster.",
+   "Alternate navy and cream around a rust center.",
+   "What shade anchors the middle?",
+   "Change the center to ochre.",
+   "Why alternate the outer colors?",
+   "Can sound travel through a vacuum?",
+   "Which yarn would stand up to frequent washing?"
+  ],
+  [
+   "Suggest a pottery workshop project.",
+   "Make thumb-sized pinch bowls from white clay.",
+   "Recover the intended size of each bowl.",
+   "Use speckled clay instead.",
+   "Why choose pinch bowls for the workshop?",
+   "Why does metal feel colder than wood?",
+   "How many learners can comfortably share a table?"
+  ],
+  [
+   "Arrange three stamps on a card.",
+   "Place a moon above a moth and fern.",
+   "Which motif belongs above both others?",
+   "Put the fern at the top.",
+   "Why give the moon the highest spot?",
+   "Explain why some lakes look turquoise.",
+   "Would washable ink suit a family craft session?"
+  ],
+  [
+   "Order pieces for a piano recital.",
+   "Open with a prelude; follow with a short mazurka.",
+   "What follows the opening piece?",
+   "Start with the mazurka instead.",
+   "Why lead with the prelude?",
+   "List three root vegetables.",
+   "Should beginners perform before experienced players?"
+  ],
+  [
+   "Choose instruments for a trio.",
+   "Pair flute and viola with a nylon-string guitar.",
+   "What kind of guitar completes the group?",
+   "Replace viola with cello.",
+   "Why choose nylon strings for this trio?",
+   "When do cherry blossoms typically bloom in Kyoto?",
+   "How should the players arrange their chairs?"
+  ],
+  [
+   "Set up a choir warmup.",
+   "Hum softly, slide upward, then sing descending thirds.",
+   "Name the exercise that bridges humming and thirds.",
+   "Use descending fifths instead.",
+   "Why open with soft humming?",
+   "Which continent has no native land snakes?",
+   "What adjustment would help singers with limited range?"
+  ],
+  [
+   "Schedule a recording session.",
+   "Track drums Friday morning in the small room.",
+   "Recover the part booked for the morning.",
+   "Move the session to Friday afternoon.",
+   "Why put the drums in the small room?",
+   "Who designed the Sydney Opera House?",
+   "How early should the drummer arrive for setup?"
+  ],
+  [
+   "Suggest a small concert encore.",
+   "Play a brisk fiddle tune with solo guitar accompaniment.",
+   "Which instrument backs the fiddle?",
+   "Make the encore slower.",
+   "Why pick a brisk tune to close?",
+   "Can houseplants grow under ordinary LED bulbs?",
+   "Could audience members clap along without obscuring the melody?"
+  ],
+  [
+   "Plan a morning in Bellharbor.",
+   "Visit the fish market before breakfast at Harbor Square.",
+   "Where does the second stop happen?",
+   "Have breakfast before the market.",
+   "Why budget the earliest slot for the market?",
+   "Why does popcorn pop?",
+   "Would this route suit travelers using walkers?"
+  ],
+  [
+   "Pick a weekend train departure.",
+   "Take the eight-fifteen train from platform four.",
+   "Give me the boarding platform again.",
+   "Choose a departure after nine.",
+   "Why take the early train?",
+   "Explain how bees find flowers.",
+   "How much connection time should our group allow?"
+  ],
+  [
+   "Order stops on a museum trip.",
+   "See ceramics, then textiles, and finish with clocks.",
+   "Which gallery is sandwiched between the others?",
+   "Visit the clock gallery second.",
+   "Why end with the clocks?",
+   "Name two instruments with reeds.",
+   "Should the group split up in the smaller galleries?"
+  ],
+  [
+   "Choose lodging for a walking holiday.",
+   "Book a riverside inn ten minutes from the trailhead.",
+   "How far is the inn from the walk's start?",
+   "Choose a place beside the trailhead.",
+   "Why favor a riverside inn?",
+   "When do owls usually hunt?",
+   "What should we ask about luggage storage?"
+  ],
+  [
+   "Plan an airport pickup.",
+   "Meet at Door C twenty minutes after landing.",
+   "Which exit serves as the rendezvous?",
+   "Meet at Door A instead.",
+   "Why allow twenty minutes after landing?",
+   "Which fabric is better for summer, linen or wool?",
+   "What backup plan works if someone loses phone service?"
+  ]
+ ],
+ "us.openai.gpt-6.3-astratrain": [
+  [
+   "Suggest a watercolor landscape.",
+   "Paint lavender hills beneath a pale peach sky.",
+   "What color were the hills?",
+   "Replace the hills with distant cliffs.",
+   "What makes peach suitable for the sky?",
+   "Why do leaves change color?",
+   "Which brushes would create soft clouds?"
+  ],
+  [
+   "Design a small pottery collection.",
+   "Make six speckled bowls with turquoise interiors.",
+   "Remind me how many bowls.",
+   "Use amber glaze inside instead.",
+   "Explain the appeal of contrasting surfaces.",
+   "When does daylight saving time end?",
+   "Could matching plates complete the collection?"
+  ],
+  [
+   "Recommend a beginner tennis drill.",
+   "Practice twenty crosscourt forehands using orange balls.",
+   "Which balls did you recommend?",
+   "Reduce the drill to twelve shots.",
+   "How does crosscourt practice benefit beginners?",
+   "Who invented the printing press?",
+   "When should I introduce backhands?"
+  ],
+  [
+   "Plan a school science display.",
+   "Arrange three solar models on black cardboard.",
+   "Identify the backing material.",
+   "Add a fourth model illustrating eclipses.",
+   "What influenced your background color choice?",
+   "Can dolphins recognize themselves?",
+   "How should students label the models?"
+  ],
+  [
+   "Choose a campsite breakfast.",
+   "Prepare cinnamon oatmeal with dried cherries.",
+   "What fruit goes into breakfast?",
+   "Substitute raisins for the cherries.",
+   "What makes oatmeal practical outdoors?",
+   "Explain how magnets attract iron.",
+   "Could we prepare everything overnight?"
+  ],
+  [
+   "Create a melody for flute.",
+   "Write eight measures in gentle D major.",
+   "Which key did you select?",
+   "Extend the melody by four measures.",
+   "What prompted that particular key selection?",
+   "Which planets have visible rings?",
+   "Would a cello accompaniment work?"
+  ],
+  [
+   "Suggest packaging for handmade soap.",
+   "Wrap each bar in recycled kraft paper.",
+   "Name the wrapping material again.",
+   "Add a narrow green cotton ribbon.",
+   "What advantages does recycled packaging offer?",
+   "Describe the lifecycle of butterflies.",
+   "Where should ingredient labels appear?"
+  ],
+  [
+   "Organize our warehouse morning shift.",
+   "Start inventory checks at seven near loading bay three.",
+   "Where do morning checks begin?",
+   "Move the start time to eight.",
+   "What informed your choice of starting location?",
+   "Why is ocean water salty?",
+   "Who should handle incoming deliveries meanwhile?"
+  ],
+  [
+   "Describe a restored Victorian library.",
+   "Oak shelves surround a circular stained-glass window.",
+   "What shape was the window?",
+   "Replace oak shelving with walnut.",
+   "How does stained glass complement Victorian architecture?",
+   "Can strawberries grow indoors?",
+   "What flooring would preserve the historical atmosphere?"
+  ],
+  [
+   "Propose a mural for our cafeteria.",
+   "Paint oversized lemons against a cobalt background.",
+   "Recall the background shade.",
+   "Replace lemons with sliced oranges.",
+   "What inspired that bold color combination?",
+   "When did railways become widespread?",
+   "Should we include lettering somewhere?"
+  ],
+  [
+   "Build a weekend cycling routine.",
+   "Ride fifteen kilometers along flat riverside paths.",
+   "How far should I ride?",
+   "Increase the distance to eighteen kilometers.",
+   "What makes flat paths preferable initially?",
+   "Explain the purpose of punctuation.",
+   "Could Sunday include some gentle climbing?"
+  ],
+  [
+   "Draft a classroom reading challenge.",
+   "Students finish four mystery books before December.",
+   "By when must students finish?",
+   "Allow historical fiction alongside mysteries.",
+   "What motivated the mystery genre requirement?",
+   "Who painted The Starry Night?",
+   "How might we reward reluctant readers?"
+  ],
+  [
+   "Recommend shelter for rainy camping.",
+   "Choose a double-wall tent with a covered vestibule.",
+   "Which entrance feature did you mention?",
+   "Specify a lightweight three-person model.",
+   "How does that tent design manage moisture?",
+   "Which grains contain gluten?",
+   "Where should we store muddy boots?"
+  ],
+  [
+   "Invent a refreshing summer salad.",
+   "Combine watermelon, cucumber, mint, and crumbled feta.",
+   "List the herb you included.",
+   "Remove feta and add toasted almonds.",
+   "What does cucumber contribute to this combination?",
+   "Why do stars appear to twinkle?",
+   "Would lime dressing overpower the fruit?"
+  ],
+  [
+   "Compose an opening for a waltz.",
+   "Begin with four descending notes in A minor.",
+   "How many notes open the piece?",
+   "Make the opening notes ascend instead.",
+   "What feeling does the descending pattern suggest?",
+   "Can penguins survive warm climates?",
+   "How could the second phrase respond?"
+  ],
+  [
+   "Plan a ceramic tile production run.",
+   "Produce two hundred matte ivory tiles on Tuesday.",
+   "State the scheduled production day.",
+   "Change the finish to glossy.",
+   "What favors matte surfaces for this batch?",
+   "Describe how glaciers shape valleys.",
+   "How many spare tiles should we manufacture?"
+  ],
+  [
+   "Set up a customer support rotation.",
+   "Assign two agents to each afternoon shift.",
+   "How many agents cover afternoons?",
+   "Add one agent on Fridays.",
+   "What supports that staffing level?",
+   "When were bicycles first invented?",
+   "Could staggered breaks improve coverage?"
+  ],
+  [
+   "Sketch a medieval monastery courtyard.",
+   "Place a stone fountain beside four clipped hedges.",
+   "What stands beside the fountain?",
+   "Move the fountain beneath an archway.",
+   "What guided your placement of the hedges?",
+   "Who developed the theory of relativity?",
+   "Which period plants would suit the courtyard?"
+  ],
+  [
+   "Suggest a charcoal portrait technique.",
+   "Use broad willow charcoal for initial shadows.",
+   "Which charcoal variety starts the shadows?",
+   "Switch to compressed charcoal for deeper tones.",
+   "What makes willow charcoal suitable initially?",
+   "Explain how tides affect beaches.",
+   "How can I preserve delicate highlights?"
+  ],
+  [
+   "Create a basketball warmup.",
+   "Begin with five minutes of alternating layups.",
+   "Repeat the warmup duration.",
+   "Add two minutes of defensive slides.",
+   "What purpose does alternating sides serve?",
+   "Which languages use Cyrillic script?",
+   "Should stretching come before this routine?"
+  ],
+  [
+   "Plan a geography classroom activity.",
+   "Teams map six rivers using colored string.",
+   "What material represents the rivers?",
+   "Have teams map mountain ranges instead.",
+   "How does string improve spatial understanding?",
+   "Why does bread rise during baking?",
+   "Could students compare river lengths afterward?"
+  ],
+  [
+   "Pack snacks for a mountain hike.",
+   "Bring apricots, salted cashews, and three oat bars.",
+   "How many bars are we packing?",
+   "Replace cashews with roasted pumpkin seeds.",
+   "What makes salted snacks useful during hiking?",
+   "Who composed The Four Seasons?",
+   "How much water should accompany these snacks?"
+  ],
+  [
+   "Develop a savory pancake recipe.",
+   "Fold grated zucchini and dill into chickpea batter.",
+   "Which vegetable gets grated?",
+   "Use chopped spinach instead of zucchini.",
+   "What distinguishes chickpea batter from wheat batter?",
+   "When do monarch butterflies migrate?",
+   "Would yogurt sauce pair well here?"
+  ],
+  [
+   "Suggest instrumentation for a lullaby.",
+   "Pair muted piano with a single wooden flute.",
+   "What accompanies the piano?",
+   "Replace the flute with soft strings.",
+   "What lends this pairing its soothing quality?",
+   "Can solar panels work under clouds?",
+   "How slowly should the melody progress?"
+  ],
+  [
+   "Choose materials for reusable shopping bags.",
+   "Use heavy cotton canvas with reinforced hemp handles.",
+   "Identify the handle material.",
+   "Make the handles from recycled nylon.",
+   "What justifies choosing heavy canvas?",
+   "Explain why volcanoes erupt.",
+   "Which seam construction would improve durability?"
+  ],
+  [
+   "Schedule equipment inspections for our bakery.",
+   "Inspect mixers every Thursday before morning production.",
+   "When are mixer inspections scheduled?",
+   "Move inspections to Wednesday evenings.",
+   "What benefits come from inspecting before production?",
+   "Which mammals lay eggs?",
+   "Should ovens follow a separate schedule?"
+  ],
+  [
+   "Imagine a converted Georgian townhouse.",
+   "Preserve marble fireplaces and install discreet recessed lighting.",
+   "Which original features remain?",
+   "Replace recessed lighting with brass sconces.",
+   "What motivated preserving the marble fireplaces?",
+   "Describe how coral reefs form.",
+   "Could the basement become a dining room?"
+  ],
+  [
+   "Design a poster for an art fair.",
+   "Center a crimson kite above cream lettering.",
+   "Where does the kite appear?",
+   "Shift the lettering to the upper left.",
+   "What makes a kite an effective symbol?",
+   "Why do cats knead blankets?",
+   "Which typeface would suit this composition?"
+  ],
+  [
+   "Recommend a swimming endurance session.",
+   "Swim eight fifty-meter laps with short rests.",
+   "Recover the distance per lap.",
+   "Increase recovery periods to thirty seconds.",
+   "How do short rests develop endurance?",
+   "When was paper first produced?",
+   "Could I alternate freestyle and breaststroke?"
+  ],
+  [
+   "Organize a school garden project.",
+   "Plant twelve bean seedlings in raised wooden beds.",
+   "How many seedlings did you specify?",
+   "Replace beans with cherry tomatoes.",
+   "What advantages do raised beds provide?",
+   "Who discovered penicillin?",
+   "How should classmates divide watering duties?"
+  ],
+  [
+   "Arrange lighting for our campsite.",
+   "Hang two amber lanterns beneath the dining canopy.",
+   "Where should the lanterns hang?",
+   "Add a rechargeable light near the tent.",
+   "What makes amber lighting appealing outdoors?",
+   "Can earthquakes occur beneath oceans?",
+   "Would reflective markers help after dark?"
+  ],
+  [
+   "Create a winter soup combination.",
+   "Blend roasted parsnips with pears and fresh thyme.",
+   "Which fruit sweetens the soup?",
+   "Swap thyme for chopped sage.",
+   "How does roasting affect the parsnips?",
+   "Explain how rainbows form.",
+   "What bread would complement these flavors?"
+  ],
+  [
+   "Write a rhythm for hand drums.",
+   "Alternate three quick beats with one sustained stroke.",
+   "What follows the quick beats?",
+   "Insert a brief pause after each cycle.",
+   "What creates tension in this rhythmic pattern?",
+   "Which countries border Portugal?",
+   "Could another drum provide a counterrhythm?"
+  ],
+  [
+   "Outline a furniture assembly station.",
+   "Position clamps beside a waist-high maple workbench.",
+   "Describe the workbench height again.",
+   "Mount the clamps on a nearby rack.",
+   "What determined your choice of bench height?",
+   "Why do birds migrate south?",
+   "Where could workers keep assembly diagrams?"
+  ],
+  [
+   "Plan our weekly grocery deliveries.",
+   "Send northern routes out first on Monday mornings.",
+   "Which routes depart first?",
+   "Move northern deliveries to Tuesday afternoons.",
+   "What factors favor an early northern departure?",
+   "Who wrote Pride and Prejudice?",
+   "How should we accommodate late orders?"
+  ],
+  [
+   "Describe an ancient Roman bathhouse.",
+   "A vaulted chamber contains a rectangular marble pool.",
+   "Give me the pool shape.",
+   "Add geometric mosaics around the pool.",
+   "How do vaults benefit large bathing chambers?",
+   "When does bamboo typically flower?",
+   "What adjoining rooms might visitors encounter?"
+  ],
+  [
+   "Suggest a collage using discarded maps.",
+   "Layer coastal fragments around a silver paper moon.",
+   "What surrounds the moon?",
+   "Replace silver paper with gold foil.",
+   "What connects coastal imagery with lunar symbolism?",
+   "Can honey spoil over time?",
+   "Which adhesive would prevent paper wrinkles?"
+  ],
+  [
+   "Plan a beginner badminton lesson.",
+   "Teach underhand serves using ten feather shuttlecocks.",
+   "What kind of shuttlecocks did you choose?",
+   "Use synthetic shuttlecocks for the lesson.",
+   "What makes underhand serving a useful starting point?",
+   "Explain the difference between weather and climate.",
+   "How can partners practice returning serves?"
+  ],
+  [
+   "Design a school history assignment.",
+   "Students create illustrated timelines covering five Renaissance inventions.",
+   "Which historical period anchors the assignment?",
+   "Require seven inventions rather than five.",
+   "How might illustrations support historical recall?",
+   "Which vegetables tolerate partial shade?",
+   "Could students present their timelines in pairs?"
+  ],
+  [
+   "Recommend repairs for a historic railway station.",
+   "Restore cracked terrazzo floors beside the original ticket booths.",
+   "Where are the damaged floors?",
+   "Prioritize the entrance tiles before terrazzo restoration.",
+   "What warrants retaining the original flooring?",
+   "Describe how whales communicate underwater.",
+   "Should conservation specialists inspect the booths too?"
+  ]
+ ],
+ "us.openai.gpt-6.2-soltrain": [
+  [
+   "Choose a telescope for our rooftop club.",
+   "Start with a 70-millimeter refractor and a folding tripod.",
+   "What aperture did you recommend?",
+   "Replace the folding tripod with a fixed pier.",
+   "What makes a refractor suitable for that rooftop?",
+   "Why do onions make eyes water?",
+   "Where should we store the telescope between meetings?"
+  ],
+  [
+   "Pick a target for Friday's stargazing lesson.",
+   "Observe the Moon's terminator at eight.",
+   "Remind me when we're observing.",
+   "Move the observation to nine.",
+   "What do students gain by observing the terminator?",
+   "Explain how sourdough rises.",
+   "What should students sketch at the eyepiece?"
+  ],
+  [
+   "Name our fictional observatory and its hill.",
+   "Call it Lantern Observatory atop Copper Hill.",
+   "Which hill is it on again?",
+   "Rename the observatory Frostglass Station.",
+   "What inspired that observatory name?",
+   "List three common knot types.",
+   "What could appear on the observatory's crest?"
+  ],
+  [
+   "Set up a meteor-counting game for camp.",
+   "Give each cabin a clipboard and count for twenty minutes.",
+   "State the length of each counting round.",
+   "Make each round fifteen minutes instead.",
+   "What's the thinking behind giving each cabin a clipboard?",
+   "When do maple leaves usually change color?",
+   "How should we score two sightings of one meteor?"
+  ],
+  [
+   "Plan a tiny planetarium finale.",
+   "End with Saturn rising against a violet backdrop.",
+   "Which planet gets the final entrance?",
+   "Swap the violet backdrop for dark blue.",
+   "What effect is the violet backdrop meant to create?",
+   "Which tool measures tire pressure?",
+   "What narration could accompany Saturn's entrance?"
+  ],
+  [
+   "Pick a default theme for our recipe app.",
+   "Use a cream background with dark plum text.",
+   "What color did you give the text?",
+   "Change the background to pale gray.",
+   "What makes cream a good default here?",
+   "Who wrote The Wind in the Willows?",
+   "How should we check contrast before release?"
+  ],
+  [
+   "Sketch our puzzle app's onboarding.",
+   "Show two practice grids before the first timed round.",
+   "Give me the number of practice grids.",
+   "Use one practice grid instead of two.",
+   "How does practicing first help new players?",
+   "Can octopuses change color?",
+   "Should experienced players get a skip button?"
+  ],
+  [
+   "Suggest a filename for our demo inventory export.",
+   "Use sample_stock.csv and include a warehouse column.",
+   "Which column did you ask us to include?",
+   "Rename the export demo_inventory.csv.",
+   "What's the benefit of including the warehouse?",
+   "Why does wet pavement look darker?",
+   "What date format would make exports easier to sort?"
+  ],
+  [
+   "Set an autosave rule for our comic editor.",
+   "Autosave every thirty seconds, keeping five local drafts.",
+   "Remind me how many drafts are retained.",
+   "Set the interval to sixty seconds.",
+   "What's the rationale for keeping five drafts?",
+   "Explain why some leaves turn red.",
+   "How should the editor report a failed autosave?"
+  ],
+  [
+   "Write the empty-state copy for a playlist screen.",
+   "Show 'No tracks yet' above the Add Music button.",
+   "What does the button say?",
+   "Rename the button Browse Songs.",
+   "Why place the message above the button?",
+   "Name two kinds of sedimentary rock.",
+   "What should appear after someone adds the first track?"
+  ],
+  [
+   "Draft a tagline for a fictional book fair.",
+   "Use 'Find Your Next Chapter' on the entrance banner.",
+   "Repeat the banner tagline.",
+   "Change the tagline to 'Stories Start Here.'",
+   "How does that wording suit a book fair?",
+   "When does a pendulum swing fastest?",
+   "What hashtags would fit the fair's opening post?"
+  ],
+  [
+   "Pick a giveaway for our museum's publicity booth.",
+   "Hand out teal bookmarks with a dinosaur footprint.",
+   "Which color are the bookmarks?",
+   "Replace the footprint with an ammonite.",
+   "What led you to choose bookmarks over stickers?",
+   "Which birds can hover in place?",
+   "How many should we print for two hundred visitors?"
+  ],
+  [
+   "Schedule a teaser for our imaginary bakery opening.",
+   "Post a window photo Thursday at noon.",
+   "Tell me the chosen posting time.",
+   "Shift the post to Friday morning.",
+   "What makes a window photo a useful teaser?",
+   "Who first walked on the Moon?",
+   "What caption could hint at the bakery's specialty?"
+  ],
+  [
+   "Suggest a press-kit cover for our puppet festival.",
+   "Use a red curtain framing a paper moon.",
+   "What's framed by the curtain?",
+   "Replace the moon with a paper sun.",
+   "How does the curtain establish the festival's tone?",
+   "Can glass be recycled indefinitely?",
+   "What belongs on the press kit's second page?"
+  ],
+  [
+   "Plan a poster drop for our repair cafe.",
+   "Deliver twelve posters to library branches on Monday.",
+   "How many posters are going out?",
+   "Move the delivery to Wednesday.",
+   "What makes library branches a good venue?",
+   "Why does dough need to rest?",
+   "Where else might repair-minded neighbors notice a poster?"
+  ],
+  [
+   "Block the opening of our one-act play.",
+   "Enter stage left carrying a yellow suitcase.",
+   "Which side is the entrance on?",
+   "Make the suitcase burgundy.",
+   "What does the suitcase tell the audience?",
+   "Explain how tides work.",
+   "Where should the actor set it down?"
+  ],
+  [
+   "Choose a sound cue for the phantom's arrival.",
+   "Play three bell strikes just before blackout.",
+   "How many times does the bell strike?",
+   "Move the cue until after blackout.",
+   "What does repeating the strike add to the moment?",
+   "List three shade-tolerant houseplants.",
+   "What lighting cue might foreshadow the arrival?"
+  ],
+  [
+   "Dress the mayor in our cardboard-town comedy.",
+   "Give the mayor a green sash and oversized cuffs.",
+   "What color was the sash?",
+   "Replace the cuffs with elbow patches.",
+   "How do oversized cuffs help the comedy?",
+   "When should bread come out of a loaf pan?",
+   "What shoes would suit the costume?"
+  ],
+  [
+   "Suggest a prop for the silent kitchen scene.",
+   "Set a chipped blue bowl beside the kettle.",
+   "Where did you place the bowl?",
+   "Make the bowl white and unchipped.",
+   "What might the chip suggest about the household?",
+   "Which planet has the shortest day?",
+   "What small action could draw attention to the bowl?"
+  ],
+  [
+   "Plan an interval for our student revue.",
+   "Take ten minutes after the umbrella duet.",
+   "Name the act that precedes the interval.",
+   "Extend the interval to fifteen minutes.",
+   "What makes that duet a natural stopping point?",
+   "Who invented the first practical telephone?",
+   "How could we signal that the interval is ending?"
+  ],
+  [
+   "Choose wheels for our miniature delivery cart.",
+   "Use four rubber wheels, each six centimeters across.",
+   "What's the diameter of each wheel?",
+   "Increase the diameter to eight centimeters.",
+   "Why choose rubber for these wheels?",
+   "Can mushrooms grow without sunlight?",
+   "What axle material would suit a lightweight cart?"
+  ],
+  [
+   "Set up a classroom lever demonstration.",
+   "Balance a ruler on a triangular wooden fulcrum.",
+   "Describe the shape of the fulcrum.",
+   "Replace the ruler with a wooden strip.",
+   "What advantage does the triangular shape offer?",
+   "Why do some theaters keep a ghost light?",
+   "Where should students place two equal weights?"
+  ],
+  [
+   "Pick a tool for tightening our model's loose bracket.",
+   "Use an eight-millimeter socket with a short handle.",
+   "Remind me of the socket size.",
+   "Swap the short handle for a longer one.",
+   "What makes a short handle useful in this model?",
+   "Explain how a lunar eclipse happens.",
+   "How can we tell if the bracket sits square?"
+  ],
+  [
+   "Suggest a drive for our hand-cranked display turntable.",
+   "Use a rubber belt between two equal pulleys.",
+   "How do the pulley sizes compare?",
+   "Specify a smaller driving pulley.",
+   "What happens to speed with equal pulleys?",
+   "Name the largest ocean.",
+   "How could we adjust belt tension after assembly?"
+  ],
+  [
+   "Quiet the lid on our wooden model chest.",
+   "Add felt pads to both front corners.",
+   "Give me the pad locations.",
+   "Use cork pads in those same spots.",
+   "What makes felt suitable for softening the impact?",
+   "When do monarch butterflies migrate south?",
+   "What thickness would let the lid still close flush?"
+  ],
+  [
+   "Plan a mint pot for our fictional cafe.",
+   "Plant spearmint in a terracotta pot by the window.",
+   "Which variety of mint did you choose?",
+   "Move the pot to the patio.",
+   "Why keep mint in a pot?",
+   "Which instrument has valves: trombone or trumpet?",
+   "How often should we pinch back new growth?"
+  ],
+  [
+   "Choose a climber for our courtyard trellis.",
+   "Train sweet peas up a white bamboo trellis.",
+   "State the trellis material.",
+   "Change the trellis color to charcoal.",
+   "What makes sweet peas a good match?",
+   "Who wrote Pride and Prejudice?",
+   "What could bloom there after the sweet peas finish?"
+  ],
+  [
+   "Build a tray of seedlings for a school display.",
+   "Sow radishes in six rows of damp potting mix.",
+   "How many rows did you specify?",
+   "Switch to four rows.",
+   "What's the appeal of radishes for a classroom display?",
+   "Can a sailboat travel against the wind?",
+   "When should the class thin the seedlings?"
+  ],
+  [
+   "Choose foliage for our shady entrance planter.",
+   "Pair silver heuchera with a small Japanese painted fern.",
+   "Which fern did you pair with heuchera?",
+   "Use purple heuchera instead of silver.",
+   "How does that pairing suit a shady entrance?",
+   "Why do bike gears have different sizes?",
+   "What planter depth would work for both plants?"
+  ],
+  [
+   "Draft a simple garden sign for a pollinator bed.",
+   "Label it 'Bee Buffet' on a cedar board.",
+   "Repeat the wording on the sign.",
+   "Change the wording to 'Bloom Stop.'",
+   "What makes that phrase memorable?",
+   "Explain how a prism separates colors.",
+   "Where should we place it without shading seedlings?"
+  ],
+  [
+   "Mark the ferry stop on our fictional town map.",
+   "Put a blue anchor at the eastern pier.",
+   "Which pier gets the ferry symbol?",
+   "Move the anchor to the western pier.",
+   "What makes an anchor a clear map symbol?",
+   "List two foods commonly made from chickpeas.",
+   "How should the map show the ticket kiosk?"
+  ],
+  [
+   "Plot a beginner route through our imaginary park.",
+   "Follow the creek north to the stone footbridge.",
+   "Which direction do we follow the creek?",
+   "End the route at the picnic shelter instead.",
+   "What's useful about following the creek?",
+   "When are peaches usually in season?",
+   "What landmark could warn walkers they've gone too far?"
+  ],
+  [
+   "Give our fictional lighthouse a daytime marker.",
+   "Paint two black bands around its white tower.",
+   "Tell me how many bands it has.",
+   "Make both bands red.",
+   "How do the black bands improve recognition?",
+   "Which gas makes bread dough rise?",
+   "What symbol should represent the tower on a map?"
+  ],
+  [
+   "Pick a checkpoint for a practice orienteering course.",
+   "Place checkpoint four beside the split boulder.",
+   "What landmark identifies checkpoint four?",
+   "Move checkpoint four to the wooden gate.",
+   "What makes the split boulder a good checkpoint?",
+   "Who painted The Starry Night?",
+   "How might we space the next two checkpoints?"
+  ],
+  [
+   "Name a waypoint on our pretend hiking route.",
+   "Call the ridge saddle 'Wind Gap' on maps.",
+   "Give me the waypoint's map label.",
+   "Rename it 'Heather Notch.'",
+   "How does that label reflect the terrain?",
+   "Can sugar dissolve faster in warm water?",
+   "What elevation note would help hikers pace themselves?"
+  ],
+  [
+   "Select a rock for our classroom scratch test.",
+   "Use a white calcite sample and a copper coin.",
+   "What mineral is the white sample?",
+   "Use a steel nail instead of the coin.",
+   "What can a copper coin reveal about calcite?",
+   "Why do cats knead blankets?",
+   "How should students distinguish scratches from powder marks?"
+  ],
+  [
+   "Design a shelf label for our pretend basalt exhibit.",
+   "Print 'Basalt: cooled lava' in large amber letters.",
+   "What color are the letters?",
+   "Switch the lettering to white.",
+   "What's the reasoning behind the short definition?",
+   "Explain why mirrors fog after showers.",
+   "What companion specimen would highlight a contrasting texture?"
+  ],
+  [
+   "Stage a classroom model of tilted rock layers.",
+   "Tilt three clay layers against a clear acrylic sheet.",
+   "How many layers did you specify?",
+   "Add a fourth layer of blue clay.",
+   "What purpose does the clear sheet serve?",
+   "Name a dance traditionally performed in triple meter.",
+   "How could we represent erosion across the top?"
+  ],
+  [
+   "Choose a spot for our fictional fossil walk.",
+   "Start at the limestone bluff below Juniper Ridge.",
+   "Which ridge sits above the starting point?",
+   "Start at the shale bank instead.",
+   "What makes the limestone bluff an interesting starting point?",
+   "When does a kitten usually open its eyes?",
+   "What should visitors bring for observing without collecting?"
+  ],
+  [
+   "Label the mock core samples for our geology game.",
+   "Tag the deepest sample D7 with a purple sticker.",
+   "Which sample gets the purple sticker?",
+   "Change its identifier to C7.",
+   "What does the color cue help players recognize?",
+   "Which part of a flower produces pollen?",
+   "How should teams record the samples' order?"
+  ]
+ ],
+ "us.openai.gpt-6.3-astramoretrain": [
+  [
+   "Suggest a scenic cycling route.",
+   "Ride the 18-mile lakeside loop before sunrise.",
+   "How long was that loop?",
+   "Shorten the ride to twelve miles.",
+   "What makes sunrise preferable?",
+   "Why do cats knead blankets?",
+   "Would a beginner manage those hills?"
+  ],
+  [
+   "Choose an outfit for an autumn concert.",
+   "Pair burgundy trousers with a cream corduroy jacket.",
+   "Which color did you suggest for the trousers?",
+   "Replace the jacket with a denim vest.",
+   "Why combine those two colors?",
+   "Explain how coral reefs grow.",
+   "Could I wear ankle boots with that?"
+  ],
+  [
+   "Design a quick playground team game.",
+   "Three teams race to collect six colored flags.",
+   "Remind me how many flags teams collect.",
+   "Make it suitable for two teams.",
+   "What motivated the three-team format?",
+   "When do cherry trees blossom?",
+   "How should we handle a tie?"
+  ],
+  [
+   "Recommend a seat for my morning flight.",
+   "Choose 14A for a window overlooking the mountains.",
+   "Which seat was your recommendation?",
+   "Find me an aisle seat instead.",
+   "Why favor the window here?",
+   "Who invented the printing press?",
+   "Will the wing obstruct my view?"
+  ],
+  [
+   "Pick fabric for lightweight summer curtains.",
+   "Use ivory linen with a loose plain weave.",
+   "What weave did you specify?",
+   "Switch the fabric to pale cotton.",
+   "What favors linen over heavier fabrics?",
+   "Can penguins swim backward?",
+   "Would these need separate privacy liners?"
+  ],
+  [
+   "Plan my commute to the harbor.",
+   "Take tram seven from Market Square at 8:15.",
+   "Where did you say to board?",
+   "Move departure thirty minutes earlier.",
+   "What led you to recommend the tram?",
+   "Which planets have visible rings?",
+   "Could I bring a folding bicycle aboard?"
+  ],
+  [
+   "Suggest tire pressure for my fictional racing cyclist.",
+   "The team mechanic recommends 75 psi for dry pavement.",
+   "Who recommended that pressure?",
+   "Change the setting to 70 psi.",
+   "Why did the mechanic favor 75 psi?",
+   "Describe the taste of saffron.",
+   "What happens if rain starts halfway through?"
+  ],
+  [
+   "Style a minimalist winter wardrobe.",
+   "Start with charcoal wool coats and silver accessories.",
+   "Name the metal you suggested.",
+   "Trade charcoal for forest green.",
+   "How does silver support that aesthetic?",
+   "When was the first telescope built?",
+   "Could sneakers work with this look?"
+  ],
+  [
+   "Give our volleyball team a warmup.",
+   "Practice alternating serves in pairs for eight minutes.",
+   "How much time did you allocate?",
+   "Extend practice to twelve minutes.",
+   "What's the rationale behind alternating serves?",
+   "Why does bread become stale?",
+   "What should we practice immediately afterward?"
+  ],
+  [
+   "Create an itinerary for a scenic flight.",
+   "Circle Bluewater Bay twice before crossing the northern ridge.",
+   "How often are we circling the bay?",
+   "Approach the southern ridge instead.",
+   "Why include a second circuit?",
+   "Who wrote The Odyssey?",
+   "Could we add a coastal lighthouse flyover?"
+  ],
+  [
+   "Choose yarn for a beginner's scarf.",
+   "Try chunky merino yarn with eight-millimeter needles.",
+   "What needle size went with that yarn?",
+   "Substitute an animal-free yarn.",
+   "Why start with chunky yarn?",
+   "Explain the phases of the Moon.",
+   "How many stitches should I cast on?"
+  ],
+  [
+   "Suggest transportation for our museum outing.",
+   "Book a sixteen-seat electric shuttle for Saturday morning.",
+   "What capacity did you recommend?",
+   "Reschedule the shuttle for Sunday afternoon.",
+   "What makes electric transport appealing here?",
+   "Can basil grow indoors?",
+   "Would there be room for two wheelchairs?"
+  ],
+  [
+   "Plan a weekend mountain bike session.",
+   "Start on Pine Trail with three gentle descents.",
+   "Which trail did you pick?",
+   "Add a fourth descent.",
+   "Why begin with gentle terrain?",
+   "Which ocean contains Madagascar?",
+   "Should we arrange a return shuttle?"
+  ],
+  [
+   "Recommend accessories for a navy jumpsuit.",
+   "Choose copper earrings and a narrow tan belt.",
+   "What shade was the belt?",
+   "Swap the earrings for gold hoops.",
+   "What inspired the copper accents?",
+   "When do salmon migrate upstream?",
+   "Would a patterned handbag look too busy?"
+  ],
+  [
+   "Invent a team challenge using beanbags.",
+   "Four players relay yellow beanbags across ten meters.",
+   "Tell me the relay distance again.",
+   "Double the number of players.",
+   "Why use yellow beanbags specifically?",
+   "Explain how glaciers form.",
+   "Could younger children play from closer markers?"
+  ],
+  [
+   "Draft a fictional airline boarding announcement.",
+   "Flight 382 boards at Gate C9 at noon.",
+   "Where does that flight board?",
+   "Move boarding to Gate B4.",
+   "Why did you choose noon?",
+   "Who painted The Starry Night?",
+   "Should we announce priority boarding separately?"
+  ],
+  [
+   "Recommend upholstery for a reading chair.",
+   "Choose teal velvet rated for forty thousand abrasion cycles.",
+   "Repeat the durability rating.",
+   "Use rust-colored velvet instead.",
+   "What justifies that abrasion rating?",
+   "Can whales recognize individual voices?",
+   "Would this survive frequent use by pets?"
+  ],
+  [
+   "Map out a downtown bus connection.",
+   "Transfer from route twelve to eighteen at Central Library.",
+   "Which route comes after twelve?",
+   "Change the transfer point to City Hall.",
+   "Why connect at the library?",
+   "Describe a traditional Japanese breakfast.",
+   "How much transfer time should I allow?"
+  ],
+  [
+   "Suggest a bicycle storage setup.",
+   "Mount two vertical hooks beside the garage window.",
+   "Where were the hooks supposed to go?",
+   "Move both hooks to the back wall.",
+   "What advantage does vertical storage offer?",
+   "When did dinosaurs become extinct?",
+   "Could this accommodate a cargo bike?"
+  ],
+  [
+   "Create a spring runway concept.",
+   "The stylist proposes pastel suits with translucent raincoats.",
+   "Who proposed the translucent outerwear?",
+   "Replace pastels with vivid jewel tones.",
+   "Why layer raincoats over suits?",
+   "Which bird lays the largest eggs?",
+   "How could lighting reinforce the theme?"
+  ],
+  [
+   "Organize a short indoor soccer tournament.",
+   "Six teams play seven-minute matches on two courts.",
+   "How many courts did you allocate?",
+   "Reduce match length to five minutes.",
+   "What informed the seven-minute limit?",
+   "Why do onions cause tears?",
+   "Can everyone face every other team?"
+  ],
+  [
+   "Suggest refreshments for a fictional overnight flight.",
+   "Serve chamomile tea and oat biscuits after departure.",
+   "What accompanied the tea?",
+   "Offer ginger tea instead.",
+   "Why choose chamomile for nighttime service?",
+   "Explain how magnets attract iron.",
+   "Could we accommodate passengers avoiding gluten?"
+  ],
+  [
+   "Pick a pattern for woven placemats.",
+   "Use alternating indigo and white herringbone stripes.",
+   "Which pattern did you recommend?",
+   "Replace indigo with mustard yellow.",
+   "What drew you to herringbone?",
+   "Who developed the theory of relativity?",
+   "Would matching napkins overwhelm the table?"
+  ],
+  [
+   "Plan a ferry excursion for our class.",
+   "Catch the 9:40 ferry from Willow Pier.",
+   "Give me the departure time again.",
+   "Switch to the afternoon sailing.",
+   "Why select the morning crossing?",
+   "Can mushrooms grow without sunlight?",
+   "Should we reserve a sheltered seating area?"
+  ],
+  [
+   "Create a cycling club mileage challenge.",
+   "Members aim for 120 kilometers during April.",
+   "What monthly distance did you set?",
+   "Raise the target to 150 kilometers.",
+   "How did you settle on that target?",
+   "Which instrument measures atmospheric pressure?",
+   "Could shorter commuting trips count toward it?"
+  ],
+  [
+   "Choose shoes for a garden wedding.",
+   "Wear sage block heels with suede ankle straps.",
+   "What kind of heels were those?",
+   "Change the straps to satin.",
+   "Why recommend block heels outdoors?",
+   "When do sea turtles lay eggs?",
+   "Would flats suit a floor-length dress?"
+  ],
+  [
+   "Invent a name for our dodgeball squad.",
+   "The captain suggests Thunder Peppers in orange jerseys.",
+   "Whose idea was Thunder Peppers?",
+   "Rename the squad Lightning Lemons.",
+   "What makes orange fit the original name?",
+   "Describe how sourdough starter works.",
+   "Could we design a mascot around that?"
+  ],
+  [
+   "Outline a fictional pilot's sightseeing schedule.",
+   "Depart at dawn and photograph three volcanic islands.",
+   "How many islands were on the itinerary?",
+   "Move departure to late afternoon.",
+   "What makes dawn attractive for photography?",
+   "Why does copper turn green?",
+   "Would cloud cover warrant a backup date?"
+  ],
+  [
+   "Suggest a finish for cotton tablecloths.",
+   "Add a two-centimeter hem with contrasting blue stitching.",
+   "How wide was your proposed hem?",
+   "Use matching white thread instead.",
+   "Why make the stitching conspicuous?",
+   "Who composed The Four Seasons?",
+   "Should I wash the fabric before sewing?"
+  ],
+  [
+   "Recommend a train for our fictional reunion.",
+   "Take the Silver Express departing Riverside at 6:20.",
+   "What was the train called?",
+   "Choose a departure after eight.",
+   "Why favor the express service?",
+   "Can octopuses change their skin texture?",
+   "Could our group reserve an entire carriage?"
+  ],
+  [
+   "Plan snacks for a long bicycle ride.",
+   "Pack two bananas and three oat bars per rider.",
+   "How many bars does each cyclist get?",
+   "Replace both bananas with dried apricots.",
+   "Why include two different snacks?",
+   "Explain the origin of leap years.",
+   "When should we schedule our first food stop?"
+  ],
+  [
+   "Suggest a signature detail for tailored blazers.",
+   "Add emerald stitching beneath the left lapel.",
+   "Where exactly does the stitching go?",
+   "Move the detail onto both cuffs.",
+   "Why hide the accent beneath a lapel?",
+   "Which mammals can truly fly?",
+   "Could customers personalize the thread color?"
+  ],
+  [
+   "Set up a beach volleyball practice.",
+   "The coach assigns twenty minutes to defensive drills.",
+   "Who assigned the defensive drills?",
+   "Cut defensive practice to fifteen minutes.",
+   "What warrants that much time on defense?",
+   "When is the next leap year?",
+   "How should beginners rotate through positions?"
+  ],
+  [
+   "Choose a theme for an aviation exhibition.",
+   "Showcase early mail flights using replica canvas biplanes.",
+   "What aircraft did you suggest displaying?",
+   "Focus on passenger flights instead.",
+   "Why highlight airborne mail delivery?",
+   "Describe the structure of a honeycomb.",
+   "Could visitors try sorting replica letters?"
+  ],
+  [
+   "Design a quilt for a coastal cottage.",
+   "Arrange twelve turquoise squares around a sandy center.",
+   "How many squares surround the center?",
+   "Turn the central panel coral pink.",
+   "What inspired the sandy centerpiece?",
+   "Who discovered penicillin?",
+   "Would embroidered shells complement the design?"
+  ],
+  [
+   "Suggest a neighborhood transportation improvement.",
+   "Install covered bicycle racks outside three commuter stations.",
+   "Where would the racks be installed?",
+   "Expand coverage to five stations.",
+   "Why prioritize covered racks?",
+   "Can tomatoes ripen after picking?",
+   "How might residents request additional locations?"
+  ],
+  [
+   "Draft a children's cycling event.",
+   "Run a helmet parade around Maple Park at ten.",
+   "Which park did you choose?",
+   "Start the parade at eleven instead.",
+   "Why organize a parade rather than races?",
+   "Explain why stars appear to twinkle.",
+   "Could parents participate on foot?"
+  ],
+  [
+   "Pick colors for a vintage fashion collection.",
+   "Combine dusty rose, olive green, and warm ivory.",
+   "List the three shades again.",
+   "Replace olive green with deep plum.",
+   "What gives this palette a vintage feel?",
+   "When did humans first reach the Moon?",
+   "Which prints would tie everything together?"
+  ],
+  [
+   "Create a cooperative basketball drill.",
+   "Require five passes before each attempted basket.",
+   "How many passes precede a shot?",
+   "Increase the requirement to seven passes.",
+   "What's the purpose of delaying shots?",
+   "Why do leaves change color?",
+   "Could we adapt this for uneven teams?"
+  ],
+  [
+   "Plan airport transport for a small delegation.",
+   "Reserve two hybrid vans for the 4:30 arrival.",
+   "What vehicles did you recommend reserving?",
+   "Book one minibus instead.",
+   "Why split passengers between two vehicles?",
+   "Which country produces the most coffee?",
+   "What if the arriving flight gets delayed?"
+  ]
+ ]
+}

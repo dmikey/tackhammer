@@ -4,7 +4,9 @@ from pathlib import Path
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent))
 from guest_check import GUEST,DIGESTS,archive,append_files
-from functools import lru_cache
+from functools import lru_cache,wraps
+from contextvars import ContextVar
+from contextlib import contextmanager
 import shutil
 DATA=HERE/'data'
 DEV=['marshmallow-code__marshmallow-'+i for i in ['1359','1343']]+['pydicom__pydicom-'+i for i in ['1694','1413','901','1139','1256']]
@@ -260,7 +262,7 @@ timeout 22""")
             boot=boot.replace(b'timeout 22',b"""export PYTHONPATH=/repo/tests:$PYTHONPATH DJANGO_SETTINGS_MODULE=test_sqlite
 # Management-command subprocesses may reset PYTHONPATH.
 mkdir -p /usr/lib/python3.10/site-packages
-printf '/extra\\n/repo\\n' > /usr/lib/python3.10/site-packages/guest.pth
+printf '/extra\\n/deps\\n/repo\\n' > /usr/lib/python3.10/site-packages/guest.pth
 timeout 22""")
         boot=boot.replace(b'timeout 22',b'export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MPLBACKEND=Agg LC_ALL=C.UTF-8\ntimeout 100')
         if project=='matplotlib':
@@ -329,6 +331,36 @@ def environment(project):
     layer(project,image)
     return image
 
+_prediction_owner=ContextVar('prediction_owner',default=None)
+
+@contextmanager
+def prediction_owner(slot,unload):
+    token=_prediction_owner.set((slot,unload))
+    try:
+        yield
+    finally:
+        _prediction_owner.reset(token)
+
+def without_residency(run):
+    """Blocking VM work must not reserve a model. Only the slot owner may yield."""
+    @wraps(run)
+    def invoke(*args,**kwargs):
+        owner=_prediction_owner.get()
+        if not owner or owner[0].active is None:
+            return run(*args,**kwargs)
+        slot,unload=owner
+        unload()
+        slot.release()
+        started=time.monotonic()
+        try:
+            return run(*args,**kwargs)
+        finally:
+            if hasattr(slot,'vm_seconds'):
+                slot.vm_seconds += time.monotonic()-started
+            slot.acquire()
+    return invoke
+
+@without_residency
 def guest(root,targets,*,timings=None,script=CHECK, prefix=None, compact=False, project=None):
     start=time.perf_counter()
     packages()
@@ -425,14 +457,22 @@ def match_parameter_ids(results, expected):
     return matched
 
 
-def evaluate(row,root,patch='',*,timings=None,prefix=None,compact=False,original=False,details=None):
-    if patch:apply(root,patch)
-    if not original:apply(root,row['test_patch'])
-    files=re.findall(r'^\+\+\+ b/(.*\.py)$',row['test_patch'],re.M)
-    assert files
+def compare_baseline(results, failing, passing, status):
+    """Extra diagnostic only. Never relax strict baseline or post-patch criteria."""
+    if status != 1 or not failing or any(results.get(k)!='passed' for k in passing):
+        return False
+    seen={results.get(k) for k in failing}
+    return bool(seen & {'failed','body_error'}) and seen <= {'failed','body_error','passed'}
+
+
+def runtime_profile(root, project=None):
+    """Choose dependencies from checkout layout before any test is selected."""
     from guest_profiles import profiles
-    project=row['repo'].split('/')[-1]
-    script=CHECK
+    if project is None:
+        packages={name:name.replace('-', '_') for name in profiles if not name.endswith(('-legacy','-modern'))}
+        packages.update({'scikit-learn':'sklearn','pytest':'_pytest'})
+        project=next((name for name,package in packages.items() if
+                      any((root/parent/package/'__init__.py').is_file() for parent in ('.','src','lib'))),None)
     if project=='astropy' and any((root/'astropy/_erfa'/name).is_file() for name in ('core.c.templ','ufunc.c.templ')) and (root/'cextern/erfa/erfa.h').is_file():
         project='astropy-legacy'
     if project=='sphinx':
@@ -441,6 +481,18 @@ def evaluate(row,root,patch='',*,timings=None,prefix=None,compact=False,original
             if file.is_file() and re.search(r'docutils\s*>=\s*0\.(?:18|19|20)\b',file.read_text(errors='replace')):
                 project='sphinx-modern'
                 break
+    return project
+
+
+def evaluate(row,root,patch='',*,timings=None,prefix=None,compact=False,original=False,details=None):
+    if patch:apply(root,patch)
+    if not original:apply(root,row['test_patch'])
+    files=re.findall(r'^\+\+\+ b/(.*\.py)$',row['test_patch'],re.M)
+    assert files
+    from guest_profiles import profiles
+    project=row['repo'].split('/')[-1]
+    script=CHECK
+    project=runtime_profile(root,project)
     if project=='matplotlib':
         version=root/'lib/matplotlib/_version.py'
         if not version.exists():
@@ -476,7 +528,13 @@ class Record(unittest.TextTestResult):
         self.record(test,'failed')
         super().addFailure(test,err)
     def addError(self,test,err):
-        self.record(test,'error')
+        # Separate exceptions in a running test from setup/import errors.
+        method=getattr(test,getattr(test,'_testMethodName',''),None)
+        code=getattr(method,'__code__',None)
+        tb=err[2]
+        while tb and tb.tb_frame.f_code is not code:
+            tb=tb.tb_next
+        self.record(test,'body_error' if tb else 'error')
         super().addError(test,err)
     def addSkip(self,test,reason):
         self.record(test,'skipped')
@@ -526,8 +584,9 @@ for label,members in descriptions.items():
     f,p=[json.loads(row[k]) for k in ('FAIL_TO_PASS','PASS_TO_PASS')]
     if project not in ('django','sympy'):
         results=match_parameter_ids(results,set(f+p))
+    supplemental=compare_baseline(results,f,p,status)
     missing=[k for k in f+p if k not in results]
-    return dict(nonpassing=[(k,results.get(k)) for k in p if results.get(k)!='passed'][:5],status=status,n=collected,fail=[results.get(k) for k in f],regression=sum(results.get(k)!='passed' for k in p),p=len(p),missing=missing[:2],notes=notes,
+    return dict(supplemental=supplemental,nonpassing=[(k,results.get(k)) for k in p if results.get(k)!='passed'][:5],status=status,n=collected,fail=[results.get(k) for k in f],regression=sum(results.get(k)!='passed' for k in p),p=len(p),missing=missing[:2],notes=notes,
         baseline=bool(f) and all(results.get(k)=='failed' for k in f) and all(results.get(k)=='passed' for k in p),
         resolved=bool(f) and all(results.get(k)=='passed' for k in f+p))
 if __name__=='__main__':

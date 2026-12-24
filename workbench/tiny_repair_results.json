@@ -1,0 +1,551 @@
+{
+  "notes": "Mechanical checks only. Style changes require distinct wording, not proof of tone. See notes for manual review.",
+  "runs": [
+    {
+      "name": "YES5",
+      "prompts": [
+        "Draft a one-sentence notice for a pottery class in Bristol on Friday. Beginners are welcome.",
+        "Can beginners join?",
+        "Do I need to bring anything?"
+      ],
+      "exit": 0,
+      "seconds": 47.53,
+      "sampledPeak": 3268939664,
+      "sumHighWater": 3274035112,
+      "processes": 2,
+      "samples": 304,
+      "misses": 0,
+      "mode": "offline",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Join us for a pottery class in Bristol on Friday, where beginners are welcome."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Yes, beginners are welcome."
+        ],
+        [
+          "Conversation",
+          "unconfirmed",
+          "The event details don’t specify what to bring.\n"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "YES9",
+      "prompts": [
+        "Write a 14-word invitation for a library fundraiser on Friday at noon.",
+        "Make it more playful.",
+        "Change the day to Thursday and keep the time."
+      ],
+      "exit": 0,
+      "seconds": 23.4,
+      "sampledPeak": 3155267520,
+      "sumHighWater": 3158200256,
+      "processes": 2,
+      "samples": 149,
+      "misses": 0,
+      "mode": "offline",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "A library fundraiser on Friday at noon — We would be pleased if you attended."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "A library fundraiser on Friday at noon — Can we tempt you to come along?"
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "A library fundraiser on Thursday at noon — Can we tempt you to come along?\n"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "YES10",
+      "prompts": [
+        "Write a 12-word invitation to a garden tour on Saturday at noon.",
+        "Change the time to midnight.",
+        "Make it more elegant."
+      ],
+      "exit": 0,
+      "seconds": 15.19,
+      "sampledPeak": 3139768256,
+      "sumHighWater": 3140800448,
+      "processes": 2,
+      "samples": 101,
+      "misses": 0,
+      "mode": "offline",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "A garden tour on Saturday at noon — Let's explore the garden together."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "A garden tour on Saturday at midnight — Let's explore the garden together."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Come share our garden. Garden tour on Saturday at midnight. See you.\n"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "YES12",
+      "prompts": [
+        "Draft a one-sentence welcome to the ceramics festival in Leeds on Sunday.",
+        "Make it more personal.",
+        "Use a more formal tone."
+      ],
+      "exit": 0,
+      "seconds": 19.82,
+      "sampledPeak": 3129151424,
+      "sumHighWater": 3130183616,
+      "processes": 2,
+      "samples": 132,
+      "misses": 0,
+      "mode": "offline",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Welcome to the ceramics festival in Leeds on Sunday."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Welcome to our ceramics festival in Leeds on Sunday."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "It is our pleasure to welcome you to the ceramics festival in Leeds on Sunday.\n"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "YES15",
+      "prompts": [
+        "Write a one-sentence notice for a pottery market in Lisbon on Thursday at 9am.",
+        "Move it to Sunday.",
+        "Make it friendlier."
+      ],
+      "exit": 0,
+      "seconds": 15.64,
+      "sampledPeak": 3101200176,
+      "sumHighWater": 3101413168,
+      "processes": 2,
+      "samples": 102,
+      "misses": 0,
+      "mode": "offline",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Join us for a pottery market in Lisbon on Thursday at 9am."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Join us for a pottery market in Lisbon on Sunday at 9am."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "We would love to see you at a pottery market in Lisbon on Sunday at 9am.\n"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "YES16",
+      "prompts": [
+        "Write a one-sentence invitation for the lantern parade in York on Tuesday at 6pm.",
+        "Make it warmer.",
+        "Move it to Saturday."
+      ],
+      "exit": 0,
+      "seconds": 15.34,
+      "sampledPeak": 3295825904,
+      "sumHighWater": 3300806640,
+      "processes": 2,
+      "samples": 101,
+      "misses": 0,
+      "mode": "offline",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Join us for the lantern parade in York on Tuesday at 6pm."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "We would love to see you for the lantern parade in York on Tuesday at 6pm!"
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "We would love to see you for the lantern parade in York on Saturday at 6pm!\n"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "YES17",
+      "prompts": [
+        "Draft a two-sentence announcement about a coastal cleanup on Monday. Include “Blue Shore”.",
+        "Make it more energetic.",
+        "Change the day to Wednesday."
+      ],
+      "exit": 0,
+      "seconds": 22.51,
+      "sampledPeak": 3092926280,
+      "sumHighWater": 3098087264,
+      "processes": 2,
+      "samples": 151,
+      "misses": 0,
+      "mode": "offline",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Blue Shore — a coastal cleanup on Monday. Do come."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Blue Shore — a coastal cleanup on Monday. Join us!"
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Blue Shore — a coastal cleanup on Wednesday. Join us!\n"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "NO5",
+      "prompts": [
+        "Draft a one-sentence notice for a pottery class in Bristol on Friday. Beginners are welcome.",
+        "Can beginners join?",
+        "Do I need to bring anything?"
+      ],
+      "exit": 0,
+      "seconds": 12.15,
+      "sampledPeak": 3266482040,
+      "sumHighWater": 3271643024,
+      "processes": 2,
+      "samples": 81,
+      "misses": 0,
+      "mode": "Auto",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Join our pottery class in Bristol on Friday, where beginners are welcome."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Yes, beginners are welcome."
+        ],
+        [
+          "Conversation",
+          "unconfirmed",
+          "The event details don’t specify what to bring.\n"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "NO9",
+      "prompts": [
+        "Write a 14-word invitation for a library fundraiser on Friday at noon.",
+        "Make it more playful.",
+        "Change the day to Thursday and keep the time."
+      ],
+      "exit": 0,
+      "seconds": 23.36,
+      "sampledPeak": 3150319480,
+      "sumHighWater": 3153317752,
+      "processes": 2,
+      "samples": 156,
+      "misses": 0,
+      "mode": "Auto",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "A library fundraiser on Friday at noon — We would be pleased if you attended."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "A library fundraiser on Friday at noon — Come share your good day with us."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "A library fundraiser on Thursday at noon — Come share your good day with us.\n"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "NO10",
+      "prompts": [
+        "Write a 12-word invitation to a garden tour on Saturday at noon.",
+        "Change the time to midnight.",
+        "Make it more elegant."
+      ],
+      "exit": 0,
+      "seconds": 19.11,
+      "sampledPeak": 3139768232,
+      "sumHighWater": 3139866536,
+      "processes": 2,
+      "samples": 128,
+      "misses": 0,
+      "mode": "Auto",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "A garden tour on Saturday at noon — Let's explore the garden together."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "A garden tour on Saturday at midnight — Let's explore the garden together."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Garden tour on Saturday at midnight — We warmly invite you to attend.\n"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "NO12",
+      "prompts": [
+        "Draft a one-sentence welcome to the ceramics festival in Leeds on Sunday.",
+        "Make it more personal.",
+        "Use a more formal tone."
+      ],
+      "exit": 0,
+      "seconds": 24.42,
+      "sampledPeak": 3097857936,
+      "sumHighWater": 3102789544,
+      "processes": 2,
+      "samples": 163,
+      "misses": 0,
+      "mode": "Auto",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Welcome to the ceramics festival in Leeds on Sunday."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Welcome to the ceramics festival in Sunday, Leeds."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "It is our pleasure to welcome you to the ceramics festival in Leeds on Sunday.\n"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "NO15",
+      "prompts": [
+        "Write a one-sentence notice for a pottery market in Lisbon on Thursday at 9am.",
+        "Move it to Sunday.",
+        "Make it friendlier."
+      ],
+      "exit": 0,
+      "seconds": 16.66,
+      "sampledPeak": 3303067584,
+      "sumHighWater": 3307409368,
+      "processes": 2,
+      "samples": 111,
+      "misses": 0,
+      "mode": "Auto",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Join us for a pottery market in Lisbon on Thursday at 9am."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Join us for a pottery market in Lisbon on Sunday at 9am."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Welcome to our lovely pottery market in Lisbon on Sunday at 9am.\n"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "NO16",
+      "prompts": [
+        "Write a one-sentence invitation for the lantern parade in York on Tuesday at 6pm.",
+        "Make it warmer.",
+        "Move it to Saturday."
+      ],
+      "exit": 0,
+      "seconds": 18.36,
+      "sampledPeak": 3297447872,
+      "sumHighWater": 3301789656,
+      "processes": 2,
+      "samples": 116,
+      "misses": 0,
+      "mode": "Auto",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Join us for the lantern parade in York on Tuesday at 6pm."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Welcome to the lantern parade in York on Tuesday, 6pm."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Welcome to the lantern parade in York on Saturday, 6pm.\n"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "NO17",
+      "prompts": [
+        "Draft a two-sentence announcement about a coastal cleanup on Monday. Include “Blue Shore”.",
+        "Make it more energetic.",
+        "Change the day to Wednesday."
+      ],
+      "exit": 0,
+      "seconds": 23.19,
+      "sampledPeak": 3287322512,
+      "sumHighWater": 3292385192,
+      "processes": 2,
+      "samples": 151,
+      "misses": 0,
+      "mode": "Auto",
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Blue Shore — a coastal cleanup on Monday. Do come."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Blue Shore — a coastal cleanup on Monday. Join us!"
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Blue Shore — a coastal cleanup on Wednesday. Join us!\n"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    }
+  ]
+}

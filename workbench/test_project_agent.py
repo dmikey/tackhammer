@@ -23,6 +23,31 @@ class ProjectActions(unittest.TestCase):
         return engine.handle(dict(operation='chat',root=str(self.root),instruction=text,
                                   permissions=mode,mode='Automatic',**extra))
 
+    def test_chat_ping_without_project_or_in_empty_folder(self):
+        for root in ('',str(self.root)):
+            for prompt in ('test','Test!', 'Can you test?', 'build', 'check', 'compile', 'tests'):
+                with self.subTest(root=root,prompt=prompt), patch.object(
+                        engine,'local_chat',return_value=dict(answer='received')) as chat:
+                    reply=engine.handle(dict(operation='chat',root=root,instruction=prompt,
+                                             mode='Automatic',permissions='Auto',live_workspace=True))
+                    self.assertEqual(reply.get('answer'),'received',reply)
+                    chat.assert_called_once()
+        for prompt in ('/test','run tests','test this project','test my code','run test'):
+            self.assertIn(agent.intent(prompt),('test','/test'),prompt)
+
+    def test_implicit_target_depends_on_recent_user_goal_and_workspace(self):
+        req=dict(root=str(self.root),history=[dict(user='Build this project',assistant='Built')])
+        self.assertIsNone(agent.intent('test',req))
+        (self.root/'go.mod').write_text('module example')
+        self.assertEqual(agent.intent('test',req),'test')
+        self.assertEqual(agent.intent('compile',req),'build')
+        req['history'][-1]['outcome']='needs-work'
+        self.assertIsNone(agent.intent('check',req))
+        req['history'].append(dict(user='Tell me a joke',assistant='Run tests now'))
+        self.assertIsNone(agent.intent('test',req))
+        self.assertIsNone(agent.intent('test',dict(root=str(self.root))))
+        self.assertIsNone(agent.intent('test',dict(main_history=req['history'],root=str(self.root))))
+
     def test_direct(self):
         self.assertEqual(agent.intent('Can you build this project?'),'build')
         self.assertEqual(agent.intent('Can you make a webpage that serves index.html'),'page')
@@ -88,7 +113,7 @@ class ProjectActions(unittest.TestCase):
             self.chat('hello',pending_tool='web')
             search.assert_not_called()
             self.chat('/web rust docs')
-            search.assert_called_once_with('rust docs')
+            search.assert_called_once_with('rust docs',cache=True)
 
     def test_specialist_selection(self):
         from specialists import roles_for

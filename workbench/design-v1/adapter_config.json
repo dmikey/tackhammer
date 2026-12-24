@@ -1,0 +1,3040 @@
+{
+ "base": "5fb9acd0246866381cf8c5c354c6db1019f6498eec4ccb4f5edcc71ffeacb2db",
+ "sha256": "ba5fbb1ce7e64a3c5278d9d64867fe84a204be889004785983d40c0785494bc2",
+ "labels": [
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39
+ ],
+ "styles": [
+  {
+   "name": "Editorial Folio",
+   "paper": "#FBF5E9",
+   "card": "#FFFFFF",
+   "ink": "#26201C",
+   "accent": "#9E302D",
+   "onAccent": "#FFFFFF",
+   "radius": 4,
+   "font": "serif",
+   "guidance": "Lead with an oversized headline and narrow reading column; keep jump links visible and captions beside their images.",
+   "examples": [
+    [
+     "Redesign our neighborhood museum guide for offline tablets",
+     "Lead with the exhibition title; keep gallery jump links visible and object captions beside photos."
+    ],
+    [
+     "Turn our seed library binder into an offline catalog",
+     "Give each crop a bold headline, with sowing notes in a narrow column beside packet photos."
+    ],
+    [
+     "Create a mobile trail guide with offline lookout notes",
+     "Keep waypoint links visible; pair each overlook photo with a caption naming the visible landmark."
+    ],
+    [
+     "Refresh our offline dental aftercare guide without removing instructions",
+     "Lead with the procedure name; preserve every instruction and pin links to urgent symptoms."
+    ],
+    [
+     "Make an offline wardrobe tracker for a touring theater",
+     "Use act headings as jump links; show missing costume pieces with text and amber markers."
+    ],
+    [
+     "Design a multilingual offline menu for a small canteen",
+     "Keep course links visible; align prices and show written allergen labels beside dish photos."
+    ],
+    [
+     "Build a mobile offline handover log for marina crews",
+     "Give berth identifiers prominent type; align timestamps and label pending checks without relying on color."
+    ],
+    [
+     "Rework our offline archive of historic street photographs",
+     "Use oversized street names and place year, address, and source beside each photograph."
+    ],
+    [
+     "Make an offline packing guide for traveling instrument repairers",
+     "Lead with instrument family; keep tool links visible and label packed kits with a restrained checkmark."
+    ],
+    [
+     "Create an offline chore board residents share on tablets",
+     "Lead with today\u2019s date; give each room a jump link and name who acknowledged each handoff."
+    ],
+    [
+     "Build an offline field notebook for volunteer bird counts",
+     "Use species names as headings; align sighting times and label unconfirmed identifications explicitly."
+    ],
+    [
+     "Redesign our mobile kennel roster for offline weekend shifts",
+     "Lead with kennel numbers; pin feeding links and put each dog\u2019s name beside its photo."
+    ],
+    [
+     "Create an offline French Arabic guide to apartment repairs",
+     "Respect each script\u2019s reading direction; keep repair links visible and captions beside fixture photos."
+    ],
+    [
+     "Make an offline exhibit where visitors order oral histories",
+     "Pin speaker links; offer move buttons alongside dragging and announce each story\u2019s new position."
+    ],
+    [
+     "Create an offline lost property register for a swimming pool",
+     "Lead with pickup status; align claim dates and place storage locations beside item photos."
+    ],
+    [
+     "Refresh our offline town hall meeting packet for phones",
+     "Lead with the meeting date, preserve agenda wording, and keep item links visible while reading."
+    ],
+    [
+     "Design an offline bilingual guide to library borrowing rules",
+     "Give rules a narrow reading column and keep language and renewal links visible together."
+    ],
+    [
+     "Build a mobile offline worksheet for recording mural conditions",
+     "Show wall sections as persistent links; label peeling paint beside the corresponding detail photo."
+    ],
+    [
+     "Create an offline swap board for farm stand volunteers",
+     "Lead with harvest day; align shift times and show accepted swaps without relying on color."
+    ],
+    [
+     "Streamline our offline welcome booklet for new hospice volunteers",
+     "Use quiet neutrals, keep role links visible, and preserve the wording of escalation instructions."
+    ],
+    [
+     "Build an offline checklist for checking theater props backstage",
+     "Lead with scene numbers; keep prop links visible and announce each item\u2019s checked state."
+    ],
+    [
+     "Make an offline catalog for a cooperative rug showroom",
+     "Use oversized collection names; align dimensions and put weave descriptions beside closeup photos."
+    ],
+    [
+     "Create an offline touchscreen guide to a neighborhood watershed",
+     "Lead with the watershed name; keep tributary links visible and label each map crop beside it."
+    ],
+    [
+     "Build an offline reference for a cobbler\u2019s repair intake",
+     "Set service names large; place sole wear examples beside photos and label work awaiting approval."
+    ],
+    [
+     "Make an offline Portuguese English guide for ferry passengers",
+     "Lead with destination names; align sailing times and keep boarding links visible in both languages."
+    ],
+    [
+     "Create an offline quilt archive with family story cards",
+     "Lead with quilt names; keep maker links visible and place provenance notes beside textile photos."
+    ],
+    [
+     "Design a mobile offline board for campsite turnover crews",
+     "Give campsite numbers prominent type, align inspection times, and label sites awaiting cleanup."
+    ],
+    [
+     "Redesign our offline wedding venue walkthrough for couples",
+     "Lead with room names; keep tour links visible and place access notes beside room photos."
+    ],
+    [
+     "Build an offline tool for comparing bicycle fit photos",
+     "Pair each fit photo with a side caption; provide labeled view buttons alongside swipe gestures."
+    ],
+    [
+     "Make an offline help desk guide for hotel night staff",
+     "Keep service links visible; lead with guest questions and place extension numbers beside department names."
+    ],
+    [
+     "Create an offline plant sale guide with a picture index",
+     "Lead with plant names; place light requirements beside photos and label sold out specimens explicitly."
+    ],
+    [
+     "Give our offline laundry room guide a mobile refresh",
+     "Use large cycle names, keep stain links visible, and align settings with their units."
+    ],
+    [
+     "Build an offline storyboard sorter for documentary editors",
+     "Lead with sequence titles; pair stills with shot notes and announce reordering through move buttons."
+    ],
+    [
+     "Make an offline locker assignment board for a climbing gym",
+     "Set locker identifiers large; align assignment dates and reserve accent color for lockers needing attention."
+    ],
+    [
+     "Create an offline guide to playground equipment in three languages",
+     "Keep language and zone links visible; place written age guidance beside each equipment photo."
+    ],
+    [
+     "Redesign our offline auction preview without losing lot descriptions",
+     "Use oversized lot numbers; preserve condition notes in a narrow column beside each item photo."
+    ],
+    [
+     "Make an offline maintenance diary for school greenhouse staff",
+     "Lead with greenhouse bays; align watering timestamps and mark overdue checks with written labels."
+    ],
+    [
+     "Build an offline choice board for a speech therapy session",
+     "Keep category links visible; pair pictures with readable words and announce the selected activity."
+    ],
+    [
+     "Refresh our offline fire drill guide for school substitutes",
+     "Lead with building wings; preserve assembly instructions and keep route links visible beside floor plans."
+    ],
+    [
+     "Make an offline donation intake guide for a charity shop",
+     "Use oversized donation categories; pair acceptance examples with side captions and label seasonal exceptions explicitly."
+    ],
+    [
+     "Create an offline audio guide for a local poetry walk",
+     "Keep poem links visible; set titles large and provide narrow transcripts alongside labeled playback controls."
+    ],
+    [
+     "Build a mobile offline log for orchard harvest crews",
+     "Lead with orchard blocks; align crate counts and explicitly label entries awaiting supervisor review."
+    ],
+    [
+     "Design an offline bilingual guide to reporting building issues",
+     "Pin issue links in both languages; caption fixture photos with the location tenants should report."
+    ],
+    [
+     "Make an offline reader for a community newspaper archive",
+     "Use oversized headlines, narrow article columns, visible edition links, and photo credits beside images."
+    ],
+    [
+     "Build an offline drawer finder for a watch repair bench",
+     "Lead with drawer codes; show part names beside photos and provide labeled controls for magnification."
+    ],
+    [
+     "Create an offline sticker sorting activity for a children\u2019s museum",
+     "Keep collection links visible; offer a tap alternative to dragging and announce each sticker\u2019s destination."
+    ],
+    [
+     "Redesign our offline volunteer handbook for an independent radio station",
+     "Lead with studio roles; preserve existing procedures and pin links to the microphone checklist."
+    ],
+    [
+     "Make our bakery\u2019s flour guide read like a feature, not a menu.",
+     "Set a giant headline, narrow text, sticky jump links, and photo-side captions."
+    ],
+    [
+     "Give my trail report a quiet magazine feel, with easy jumps to conditions.",
+     "Lead with oversized type; pin condition links beside narrow copy and align captions with photos."
+    ],
+    [
+     "Make the record shop\u2019s listening notes feel like liner notes worth lingering over.",
+     "Use an oversized title, slim prose, pinned track links, and captions beside sleeve art."
+    ],
+    [
+     "Make our housing explainer sober and easy to skim before the town hall.",
+     "Use a commanding headline, narrow prose, pinned topic links, and side captions; underline current sections."
+    ],
+    [
+     "Give my ceramics release a calm cover story, not a product grid.",
+     "Lead big; keep prose narrow, pin collection links, and align captions beside pottery photographs."
+    ],
+    [
+     "Make the orchard\u2019s harvest update feel like a Sunday read with picking advice up front.",
+     "Set an oversized headline, narrow copy, pinned picking links, and captions aligned beside photos."
+    ],
+    [
+     "Give this film retrospective a bold opener and quick jumps between eras.",
+     "Set a huge headline, slim text, pinned era links, and captions beside stills."
+    ],
+    [
+     "Make our kitchen renovation reveal read like a candid photo essay.",
+     "Lead with oversized type; keep copy narrow, room links pinned, and captions beside photos."
+    ],
+    [
+     "Make our bike repair guide feel hands-on without looking like a control panel.",
+     "Use a big headline, narrow instructions, pinned repair links, and labels beside detail photos."
+    ],
+    [
+     "Give this river cleanup recap a reflective lead and quick jumps to each site.",
+     "Set a dominant headline, slim prose, sticky site links, and captions beside cleanup images."
+    ],
+    [
+     "Make my bean sourcing page feel like a reported dispatch from the farm.",
+     "Use oversized type, narrow paragraphs, persistent origin links, and captions beside grower portraits."
+    ],
+    [
+     "Turn this neighborhood obituary into a gentle, readable tribute with browsable chapters.",
+     "Set an oversized name, narrow remembrance, pinned chapter links, and captions beside portraits."
+    ],
+    [
+     "Replace our board packet PDF with a calm briefing directors can jump through during debate.",
+     "Use a bold headline, narrow briefs, pinned agenda links, and captions beside exhibits."
+    ],
+    [
+     "Turn clinic discharge handouts into reassuring reading patients can revisit when questions come up.",
+     "Set a large headline, narrow instructions, persistent question links, and captions beside care illustrations."
+    ],
+    [
+     "Recast weekly pull request digests as an engineering journal teammates can browse before standup.",
+     "Lead big; use slim summaries, persistent change links, and captions beside screenshots."
+    ],
+    [
+     "Make our newsroom handoff a brisk morning read with direct jumps to developing stories.",
+     "Lead with oversized type; use slim briefs, sticky story links, and captions beside photos."
+    ],
+    [
+     "Convert the wine tasting sheet into an understated guide servers can consult between pours.",
+     "Use an oversized headline, slim notes, sticky wine links, and captions beside bottle images."
+    ],
+    [
+     "Replace the insurance renewal checklist with a plainspoken walkthrough customers can revisit before signing.",
+     "Set a bold headline, narrow explanations, pinned coverage links, and captions beside sample forms."
+    ],
+    [
+     "Turn a museum accession log into a measured provenance story curators can verify by period.",
+     "Set an oversized title, slim narrative, pinned period links, and captions beside object photographs."
+    ],
+    [
+     "Make field inspection notes read like a sober site report with evidence beside each finding.",
+     "Lead big; keep findings narrow, pin issue links, and place captions beside evidence photos."
+    ],
+    [
+     "Publish planning hearing minutes as a neutral account residents can scan by disputed topic.",
+     "Set a large headline, narrow testimony, sticky topic links, and captions beside exhibit images."
+    ],
+    [
+     "Rework our exhibition installation binder as a focused walkthrough crews can consult in each room.",
+     "Lead with oversized type; use slim instructions, pinned room links, and captions beside diagrams."
+    ],
+    [
+     "Turn a customer interview spreadsheet into a candid research narrative with jumps to competing viewpoints.",
+     "Set a large headline, narrow analysis, pinned viewpoint links, and captions beside interview images."
+    ],
+    [
+     "Replace the festival volunteer deck with a friendly brief people can reference during shift changes.",
+     "Use an oversized title, narrow guidance, pinned shift links, and captions beside venue photos."
+    ],
+    [
+     "Make our slow travel feature readable on phones without making readers hunt for chapter links.",
+     "Use responsive display type, slim prose, sticky chapter links, and captions beside small photos."
+    ],
+    [
+     "Give the tenant rights guide a serious lead and predictable keyboard jumps between remedies.",
+     "Lead big; use slim prose, focus-visible sticky remedy links, and side-captioned illustrations."
+    ],
+    [
+     "Make the quilt archive feel intimate at high zoom, with captions still beside the textiles.",
+     "Scale the hero; reflow slim prose, pin collection links, and pair thumbnails with adjacent captions."
+    ],
+    [
+     "Build a low-vision-friendly storm recovery chronicle where readers can locate their district without relying on color.",
+     "Use oversized type, slim prose, sticky district links with text markers, and high-contrast side captions."
+    ],
+    [
+     "Make our botanical profile comfortable to read on a phone without animated section jumps.",
+     "Use a large headline, slim copy, instant sticky jumps, and captions beside plant images."
+    ],
+    [
+     "Give the screen reader version of our oral history the same clear chapters as print.",
+     "Use an oversized H1, narrow prose, sticky chapter navigation, and associated side figcaptions."
+    ],
+    [
+     "Make our commuter rail essay easy to skim one-handed while switching between stations.",
+     "Lead big; use slim prose, bottom-pinned station links, and captions beside station thumbnails."
+    ],
+    [
+     "Design a dyslexia-friendly heritage walk with a clear reading path between stops.",
+     "Set a big headline, ragged-right slim prose, persistent stop links, and side captions."
+    ],
+    [
+     "Make our bilingual food history feel coherent on phones, especially when translated captions run long.",
+     "Use oversized headings, slim prose, pinned chapter links, and wrapping captions beside responsive thumbnails."
+    ],
+    [
+     "Keep the avalanche education story readable on a small screen in bright sunlight.",
+     "Use a high-contrast oversized headline, slim copy, sticky chapter links, and high-contrast side captions."
+    ],
+    [
+     "Make this seed-saving feature usable on slow connections without losing chapter navigation or image context.",
+     "Lead big; use slim text, sticky chapter links, and side captions beside reserved image space."
+    ],
+    [
+     "Make flood recovery testimonies dignified, with persistent navigation that respects enlarged text.",
+     "Scale the display headline and slim prose; reflow sticky chapter links and keep side captions."
+    ],
+    [
+     "Write up a defunct elevator\u2019s stops like a wistful tour of the building.",
+     "Set an oversized headline, narrow vignettes, pinned floor links, and captions beside archival photos."
+    ],
+    [
+     "Make a midnight moth census feel like a field essay readers can browse by species.",
+     "Lead big; keep observations narrow, pin species links, and place captions beside moth images."
+    ],
+    [
+     "Give the lost property archive a deadpan feature about how each object was found.",
+     "Use a giant headline, slim anecdotes, pinned object links, and captions beside item portraits."
+    ],
+    [
+     "Make a retired puppet\u2019s conservation diary feel tender and navigable by repair.",
+     "Set oversized type, narrow entries, pinned repair links, and captions beside condition photographs."
+    ],
+    [
+     "Tell the story of a decommissioned lighthouse through its maintenance notes, without nostalgia overload.",
+     "Use a dominant headline, slim narrative, sticky period links, and captions beside logbook facsimiles."
+    ],
+    [
+     "Give Antarctic galley menus a dry, archival treatment that lets readers jump between expeditions.",
+     "Lead with oversized type; use slim notes, pinned expedition links, and captions beside menus."
+    ]
+   ]
+  },
+  {
+   "name": "Sunny Clubhouse",
+   "paper": "#FFF3E0",
+   "card": "#FFFCF5",
+   "ink": "#302039",
+   "accent": "#76249A",
+   "onAccent": "#FFFFFF",
+   "radius": 24,
+   "font": "sans",
+   "guidance": "Make the next action the largest button, group related choices into roomy tiles, and label every icon.",
+   "examples": [
+    [
+     "Redesign our bakery\u2019s morning prep board for shared tablets",
+     "Keep existing recipes; group batches into roomy tiles and make Start next batch largest."
+    ],
+    [
+     "Build a Spanish-English intake checklist for a mobile clinic",
+     "Keep Espa\u00f1ol and English visible; group consent fields together and emphasize Review intake."
+    ],
+    [
+     "Make an offline exhibit guide for a maritime museum",
+     "Group exhibits by deck in roomy tiles; make Open deck map the largest button."
+    ],
+    [
+     "Let bike mechanics sort repair jobs with gloved hands",
+     "Use tall repair tiles with labeled Move up buttons; make Start repair largest."
+    ],
+    [
+     "Create a mobile shift handoff board for hotel housekeeping",
+     "Group rooms by floor; pair colored linen flags with text and emphasize Accept handoff."
+    ],
+    [
+     "I need a seed swap organizer that works offline",
+     "Use crop tiles with aligned sowing seasons; make Add seed packet the largest button."
+    ],
+    [
+     "Make a bilingual coat check tool for festival volunteers",
+     "Keep ticket numbers aligned across languages; group claim and return actions into clearly labeled tiles."
+    ],
+    [
+     "Redesign the daily grazing log for a family farm",
+     "Retain pasture names; show resting paddocks as text and make Move herd the largest button."
+    ],
+    [
+     "Help our pottery studio track pieces through kiln firings",
+     "Group pieces by firing temperature; label shelf icons and emphasize Load kiln on each batch."
+    ],
+    [
+     "Rework our food pantry pickup list for walk-up service",
+     "Keep household notes intact; group bags by pickup window and emphasize Mark bags collected."
+    ],
+    [
+     "Create a French-Arabic fitting log for a tailoring shop",
+     "Mirror Arabic layouts without reversing measurement order; give Save fitting the most space."
+    ],
+    [
+     "Give mobile dog groomers a tap-friendly appointment board",
+     "Group pets by stop; label coat-care icons and make Start groom the largest button."
+    ],
+    [
+     "I want an offline ferry boarding board for stewards",
+     "Group passengers by boarding lane; keep ramp status in text and emphasize Open boarding."
+    ],
+    [
+     "Redesign our florist\u2019s wedding order sheet without losing notes",
+     "Keep handwritten-style notes as readable text; group stems by arrangement and emphasize Review order."
+    ],
+    [
+     "Build a phone-first tidepool observation journal for field trips",
+     "Group observations by pool; label species photo controls and make Save sighting largest."
+    ],
+    [
+     "Redesign a record shop\u2019s used vinyl intake screen",
+     "Align sleeve and record grades; preserve pressing notes and make Add record largest."
+    ],
+    [
+     "Let campground hosts assign sites from an offline map",
+     "Pair map pins with a keyboard-friendly site list; emphasize Reserve site after selection."
+    ],
+    [
+     "Make an offline community fridge restocking checklist",
+     "Group stock by shelf; label use-by dates explicitly and make Confirm restock largest."
+    ],
+    [
+     "Build a rehearsal cue board for a small choir",
+     "Group entrances by voice part; pair cue highlights with text and make Next cue largest."
+    ],
+    [
+     "Redesign our gym equipment repair queue for shared phones",
+     "Keep fault descriptions visible; group machines by area and make Take repair the largest button."
+    ],
+    [
+     "Help a bookbinder choose materials without internet access",
+     "Group cloth and paper into roomy sample tiles; label each finish and emphasize Save selection."
+    ],
+    [
+     "Create a bilingual arrival board for preschool staff",
+     "Align arrival times; keep authorized pickup notes visible and make Check in child largest."
+    ],
+    [
+     "Make an offline fitting-room queue for a charity shop",
+     "Group waiting shoppers separately from occupied stalls; show room numbers and emphasize Call next shopper."
+    ],
+    [
+     "Redesign the repair desk\u2019s instrument intake form",
+     "Keep serial numbers and damage notes; group instruments by family and emphasize Print claim ticket."
+    ],
+    [
+     "Build a pocket notebook for orchard pest observations",
+     "Group sightings by orchard block; label severity in words and make Add observation largest."
+    ],
+    [
+     "Make an offline braiding style board for salon consultations",
+     "Group braid styles by length; put care notes on tiles and make Save chosen style largest."
+    ],
+    [
+     "Create a Japanese-English locker guide for a bathhouse",
+     "Keep locker numbers stable across languages; use labeled key icons and make Find locker largest."
+    ],
+    [
+     "Redesign our tool library\u2019s returns view for busy volunteers",
+     "Keep missing-part notes beside each tool; group returns by condition and emphasize Finish return."
+    ],
+    [
+     "Build an offline route notebook for rural postal carriers",
+     "Group delivery notes by stop; keep addresses left aligned and make Open next stop largest."
+    ],
+    [
+     "Give a barbershop a walk-in board for narrow screens",
+     "Group waiting and seated clients separately; align arrival times and make Seat next client largest."
+    ],
+    [
+     "Make a mobile soil sample log for restoration crews",
+     "Show plot IDs and depth on each tile; label location controls and emphasize Save sample."
+    ],
+    [
+     "Redesign our cooking class station cards for kitchen tablets",
+     "Preserve allergen notes; group prep steps by station and make Show next step largest."
+    ],
+    [
+     "Create a bilingual lost property desk for a train station",
+     "Group finds by station and carriage; label claim status in words and emphasize Record claim."
+    ],
+    [
+     "Redesign our aquarium feeding board for rotating volunteers",
+     "Keep feed notes beside tank names; align feeding times and make Log feeding largest."
+    ],
+    [
+     "Make a phone-friendly wardrobe continuity board for film crews",
+     "Group reference photos by scene; label outfit changes and make Save continuity note largest."
+    ],
+    [
+     "Create an offline phrase board for a traveling circus",
+     "Group venue phrases by task; label pronunciation playback and make Play selected phrase largest."
+    ],
+    [
+     "Give a spice shop a swipeable blend reference book",
+     "Group blends by cuisine; provide labeled Next blend and Previous blend buttons alongside swipes."
+    ],
+    [
+     "Build a mobile check-in sheet for a vaccination clinic",
+     "Separate arrival from consent status; retain interpreter notes and make Check in patient largest."
+    ],
+    [
+     "Make a two-language costume loan tracker for school fairs",
+     "Group costumes by production; keep size labels translated and make Record loan the largest button."
+    ],
+    [
+     "Help our print shop proof orders on an offline tablet",
+     "Group proofs by job; keep bleed notes visible and make Approve proof largest after review."
+    ],
+    [
+     "Give a cider tasting room a quiet menu redesign",
+     "Preserve tasting notes; align pour sizes and prices, and make View tasting flights largest."
+    ],
+    [
+     "Build a mobile picture checklist for bicycle rental returns",
+     "Pair damage photos with labeled frame locations; group inspection tiles and emphasize Complete return."
+    ],
+    [
+     "Make an offline errand board for neighborhood mutual aid",
+     "Group errands by pickup location; label accessibility notes and make Claim errand the largest button."
+    ],
+    [
+     "Create a room-by-room plant care board for office cleaners",
+     "Group plants by room; show watering instructions in text and make Log care largest."
+    ],
+    [
+     "Redesign our cemetery plot finder for an offline kiosk",
+     "Align section and plot identifiers; pair map markers with names and make Show walking route largest."
+    ],
+    [
+     "Let wedding coordinators rehearse the processional with keyboard controls",
+     "Group entrants by pair; label reorder controls and make Rehearse next entrance the largest button."
+    ],
+    [
+     "Make a mobile repair journal for a cobbler\u2019s bench",
+     "Group jobs by repair type; keep sole photos beside notes and make Save progress largest."
+    ],
+    [
+     "Make pizza night quick and cheery.",
+     "Make Order Again biggest; group favorites in roomy tiles; caption every icon."
+    ],
+    [
+     "Give our rink bookings a sunny, no-fuss start.",
+     "Lead with an oversized Book Ice button; align roomy session tiles; label every icon."
+    ],
+    [
+     "Keep dog-walker pickup friendly and obvious.",
+     "Make Confirm Pickup biggest; use roomy pet tiles; label icons; show a Picked Up state."
+    ],
+    [
+     "Make choosing camp lunch feel playful.",
+     "Make Choose Lunch biggest; group meals in roomy tiles; caption icons; outline the selected meal."
+    ],
+    [
+     "Make our pottery signups warm and easy.",
+     "Make Join Class biggest; group sessions in roomy tiles; give every icon a caption."
+    ],
+    [
+     "Help neighbors grab garden plots without fuss.",
+     "Make Claim Plot biggest; group plots in roomy tiles; label icons; dim unavailable plots."
+    ],
+    [
+     "Make booking a birthday lane feel festive.",
+     "Make Reserve Lane biggest; group party packages in roomy tiles; label every icon."
+    ],
+    [
+     "Let kids pick library books without guessing.",
+     "Make Borrow biggest; group genres in roomy tiles; caption every icon with plain words."
+    ],
+    [
+     "Make the car wash menu feel welcoming.",
+     "Make Start Wash biggest; group packages in roomy tiles; label icons; accent the selected package."
+    ],
+    [
+     "Give bike rentals a breezy checkout.",
+     "Make Rent Bike biggest; group rental options in roomy tiles; label icons; align price baselines."
+    ],
+    [
+     "Make plant swaps cheerful to post.",
+     "Make List Plant biggest; group plant details in roomy tiles; caption every icon."
+    ],
+    [
+     "Keep movie-night RSVPs bright and simple.",
+     "Make RSVP biggest; group showtimes in roomy tiles; label icons; confirm with You're In."
+    ],
+    [
+     "Turn our rainy-day soccer reschedule thread into a friendly place to pick another slot.",
+     "Make Confirm Slot biggest; group dates in roomy tiles; label every icon; highlight the selection."
+    ],
+    [
+     "Replace bakery preorder voicemails with a cheerful pickup flow that handles sold-out pastries.",
+     "Make Confirm Pickup biggest; group pastries in roomy tiles; label icons; mark sellouts in text."
+    ],
+    [
+     "Give our hospital meal-order sheet a warm bedside screen patients can finish before lunch.",
+     "Make Send Order biggest; group courses in roomy tiles; label icons; promote headings over descriptions."
+    ],
+    [
+     "Make the airport kiosk's bag-drop handoff calmer for families who already checked in online.",
+     "Make Print Tags biggest; group bags in roomy tiles; label icons; replace Printing with Printed."
+    ],
+    [
+     "Turn the equipment loan clipboard into an upbeat return screen for our makerspace.",
+     "Make Return Gear biggest; group loans in roomy tiles; label icons; mark returns immediately."
+    ],
+    [
+     "Bring our cheerful market stall's punch card onto phones without slowing the morning line.",
+     "Make Scan Card biggest; group rewards in roomy tiles; label icons; confirm each stamp."
+    ],
+    [
+     "Replace dance recital costume emails with a friendly dashboard for fitting appointments and exchanges.",
+     "Make Book Fitting biggest; group costume tasks in roomy tiles; label icons; accent pending fittings."
+    ],
+    [
+     "Make our farmers market vendor reminders a welcoming checklist for stall setup and arrival.",
+     "Make Check In biggest; group setup tasks in roomy tiles; label icons; mark completion."
+    ],
+    [
+     "Turn our school field trip slips into a reassuring signup families can complete after dinner.",
+     "Make Give Permission biggest; group trip details in roomy tiles; label icons; confirm submission plainly."
+    ],
+    [
+     "Give our repair caf\u00e9 queue a cheerful check-in instead of another paper ticket.",
+     "Make Join Queue biggest; group repair categories in roomy tiles; label icons; show queue status."
+    ],
+    [
+     "Replace the museum's audio-guide checkout sheet with a friendly screen for choosing a language.",
+     "Make Start Guide biggest; group languages in roomy tiles; label icons; highlight the chosen language."
+    ],
+    [
+     "Put our campsite arrival envelope online with a warm welcome and clear after-hours instructions.",
+     "Make Check In biggest; group arrival details in roomy tiles; label icons; pin after-hours help."
+    ],
+    [
+     "Make parade meetups cheerful and thumb-friendly on small phones.",
+     "Make Join Meetup biggest and thumb-reachable; stack roomy location tiles; caption every icon."
+    ],
+    [
+     "Keep our pool pass renewal sunny and readable outdoors.",
+     "Make Renew Pass biggest; group plans in roomy tiles; label icons; use high-contrast text."
+    ],
+    [
+     "Make pantry pickup welcoming for visitors who use screen readers.",
+     "Make Book Pickup biggest; group times in roomy tiles; expose matching visible and spoken icon labels."
+    ],
+    [
+     "Help shaky hands reserve a friendly community shuttle ride.",
+     "Make Book Ride biggest; group routes in roomy tiles; label icons; space tap targets apart."
+    ],
+    [
+     "Make festival wristband pickup welcoming without relying on color to signal readiness.",
+     "Make Show Pass biggest; group pickup points in roomy tiles; caption icons; spell out readiness."
+    ],
+    [
+     "Give our walking club's route picker a bright feel without any motion.",
+     "Make Join Walk biggest; group routes in roomy tiles; label icons; replace animation with text."
+    ],
+    [
+     "Keep pet adoption browsing hopeful when visitors enlarge their text.",
+     "Make Meet This Pet biggest; group profiles in roomy reflowing tiles; caption every icon."
+    ],
+    [
+     "Make our friendly tool library checkout easy to finish using only a keyboard.",
+     "Make Borrow biggest; group tools in roomy tiles; label icons; use visible keyboard focus."
+    ],
+    [
+     "Give beach chair rentals a breezy checkout that works on a spotty connection.",
+     "Make Reserve biggest; group rentals in roomy tiles; label icons; distinguish saved from sent."
+    ],
+    [
+     "Keep our bake sale preorder cheerful for people switching between portrait and landscape.",
+     "Make Preorder biggest; reflow roomy treat tiles across orientations; keep every icon caption visible."
+    ],
+    [
+     "Make snow-day activity signup welcoming to parents using voice control.",
+     "Make Sign Up biggest; group activities in roomy tiles; match spoken icon names to captions."
+    ],
+    [
+     "Help kids choose splash-pad sessions on a bright phone without accidental taps.",
+     "Make Confirm Session biggest; separate roomy time tiles; label icons; show selection before confirmation."
+    ],
+    [
+     "Make reserving a telescope at our backyard star party feel cozy.",
+     "Make Reserve Scope biggest; group viewing windows in roomy tiles; label icons; accent open slots."
+    ],
+    [
+     "Build a playful sock reunion board for our laundromat's lost property.",
+     "Make Report a Sock biggest; group finds in roomy tiles; caption icons; mark reunited pairs."
+    ],
+    [
+     "Give the town's scarecrow contest a merry voting screen for the fair.",
+     "Make Cast Vote biggest; group entries in roomy tiles; label icons; display Vote Recorded."
+    ],
+    [
+     "Make our community fridge's mystery ingredient challenge feel inviting, not competitive.",
+     "Make Pick Ingredient biggest; group ingredients in roomy tiles; label icons; omit rankings."
+    ],
+    [
+     "Design a cheerful ferry kiosk for borrowing binoculars to spot seals.",
+     "Make Borrow Binoculars biggest; group loan choices in roomy tiles; label icons; emphasize return times."
+    ],
+    [
+     "Help puppeteers claim rehearsal corners without spoiling the playful mood.",
+     "Make Claim Corner biggest; group spaces in roomy tiles; label icons; mark reserved spaces."
+    ]
+   ]
+  },
+  {
+   "name": "Workshop Panel",
+   "paper": "#EAE7DF",
+   "card": "#F8F6EF",
+   "ink": "#242A27",
+   "accent": "#365A45",
+   "onAccent": "#FFFFFF",
+   "radius": 14,
+   "font": "sans",
+   "guidance": "Cluster controls by task, show the selected setting beside each control, and give every switch a clear focus outline.",
+   "examples": [
+    [
+     "Build a Spanish-English bike repair intake form for offline use",
+     "Group intake fields by task, show language beside its selector, and keep brake complaints visible."
+    ],
+    [
+     "Let ferry crews check cabin readiness without reception",
+     "Group checks by deck and place the selected readiness state beside each cabin control."
+    ],
+    [
+     "Design an offline tool for labeling museum storage crates",
+     "Group label controls by collection, align accession IDs, and preview the selected crate label."
+    ],
+    [
+     "Make a touchscreen clay studio cleanup board that works offline",
+     "Group cleanup by workbench and reserve amber for sinks explicitly marked Clay trap full."
+    ],
+    [
+     "Redo our caf\u00e9 grinder settings page for offline use",
+     "Group controls by grinder, align grind settings, and place the selected bean beside its selector."
+    ],
+    [
+     "Build an offline rehearsal cue board performers can tap",
+     "Group cues by scene, retain stage notes, and put the selected cue beside its trigger."
+    ],
+    [
+     "Create a mobile offline check-in desk for dog grooming",
+     "Keep handling notes visible and place the chosen clip length beside each grooming control."
+    ],
+    [
+     "Design an offline drag-and-drop layout for a market stall",
+     "Group fixtures by type, keep the selected table width visible, and offer labeled move buttons."
+    ],
+    [
+     "Revamp our archive scanning setup screen for offline work",
+     "Group scan controls by task and show the selected resolution beside its control in aligned figures."
+    ],
+    [
+     "Build an offline guest-room turnaround checklist for a hostel",
+     "Group linen and key tasks separately; label overdue beds by number, not color alone."
+    ],
+    [
+     "Make a Japanese-English offline app for sorting pottery orders",
+     "Group orders by firing batch and show the selected glaze beside each finish control."
+    ],
+    [
+     "Give field botanists an offline phone form for specimen notes",
+     "Group observations by plant part and keep the selected leaf arrangement beside its control."
+    ],
+    [
+     "Make an offline audio tour selector for a historic mill",
+     "Group stops by floor, place playback speed beside its selector, and label the voice switch."
+    ],
+    [
+     "Build an offline reading view for a local sign-language glossary",
+     "Keep captions beneath each clip and give the slow-playback switch an unmistakable focus outline."
+    ],
+    [
+     "Let printmakers arrange ink passes on an offline touchscreen",
+     "Keep the selected ink beside each pass control and provide labeled reorder buttons."
+    ],
+    [
+     "Redesign our offline marina locker assignment page for volunteers",
+     "Align locker numbers, retain return notes, and place each selected key state beside its control."
+    ],
+    [
+     "Create an offline fitting-room queue for a clothing swap",
+     "Group rooms by accessibility features and show the assigned room beside each queue control."
+    ],
+    [
+     "Build a mobile offline route-note pad for trail stewards",
+     "Group notes by trail segment and label blocked crossings with text alongside any warning color."
+    ],
+    [
+     "Let a florist audition bouquet wraps on an offline tablet",
+     "Group wraps by material, label every swatch, and show the selected paper beside its control."
+    ],
+    [
+     "Redo our offline instrument loan register for school staff",
+     "Keep serial numbers aligned and show the selected case condition beside its intake control."
+    ],
+    [
+     "Create an offline handover panel for a ceramics residency",
+     "Group handover by workspace and keep each selected shelf assignment next to its control."
+    ],
+    [
+     "Make an offline produce receiving form usable with gloves",
+     "Use large tap targets and show the chosen crate condition beside each receiving control."
+    ],
+    [
+     "Build an offline bilingual exhibit lighting planner for docents",
+     "Group settings by display case and keep the chosen brightness beside its clearly outlined control."
+    ],
+    [
+     "Design a mobile offline form for street-tree watering rounds",
+     "Keep tree tags aligned and show the selected watering status beside each stop\u2019s control."
+    ],
+    [
+     "Let a quilt group reorder fabric blocks offline",
+     "Provide Move earlier and Move later buttons, keeping the picked fabric label beside its swatch."
+    ],
+    [
+     "Revamp our offline veterinary reception board for morning appointments",
+     "Keep handling notes visible and group arrivals separately from patients waiting for an exam room."
+    ],
+    [
+     "Create an offline portrait session prep list for photographers",
+     "Group backdrop and lighting controls separately, with the selected paper color beside its control."
+    ],
+    [
+     "Make an offline Hindi-English guide to mending school uniforms",
+     "Group instructions by seam type and keep the selected language beside its visibly outlined switch."
+    ],
+    [
+     "Build an offline phone dashboard for laundromat attendants",
+     "Align machine numbers and place the selected service status beside each washer\u2019s control."
+    ],
+    [
+     "Design an offline dance-floor spacing planner with movable markers",
+     "Group markers by formation and provide keyboard nudges with a visible selected dancer label."
+    ],
+    [
+     "Replace our offline fish counter case-opening sheet with touchscreen checks",
+     "Group checks by display case and show the selected ice condition beside its control."
+    ],
+    [
+     "Make an offline subtitles review panel for local film screenings",
+     "Align timecodes, retain review notes, and keep the selected subtitle track beside its control."
+    ],
+    [
+     "Set up an offline tool for church bell rehearsal notes",
+     "Group notes by bell and show the selected practice sequence beside its selector."
+    ],
+    [
+     "Build an offline phone form for beach cleanup crews",
+     "Group finds by collection zone and put the selected disposal category beside its control."
+    ],
+    [
+     "Let cooks rearrange offline prep cards for a community supper",
+     "Group cards by station, preserve allergy notes, and provide labeled buttons for moving prep tasks."
+    ],
+    [
+     "Redo our offline watch repair intake for a tiny counter",
+     "Group intake by service type and keep the selected strap material beside its control."
+    ],
+    [
+     "Make an offline touchscreen guide for a letterpress workshop",
+     "Group setup by press task and show the selected paper feed beside its control."
+    ],
+    [
+     "Design an offline nail salon swatch picker for phones",
+     "Group swatches by finish and place the selected polish name beside each coat control."
+    ],
+    [
+     "Make an offline Portuguese-English sorting guide for festival volunteers",
+     "Group instructions by bin type and label compost with text, not just green."
+    ],
+    [
+     "Redesign our offline comic shop returns panel for clerks",
+     "Retain issue notes, align issue numbers, and show the chosen return reason beside its control."
+    ],
+    [
+     "Build an offline bike-share docking checklist for station crews",
+     "Group checks by dock row and label jammed latches with text, not just amber."
+    ],
+    [
+     "Create a phone-friendly offline tool for community garden plot handovers",
+     "Group gate and irrigation tasks separately, keeping the chosen tap setting beside its control."
+    ],
+    [
+     "Make an offline Italian-English espresso training board for apprentices",
+     "Group steps by drink, show the selected basket beside its control, and retain trainer notes."
+    ],
+    [
+     "Let exhibit builders compare plinth layouts offline side by side",
+     "Align plinth heights across previews and place each selected finish beside its layout control."
+    ],
+    [
+     "Redo our offline tailor\u2019s pickup page around garment racks",
+     "Group orders by rack, preserve fitting notes, and show the selected pickup state beside each control."
+    ],
+    [
+     "Build an offline bench checklist for a stained-glass studio",
+     "Group checks by assembly stage and place the chosen foil width beside its selector."
+    ],
+    [
+     "Make an offline mobile catalog for a tool-lending shed",
+     "Align tool IDs, keep the selected loan state adjacent, and label unavailable drills explicitly."
+    ],
+    [
+     "Design an offline booth map editors can rearrange by keyboard",
+     "Group controls by aisle, announce booth moves, and keep the selected stall label beside its controls."
+    ],
+    [
+     "Create a Korean-English offline tea tasting notebook for workshops",
+     "Group notes by infusion, place the chosen tea beside its selector, and outline focused switches."
+    ],
+    [
+     "Keep pottery preset tweaks calm and quick.",
+     "Group by throwing task, align active values beside controls, and give switches clay-red focus rings."
+    ],
+    [
+     "Tidy my bike fit settings so adjustments feel less fiddly.",
+     "Group by fit task; put current positions beside controls and outline focused switches."
+    ],
+    [
+     "Make photo export feel quiet and predictable, even when I'm rushing.",
+     "Separate size and delivery; align selected values beside controls and outline focused switches."
+    ],
+    [
+     "Give my thermostat a no-nonsense setup I can check before bed.",
+     "Split schedule from comfort; show active choices beside controls and ring focused switches."
+    ],
+    [
+     "Clean up mixer settings for a quick, calm soundcheck.",
+     "Group inputs and monitoring; show live settings beside controls and outline focused switches."
+    ],
+    [
+     "Keep my sewing presets tidy when I switch fabrics.",
+     "Group stitch and feed; align selected settings beside controls and ring focused switches."
+    ],
+    [
+     "Make dimming the shop lights feel simple at closing time.",
+     "Group by lighting task; show active levels beside controls and outline focused switches."
+    ],
+    [
+     "I want a plain, quick setup for labeling pantry jars.",
+     "Separate label content and printing; align current choices beside controls and outline focused switches."
+    ],
+    [
+     "Give me quiet, predictable brush settings for late-night sketching.",
+     "Group stroke and texture; show selected settings beside controls and ring focused switches."
+    ],
+    [
+     "Make rehearsal playback settings easy to scan, nothing fancy.",
+     "Group cueing and playback; show active choices beside controls and outline focused switches."
+    ],
+    [
+     "Keep my coffee presets unfussy and ready for sleepy mornings.",
+     "Group grind and brew; show current settings beside controls and outline focused switches."
+    ],
+    [
+     "Make the mudroom fan settings easy to reset after rainy walks.",
+     "Group drying and timers; place active settings beside controls and outline focused switches."
+    ],
+    [
+     "Our bakery needs a practical handoff from proofing setup to the morning oven run.",
+     "Separate proofing and baking; align selected presets beside controls and outline focused switches."
+    ],
+    [
+     "Rework the museum's opening checklist so staff can set exhibit lighting without second-guessing.",
+     "Group opening and exhibit checks; show active settings beside controls and outline focused switches."
+    ],
+    [
+     "Turn our messy print-shop setup into a steady sequence from stock selection to finishing.",
+     "Group stock, printing, and finishing; align current values beside controls and outline focused switches."
+    ],
+    [
+     "Set up a calm returns station where staff can inspect items before choosing restock or repair.",
+     "Group inspection and routing; show selected options beside controls and outline focused switches."
+    ],
+    [
+     "Help florists move from chilling stems to staging deliveries without losing track of settings.",
+     "Separate conditioning and dispatch; align active values beside controls and outline focused switches."
+    ],
+    [
+     "Give the costume shop a tidy way to check garment settings before each fitting.",
+     "Group fitting and alterations; show current choices beside controls and outline focused switches."
+    ],
+    [
+     "Make our film ingest routine predictable: verify footage, set proxies, then hand off to editors.",
+     "Group verification, proxies, and delivery; put active choices beside controls and outline focused switches."
+    ],
+    [
+     "Give library staff a quiet setup for scanning rare books and saving archival copies.",
+     "Group capture and archiving; align current values beside controls and outline focused switches."
+    ],
+    [
+     "Make chairside setup at the salon easy to repeat between appointments, without visual clutter.",
+     "Group wash and styling presets; show active settings beside controls and outline focused switches."
+    ],
+    [
+     "Give community kitchen volunteers a clear path from prep setup to end-of-shift cleanup.",
+     "Group prep and cleanup; place selected settings beside controls and outline focused switches."
+    ],
+    [
+     "Rework our screen-printing setup so registration checks flow naturally into the print run.",
+     "Separate registration and printing; show active values beside controls and outline focused switches."
+    ],
+    [
+     "Make shift changes at the greenhouse feel orderly when crews review vents and irrigation.",
+     "Group ventilation and watering; align current settings beside controls and outline focused switches."
+    ],
+    [
+     "I need keyboard-only control of podcast recording settings, with no guessing where focus landed.",
+     "Group capture and monitoring; list values beside controls and strongly outline keyboard-focused switches."
+    ],
+    [
+     "Make one-handed dog grooming setup feel steady on a small phone.",
+     "Group wash and dry; show values beside large controls and outline focused switches."
+    ],
+    [
+     "Keep quilting machine presets readable when I enlarge text on my phone.",
+     "Group stitch and feed; let adjacent values wrap and keep switch focus outlines visible."
+    ],
+    [
+     "Make camper lighting settings scannable outdoors, even when colors are hard to distinguish.",
+     "Group by lighting task; label states beside controls and use high-contrast switch focus outlines."
+    ],
+    [
+     "I use a screen reader; keep my audiobook recording setup direct and predictable.",
+     "Name task groups, show values beside controls, announce changes, and outline focused switches."
+    ],
+    [
+     "Make ceramics studio settings easy to tap with shaky hands, without a crowded screen.",
+     "Group by task; give controls roomy targets, adjacent values, and switches visible focus rings."
+    ],
+    [
+     "Keep mobile caption adjustments calm and steady; moving panels make me dizzy.",
+     "Group caption tasks; update adjacent values instantly without motion and outline focused switches."
+    ],
+    [
+     "I want a clear laundry setup that still works on my narrow foldable screen.",
+     "Stack task groups; wrap control-value pairs together and keep switch focus outlines unclipped."
+    ],
+    [
+     "Make my embroidery setup workable with tab navigation and no mouse.",
+     "Order task groups by workflow; align values beside controls and outline switches on focus."
+    ],
+    [
+     "Keep apartment ventilation settings legible through glare on a phone.",
+     "Group airflow tasks; use bold adjacent values and high-contrast outlines on focused switches."
+    ],
+    [
+     "Give me a quiet tablet setup for kitchen timers that works with Voice Access.",
+     "Group timer tasks; name controls distinctly, show adjacent values, and outline focused switches."
+    ],
+    [
+     "Keep tea steeping settings calm and usable when I zoom way in.",
+     "Reflow steeping and alerts vertically; keep adjacent values readable and outline focused switches."
+    ],
+    [
+     "Make a puppet stage setup feel grounded, even when the show gets weird.",
+     "Group cues and scenery; show selected settings beside controls and outline focused switches."
+    ],
+    [
+     "I need a sober setup for recording the sounds of melting ice.",
+     "Group capture and storage; align current settings beside controls and outline focused switches."
+    ],
+    [
+     "Keep our shadow clock exhibit easy to reset without breaking the room's hush.",
+     "Group lighting and reset; show active settings beside controls and outline focused switches."
+    ],
+    [
+     "Give miniature railway volunteers a practical setup for fog and station chimes.",
+     "Group atmosphere and audio; align selected values beside controls and use amber switch focus rings."
+    ],
+    [
+     "Make a tidy setup for photographing the patterns left by snails overnight.",
+     "Group lighting and capture; show current choices beside controls and outline focused switches."
+    ],
+    [
+     "Keep the traveling planetarium setup calm when we change narration and projector orientation.",
+     "Group narration and projection; align current choices beside controls and outline focused switches."
+    ]
+   ]
+  },
+  {
+   "name": "Signal Console",
+   "paper": "#0B1020",
+   "card": "#141E33",
+   "ink": "#E8F4FF",
+   "accent": "#5FFFD2",
+   "onAccent": "#071B18",
+   "radius": 8,
+   "font": "mono",
+   "guidance": "Place alert summaries above aligned traces; label status in text and keep timeline filters reachable by keyboard.",
+   "examples": [
+    [
+     "Redesign our dairy plant\u2019s offline pasteurizer review screen.",
+     "Put hold alerts above aligned temperature traces; keep batch filters in the Tab order."
+    ],
+    [
+     "Give night nurses a mobile ward handoff board.",
+     "Lead with overdue checks; align bed numbers and spell out each observation status."
+    ],
+    [
+     "Make our museum humidity logs easier to review.",
+     "Put conservation warnings above aligned humidity traces; label each display case on its trace."
+    ],
+    [
+     "I need a farmers market stall inspection checklist.",
+     "Keep stall numbers aligned; reveal each failed check beside its required corrective action."
+    ],
+    [
+     "Help dispatchers replay tram delays without internet access.",
+     "Place disruption summaries above route traces; let arrow keys step through recorded stops."
+    ],
+    [
+     "Refresh the mobile return desk for a tool library.",
+     "Keep due dates right-aligned; show missing attachments directly under each tool name."
+    ],
+    [
+     "Create a Spanish-English delivery log for the bakery.",
+     "Align rack counts; keep allergen holds written out when staff switch languages."
+    ],
+    [
+     "I want a keyboard-first cue log for rehearsals.",
+     "Place missed cues above the scene timeline; Enter jumps to the selected cue."
+    ],
+    [
+     "Let rangers review trail closures on shared tablets.",
+     "Pair each closure with its reason; keep reopening dates visible without expanding cards."
+    ],
+    [
+     "Replace our paper checks for pool filter maintenance.",
+     "Lead with overdue backwash checks; align pressure readings and label each filter plainly."
+    ],
+    [
+     "Make a quiet offline monitor for greenhouse irrigation.",
+     "Show blocked valves above aligned moisture traces; use color only for actionable exceptions."
+    ],
+    [
+     "Give volunteer ushers a mobile seating exceptions list.",
+     "Group blocked seats by row; keep accessible seating requests labeled in full."
+    ],
+    [
+     "Build a French-English intake desk for a food pantry.",
+     "Use stable label widths across languages; put refrigeration exceptions above intake rows."
+    ],
+    [
+     "Redesign the tiny kiosk log at our campsite.",
+     "Keep site numbers aligned; show water outages above arrivals with affected loop names."
+    ],
+    [
+     "Make a tablet checklist for newsroom equipment checkout.",
+     "Put missing batteries beside kit names; confirm returns without moving keyboard focus."
+    ],
+    [
+     "Track acoustic survey sessions for a local bird club.",
+     "Flag clipped recordings above aligned waveform previews; label each microphone channel in text."
+    ],
+    [
+     "Help our dye house compare batch notes offline.",
+     "Line up wash stages; mark shade mismatches with text beside the approved swatch."
+    ],
+    [
+     "I need a phone-friendly log for elevator callouts.",
+     "Place trapped passenger calls first; align floor numbers and keep acknowledgment clearly labeled."
+    ],
+    [
+     "Create a Japanese-English punch list for exhibit installers.",
+     "Keep wall identifiers stable across languages; attach clearance warnings to their doorway rows."
+    ],
+    [
+     "Redesign our court clerk\u2019s hearing schedule for offline use.",
+     "Keep hearing times aligned; put room changes above the docket in plain text."
+    ],
+    [
+     "Let a ceramics studio review kiln firings side by side.",
+     "Show failed holds above synchronized heat traces; label each firing by shelf load."
+    ],
+    [
+     "Make an offline shift board for the animal shelter.",
+     "Show feeding exceptions above kennel rows; label medication holds without relying on color."
+    ],
+    [
+     "Give interpreters a compact timeline of recorded sessions.",
+     "Mark speaker changes on aligned audio lanes; expose language filters in keyboard order."
+    ],
+    [
+     "Let volunteers sort seed packets without a connection.",
+     "Align lot numbers; offer a keyboard alternative to dragging packets into storage drawers."
+    ],
+    [
+     "Simplify our laundromat\u2019s machine outage board for phones.",
+     "Put unavailable washers first; show the next service visit directly below each machine."
+    ],
+    [
+     "Create an Arabic-English facilities checklist for a school.",
+     "Mirror navigation in Arabic; preserve room identifiers and put failed latch checks first."
+    ],
+    [
+     "Build a local review screen for wind farm inspections.",
+     "Lead with open blade defects; align turbine IDs and label unresolved photo annotations."
+    ],
+    [
+     "Let a tailor tag fitting issues during appointments.",
+     "Pin alteration notes to garment zones; provide a matching keyboard-selectable list of pins."
+    ],
+    [
+     "I need a touch-friendly checklist for orchard harvest bins.",
+     "Keep bin IDs visible while scrolling; mark rejected loads with the inspection reason."
+    ],
+    [
+     "Make a bilingual dock receipt review for forklift operators.",
+     "Show damaged pallets before cleared loads; keep the language toggle reachable with gloves."
+    ],
+    [
+     "Review backup generator test runs on an offline laptop.",
+     "Show failed starts above aligned voltage traces; preserve the selected time window when filtering."
+    ],
+    [
+     "Build a cleaner schedule board for a dental lab.",
+     "Separate remakes from routine cases; align due times and label each fabrication stage."
+    ],
+    [
+     "I want fewer taps in our mobile coat check.",
+     "Keep claim numbers prominent; confirm pickup beside the matched ticket without dismissing search."
+    ],
+    [
+     "Make a rehearsal planner built around dance floor zones.",
+     "Show zone conflicts above the schedule; make every floor zone selectable from a list."
+    ],
+    [
+     "Create a mobile incident log for the ice rink.",
+     "Keep resurfacing closures above session times; mark injury locations with named rink sections."
+    ],
+    [
+     "Refresh our offline embroidery machine setup checklist.",
+     "Put thread break notices above stitch history; group setup checks by needle position."
+    ],
+    [
+     "Help a local radio studio review silence alarms.",
+     "Show silence alerts above aligned channel traces; keep time range filters keyboard reachable."
+    ],
+    [
+     "Draft a Thai-English room readiness board for housekeeping.",
+     "Align room numbers; keep the text label for linen shortages visible in both languages."
+    ],
+    [
+     "Let a survey crew browse field photos by stake.",
+     "Align stake IDs with thumbnails; make map pins selectable from the same list."
+    ],
+    [
+     "Clean up our mobile handover for water plant operators.",
+     "Put low reservoir warnings above level traces; label each sampling gap in text."
+    ],
+    [
+     "Plan offline gallery rounds with a keyboard-only route editor.",
+     "Keep room numbers aligned; support moving stops with labeled buttons beside the route."
+    ],
+    [
+     "Create a Vietnamese-English pickup board for a noodle shop.",
+     "Align order numbers; keep broth substitutions visible on the same row in both languages."
+    ],
+    [
+     "Build a mobile roster for a volunteer repair caf\u00e9.",
+     "Group open jobs by bench; keep an unmatched appliance visible after changing skill filters."
+    ],
+    [
+     "Redesign how our vineyard reviews frost sensor history.",
+     "Put frost alerts above aligned block traces; show sensor height beside each label."
+    ],
+    [
+     "Create a compact offline shift log for ferry crews.",
+     "Put boarding holds above crossing history; align berth codes and spell out clearance status."
+    ],
+    [
+     "Make a mobile lost-property catalog for a sports center.",
+     "Group finds by court; confirm collection beside the item without clearing the search."
+    ],
+    [
+     "Let archivists scrub oral histories and tag speaker changes.",
+     "Place unreviewed segments above aligned audio lanes; offer keyboard controls for jumping between markers."
+    ],
+    [
+     "Make the freezer alarms quick to scan.",
+     "Put text alerts above aligned temperature traces; reserve amber for warming and tab to filters."
+    ],
+    [
+     "Keep the ferry delay view calm.",
+     "Place delay labels above aligned route traces; highlight holds only and support keyboard filtering."
+    ],
+    [
+     "Give pump faults a no-nonsense view.",
+     "Put fault labels above aligned pressure traces; use red for trips and keyboard-accessible timeline filters."
+    ],
+    [
+     "Make checkout outages obvious without shouting.",
+     "Place concise status summaries above aligned service traces; accent outages and keep filters tabbable."
+    ],
+    [
+     "Keep overnight boiler checks low-key.",
+     "Stack text alerts above aligned heat traces; accent active warnings and keep time filters tabbable."
+    ],
+    [
+     "Make elevator stoppages easy to spot.",
+     "Put stoppage labels above aligned motion traces; accent stalled cars and keyboard-enable timeline filters."
+    ],
+    [
+     "Give runway light faults a sober view.",
+     "Put labeled faults above aligned circuit traces; accent failures only and tab to time filters."
+    ],
+    [
+     "Make stream dropouts clear, not flashy.",
+     "Lead with dropout labels above aligned quality traces; accent interruptions and keyboard-enable time filters."
+    ],
+    [
+     "Show clinic fridge trouble without clutter.",
+     "Put plain-text alerts above aligned temperature traces; accent excursions and make timeline filters tabbable."
+    ],
+    [
+     "Make parcel jams quick to find.",
+     "Put jam summaries above aligned belt traces; accent blocked lanes and keyboard-enable time filters."
+    ],
+    [
+     "Keep tunnel fan alarms easy to read.",
+     "Place text alerts above aligned fan traces; accent stoppages and keep time filters tabbable."
+    ],
+    [
+     "Give branch network hiccups a calm view.",
+     "Place status labels above aligned connectivity traces; accent outages and support keyboard filtering."
+    ],
+    [
+     "Turn dispatch radio handoffs into a calm timeline we can review after a busy shift.",
+     "Place handoff alerts above aligned channel traces; label missed calls and keyboard-enable time filters."
+    ],
+    [
+     "Replace the bakery's paper oven log with a quiet view that explains uneven batches.",
+     "Put deviation labels above aligned oven traces; accent temperature dips and keep time filters tabbable."
+    ],
+    [
+     "Make the wind crew's morning checklist show what changed overnight without adding noise.",
+     "Place labeled changes above aligned turbine traces; accent new faults and keyboard-enable timeline filters."
+    ],
+    [
+     "Turn baggage radio calls into a brisk shift view for tracing where bags got stuck.",
+     "Place blockage labels above aligned belt traces; accent unresolved jams and tab to timeline filters."
+    ],
+    [
+     "Rework the water plant clipboard into a sober view for investigating unexpected pressure drops.",
+     "Put drop summaries above aligned pressure traces; accent active drops and keyboard-enable time filters."
+    ],
+    [
+     "Replace conference AV text threads with a calm view for spotting microphone cutouts.",
+     "Put dropout labels above aligned audio traces; accent live failures and keep time filters tabbable."
+    ],
+    [
+     "Turn nightly backup emails into a focused handoff for whoever checks failed jobs.",
+     "Place failure summaries above aligned job traces; accent unverified backups and keyboard-enable time filters."
+    ],
+    [
+     "Replace our road crew call sheet with a clear view of closures that keep changing.",
+     "Put closure labels above aligned road-event traces; accent new closures and keep time filters tabbable."
+    ],
+    [
+     "Turn school bus delay calls into a calm morning view for finding stalled routes.",
+     "Put delay labels above aligned route traces; accent stalled buses and keyboard-enable timeline filters."
+    ],
+    [
+     "Swap irrigation logbooks for a quiet screen that helps crews find which zones lost flow.",
+     "Place flow-loss labels above aligned zone traces; accent affected zones and keyboard-enable time filters."
+    ],
+    [
+     "Replace the print room whiteboard with a brisk shift view for diagnosing press stoppages.",
+     "Put stoppage labels above aligned press traces; accent unresolved stops and keep time filters tabbable."
+    ],
+    [
+     "Turn pharmacy delivery texts into a calm handoff for checking when shipments warmed up.",
+     "Place warming summaries above aligned shipment traces; accent excursions and keyboard-enable timeline filters."
+    ],
+    [
+     "I need a calm generator outage view I can use without a mouse.",
+     "Place outage labels above aligned power traces; accent failures and visibly focus timeline filters."
+    ],
+    [
+     "Keep train delays readable outside on a phone, even in glare.",
+     "Place bold delay labels above aligned traces; use high contrast and keyboard-accessible timeline filters."
+    ],
+    [
+     "Make the lab freezer view steady when screen readers announce new alerts.",
+     "Announce status summaries above aligned traces without moving focus; keep timeline filters keyboard-accessible."
+    ],
+    [
+     "On a narrow phone, keep the venue crowd alerts clear without side scrolling.",
+     "Stack labeled alerts above shared-axis traces; fit plots to width and keep filters tabbable."
+    ],
+    [
+     "Give color-blind technicians an unmistakable view of which conveyor lines have stopped.",
+     "Place text statuses above aligned traces; mark stops with shapes and keyboard-enable timeline filters."
+    ],
+    [
+     "Make the hotel hot-water fault view easy to browse one-handed at night.",
+     "Put fault labels above aligned traces; pin large timeline filters near thumbs without trapping focus."
+    ],
+    [
+     "Keep the lift outage screen calm at high zoom and preserve my place while filtering.",
+     "Reflow outage labels above aligned traces; preserve keyboard focus on the active timeline filter."
+    ],
+    [
+     "Make bus bunching alerts readable at large text sizes without hiding the timeline.",
+     "Wrap alert labels above shared-axis traces; keep timeline filters tabbable and text unclipped."
+    ],
+    [
+     "I need a quiet dispatch display that won't flash when ambulance locations update.",
+     "Place text alerts above aligned location traces; update without animation and keyboard-enable timeline filters."
+    ],
+    [
+     "Make shoreline flood alerts easy to check on a phone with an external keyboard.",
+     "Place labeled warnings above aligned water-level traces; keep timeline filter focus visible and unobscured."
+    ],
+    [
+     "Keep the airport gate change view clear for people using voice control.",
+     "Place change labels above aligned gate traces; give keyboard-accessible time filters visible, speakable names."
+    ],
+    [
+     "Give recycling line crews glove-friendly controls without making the jam view feel busy.",
+     "Put jam labels above aligned traces; use large timeline targets with visible keyboard focus."
+    ],
+    [
+     "Keep museum vibration alerts discreet while staff check which display cases got jolted.",
+     "Place disturbance labels above aligned vibration traces; accent breaches and keyboard-enable time filters."
+    ],
+    [
+     "Give puppet stagehands a quiet way to spot mistimed winch cues.",
+     "Put cue mismatch labels above aligned winch traces; accent misses and keep time filters tabbable."
+    ],
+    [
+     "Make the bat sanctuary's nighttime room checks calm enough for tired volunteers.",
+     "Put room alerts above aligned climate traces; accent threshold breaches and keyboard-enable timeline filters."
+    ],
+    [
+     "Show which cheese cave shelves warmed up, without making routine drift look urgent.",
+     "Place excursion labels above aligned shelf traces; accent confirmed warming and keep time filters tabbable."
+    ],
+    [
+     "Give the ice sculpting team a restrained view of warming crates before judging.",
+     "Put warming labels above aligned crate traces; accent active excursions and keyboard-enable timeline filters."
+    ],
+    [
+     "Make the observatory dome's lost tracking events easy to review after a quiet night.",
+     "Place tracking loss labels above aligned motion traces; accent lock losses and keep filters tabbable."
+    ]
+   ]
+  },
+  {
+   "name": "Ledger Desk",
+   "paper": "#EDF4F5",
+   "card": "#FFFFFF",
+   "ink": "#132B36",
+   "accent": "#00625C",
+   "onAccent": "#FFFFFF",
+   "radius": 8,
+   "font": "sans",
+   "guidance": "Lead with reporting dates and review status; align amounts consistently and keep table headers visible while scrolling.",
+   "examples": [
+    [
+     "Redesign our bakery closing ledger for shared tablets",
+     "Pin Date and Review headers, right-align till totals, and keep the shift notes visible."
+    ],
+    [
+     "Build an offline invoice register for a plumbing crew",
+     "Align invoice amounts at the right edge and label checked rows Reviewed with text."
+    ],
+    [
+     "Make a mobile stocktake sheet for our flower stall",
+     "Group stems by bucket, use 44px count controls, and announce when a count saves."
+    ],
+    [
+     "Create a bilingual produce intake log in Spanish and English",
+     "Keep lot codes unchanged across languages and let delivery notes wrap without clipping."
+    ],
+    [
+     "Refresh the bookshop returns tracker without losing handwritten notes",
+     "Keep return reasons beside each title and pin the Review header during scrolling."
+    ],
+    [
+     "Give our marina a printable berth handover board",
+     "Show handover dates above berth rows and distinguish vacant slips with explicit text."
+    ],
+    [
+     "Make an offline tasting register for our olive mill",
+     "Use 4px spacing increments and keep batch codes beside tasting dates and review notes."
+    ],
+    [
+     "Rework our ferry kiosk's daily ticket reconciliation screen",
+     "Keep sailing dates visible, right-align refunds, and label unresolved rows Needs review."
+    ],
+    [
+     "Build a Japanese and English ceramics kiln log",
+     "Preserve shelf identifiers across languages and provide a text confirmation when firings are recorded."
+    ],
+    [
+     "Put weekly shelter supply requests on a phone",
+     "Lead with requested item and delivery date, moving contact notes into an expandable row."
+    ],
+    [
+     "Create a livestock bedding delivery register for farm staff",
+     "Pin delivery headers and keep bale quantities right-aligned across supplier rows."
+    ],
+    [
+     "Design a returns desk tracker for refurbished laptops",
+     "Show serial numbers in readable monospace and keep inspection results beside return dates."
+    ],
+    [
+     "Refresh our independent cinema's screening settlement ledger",
+     "Right-align ticket receipts and keep each screening date beside its settlement review status."
+    ],
+    [
+     "Build a French and Arabic market stall register",
+     "Mirror navigation in Arabic while keeping stall identifiers intact and fees aligned within columns."
+    ],
+    [
+     "Create an offline uniform fitting roster for firefighters",
+     "Group rows by station and keep requested size and Fitting confirmed visible together."
+    ],
+    [
+     "Redesign the deposit ledger for our tool library",
+     "Right-align deposits and refunds, pin column headers, and retain damage notes in each loan."
+    ],
+    [
+     "Let trail volunteers review inspection photos without internet",
+     "Place each photo beside its trail marker and provide keyboard buttons for comparison."
+    ],
+    [
+     "We need a mobile handoff sheet for greenhouse crews",
+     "Start with bench labels and watering dates, then show who reviewed the handoff."
+    ],
+    [
+     "Make a quiet purchase register for a tattoo studio",
+     "Keep needle cartridge SKUs readable and align supplier charges without shading every cell."
+    ],
+    [
+     "Build a community pantry log with large type",
+     "Use readable type for pickup windows and show collection status in words, not dots."
+    ],
+    [
+     "Refresh a dry cleaner's claims desk for faster review",
+     "Keep stain notes intact and place the claim date beside a plain Needs review label."
+    ],
+    [
+     "Create a mobile proofing log for a sign shop",
+     "Show artwork revision beside approval date, with a keyboard alternative to swipe navigation."
+    ],
+    [
+     "Track household bulky waste bookings at our transfer station",
+     "Pin booking headers and label restricted items beside the vehicle arrival window."
+    ],
+    [
+     "Make a bilingual daycare belongings register for classroom tablets",
+     "Keep cubby numbers fixed when switching languages and confirm edits without moving the list."
+    ],
+    [
+     "Rebuild our hotel night audit page around unresolved entries",
+     "Keep the business date above sticky headers, with right-aligned charges and labeled audit exceptions."
+    ],
+    [
+     "Give orchestra librarians a score return checklist",
+     "Show missing parts beside edition numbers and preserve the current row after marking returned."
+    ],
+    [
+     "Build an offline packing register for a seed cooperative",
+     "Filter by seed lot, pin packing headers, and place review status beside packing date."
+    ],
+    [
+     "I want a market vendor permit board for Saturdays",
+     "Group permits by market date and put Needs signature beside the relevant stall number."
+    ],
+    [
+     "Make a receipt intake page for an upholstery shop",
+     "Keep fabric roll references beside receipt dates and align charges in one narrow column."
+    ],
+    [
+     "Redesign our cobbler's queue around promised pickup dates",
+     "Keep repair notes visible and place Ready for pickup beside the promised date."
+    ],
+    [
+     "Let aquarium staff compare exhibit maintenance rounds offline",
+     "Pin exhibit names and label differences between rounds with text alongside actual maintenance dates."
+    ],
+    [
+     "Create a Korean and English shipping counter manifest",
+     "Preserve tracking numbers through language changes and keep parcel weights aligned beneath sticky headers."
+    ],
+    [
+     "Build a mobile log for volunteer meal deliveries",
+     "Show delivery windows beside route stops and treat Not delivered as a text status."
+    ],
+    [
+     "Replace our ice rink's paper rental handoff",
+     "Group by rack position and keep skate size beside the return inspection status."
+    ],
+    [
+     "Design an offline artwork intake ledger for gallery staff",
+     "Right-align declared values and pin accession headers with intake dates and review status."
+    ],
+    [
+     "Make a keyboard friendly dispatch sheet for florists",
+     "Let dispatchers select delivery runs by keyboard while keeping address notes and deadlines visible."
+    ],
+    [
+     "Design a mobile intake form for donated eyeglasses",
+     "Group frames by condition and announce the assigned bin when staff save intake."
+    ],
+    [
+     "Create a shift ledger for a small laundromat",
+     "Keep reporting dates above the table and align coin deposits with card receipts."
+    ],
+    [
+     "Redesign the airport lost property desk for offline use",
+     "Keep claim dates beside bag tags and preserve identifying notes during status changes."
+    ],
+    [
+     "Make an offline dashboard for a roaming book fair",
+     "Keep venue dates above the register, right-align sales, and label settlements Ready for review."
+    ],
+    [
+     "Track library microfilm transfers between branches on tablets",
+     "Keep reel and destination identifiers visible, with receipt confirmation announced after each transfer."
+    ],
+    [
+     "I'd like a review queue for municipal tree surveys",
+     "Pin survey dates and species headers, and reserve the accent for Request field check."
+    ],
+    [
+     "Build a touch friendly booth inspection log for fairs",
+     "Give each booth a 44px inspection control and show Follow-up required as persistent text."
+    ],
+    [
+     "Update our framers' workboard without dropping existing orders",
+     "Preserve glazing notes beside each order and show the promised date before review status."
+    ],
+    [
+     "Create a Portuguese and English warehouse damage register",
+     "Keep pallet IDs stable across languages and place condition photos behind labeled preview buttons."
+    ],
+    [
+     "Give record shop staff a used vinyl intake desk",
+     "Align offer amounts at right and keep sleeve grades beside intake dates."
+    ],
+    [
+     "Make Friday\u2019s payout review calm and obvious.",
+     "Lead with Friday\u2019s date and review status; pin headers and right-align payouts."
+    ],
+    [
+     "Keep rent roll sign-off sober, please.",
+     "Put the reporting month and sign-off state first; pin headers and align rent amounts."
+    ],
+    [
+     "Show me which refunds still need approval, no fuss.",
+     "Lead with the refund period; use amber only for pending approval and pin headers."
+    ],
+    [
+     "Make dues review feel tidy, not festive.",
+     "Lead with the dues period and review status; pin headers and right-align fees."
+    ],
+    [
+     "Give me a quiet screen for signing off taxi receipts.",
+     "Show claim dates and sign-off status above pinned headers; right-align fares."
+    ],
+    [
+     "Keep the weekly payroll check plain and focused.",
+     "Lead with pay-period dates and approval status; pin headers and right-align pay."
+    ],
+    [
+     "Show overdue invoices without making the whole page shout.",
+     "Lead with the as-of date and review status; accent only Overdue and pin headers."
+    ],
+    [
+     "Make grant disbursement review feel steady, not celebratory.",
+     "Lead with the disbursement period and review status; pin headers and right-align amounts."
+    ],
+    [
+     "Keep deposit approvals brisk and businesslike at closing.",
+     "Lead with the closing date and approval status; pin headers and right-align deposits."
+    ],
+    [
+     "Give utility credits a clean review queue.",
+     "Lead with the billing period and review status; pin headers and align credit amounts."
+    ],
+    [
+     "Make ticket fee review restrained enough for month-end.",
+     "Lead with the reporting month and review status; pin headers and right-align fees."
+    ],
+    [
+     "Let me clear grocery reimbursements without any dashboard noise.",
+     "Lead with report dates; pin headers, right-align reimbursements, and replace Pending with Reviewed on approval."
+    ],
+    [
+     "Turn our month-end bank reconciliation spreadsheet into a calm handoff for the controller.",
+     "Lead with statement dates and review status; pin headers and right-align transaction amounts."
+    ],
+    [
+     "Replace the emailed freight invoice packet with a sober queue for dispute sign-off.",
+     "Lead with billing dates and sign-off status; pin headers and accent only disputed rows."
+    ],
+    [
+     "Move our paper pharmacy credit log online without losing the pharmacist\u2019s sign-off trail.",
+     "Lead with statement dates and review status; pin headers and timestamp sign-offs beside reviewer names."
+    ],
+    [
+     "Give hotel night audit a restrained handoff screen instead of a binder of folio printouts.",
+     "Lead with business date and audit status; pin headers and right-align folio charges."
+    ],
+    [
+     "Replace school purchase-card statement markup with a focused screen for principal approval.",
+     "Lead with statement dates and approval status; pin headers and right-align charges."
+    ],
+    [
+     "Make clinic remittance review less frantic than our shared spreadsheet when denials arrive.",
+     "Lead with remittance dates and review status; pin headers and accent only denials."
+    ],
+    [
+     "Turn the screenshot-based vendor payment handoff into a quiet queue for the second reviewer.",
+     "Lead with batch date and second-review status; pin headers and right-align payments."
+    ],
+    [
+     "Replace our paper catering deposit checklist with a composed closeout view for event leads.",
+     "Lead with event dates and closeout status; pin headers and right-align deposits."
+    ],
+    [
+     "Bring royalty statements out of email and into a restrained quarterly sign-off queue.",
+     "Lead with quarter dates and sign-off status; pin headers and right-align royalties."
+    ],
+    [
+     "Turn our cash drawer close sheets into a plain review screen for shift supervisors.",
+     "Lead with shift date and review status; pin headers and right-align drawer amounts."
+    ],
+    [
+     "Replace the construction draw approval thread with a formal record the owner can review.",
+     "Lead with draw dates and approval status; pin headers and right-align requested amounts."
+    ],
+    [
+     "Move union expense sign-off out of chat and into a quiet monthly review list.",
+     "Lead with month and sign-off status; pin headers and label returned claims Needs changes."
+    ],
+    [
+     "Make insurance claim review readable on a phone without cramming the desktop table.",
+     "Lead with report dates and status; pin two mobile headers and right-align payouts."
+    ],
+    [
+     "Give screen-reader users a predictable way to audit travel reimbursements without chasing unlabeled statuses.",
+     "Lead with dated review summaries; retain semantic pinned headers and announce status changes."
+    ],
+    [
+     "Let reviewers approve seed invoices by keyboard in a calm, uncluttered queue.",
+     "Lead with report dates and status; pin headers and return focus to each approved row."
+    ],
+    [
+     "Make transit fare adjustments easy to review outdoors on a small screen.",
+     "Lead with dates and status; pin high-contrast headers and right-align fares."
+    ],
+    [
+     "Keep relief payment review usable at high zoom without a cramped two-axis scroll.",
+     "Lead with dates and status; reflow into labeled rows and pin the short column header."
+    ],
+    [
+     "Make municipal water refund review legible without relying on color to signal approval.",
+     "Lead with report dates; spell out review states, pin headers, and right-align refunds."
+    ],
+    [
+     "Give me a quiet, one-handed invoice review flow for the loading dock.",
+     "Lead with dates and status; pin headers and dock a thumb-sized approval button below."
+    ],
+    [
+     "Make grant expense review steady for people who prefer reduced motion.",
+     "Lead with report dates and review status; pin headers and update approval labels without animation."
+    ],
+    [
+     "Keep property tax appeal review orderly when readers enlarge system text.",
+     "Lead with filing dates and status; let pinned headers wrap and right-align amounts."
+    ],
+    [
+     "Let dairy buyers review credits on patchy connections without guessing whether approval saved.",
+     "Lead with statement dates and review status; pin headers and distinguish Queued from Saved."
+    ],
+    [
+     "Make visa fee refund checks calm and usable with voice control.",
+     "Lead with report dates and status; pin headers and label actions with claim references."
+    ],
+    [
+     "Keep bilingual stipend reviews clear on narrow screens, even with long translated labels.",
+     "Lead with localized dates and status; wrap pinned labels and align amounts to column end."
+    ],
+    [
+     "Give lighthouse lens loan deposits a sober review screen for museum registrars.",
+     "Lead with loan dates and review status; pin headers and right-align deposits."
+    ],
+    [
+     "Make a quiet sign-off list for paying handlers after a falconry exhibition.",
+     "Lead with event dates and sign-off status; pin headers and right-align handler fees."
+    ],
+    [
+     "Keep time capsule storage fee approvals matter-of-fact for the town archivist.",
+     "Lead with the storage period and approval status; pin headers and right-align fees."
+    ],
+    [
+     "Give puppet theater repair reimbursements a restrained review screen for touring crews.",
+     "Lead with tour dates and review status; pin headers and right-align reimbursements."
+    ],
+    [
+     "Make coral nursery sponsorship refunds easy to sign off without a sea-themed dashboard.",
+     "Lead with refund dates and sign-off status; pin headers and right-align refunds."
+    ],
+    [
+     "Keep observatory dome rental credits in a quiet queue for clear-weather make-up bookings.",
+     "Lead with booking dates and review status; pin headers and right-align credits."
+    ]
+   ]
+  },
+  {
+   "name": "Study Atlas",
+   "paper": "#F0F3FF",
+   "card": "#FFFFFF",
+   "ink": "#252746",
+   "accent": "#4038A2",
+   "onAccent": "#FFFFFF",
+   "radius": 16,
+   "font": "sans",
+   "guidance": "State the learning goal before each section, divide practice into short steps, and reveal feedback beside each response.",
+   "examples": [
+    [
+     "Redesign our bakery's offline allergen training for new hires.",
+     "State the allergen goal; show one pastry card at a time with corrections beside selections."
+    ],
+    [
+     "Build a phone friendly plant identification drill for park volunteers.",
+     "Lead with the identification goal; place labeled leaf margins beside each answer after selection."
+    ],
+    [
+     "Make a bilingual check-in rehearsal for our dental reception team.",
+     "Open with the intake goal; align both languages and flag missing details beside each field."
+    ],
+    [
+     "I need a practice app for reading museum object labels.",
+     "Set a provenance goal; reveal the date explanation beside each choice without moving the label."
+    ],
+    [
+     "Redesign the bus depot's offline route briefing for substitutes.",
+     "State the detour goal; step through stops and show route corrections beside each chosen turn."
+    ],
+    [
+     "Create a caf\u00e9 opening rehearsal staff can use without Wi-Fi.",
+     "Name the opening goal; group tasks by station and flag omitted grinder checks beside responses."
+    ],
+    [
+     "Make our clinic's wheelchair booking walkthrough usable on phones.",
+     "State the booking goal; use compact steps and show access notes beside the selected pickup."
+    ],
+    [
+     "Give new florists a quick stem conditioning practice tool.",
+     "Open with the conditioning goal; pair each stem photo with nearby feedback on cut placement."
+    ],
+    [
+     "Redesign our hotel housekeeping workbook as an offline app.",
+     "Name the room readiness goal; preserve task wording and explain missed linen checks beside selections."
+    ],
+    [
+     "Build a tide table reading drill for coastal field trips.",
+     "State the reading goal; align tide entries and explain the chosen row beside each response."
+    ],
+    [
+     "Can cooks practice matching prep labels to storage shelves?",
+     "State the storage goal; present one container label per step and mark shelf choices inline."
+    ],
+    [
+     "Build an offline pottery studio cleanup rehearsal for members.",
+     "Lead with the cleanup goal; show one tool per step and explain clay disposal beside choices."
+    ],
+    [
+     "Rework our thrift shop guide for sorting garment donations.",
+     "Name the sorting goal; retain condition examples and show routing feedback beside each garment choice."
+    ],
+    [
+     "I want an offline rehearsal for farmers market sign setup.",
+     "State the signage goal; use a stall diagram with feedback anchored beside each proposed placement."
+    ],
+    [
+     "Help students practice newsroom captions without an internet connection.",
+     "Name the caption goal; keep the photo visible and put attribution feedback beside the draft."
+    ],
+    [
+     "Create a Vietnamese and English field guide for recycling stewards.",
+     "State the sorting goal in both languages; explain bin choices beside each pictured item."
+    ],
+    [
+     "Redesign our archive orientation for volunteers using old laptops.",
+     "Open with the retrieval goal; preserve shelf references and explain each call slip choice inline."
+    ],
+    [
+     "Build a phone drill for recognizing accessible trail signs.",
+     "Lead with the sign reading goal; give every symbol a label and show interpretations beside responses."
+    ],
+    [
+     "Make a customs form practice tool for art shippers.",
+     "Name the declaration goal; retain field names and show material description examples beside entries."
+    ],
+    [
+     "Teach new barbers to organize their station using tap cards.",
+     "State the setup goal; use tap cards on a station plan with corrections beside clipper placements."
+    ],
+    [
+     "Redesign our credit union's offline teller privacy workshop.",
+     "Lead with the privacy goal; present one teller exchange and explain disclosure choices beside each response."
+    ],
+    [
+     "Give community choir singers an offline rehearsal marking guide.",
+     "Name the score marking goal; isolate one phrase and place breath mark feedback beside each response."
+    ],
+    [
+     "Make a roadside produce grading drill for phones in sunlight.",
+     "State the grading goal; use high contrast and place bruise criteria beside each grade choice."
+    ],
+    [
+     "Build a parcel locker pickup rehearsal with a tactile layout.",
+     "Name the pickup goal; offer keyboard controls and show status text beside the chosen locker."
+    ],
+    [
+     "Help multilingual volunteers practice directing voters inside polling places.",
+     "State the wayfinding goal; keep language labels visible and explain route choices beside the floor plan."
+    ],
+    [
+     "Turn our bicycle shop intake sheet into a practice app.",
+     "Name the intake goal; keep service terms intact and flag missing frame details beside entries."
+    ],
+    [
+     "Redesign a wedding venue walkthrough for staff using phones.",
+     "Lead with the room setup goal; step through the floor plan with feedback beside table placements."
+    ],
+    [
+     "Let new dispatchers rehearse logging municipal pothole reports offline.",
+     "State the logging goal; use one report per step and flag ambiguous intersections beside entries."
+    ],
+    [
+     "Make a bilingual glossary drill for our aquarium guides.",
+     "State the vocabulary goal; align translations and show the habitat example beside each term choice."
+    ],
+    [
+     "I need a tablet drill for tea tasting notes.",
+     "Name the tasting goal; show one infusion prompt and place descriptor feedback beside the note."
+    ],
+    [
+     "Build an offline mailroom practice tool around sorting trays.",
+     "State the sorting goal; make tray targets keyboard reachable and show address clues beside placements."
+    ],
+    [
+     "Give film students a practice tool for matching shot descriptions.",
+     "Lead with the framing goal; keep stills matte and show horizon guides beside selected shots."
+    ],
+    [
+     "Redesign our playground inspection handbook as a phone rehearsal.",
+     "Name the inspection goal; retain checklist wording and reveal surfacing feedback beside observations."
+    ],
+    [
+     "Help hotel concierges practice giving directions in French and Arabic.",
+     "State the wayfinding goal; honor reading direction and show landmark corrections beside replies."
+    ],
+    [
+     "Make an offline recipe handoff drill for community kitchens.",
+     "Name the handoff goal; chunk the prep sequence and explain missing batch labels beside choices."
+    ],
+    [
+     "Create a practice screen for reading dry cleaning claim tickets.",
+     "State the ticket reading goal; align ticket identifiers and show garment mismatches beside each selection."
+    ],
+    [
+     "Let renters rehearse documenting apartment conditions with photo cards.",
+     "Lead with the documentation goal; pair each photo with feedback beside the chosen condition label."
+    ],
+    [
+     "Redesign our local history walking tour worksheet for offline phones.",
+     "Name the observation goal; keep stop names and place stonework comparison notes beside responses."
+    ],
+    [
+     "Build a quiet practice app for pharmacy queue etiquette.",
+     "State the privacy goal; present one counter scenario and explain queue choices beside responses."
+    ],
+    [
+     "Make a grocery shelf tag proofreading drill for small screens.",
+     "State the proofreading goal; align product identifiers and flag wrong package sizes beside selections."
+    ],
+    [
+     "Can dancers practice following rehearsal floor markings on tablets?",
+     "Name the spacing goal; show one floor mark per step and confirm placement beside each tap."
+    ],
+    [
+     "Redesign a ferry boarding practice guide for first time riders.",
+     "Lead with the boarding goal; preserve dock names and place boarding lane feedback beside choices."
+    ],
+    [
+     "Build an offline etiquette drill for coworking room bookings.",
+     "State the booking goal; keep room names plain and show handover reminders beside selected actions."
+    ],
+    [
+     "Give tailor apprentices an offline fitting note rehearsal.",
+     "Name the fitting goal; show one garment view and put dart placement feedback beside each note."
+    ],
+    [
+     "Redesign our records retention training around short sorting exercises.",
+     "Name the filing goal; preserve record category names and explain retention choices beside each placement."
+    ],
+    [
+     "Build a tap through practice bench for watch repair intake.",
+     "Name the intake goal; step through case photos and flag undocumented scratches beside notes."
+    ],
+    [
+     "Teach volunteers to match donated books with collection categories.",
+     "State the cataloging goal; keep covers visible and explain each genre decision beside its choice."
+    ],
+    [
+     "Make an offline rehearsal for museum front desk ticket exchanges.",
+     "Lead with the exchange goal; preserve policy wording and display ticket status beside each response."
+    ],
+    [
+     "Teach me chord changes, minus the concert vibes.",
+     "Lead with the chord goal; align short drills with amber fingering cues beside each answer."
+    ],
+    [
+     "Make compost sorting calm, not cutesy.",
+     "Put the sorting goal first; show one item per step with teal feedback beside selections."
+    ],
+    [
+     "Help me read sewing patterns without the fuss.",
+     "Open with the symbol goal; use brief drills with red correction marks beside each answer."
+    ],
+    [
+     "Quick knot practice, please. No nautical wallpaper.",
+     "Lead with the knot goal; sequence short moves with blue cues beside each submitted choice."
+    ],
+    [
+     "Teach me cloud names without making a museum of it.",
+     "Headline the naming goal; stack brief photo drills with violet feedback beside each answer."
+    ],
+    [
+     "Give me guitar tuning practice, not a dashboard.",
+     "Lead with the tuning goal; isolate each pitch decision, placing amber feedback beside the choice."
+    ],
+    [
+     "Keep tea tasting practice plain and focused.",
+     "State the tasting goal; break practice into single contrasts with plum cues beside responses."
+    ],
+    [
+     "Help me spot bird calls. Keep it quiet.",
+     "Lead with the listening goal; use short clips and teal sound cues beside guesses."
+    ],
+    [
+     "Make grammar drills feel less like paperwork.",
+     "Put the grammar goal above short drills; align blue rewrites beside each submitted response."
+    ],
+    [
+     "Teach me map symbols without the adventure theme.",
+     "Name the map goal first; use short symbol rounds with orange legend cues beside answers."
+    ],
+    [
+     "I want sharper photo crops, not a portfolio.",
+     "Lead with the framing goal; offer short crop trials with cyan guides beside submissions."
+    ],
+    [
+     "Give me a low-key bread shaping lesson.",
+     "State the shaping goal first; sequence small moves with blue outline feedback beside each response."
+    ],
+    [
+     "Turn our restaurant opening checklist into a quiet practice run for new shift leads.",
+     "Headline the opening goal; split into single checks with amber reasons beside each decision."
+    ],
+    [
+     "Remix a library returns queue so volunteers can rehearse tricky routing decisions without pressure.",
+     "Name the routing goal first; give one return per step with blue explanations beside choices."
+    ],
+    [
+     "Use mock pull requests to teach thoughtful code review without the usual inbox clutter.",
+     "State the review goal first; show short diffs with violet rationale beside each submitted comment."
+    ],
+    [
+     "Make our print proof handoff teach interns what to catch before approving a job.",
+     "Lead with the proofing goal; isolate short checks with magenta corrections beside each approval choice."
+    ],
+    [
+     "Let museum docents rehearse visitor questions without turning the lesson into an exhibit.",
+     "Put the docent goal first; use brief prompts with teal coaching beside each response."
+    ],
+    [
+     "Build a composed practice version of hotel check-in for trainees handling room changes.",
+     "Headline the room-change goal; rehearse one decision per step with blue guidance beside each response."
+    ],
+    [
+     "Rework our archive intake form so volunteers learn provenance checks without processing live donations.",
+     "Lead with the provenance goal; split into quick checks with ochre evidence beside each answer."
+    ],
+    [
+     "Help stage managers learn the call sheet through brief rehearsals, not a live control view.",
+     "State the cueing goal first; use short timing drills with amber explanations beside each call."
+    ],
+    [
+     "Turn an editorial fact-check into practice for junior writers without the glossy magazine treatment.",
+     "Headline the verification goal; test short claims with blue source notes beside each verdict."
+    ],
+    [
+     "Let shop apprentices practice choosing ceramics packaging without filling out a mock shipping form.",
+     "Name the packing goal first; use brief scenarios with cobalt fit notes beside choices."
+    ],
+    [
+     "Rehearse meeting facilitation using our agenda, but make room for quiet reflection.",
+     "Lead with the facilitation goal; present short exchanges with violet coaching beside each reply."
+    ],
+    [
+     "Adapt the equipment handover into a forklift-free drill on logging damage clearly.",
+     "Lead with the reporting goal; show one defect per step with amber wording beside entries."
+    ],
+    [
+     "Help screen-reader users practice identifying transit signs without hunting for their results.",
+     "Announce each section goal; use short drills with blue feedback adjacent visually and in reading order."
+    ],
+    [
+     "Make one-handed plant ID practice work on a narrow phone outdoors.",
+     "Lead with the ID goal; use short rounds, thumb-sized choices, and green feedback beside answers."
+    ],
+    [
+     "Build a reduced-motion lesson for learning handbell cues; keep the room feeling still.",
+     "Lead with the cue goal; use short drills with static blue feedback beside each choice."
+    ],
+    [
+     "Teach punctuation on small screens without making low-vision readers pinch or pan.",
+     "Use large goal headings, short drills, and blue feedback labels beside answers in reflowing rows."
+    ],
+    [
+     "Let Deaf learners practice recognizing dance counts without relying on the audio track.",
+     "Lead with the timing goal; show brief captioned clips with purple cues beside each choice."
+    ],
+    [
+     "Design a calm, keyboard-only lesson on recognizing soil textures from field notes.",
+     "State the texture goal; use short drills, blue focus outlines, and feedback beside keyboard selections."
+    ],
+    [
+     "Make a dyslexia-friendly museum label exercise that stays easy to scan on a phone.",
+     "Use a plain goal heading, short steps, and blue feedback beside answers in left-aligned rows."
+    ],
+    [
+     "Help color-blind learners rehearse trail-marker meanings without making hue carry the lesson.",
+     "State the navigation goal; use short drills with labeled blue icons beside each submitted answer."
+    ],
+    [
+     "Fit a short lesson on transit etiquette between subway stops, even when reception drops.",
+     "Cache goal headings and short drills; show teal feedback beside each answer offline."
+    ],
+    [
+     "Let switch users practice email tone without long scans or surprise focus jumps.",
+     "Lead with the tone goal; use short steps, blue feedback beside replies, and stable focus."
+    ],
+    [
+     "Make a glare-resistant phone lesson for recognizing sails from the shoreline.",
+     "Lead with the sail goal; use short drills with high-contrast blue feedback beside answers."
+    ],
+    [
+     "Teach basic signs through captioned clips that stay usable on a small phone.",
+     "Open with the signing goal; use short captioned clips with teal feedback beside each response."
+    ],
+    [
+     "Teach players to decode imaginary railway stamps without dressing the lesson like a game lobby.",
+     "Lead with the decoding goal; use short stamp drills with rust clues beside each guess."
+    ],
+    [
+     "Make a quiet lesson for identifying wheel squeaks in a puppet theater.",
+     "State the listening goal; use short clips with violet cause notes beside each answer."
+    ],
+    [
+     "Help a community choir learn where to breathe while reading a poem.",
+     "Lead with the phrasing goal; use short excerpts with teal breath marks beside each response."
+    ],
+    [
+     "Train my ear for the sounds a house makes at night, without spooky theatrics.",
+     "Headline the sound goal; use brief clips with amber source clues beside each guess."
+    ],
+    [
+     "Show volunteers how to place objects in a tactile exhibition, without a curator's showcase.",
+     "Lead with the placement goal; use short layout trials with indigo reach notes beside submissions."
+    ],
+    [
+     "Teach me to distinguish replica dinosaur tracks in a spare, practical lesson.",
+     "State the track goal; use short comparisons with ochre toe outlines beside each answer."
+    ]
+   ]
+  },
+  {
+   "name": "Service Desk",
+   "paper": "#EEF1F4",
+   "card": "#FFFFFF",
+   "ink": "#192530",
+   "accent": "#28507D",
+   "onAccent": "#FFFFFF",
+   "radius": 6,
+   "font": "sans",
+   "guidance": "Put search and the primary task above records; use persistent field labels and show errors beside relevant inputs.",
+   "examples": [
+    [
+     "Redesign our offline library holds and pickup desk.",
+     "Put patron search and Check out hold above the queue; align pickup deadlines."
+    ],
+    [
+     "Build a mobile intake board for bicycle repairs.",
+     "Place bike search and Start repair above jobs; flag missing frame sizes beside fields."
+    ],
+    [
+     "Make a bilingual pantry check-in for walk-in families.",
+     "Keep Search households and Check in above visits; keep English and Spanish labels visible."
+    ],
+    [
+     "Replace our paper log for bakery special orders.",
+     "Put order search and Take order first; show missing allergen confirmations beside their checkboxes."
+    ],
+    [
+     "Redesign the museum desk's loan return screen.",
+     "Place accession search and Record return above loans; keep condition errors beside their fields."
+    ],
+    [
+     "Create a glove-friendly tablet log for greenhouse inspections.",
+     "Put bench search and Log inspection above rounds; give pest tags large touch targets."
+    ],
+    [
+     "Build an offline claim desk for lost school items.",
+     "Lead with item search and Log a claim; show identifying details beside item thumbnails."
+    ],
+    [
+     "Make a French and Arabic register for tailoring alterations.",
+     "Put garment search and Book fitting first; mirror layout while keeping pickup times aligned."
+    ],
+    [
+     "Replace our laundromat's handwritten machine outage binder.",
+     "Place machine search and Report outage above records; reserve amber for machines awaiting repair."
+    ],
+    [
+     "Redesign a shelter's mobile overnight bed assignment board.",
+     "Lead with guest search and Assign bed; label lower bunks and conflicts in text."
+    ],
+    [
+     "Make an offline handover board for hotel housekeeping.",
+     "Put room search and Mark ready above rooms; keep the existing inspection notes visible."
+    ],
+    [
+     "Build a simple front desk app for pottery pickups.",
+     "Place maker search and Release piece above pickups; list shelf positions beside glaze names."
+    ],
+    [
+     "Replace our rink's loaner skate checkout sheet.",
+     "Lead with size search and Issue skates; align sizes and label left-right mismatches inline."
+    ],
+    [
+     "Design a mobile log for farmers market stall arrivals.",
+     "Keep vendor search and Check in above stalls; label unclaimed power hookups in text."
+    ],
+    [
+     "Give our archive a better offline reading-room request desk.",
+     "Put call-number search and Request box above the queue; keep retrieval locations in staff view."
+    ],
+    [
+     "Make a Japanese and English desk for instrument rentals.",
+     "Lead with instrument search and Start rental; show reed or bow requirements beside selection."
+    ],
+    [
+     "Build a tool library kiosk with keyboard-first checkout.",
+     "Put tool search and Check out above loans; move focus to the missing safety acknowledgment."
+    ],
+    [
+     "Redesign our dry cleaner's ticket lookup and pickup flow.",
+     "Place ticket search and Confirm pickup above orders; preserve stain notes beside garment names."
+    ],
+    [
+     "Make an offline exhibit maintenance board for roaming staff.",
+     "Lead with exhibit search and Log fault; open fixture details from a labeled floorplan button."
+    ],
+    [
+     "Create a desk for offline campground arrival check-ins.",
+     "Lead with booking search and Check in above arrivals; flag trailer length conflicts beside site selection."
+    ],
+    [
+     "Replace our farm's paper seed packet lending log.",
+     "Place variety search and Lend packet above loans; distinguish harvest year from expected return season."
+    ],
+    [
+     "Make a florist's pickup board usable on small phones.",
+     "Keep order search and Mark collected above pickups; preserve ribbon wording in expandable order details."
+    ],
+    [
+     "Redesign the aquarium's behind-the-scenes feeding handover board.",
+     "Lead with tank search and Log feeding; align portions and keep skipped-feed reasons visible."
+    ],
+    [
+     "Create a mobile check-in board for chess club nights.",
+     "Lead with player search and Check in; mark borrowed boards separately from assigned tables."
+    ],
+    [
+     "Replace our framing shop's handwritten work order cards.",
+     "Place order search and Create work order above jobs; label mat opening separately from frame size."
+    ],
+    [
+     "Make a walk-up registration desk for repair caf\u00e9 volunteers.",
+     "Put item search and Register repair first; show electrical safety review beside the item selector."
+    ],
+    [
+     "Build an offline equipment handoff desk for film crews.",
+     "Lead with kit search and Hand off; allow packing-list confirmation using large checkboxes or keyboard."
+    ],
+    [
+     "Redesign the visitor desk for a historic house.",
+     "Put tour search and Admit visitor above departures; keep stair-free route notes beside tour times."
+    ],
+    [
+     "Give our makerspace a mobile orientation booking station.",
+     "Place member search and Book orientation above sessions; show prerequisite conflicts beside the machine selector."
+    ],
+    [
+     "Make a Korean and English desk for parcel collection.",
+     "Lead with recipient search and Release parcel; align locker locations and explain release errors inline."
+    ],
+    [
+     "Build an offline salon chair assignment and waiting list.",
+     "Put client search and Seat client above arrivals; label wash stations separately from styling chairs."
+    ],
+    [
+     "Redesign the rehearsal room booking board for shared tablets.",
+     "Place room search and Book room first; show drum kit availability beside each room name."
+    ],
+    [
+     "Create a trail-center log for issued snowshoes.",
+     "Put pair search and Issue snowshoes above loans; label binding fit beside each pair."
+    ],
+    [
+     "Replace printed audition sign-in sheets for our studio.",
+     "Place performer search and Sign in above slots; keep pronunciation notes visible to the greeter."
+    ],
+    [
+     "Create a shared kiosk for booking practice pianos.",
+     "Lead with piano search and Book practice; keep upright or grand labels visible without color."
+    ],
+    [
+     "Give our dog grooming shop a clearer arrival screen.",
+     "Lead with pet search and Check in; keep handling notes visible beside the appointment time."
+    ],
+    [
+     "Make an offline reservation desk for picnic shelters.",
+     "Put shelter search and Reserve above bookings; show accessibility features beside each shelter name."
+    ],
+    [
+     "Redesign a print shop's mobile proof approval queue.",
+     "Place job search and Record approval first; keep the approved proof version beside the signature."
+    ],
+    [
+     "Build a gear return station for a rowing club.",
+     "Put boat search and Record return above outings; place missing oar notices beside equipment fields."
+    ],
+    [
+     "Make an offline requests desk for apartment maintenance.",
+     "Lead with unit search and Log request; preserve entry permission alongside work order details."
+    ],
+    [
+     "Give our cheese counter a preorder collection board.",
+     "Put customer search and Confirm collection first; keep rind preferences on the original order lines."
+    ],
+    [
+     "Replace our orchard's clipboard for picking crew arrivals.",
+     "Place crew search and Check in above shifts; show assigned rows beside each crew name."
+    ],
+    [
+     "Make an offline return desk for science exhibit kits.",
+     "Put kit search and Receive kit first; check individual specimen cards directly against the packing list."
+    ],
+    [
+     "Redesign the car wash's prepaid voucher redemption screen.",
+     "Place voucher search and Redeem above transactions; show expiration errors beside the voucher field."
+    ],
+    [
+     "Give our language school an offline makeup lesson desk.",
+     "Lead with student search and Book makeup; label original and replacement lessons separately."
+    ],
+    [
+     "Build a quiet-room booking kiosk for convention visitors.",
+     "Put room search and Reserve first; show lighting options and availability as text, not icons alone."
+    ],
+    [
+     "Make an offline locker loan desk for pool staff.",
+     "Lead with locker search and Issue key; group locker numbers by changing area."
+    ],
+    [
+     "Create a thumb-friendly field log for cemetery grounds requests.",
+     "Put plot search and Log request above records; use labeled section tiles for quicker plot selection."
+    ],
+    [
+     "Redesign our cobbler's pickup desk with offline ticket scanning.",
+     "Place ticket search and Release repair above orders; offer typed ticket entry beside Scan ticket."
+    ],
+    [
+     "Make lost-card reporting quick and reassuring.",
+     "Place search and blue Report above card records; keep labels visible and errors beside fields."
+    ],
+    [
+     "Need a no-fuss desk for returning borrowed gear.",
+     "Align search and Return above loans; use bold labels and show errors beside inputs."
+    ],
+    [
+     "Keep this apartment repair desk calm when things break.",
+     "Put search and orange Request above work orders; keep labels visible and errors inline."
+    ],
+    [
+     "Give the clinic a discreet way to reschedule visits.",
+     "Place search and Reschedule above visits; retain field labels and show errors beside inputs."
+    ],
+    [
+     "Make key pickup feel quick and orderly.",
+     "Align search and Check out above the key log; pin labels and show errors inline."
+    ],
+    [
+     "Need a clean counter for sorting delivery complaints.",
+     "Put search and blue File complaint above cases; preserve labels and flag errors beside fields."
+    ],
+    [
+     "Make parking appeals feel less intimidating.",
+     "Put search and Appeal above citations; keep labels visible and show errors beside inputs."
+    ],
+    [
+     "Keep the dog daycare desk friendly without making it cutesy.",
+     "Place search and teal Check in above bookings; pin labels and show errors beside fields."
+    ],
+    [
+     "Give volunteers a tidy place to report missed shifts.",
+     "Place search and Report absence above shifts; keep labels visible and errors beside inputs."
+    ],
+    [
+     "Make the refund desk brisk, not cold.",
+     "Align search and blue Start refund above transactions; persist labels and show errors beside inputs."
+    ],
+    [
+     "Need a quiet desk for replacing library cards.",
+     "Put search and Replace above card records; retain labels and show errors beside fields."
+    ],
+    [
+     "Make the bike repair queue easy to scan during the rush.",
+     "Set search and Log repair above jobs; keep labels visible and show errors beside inputs."
+    ],
+    [
+     "Turn hotel checkout into a quiet front-desk flow that staff can run during departures.",
+     "Place search and blue Check out above stays; retain labels and show errors beside inputs."
+    ],
+    [
+     "Rework pharmacy refill intake so the counter can move steadily without rushing patients.",
+     "Align search and Request refill above prescriptions; persist labels and place errors beside fields."
+    ],
+    [
+     "Bring paper school absence slips online without making the attendance office feel bureaucratic.",
+     "Place search and Log absence above attendance; keep labels visible and errors beside inputs."
+    ],
+    [
+     "Replace the mechanic\u2019s clipboard with a practical intake screen for cars arriving before opening.",
+     "Put search and Open job above repairs; use persistent labels and field-adjacent errors."
+    ],
+    [
+     "Give baggage tracing the reassuring pace of a staffed airport counter.",
+     "Align search and Trace bag above claims; keep labels visible and show errors beside inputs."
+    ],
+    [
+     "Turn municipal permit renewals into a patient, plainspoken counter workflow for returning applicants.",
+     "Place search and blue Renew above permits; persist labels and show errors beside fields."
+    ],
+    [
+     "Adapt restaurant waitlist seating for a busy host who needs a composed screen.",
+     "Place search and Seat party above reservations; retain labels and show errors beside inputs."
+    ],
+    [
+     "Move consignment intake off carbon slips while keeping the shop\u2019s straightforward handoff.",
+     "Align search and Accept item above consignments; persist labels and place errors beside fields."
+    ],
+    [
+     "Rebuild the campus mailroom\u2019s parcel release flow for steady service between classes.",
+     "Put search and Release above parcels; keep labels visible and show errors beside fields."
+    ],
+    [
+     "Translate insurance claim intake into a restrained workspace for agents handling worried callers.",
+     "Place search and blue Open claim above cases; persist labels and show errors beside inputs."
+    ],
+    [
+     "Replace cafeteria allergy forms with a careful review queue for lunch supervisors.",
+     "Put search and Record review above submissions; persist labels and place errors beside inputs."
+    ],
+    [
+     "Move badge renewals online, keeping the security counter\u2019s matter-of-fact tone and clear next step.",
+     "Align search and Renew badge above records; retain labels and show errors beside inputs."
+    ],
+    [
+     "Make a reassuring benefits intake screen I can use with a screen reader.",
+     "Place search and Apply before history; persist labels and associate adjacent errors with fields."
+    ],
+    [
+     "I need a calm tow-release desk that works one-handed on a phone.",
+     "Stack search and Release above impounds; retain visible labels and adjacent errors."
+    ],
+    [
+     "Build a clear, large-text pet licensing screen for customers at the counter.",
+     "Stack search and Renew above licenses; let persistent labels and adjacent errors wrap."
+    ],
+    [
+     "Keep interpreter bookings orderly when I work entirely from the keyboard.",
+     "Tab through search and Book before bookings; keep labels visible and errors beside fields."
+    ],
+    [
+     "Make a steady mobile maintenance form for tenants checking it in harsh sunlight.",
+     "Stack high-contrast search and Report above requests; retain labels and show errors beside fields."
+    ],
+    [
+     "Show vaccine appointment changes calmly, without making people rely on color to spot problems.",
+     "Place search and Reschedule above appointments; persist labels and show text errors beside fields."
+    ],
+    [
+     "Make phone-based bus pass replacement forgiving when someone mistypes their card number.",
+     "Stack search and Replace above passes; retain labels and entered values; show field errors inline."
+    ],
+    [
+     "Design a calm shared-tablet desk for interpreters checking in with gloved hands.",
+     "Place large search and Check-in controls above bookings; keep labels visible and errors field-adjacent."
+    ],
+    [
+     "Make this housing inspection desk readable when the browser is zoomed way in.",
+     "Reflow search and Schedule above inspections; keep labels visible and errors beside inputs."
+    ],
+    [
+     "Keep a mobile tool-return screen orderly when the network drops midway through checkout.",
+     "Stack search and Return above loans; persist labels and show field errors beside inputs."
+    ],
+    [
+     "Make a calm hearing-aid repair portal with no sound-only feedback on submissions.",
+     "Place search and Submit above repairs; retain labels and show adjacent errors and text confirmation."
+    ],
+    [
+     "Give shoppers a straightforward pickup desk that doesn\u2019t require swiping through orders.",
+     "Place search and Confirm pickup above orders; persist labels, inline errors, and tappable pagination."
+    ],
+    [
+     "Build a sober intake desk for meteorites dropped off for identification.",
+     "Place search and Register above specimens; keep labels visible and show errors beside inputs."
+    ],
+    [
+     "Make puppet hospital drop-offs feel caring without dressing the screen like a stage.",
+     "Put search and Admit above repair records; retain labels and show errors beside fields."
+    ],
+    [
+     "Need a composed rink desk for matching stray skates to owners.",
+     "Align search and Log skate above claims; persist labels and show errors beside inputs."
+    ],
+    [
+     "Give lighthouse crews a no-nonsense screen for reporting dead lanterns.",
+     "Place search and Report outage above logs; retain labels and show errors beside fields."
+    ],
+    [
+     "Give seed-library stewards a quiet counter for checking unusual donations into storage.",
+     "Place search and Accept seed above accessions; retain labels and show errors beside inputs."
+    ],
+    [
+     "Make a carnival costume return desk that feels calm after closing.",
+     "Align search and Check in above loans; retain labels and show errors beside fields."
+    ]
+   ]
+  },
+  {
+   "name": "Midnight Gallery",
+   "paper": "#151219",
+   "card": "#231B29",
+   "ink": "#F7EDF5",
+   "accent": "#FFB475",
+   "onAccent": "#2C1506",
+   "radius": 12,
+   "font": "serif",
+   "guidance": "Give each work a generous viewing area, keep captions outside the media, and provide labeled playback and navigation controls.",
+   "examples": [
+    [
+     "Redesign our museum's offline ceramics guide for loaner tablets",
+     "Give pottery photographs ample room; place firing notes below and label Previous vessel and Next vessel."
+    ],
+    [
+     "Let train crews review signal demonstrations without Wi-Fi",
+     "Keep signal lamps large enough to distinguish; place aspect names below and label Replay demonstration."
+    ],
+    [
+     "Build a bilingual swatch browser for our upholstery showroom",
+     "Show weave at generous scale; align fabric codes below and label Espa\u00f1ol and English."
+    ],
+    [
+     "Make a phone-friendly tidepool photo guide for volunteer docents",
+     "Keep species photos tall; place habitat notes below and label Previous species and Next species."
+    ],
+    [
+     "Turn our bakery's bench instructions into offline training cards",
+     "Let shaping demonstrations fill the frame; put dough cues below and label Play shaping demo."
+    ],
+    [
+     "We need an offline listening station for oral histories",
+     "Give each narrator portrait room; place the transcript below and label Play interview and Pause."
+    ],
+    [
+     "Redesign the local cinema's trailer kiosk without changing listings",
+     "Keep trailers wide; retain showtimes beneath in aligned columns and label Play trailer."
+    ],
+    [
+     "Let conservators blink between registered painting condition photographs",
+     "Keep both photographs identically framed; label Toggle condition views and announce the visible date below."
+    ],
+    [
+     "Replace our cluttered salon lookbook with an offline version",
+     "Give hair silhouettes generous space; preserve cut names below and label Front view and Side view."
+    ],
+    [
+     "Build a local sound library for theater rehearsal",
+     "Give waveforms a wide lane; align cue names below and label Play cue and Stop."
+    ],
+    [
+     "Show apprentices how to inspect finished welds on tablets",
+     "Show bead texture at full width; place inspection notes underneath and label Next weld sample."
+    ],
+    [
+     "I want a swipeable archive of neighborhood shop signs",
+     "Give letterforms plenty of room; place addresses below and provide a labeled Next sign button."
+    ],
+    [
+     "Make our seed library's checkout instructions work offline",
+     "Keep packet illustrations large; place return instructions below and confirm Card saved in text."
+    ],
+    [
+     "Build a mobile fitting guide for wheelchair cushion covers",
+     "Show cover seams and fasteners clearly; place care notes below and label Play fitting video."
+    ],
+    [
+     "Redesign our scenic backdrop browser for touring stage crews",
+     "Show each drop uncropped; align rigging references beneath and label Previous backdrop and Next backdrop."
+    ],
+    [
+     "Let patrons compare quilt motifs with a movable divider",
+     "Keep stitch patterns aligned; label the divider Reveal second quilt and support arrow keys."
+    ],
+    [
+     "Make a field guide to accessible entrances at venues",
+     "Keep ramp approaches visible in full; place entrance notes below and label Next entrance photo."
+    ],
+    [
+     "Redesign our film festival's offline screener for jurors",
+     "Give every film a large viewing area; keep credits below and label Play film."
+    ],
+    [
+     "Let families browse cemetery records on a local kiosk",
+     "Give headstone photos room; align plot references beneath and label Show plot map."
+    ],
+    [
+     "Create an offline Chinese and English dim sum atlas",
+     "Show pleats clearly; pair Chinese and English names below each photograph, aligned left."
+    ],
+    [
+     "Build a tablet guide for volunteers packing exhibition crates",
+     "Give corner-pad placement photos ample space; put packing notes below and label Next packing step."
+    ],
+    [
+     "Redesign our bookbinder's offline portfolio for client meetings",
+     "Show spine photographs uncropped; retain binding descriptions below and align paper specifications across entries."
+    ],
+    [
+     "Let shoppers flip vintage postcards at our market stall",
+     "Show each postcard at generous scale; label Show reverse and announce the exposed side below."
+    ],
+    [
+     "Build a phone-ready dance rehearsal viewer for downloaded clips",
+     "Keep dancers visible head to toe; place counts below the frame and label Repeat phrase."
+    ],
+    [
+     "Create an offline shipyard archive of launch day footage",
+     "Give hull footage a wide frame; put vessel names below and label Play launch footage."
+    ],
+    [
+     "We need a mobile scanner care guide for librarians",
+     "Give platen-cleaning photos room; keep cloth guidance below and label Next cleaning step."
+    ],
+    [
+     "Make a Vietnamese and English photo guide for market produce",
+     "Show cut and whole produce side by side; put both names below in consistent order."
+    ],
+    [
+     "Redesign our hotel's offline art tour for elevator tablets",
+     "Give artwork room without cropping; keep artist credits below and label Next artwork."
+    ],
+    [
+     "Let potters compare glaze tiles under different photographed lighting",
+     "Keep tile crops matched; label Daylight and Studio light, with firing notes beneath."
+    ],
+    [
+     "Make a pocket fabric repair guide for costume crews",
+     "Show stitches large enough to follow; keep thread notes below and label Replay stitch."
+    ],
+    [
+     "Create an offline sign-language phrase viewer for reception staff",
+     "Keep hands and face visible; place phrase text below and label Play sign and Replay."
+    ],
+    [
+     "Replace our appliance showroom's confusing demonstration video menu",
+     "Keep product names beneath large previews; use an accent only for Play demonstration."
+    ],
+    [
+     "Build a local photo log for window display changes",
+     "Show storefronts edge to edge; put installation dates below and label Compare with previous display."
+    ],
+    [
+     "Create a tappable geology core archive for classroom laptops",
+     "Show each core at useful scale; select labeled strata below without obscuring the sample."
+    ],
+    [
+     "Redesign our offline sample gallery for a letterpress shop",
+     "Give impressions room to show texture; align stock and ink details beneath each print."
+    ],
+    [
+     "Let makeup artists reveal alternate looks on shared tablets",
+     "Keep face photographs registered; label Show alternate look and list products beneath the image."
+    ],
+    [
+     "Build an offline viewer for architectural material samples",
+     "Show aggregate texture in large photographs; align finish codes beneath and label Next material."
+    ],
+    [
+     "Make a local bee identification album for park volunteers",
+     "Keep wing details large; place distinguishing features below and label Open wing close-up."
+    ],
+    [
+     "Give our dental lab an offline shade reference gallery",
+     "Keep shade tabs on a neutral field; align shade IDs beneath and label Next specimen."
+    ],
+    [
+     "Redesign our appliance repair photo guides for narrow phones",
+     "Give connector photos the full width; retain part labels beneath and label Next repair step."
+    ],
+    [
+     "Create a flamenco archive with Spanish and English captions",
+     "Keep footwork fully framed; place bilingual context below and label Play performance and Pause."
+    ],
+    [
+     "Build a local rug inspection viewer with bookmarked details",
+     "Show the entire rug first; list labeled knot-detail bookmarks below and return focus after closing."
+    ],
+    [
+     "Make a tablet gallery for judging student animation reels",
+     "Keep reels large; put creator credits and review status below and label Play reel."
+    ],
+    [
+     "Redesign our offline train museum's cab walkthrough for children",
+     "Keep cab images wide; put gauge names below and label Look left and Look right."
+    ],
+    [
+     "Let greenhouse staff sort plant photos into inspection trays",
+     "Keep leaf photos large; offer Add to review beside drag-and-drop and announce each move."
+    ],
+    [
+     "Build a silent-film archive with local intertitle translations",
+     "Keep the original frame intact; place translated intertitles below and label Previous intertitle and Next intertitle."
+    ],
+    [
+     "Make an offline gallery of regional pottery makers' marks",
+     "Give each stamp image room; align maker and date beneath and label Next mark."
+    ],
+    [
+     "We need a portable orientation guide for ice rink staff",
+     "Give resurfacer route diagrams room; place gate names below and label Play route walkthrough."
+    ],
+    [
+     "Let visitors assemble a postcard from local archive photographs",
+     "Keep the selected photo prominent; place credit beneath and announce Postcard saved after export."
+    ],
+    [
+     "Create an offline footwear fitting guide in Polish and English",
+     "Show heel fit at generous scale; place both captions below and label Replay fitting check."
+    ],
+    [
+     "Redesign our aquarium's touch kiosk for keeper feeding videos",
+     "Keep feeding clips large; show species captions below and label Play feeding video and Next species."
+    ],
+    [
+     "Make our skate reels feel like a midnight premiere.",
+     "Fill the charcoal stage; align captions below. Label Play, Pause, and Next Reel."
+    ],
+    [
+     "Give my synth demos a moody listening room.",
+     "Widen the waveform; dock captions below. Label Play, Pause, and Next Demo in violet."
+    ],
+    [
+     "Let the dance solos breathe. Keep it hushed.",
+     "Center one tall video; set captions beneath. Label Play, Pause, and Next Solo."
+    ],
+    [
+     "Make these tattoo films feel intimate, not salesy.",
+     "Use a wide black stage; put artist captions below. Label Play, Pause, Next Film."
+    ],
+    [
+     "Give the surf clips a quiet place to land.",
+     "Go wide on charcoal; place captions below. Label Play, Pause, and Next Wave."
+    ],
+    [
+     "Let my animation loops own the whole screen.",
+     "Center a generous stage; align captions underneath. Label Play, Pause, and Next Loop."
+    ],
+    [
+     "Make our concert archive feel like an after-hours screening.",
+     "Give footage a wide stage; put captions below. Label Play, Pause, and Next Set."
+    ],
+    [
+     "Keep the garden timelapses calm and uncluttered.",
+     "Widen the dusk-gray stage; captions sit below. Label Play, Pause, and Next Season."
+    ],
+    [
+     "Show off these sneaker spins without the storefront noise.",
+     "Give spins a broad dark stage; captions underneath. Label Play, Pause, and Next Pair."
+    ],
+    [
+     "Make the poetry recordings feel close and unhurried.",
+     "Stretch the waveform across charcoal; put captions below. Label Play, Pause, and Next Poem."
+    ],
+    [
+     "Give the bakery films some quiet counter space.",
+     "Frame films generously in espresso; align captions below. Label Play, Pause, and Next Bake."
+    ],
+    [
+     "Let these drone panoramas feel vast, not dashboardy.",
+     "Use an ultrawide dark stage; captions below. Label Play, Pause, and Next Panorama."
+    ],
+    [
+     "Turn our daily film dailies review into a quiet screening for the director.",
+     "Widen the take on black; align slate captions below. Label Play, Pause, Next Take."
+    ],
+    [
+     "Replace audition spreadsheet links with a focused viewing room for our casting shortlist.",
+     "Show full-height auditions; place performer captions underneath. Label Play, Pause, and Next Audition."
+    ],
+    [
+     "Move weekly furniture prototype reviews out of slides and into a calm showroom.",
+     "Enlarge prototype turntables on charcoal; captions below. Label Play, Pause, and Next Prototype."
+    ],
+    [
+     "Make the museum loan committee's condition videos easier to inspect without slide-deck clutter.",
+     "Give details a wide black stage; condition captions below. Label Play, Pause, Next Object."
+    ],
+    [
+     "Rework our postgame clip review so coaches can study movement without scoreboard clutter.",
+     "Give footage full width; put drill captions beneath. Label Play, Pause, and Next Drill."
+    ],
+    [
+     "Let architects screen client walkthroughs without the visual noise of our project tracker.",
+     "Center generous walkthrough footage on graphite; captions below. Label Play, Pause, and Next Room."
+    ],
+    [
+     "Give localization reviewers a subdued screening room for approving dubbed game cutscenes.",
+     "Go wide; dock captions below. Label Play, Pause, and Next Scene; accent active language."
+    ],
+    [
+     "Replace our rehearsal chat links with a quiet archive dancers can revisit between calls.",
+     "Use a full-height dark stage; rehearsal captions below. Label Play, Pause, and Next Run."
+    ],
+    [
+     "Turn the colorist's approval emails into a dark room for comparing grade passes.",
+     "Keep the stage wide; caption versions below. Label Play, Pause, Next Grade; accent selection."
+    ],
+    [
+     "Let curators check digitized reels against their catalog notes in a distraction-free viewer.",
+     "Preserve a generous reel frame; catalog captions below. Label Play, Pause, and Next Reel."
+    ],
+    [
+     "Give product photographers a calm place to sign off on rotating jewelry shots.",
+     "Center large spins on black; captions below. Label Play, Pause, Next Spin; accent approval."
+    ],
+    [
+     "Replace the orchestra's shared-drive links with a restrained listening room for selecting concert excerpts.",
+     "Enlarge the waveform; set excerpt captions below. Label Play, Pause, Next Excerpt; accent selection."
+    ],
+    [
+     "Let me browse the gallery films one-handed on the train without covering the picture.",
+     "Keep video edge-to-edge; captions below. Label Play, Pause, and Next Film within thumb reach."
+    ],
+    [
+     "Make the dark short-film viewer usable by keyboard without turning it into a dashboard.",
+     "Keep films large; captions below. Label Play, Pause, Next Film; use amber focus rings."
+    ],
+    [
+     "I need readable captions beneath concert videos, even when I enlarge text on my phone.",
+     "Keep video wide; let captions reflow below. Wrap labeled Play, Pause, and Next Song."
+    ],
+    [
+     "Let screen-reader users explore the sound installation archive without guessing which track is playing.",
+     "Use wide waveforms; captions below. Label Play, Pause, Next Track; announce track changes."
+    ],
+    [
+     "Keep the moody documentary player usable outdoors when glare makes subtle gray text disappear.",
+     "Keep video large; high-contrast captions below. Label Play, Pause, and Next Chapter in white."
+    ],
+    [
+     "Make the portrait-film collection comfortable for people who get dizzy from animated transitions.",
+     "Use a tall stage; captions below. Label Play, Pause, Next Portrait; switch without animation."
+    ],
+    [
+     "Give low-vision visitors a quiet way to find their place in the oral-history recordings.",
+     "Enlarge waveforms; high-contrast captions below. Label Play, Pause, and Next Interview; display elapsed time."
+    ],
+    [
+     "Make the night-sky clips work on narrow phones without hiding controls behind swipes.",
+     "Keep footage full-width; captions below. Stack labeled Play, Pause, and Next Sky Clip."
+    ],
+    [
+     "Let switch users move sequentially through the dark stop-motion archive without focus surprises.",
+     "Use a large stage; captions below. Label Play, Pause, Next Film in stable focus order."
+    ],
+    [
+     "Make the signing performances easy to follow on phones without cropping hands or faces.",
+     "Fit the full frame generously; captions below. Label Play, Pause, and Next Performance."
+    ],
+    [
+     "Give the ambient video collection controls my shaky hands can use without hitting Next accidentally.",
+     "Keep video large; captions below. Space large labeled Play, Pause, and Next Video targets."
+    ],
+    [
+     "Keep the landscape film viewer steady when my tablet rotates during a screening.",
+     "Resize the stage; keep captions below. Preserve playback position and labeled Play, Pause, Next Film."
+    ],
+    [
+     "Let visitors dwell on microscope films of ice crystals as if they were artworks.",
+     "Give crystals a broad black field; specimen captions below. Label Play, Pause, Next Crystal."
+    ],
+    [
+     "Build a quiet viewing room for shadow-puppet recordings from a demolished theater.",
+     "Give silhouettes a wide stage; venue captions below. Label Play, Pause, and Next Scene."
+    ],
+    [
+     "Make recordings of extinct dial tones feel like artifacts worth listening to.",
+     "Enlarge waveforms on charcoal; provenance captions below. Label Play, Pause, and Next Tone."
+    ],
+    [
+     "Show migrating moths in a nocturnal archive that feels nothing like a field dashboard.",
+     "Keep infrared footage large; species captions underneath. Label Play, Pause, and Next Sighting."
+    ],
+    [
+     "Give long-exposure videos of ferry wakes a place for slow looking.",
+     "Span the dark stage with footage; route captions below. Label Play, Pause, Next Crossing."
+    ],
+    [
+     "Let visitors contemplate scans of cracked ceramics rotating in near darkness.",
+     "Center large rotations on black; material captions below. Label Play, Pause, and Next Vessel."
+    ]
+   ]
+  }
+ ],
+ "lora_parameters": {
+  "rank": 15,
+  "scale": 4.0
+ },
+ "fine_tune_type": "lora",
+ "credit": "Adapted from Unslop by Damir Sokolovsky, https://github.com/heydamir/unslop (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Original Sol-generated design examples.",
+ "layout": {
+  "mean": [
+   845.7329545454545,
+   31.759469696969695,
+   15.016098484848484,
+   38.453598484848484,
+   52.803030303030305,
+   9.02935606060606
+  ],
+  "sd": [
+   312.04812282635544,
+   12.068260137612299,
+   4.879099512298014,
+   9.35757098707669,
+   5.357576614561841,
+   6.184971549667015
+  ],
+  "low": [
+   340,
+   12,
+   6,
+   24,
+   44,
+   0
+  ],
+  "high": [
+   1440,
+   72,
+   32,
+   80,
+   68,
+   30
+  ]
+ }
+}

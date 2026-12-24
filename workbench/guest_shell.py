@@ -3,6 +3,10 @@ import pwd
 import os
 from pathlib import Path
 
+SSH_FILES = {
+    'openssh-client-default-10.6_p2-r0.apk':'e5d83c78dc712815b93a4c754a488c5ab9b7f2b85b090855174a5930c322f127',
+}
+
 ZSH_FILES = {
     'zsh-5.9.2-r0.apk':'a6875f9419e45ca2baa69ddfe12c5af579c7cbd5ca66a6c6b3efa3faa464f713',
     'libcap2-2.78-r1.apk':'341fad50d0bf53b22e178590bf56b8c71f5c3500f90968351b34fb6a8a10a0d4',
@@ -38,7 +42,7 @@ def prepare(directory):
     import hashlib
     import tempfile
     from urllib.request import urlopen
-    for name,digest in ZSH_FILES.items():
+    for name,digest in (ZSH_FILES | SSH_FILES).items():
         path=directory/name
         if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest()==digest:
             continue

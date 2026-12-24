@@ -1,13 +1,83 @@
 import Foundation
+import AppKit
 
 @main
 struct NavigationSmoke {
     @MainActor static func checkSchedules() throws {
+        let fact = LocalFact(kind:"project",text:"We chose Swift.",vector:Data(repeating:1,count:512).base64EncodedString())
+        let first = LocalFact(kind:"personal",text:"My name is Pat.",vector:fact.vector)
+        let correction = LocalFact(kind:"personal",text:"Call me Sam.",vector:fact.vector)
+        let corrected = LocalFact.read(LocalFact.merge(Data(),[first,correction,fact],root:"/a"))
+        precondition(corrected.count == 2 && corrected.contains { $0.text == correction.text })
+        let records = LocalFact.read(LocalFact.merge(Data(),[fact,fact],root:"/a"))
+        precondition(records.count == 1 && records[0].applies(to:"/a") && !records[0].applies(to:"/b"))
+        precondition(LocalFact.read(LocalFact.merge(Data(),[fact],root:"")).isEmpty)
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at:folder) }
         let url = folder.appendingPathComponent("history.json")
         let now = Date(timeIntervalSince1970:1234567890)
         let due = now.addingTimeInterval(900)
+        let middle = WorkbenchState(history:folder.appendingPathComponent("middle.json"))
+        middle.start(root:"")
+        middle.openTab(.bots)
+        middle.botEditor.input = "unsent draft"
+        middle.openTab(.files)
+        middle.openTab(.bots)
+        precondition(middle.tabs.filter { $0 == .bots }.count == 1 && middle.botEditor.input == "unsent draft")
+        middle.closeTab(.bots)
+        precondition(middle.tab == .files)
+        let phrase = "schedule a task to check here every 5 minutes and say hello"
+        precondition(middle.timerTool(phrase,now:now)?.contains("Scheduled in this chat") == true)
+        let restarted = WorkbenchState(history:middle.history)
+        restarted.restore(root:"")
+        let dueMessage = restarted.claimScheduled(at:now.addingTimeInterval(300),mode:"Automatic",roles:[])
+        precondition(dueMessage?.request.instruction == "check here and say hello" && dueMessage?.request.scheduled_delivery == true)
+        precondition(restarted.active?.schedules?.first?.next == now.addingTimeInterval(600))
+        // A login worker may die after its claim but before it records a result.
+        let handoff = WorkbenchState(history:middle.history)
+        handoff.restore(root:"")
+        precondition(handoff.active?.turns.last?.result != nil)
+        precondition(handoff.claimScheduled(at:now.addingTimeInterval(301),mode:"Automatic",roles:[]) == nil)
+        let delayedWake = now.addingTimeInterval(1210)
+        handoff.backgroundHistory = true
+        guard let lease = BotLease(handoff.history,suffix:"schedule") else { preconditionFailure("Missing history lease") }
+        withExtendedLifetime(lease) {
+            precondition(BotLease(handoff.history,suffix:"schedule") == nil)
+            precondition(handoff.claimScheduled(at:delayedWake,mode:"Automatic",roles:[]) != nil)
+            precondition(handoff.claimScheduled(at:delayedWake,mode:"Automatic",roles:[]) == nil)
+        }
+        let reopenedSchedule = WorkbenchState(history:middle.history)
+        reopenedSchedule.restore(root:"")
+        precondition(reopenedSchedule.active?.turns.count == 2)
+        precondition(reopenedSchedule.active?.schedules?.first?.next == now.addingTimeInterval(1500))
+        precondition(reopenedSchedule.claimScheduled(at:delayedWake,mode:"Automatic",roles:[]) == nil)
+        var bot = LocalBot()
+        bot.plan = BotPlan(name:"Notebook",task:"Write a note",minutes:5)
+        precondition(bot.authorize([],now:now) && middle.storeBot(bot))
+        restarted.loadBots()
+        precondition(restarted.claimBot(now:due,mode:"Automatic",policy:"Preview only") == nil)
+        guard let run = restarted.claimBot(now:due,mode:"Automatic",policy:"Ask first") else { preconditionFailure("missing bot") }
+        precondition(run.operation == "botRun" && run.network_allowed == false && run.permissions == "Bot read only")
+        precondition(restarted.claimBot(now:due,mode:"Automatic",policy:"Auto") == nil)
+        restarted.finishBot(run,EditResult(answer:"Note"),automatic:true)
+        middle.loadBots()
+        precondition(middle.bots.first?.messages.last?.answer == "Note")
+        bot.paused = true
+        precondition(middle.storeBot(bot))
+        precondition(middle.claimBot(now:due,mode:"Automatic",policy:"Auto") == nil)
+        precondition(middle.saveBots([]))
+        print("Mid-sentence scheduling, bot persistence, scoped permissions and pause passed.")
+        let sample = WorkbenchState(history:folder.appendingPathComponent("timer-test.json"))
+        sample.start(root:"")
+        let chat = sample.session
+        let prompt = "schedule a task here every 5 minutes to say Hello World"
+        precondition(sample.timerTool(prompt, now:now)?.contains("Scheduled in this chat") == true)
+        precondition(sample.timerTool(prompt, now:now)?.contains("Already") == true)
+        precondition(sample.claimScheduled(at:now.addingTimeInterval(299),mode:"Automatic",roles:[]) == nil)
+        let tick = sample.claimScheduled(at:now.addingTimeInterval(300),mode:"Automatic",roles:[])
+        precondition(tick?.chat == chat && tick?.request.instruction == "say Hello World")
+        precondition(sample.active?.schedules?.first?.next == now.addingTimeInterval(600))
+        print("Chat timer confirmation, duplicate suppression, five-minute delivery and next interval passed.")
         let state = WorkbenchState(history:url)
         state.start(root:"/project-a")
         let a = state.session
@@ -19,6 +89,16 @@ struct NavigationSmoke {
               case .add(120,"review the logs") = TimerCommand.parse("Every 2 hours, review the logs") else {
             preconditionFailure("Direct schedule intent")
         }
+        guard case .add(1,"say hello world") = TimerCommand.parse("schedule a task to run every 1 minute, and says hello world"),
+              case .add(5,"say Hello World") = TimerCommand.parse("schedule a task here every 5 minutes to say Hello World"),
+              case .add(120,"review logs") = TimerCommand.parse("Could you create a recurring reminder in this thread every 2 hours to review logs"),
+              case .add(30,"send a summary") = TimerCommand.parse("Set up a timer to send a summary here every 30 minutes"),
+              case .help = TimerCommand.parse("Schedule a task here every 10 minutes"),
+              case .help = TimerCommand.parse("Schedule a task here every 2 months to review files") else {
+            preconditionFailure("Chat-scoped scheduling")
+        }
+        precondition(TimerCommand.parse("Explain how to create a reminder every hour") == nil)
+        precondition(TimerCommand.parse("Do not schedule a task here every minute to send a ping") == nil)
         precondition(state.timerTool("How do I schedule a timer?") == nil)
         precondition(state.timerTool("Write code to schedule a task every 4 minutes") == nil)
         precondition(state.timerTool("/schedule every 0 minutes invalid")?.contains("Try") == true)
@@ -88,8 +168,410 @@ struct NavigationSmoke {
         print("Timer tool, chat binding, busy handling, coalescing, restart and removal passed.")
     }
 
+    @MainActor static func checkPictures() throws {
+        let fm = FileManager.default
+        let folder = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try fm.createDirectory(at:folder,withIntermediateDirectories:true)
+        defer { try? fm.removeItem(at:folder) }
+        let history = folder.appendingPathComponent("history.json")
+        let original = folder.appendingPathComponent("original.png")
+        let moved = folder.appendingPathComponent("moved.png")
+        let destination = folder.appendingPathComponent("download.png")
+        let image = CGContext(data:nil,width:600,height:300,bitsPerComponent:8,bytesPerRow:0,
+            space:CGColorSpaceCreateDeviceRGB(),bitmapInfo:CGImageAlphaInfo.noneSkipLast.rawValue)!.makeImage()!
+        let data = NSBitmapImageRep(cgImage:image).representation(using:.png,properties:[:])!
+        try data.write(to:original)
+        let evidence = VisualEvidence(text:"",labels:[],thumbnail:image,bytes:data,original:original,format:"png")
+        let state = WorkbenchState(history:history)
+        state.start(root:"")
+        state.add(EditTurn(prompt:"Old text turn",path:""))
+        let saved = try ChatPicture.save(evidence,beside:history)
+        state.add(EditTurn(prompt:"Describe this",path:"",picture:saved))
+        let rendered = EditTurn(prompt:"Try a different style",path:"")
+        state.add(rendered)
+        state.complete(rendered.id,with:EditResult(image_prompt:"ink landscape",image_seed:12,answer:"A hillside."))
+        precondition(state.persist())
+        let restored = WorkbenchState(history:history)
+        restored.restore(root:"")
+        let chat = restored.active!
+        precondition(chat.turns.first?.picture == nil)
+        precondition(chat.chatHistory.last?.image_prompt == "ink landscape")
+        let picture = chat.turns[1].picture!
+        precondition(picture.locate(history) == original)
+        try fm.moveItem(at:original,to:moved)
+        precondition(picture.locate(history) == picture.file(history))
+        precondition(picture.load(history,large:false) != nil)
+        precondition(picture.load(history,large:true)?.width == 600)
+        let stored = ChatGallery.Item(url:picture.file(history),title:picture.title,root:folder.path)
+        let other = ChatGallery.Item(url:moved,title:"Second",root:folder.path)
+        var gallery = ChatGallery([stored,other,stored],selected:other.url)!
+        precondition(gallery.items.count == 2 && gallery.index == 1)
+        gallery.move(1)
+        precondition(gallery.current.url == moved)
+        gallery.move(-1)
+        gallery.move(-1)
+        precondition(gallery.current.decode()?.width == 600)
+        precondition(ChatGallery([],selected:moved) == nil)
+        precondition(!ChatGallery.Item(url:moved,title:"Outside",root:folder.appendingPathComponent("Pictures").path).available)
+        try picture.export(history,to:destination)
+        let copy = try Data(contentsOf:destination)
+        precondition(copy == data)
+        restored.delete(chat)
+        precondition(!fm.fileExists(atPath:picture.file(history).path))
+        precondition(fm.fileExists(atPath:moved.path) && fm.fileExists(atPath:destination.path))
+        precondition(!stored.available && other.available)
+        print("Chat picture persistence, preview, locate, export and cleanup passed")
+    }
+
+    @MainActor static func checkArtifacts() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at:dir) }
+        let path = dir.appendingPathComponent("history.json")
+        let state = WorkbenchState(history:path)
+        state.start(root:"")
+        let owner = state.session
+        try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
+        let manifest=dir.appendingPathComponent("coding-model.json")
+        precondition(!RuntimeCheckpoint.inventory(dir).contains { $0.id=="2B" })
+        try #"{"2B":{"path":"model-q35/2B","sha256":{"vocab.json":"digest"}}}"#.write(to:manifest,atomically:true,encoding:.utf8)
+        let row=RuntimeCheckpoint.inventory(dir).first { $0.id=="2B" }
+        precondition(row?.files.contains("model-q35/2B/vocab.json")==true)
+        precondition(row?.files.contains("model-q35/2B/model.safetensors")==true)
+        try #"{"2B":{"path":"../2B","sha256":{}}}"#.write(to:manifest,atomically:true,encoding:.utf8)
+        precondition(!RuntimeCheckpoint.inventory(dir).contains { $0.id=="2B" })
+        let task=ProjectTask(title:"Validate layout",milestone:"Release")
+        var dependent=ProjectTask(title:"Submit",milestone:"Release",prerequisite:task.id)
+        var circular=task
+        circular.prerequisite=dependent.id
+        do { try ProjectTask.validate([circular,dependent]);preconditionFailure("Accepted cycle") } catch is MediaFailure {}
+        dependent.status = .doing
+        do { try ProjectTask.validate([task,dependent]);preconditionFailure("Accepted blocked task") } catch is MediaFailure {}
+        var complete=task
+        complete.status = .done
+        try ProjectTask.validate([complete,dependent])
+        try state.updateTask(in:owner,from:nil,to:task)
+        state.start(root:"")
+        precondition(state.projectChats.count==1 && state.projectChats[0].id != owner)
+        state.select(state.sessions.first(where:{$0.id==owner})!)
+        let taskStore=WorkbenchState(history:path)
+        taskStore.restore(root:"")
+        precondition(taskStore.active?.projectTasks==[task])
+        var doing=task
+        doing.status = .doing
+        try state.updateTask(in:owner,from:task,to:doing)
+        do {
+            try state.updateTask(in:owner,from:task,to:nil)
+            preconditionFailure("Stale task deleted")
+        } catch is MediaFailure {}
+        try state.updateTask(in:owner,from:doing,to:nil)
+        precondition(state.active?.projectTasks==nil)
+        let draft = ArtifactDraft(title:"Example",format:"html",source:"<p>one</p>")
+        let id = try state.saveArtifact(draft,owner:owner,target:nil,base:nil,label:"First")
+        let first = state.selectedArtifact!.versions[0]
+        var change = draft
+        change.source = "<p>two</p>"
+        try state.saveArtifact(change,owner:owner,target:id,base:first.id,label:"Edit")
+        let second = state.selectedArtifact!.versions[1]
+        do {
+            try state.saveArtifact(draft,owner:owner,target:id,base:first.id,label:"Stale")
+            preconditionFailure("Stale revision accepted")
+        } catch {}
+        try state.saveArtifact(first.load(path),owner:owner,target:id,base:second.id,label:"Restore")
+        let loaded = WorkbenchState(history:path)
+        loaded.restore(root:"")
+        let versions = loaded.selectedArtifact!.versions
+        let contents = try versions.map { try $0.load(path).source }
+        precondition(contents == [draft.source,change.source,draft.source])
+        precondition(ArtifactDraft.kind("Build me a dashboard from this CSV.",table:true) == "dashboard")
+        precondition(ArtifactDraft.revision("Make it dark, add a monthly breakdown and export a PDF."))
+        precondition(ArtifactDraft.kind("How do I build an HTML page?") == nil)
+        precondition(ArtifactDraft.kind("Create a React website in this project") == nil)
+        precondition(ArtifactDraft.kind("Create a static HTML print with a cargo ship illustration") == "html")
+        precondition(ArtifactDraft.kind("Build an HTML print viewer using Cargo") == nil)
+        precondition(ArtifactDraft.kind("Create an HTML illustration then run cargo test") == nil)
+        let folder = dir.appendingPathComponent("project")
+        try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
+        loaded.sessions[0].root = folder.path
+        let taken = folder.appendingPathComponent("example.html")
+        try draft.source.write(to:taken,atomically:true,encoding:.utf8)
+        try loaded.saveArtifact(draft,owner:owner,target:id,base:versions.last!.id,label:"Legacy",folder:folder.path)
+        let entry = loaded.selectedArtifact!
+        precondition(entry.name == "example-2.html")
+        let file = folder.appendingPathComponent(entry.name!)
+        precondition(ProjectIndex.read(folder.path).files.contains(entry.name!))
+        let createdDiff = try GitChanges.newFileDiff(folder.path,path:entry.name!)
+        precondition(createdDiff.contains("+<p>one</p>"))
+        let quote = ReviewQuote(text:"Trail map",rect:CGRect(x:0.1,y:0.2,width:0.3,height:0.1))
+        precondition(ReviewQuote.nearest([quote],to:CGPoint(x:0.13,y:0.25)) == "Trail map")
+        precondition(ReviewQuote.nearest([quote],to:CGPoint(x:0.78,y:0.85)) == nil)
+        let capture = NSImage(size:NSSize(width:32,height:16),flipped:false) { rect in
+            NSColor.blue.setFill(); rect.fill(); return true
+        }
+        let empty = DesignReview(version:entry.versions.last!.id,digest:DesignReview.hash(draft.source),width:640,height:320)
+        var review = empty
+        review.notes = [.init(x:0.25,y:0.5,text:"Increase title contrast"),
+                        .init(x:0.5,y:0.75,text:"Remove old copy")]
+        try loaded.changeReview(owner:owner,artifact:id,from:empty,to:review,image:capture)
+        let reopened = WorkbenchState(history:path)
+        reopened.restore(root:folder.path)
+        precondition(reopened.selectedArtifact?.reviews == [review])
+        precondition(NSImage(contentsOf:review.url(path)) != nil)
+        let before = review
+        review.notes[1].resolved = true
+        try loaded.changeReview(owner:owner,artifact:id,from:before,to:review,image:capture)
+        do {
+            try loaded.changeReview(owner:owner,artifact:id,from:before,to:empty,image:capture)
+            preconditionFailure("Stale review accepted")
+        } catch {}
+        loaded.instruction = "Keep this draft"
+        do {
+            try loaded.draftReview(review,owner:owner,artifact:id)
+            preconditionFailure("Overwrote existing draft")
+        } catch {}
+        precondition(loaded.instruction == "Keep this draft")
+        loaded.instruction = ""
+        try loaded.draftReview(review,owner:owner,artifact:id)
+        precondition(ArtifactDraft.revision(loaded.instruction))
+        let bound = try loaded.checkedReviewTarget(review,artifact:id)
+        precondition(bound.id == loaded.reviewDrafts[owner]?.artifact)
+        do {
+            _ = try loaded.checkedReviewTarget(review,artifact:UUID())
+            preconditionFailure("Cross-file draft accepted")
+        } catch {}
+        precondition(loaded.instruction.contains("Increase title contrast") && !loaded.instruction.contains("Remove old copy"))
+        loaded.instruction = ""
+        let external = "<p>outside edit</p>"
+        try external.write(to:file,atomically:true,encoding:.utf8)
+        let disk = try entry.readFile(in:folder.path)
+        precondition(disk.source == external)
+        do {
+            try loaded.draftReview(review,owner:owner,artifact:id)
+            preconditionFailure("Drafted against external changes")
+        } catch {}
+        precondition(loaded.instruction.isEmpty)
+        do {
+            try loaded.saveArtifact(change,owner:owner,target:id,base:entry.versions.last!.id,label:"Stale",folder:folder.path,expected:draft.source)
+            fatalError("Overwrote an external edit")
+        } catch is MediaFailure {}
+        try loaded.saveArtifact(change,owner:owner,target:id,base:entry.versions.last!.id,label:"Update",folder:folder.path,expected:external)
+        let git = Process()
+        git.executableURL = URL(fileURLWithPath:"/usr/bin/git")
+        git.arguments = ["init","-q",folder.path]
+        try git.run()
+        git.waitUntilExit()
+        let changes = try GitChanges.entries(folder.path,scope:"Working tree")
+        precondition(changes.filter { $0.path == entry.name! && $0.status == "New" }.count == 1)
+        let updatedDiff = try GitChanges.diff(folder.path,scope:"Working tree",path:entry.name!)
+        precondition(updatedDiff.contains("+"+change.source))
+        let backup = try loaded.selectedArtifact!.versions.dropLast().last!.load(path)
+        let updated = try entry.readFile(in:folder.path)
+        precondition(backup.source == external && updated.source == change.source)
+        try FileManager.default.removeItem(at:file)
+        try FileManager.default.createSymbolicLink(at:file,withDestinationURL:taken)
+        do {
+            _ = try entry.readFile(in:folder.path)
+            fatalError("Followed a symlink")
+        } catch is MediaFailure {}
+        loaded.delete(loaded.active!)
+        precondition(FileManager.default.fileExists(atPath:file.path))
+        precondition(!FileManager.default.fileExists(atPath:first.url(path).path))
+        precondition(!FileManager.default.fileExists(atPath:review.url(path).path))
+        print("Artifact review, PNG, draft protection, history, persistence and restore passed")
+    }
+
+    @MainActor static func checkSessionFolders() throws {
+        let fm = FileManager.default
+        let temp = fm.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent(UUID().uuidString)
+        defer { try? fm.removeItem(at:temp) }
+        let state = WorkbenchState(history:temp.appendingPathComponent("history.json"))
+        func folder(_ id:UUID) throws -> URL {
+            let url = state.sessionFolders.appendingPathComponent(id.uuidString)
+            try fm.createDirectory(at:url,withIntermediateDirectories:true)
+            try "Tackhammer test".write(to:url.appendingPathComponent("test.txt"),atomically:true,encoding:.utf8)
+            return url
+        }
+        let external = temp.appendingPathComponent("external")
+        try fm.createDirectory(at:external,withIntermediateDirectories:true)
+        let primary = EditSession(root:"",customTitle:"Private")
+        let archived = EditSession(root:"",customTitle:"Archive")
+        let project = EditSession(root:external.path,customTitle:"Project")
+        let owned = try folder(primary.id)
+        let kept = try folder(archived.id)
+        let orphan = try folder(UUID())
+        let shared = try folder(UUID())
+        let linked = EditSession(root:"",customTitle:"Linked",archived:true,outputs:[shared.appendingPathComponent("test.txt").path])
+        try fm.createSymbolicLink(at:state.sessionFolders.appendingPathComponent(UUID().uuidString),withDestinationURL:external)
+        try fm.createDirectory(at:state.sessionFolders.appendingPathComponent("not-a-session"),withIntermediateDirectories:true)
+        state.sessions = [primary,archived,project,linked]
+        state.select(primary)
+        state.archive(archived)
+        let rows = try state.unusedFolders()
+        precondition(rows.count == 1 && rows[0].url.path == orphan.path)
+        let blocked = try state.unusedFolders(extra:[orphan.path])
+        precondition(blocked.isEmpty)
+        try "changed".write(to:orphan.appendingPathComponent("new.txt"),atomically:true,encoding:.utf8)
+        do {
+            try state.trashFolder(rows[0])
+            fatalError("Stale selection accepted")
+        } catch is MediaFailure {}
+        state.delete(project)
+        precondition(fm.fileExists(atPath:external.path))
+        if ProcessInfo.processInfo.environment["TACKHAMMER_TRASH_SMOKE"] == "1" {
+            state.delete(primary)
+            precondition(!fm.fileExists(atPath:owned.path),state.error ?? "Folder was not trashed")
+            let fresh = try state.unusedFolders()
+            precondition(fresh.count == 1)
+            try state.trashFolder(fresh[0])
+            precondition(!fm.fileExists(atPath:orphan.path))
+            let count = try WorkbenchState().unusedFolders().count
+            print("Real Trash test passed with disposable folders. Local review candidates:",count)
+        }
+        precondition(fm.fileExists(atPath:kept.path) && fm.fileExists(atPath:shared.path))
+        try Data("invalid".utf8).write(to:state.history)
+        do {
+            _ = try state.unusedFolders()
+            fatalError("Unreadable history accepted")
+        } catch is DecodingError {}
+        print("Archive, project, shared files, stale selection and cleanup checks passed")
+    }
+
+    @MainActor static func checkJobRestart() throws {
+        let scratch=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at:scratch) }
+        let journal=scratch.appendingPathComponent("chat.json")
+        let originalState=WorkbenchState(history:journal)
+        originalState.start(root:"")
+        let started=EditTurn(prompt:"Monitor the run",path:"")
+        originalState.add(started)
+        let receipt=["server":"tracker","workflow":"monitor","job_id":"test-13"]
+        precondition(!originalState.checkpointJob(receipt,owner:UUID(),turn:started.id,side:false))
+        precondition(originalState.checkpointJob(["server":"tracker","workflow":"submitting"],owner:originalState.session,turn:started.id,side:false))
+        let uncertain=WorkbenchState(history:journal)
+        uncertain.restore(root:"")
+        precondition(uncertain.active?.turns.last?.result?.interruptedJob==false)
+        precondition(originalState.checkpointJob(receipt,owner:originalState.session,turn:started.id,side:false))
+        let afterRestart=WorkbenchState(history:journal)
+        afterRestart.restore(root:"")
+        precondition(afterRestart.active?.turns.last?.result?.interruptedJob==true)
+        precondition(afterRestart.active?.turns.last?.result?.mcp_receipt==receipt)
+        afterRestart.complete(started.id,with:EditResult(answer:"Finished",route:"MCP"))
+        let finalState=WorkbenchState(history:journal)
+        finalState.restore(root:"")
+        precondition(finalState.active?.turns.last?.result?.interruptedJob==nil)
+        print("Job checkpoint, uncertain submission, restart and terminal cleanup passed.")
+    }
+
+    @MainActor static func checkProjectBoard() throws {
+        let path=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at:path) }
+        let state=WorkbenchState(history:path)
+        state.start(root:"/projects/first")
+        let owner=state.session
+        let task=ProjectTask(title:"Build",milestone:"Launch")
+        let next=ProjectTask(title:"Verify",milestone:"Launch",prerequisite:task.id)
+        try state.updateTask(in:owner,from:nil,to:task)
+        try state.updateTask(in:owner,from:nil,to:next)
+        state.start(root:"/projects/second")
+        let second=state.session
+        let independent=ProjectTask(title:"Research",milestone:"Next")
+        try state.updateTask(in:second,from:nil,to:independent)
+        var moving=next
+        moving.status = .doing
+        do {try state.updateTask(in:owner,from:next,to:moving,acrossProjects:true);fatalError()} catch is MediaFailure {}
+        var done=task
+        done.status = .done
+        try state.updateTask(in:owner,from:task,to:done,acrossProjects:true)
+        try state.updateTask(in:owner,from:next,to:moving,acrossProjects:true)
+        let fresh=WorkbenchState(history:path)
+        fresh.restore(root:"/projects/second")
+        precondition(fresh.sessions.first(where:{$0.id==owner})?.projectTasks==[moving,done])
+        precondition(fresh.sessions.first(where:{$0.id==second})?.projectTasks==[independent])
+    }
+
+    @MainActor static func checkQueueUndo() throws {
+        _ = NSApplication.shared
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
+        defer { try? FileManager.default.removeItem(at:folder) }
+        let history = folder.appendingPathComponent("history.json")
+        let state = WorkbenchState(history:history)
+        state.start(root:"")
+        let owner = state.session
+        state.busy = true
+        let editor = ComposerTextView(frame:NSRect(x:0,y:0,width:300,height:60))
+        editor.bindQueue(state)
+        func undo() {
+            let key = NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:.control,
+                timestamp:0,windowNumber:0,context:nil,characters:"\u{1a}",charactersIgnoringModifiers:"z",
+                isARepeat:false,keyCode:6)!
+            editor.keyDown(with:key)
+        }
+        let text = "Change the title 🪴\nKeep the body."
+        state.enqueue(text,owner:owner,fromComposer:true)
+        undo()
+        precondition(state.queued.isEmpty && state.instruction == text && editor.string == text)
+        precondition(editor.selectedRange().location == (text as NSString).length)
+        state.instruction = "New draft"
+        editor.string = state.instruction
+        for value in ["first","second","third"] { state.enqueue(value,owner:owner,fromComposer:true) }
+        let items = state.queued
+        state.removeFollowUp(items[1])
+        precondition(state.queued.map(\.text) == ["first","third"])
+        undo()
+        precondition(state.queued.map(\.id) == items.map(\.id) && state.instruction == "New draft")
+        let saved = try JSONDecoder().decode([EditSession].self,from:Data(contentsOf:history))
+        precondition(saved.first?.pendingPlan?.map(\.id) == items.map(\.id))
+        state.removeFollowUp(items[2])
+        state.start(root:"")
+        precondition(!state.undoFollowUp())
+        state.select(state.sessions.first { $0.id == owner }!)
+        editor.bindQueue(state)
+        state.busy = false
+        undo()
+        precondition(state.queued.map(\.id) == items.map(\.id) && state.nextMessage() == nil)
+        undo()
+        precondition(state.instruction == "third\nNew draft")
+        state.steering = state.queued.removeLast()
+        _ = state.dequeue(0)
+        precondition(!state.undoFollowUp() && state.queued.isEmpty)
+        print("Control-Z restored drafts, queue order and plan IDs without replaying dispatched work")
+    }
+
     @MainActor static func main() throws {
+        try checkQueueUndo()
+        try checkProjectBoard()
+        try checkJobRestart()
+        try checkSessionFolders()
+        try checkArtifacts()
+        let links = WorkbenchState()
+        var origin = EditSession(root:"/one")
+        var target = EditSession(root:"/one")
+        let unrelated = EditSession(root:"/two")
+        target.turns = [EditTurn(prompt:"Which design?",path:"",result:EditResult(memory_sources:[origin.id,unrelated.id]))]
+        let restoredTarget = try JSONDecoder().decode(EditSession.self,from:JSONEncoder().encode(target))
+        links.sessions = [origin,restoredTarget,unrelated]
+        links.select(restoredTarget)
+        precondition(links.memoryLinks().map { $0.id } == [origin.id])
+        links.select(origin)
+        precondition(links.memoryLinks().map { $0.id } == [target.id])
+        precondition(links.memoryLinks(sources:[]).isEmpty)
+        links.select(restoredTarget)
+        origin.archived = true
+        links.sessions = [origin,restoredTarget,unrelated]
+        precondition(links.memoryLinks().isEmpty)
+        precondition(InferenceSample(stage:"Decoding",tps:21.37).liveRate == "21.4 tok/s")
+        precondition(InferenceSample(stage:"Decoding").liveRate == nil)
+        precondition(InferenceSample(stage:"Response ready",tps:21.37).liveRate == nil)
+        precondition(InferenceSample(stage:"Validating patch",tps:21.37).liveRate == nil)
+        try checkPictures()
         try checkSchedules()
+        var inspected = EditSession(root:"/project")
+        let refs = (1...5).map { SourceReference(path:"src/part\($0).py", start:1, end:2) }
+        inspected.turns = [EditTurn(prompt:"Find the parser", path:"",
+                                   result:EditResult(answer:"See parser", sources:refs))]
+        let encoded = try JSONEncoder().encode(inspected.chatHistory)
+        let pairs = try JSONSerialization.jsonObject(with:encoded) as? [[String:Any]]
+        precondition((pairs?.first?["source_paths"] as? [String]) == refs.prefix(4).map { $0.path })
         let browsers = SessionBrowsers(), firstPage = UUID(), nextPage = UUID()
         let originalPage = browsers.page(firstPage)
         originalPage.hasPage = true
@@ -108,6 +590,15 @@ struct NavigationSmoke {
         let sunday = calendar.date(from:DateComponents(year:2026,month:12,day:13))!
         let usage = TokenTotals().current(adding:17,at:sunday,calendar:calendar)
         let restoredUsage = TokenTotals.read(try JSONEncoder().encode(usage))
+        let sample = InferenceSample(stage:"Decoding",tokens:3,usage_input:25,usage_output:8)
+        let live = RequestTokens(sample:sample)
+        precondition(live.total == 33)
+        precondition(RequestTokens(sample:sample,response:EditResult(route:"Stopped")) == live)
+        let finished = RequestTokens(sample:sample,response:EditResult(usage_input:25,usage_output:11))
+        precondition(finished.total == 36 && RequestTokens(sample:nil).total == 0)
+        precondition(restoredUsage.current(adding:live.total,at:sunday,calendar:calendar).day == 50)
+        precondition(restoredUsage.current(adding:finished.total,at:sunday,calendar:calendar).lifetime == 53)
+        print("Live, stopped and completed token accounting passed")
         let monday = restoredUsage.current(adding:3,at:sunday.addingTimeInterval(86400),calendar:calendar)
         precondition(monday.lifetime == 20 && monday.month == 20 && monday.week == 3 && monday.day == 3)
         let january = monday.current(at:sunday.addingTimeInterval(32*86400),calendar:calendar)
@@ -129,8 +620,30 @@ struct NavigationSmoke {
         precondition(continuation.events.last == "Reading file")
         for i in 1...50 { continuation.record("Cached \(i)/50 · package") }
         precondition(continuation.events.count == 3)
+        for (event, title) in [
+            ("Refining the reply · Qwen3.5 2B", "Revising the reply"),
+            ("Checking the reply against your request", "Checking the reply"),
+            ("Comparing results and tradeoffs", "Comparing results"),
+            ("Searching Bing", "Searching the web"),
+            ("Researching a long private query", "Researching"),
+            ("Context automatically compacted", "Thinking"),
+            ("Waiting for approval · file", "Waiting for approval"),
+            ("Writing email and formatting the draft", "Drafting an email"),
+            ("Tests skipped · missing runtime", "Tests skipped"),
+            ("Looking at video frame 3 of 50", "Reviewing the video"),
+            ("Transcribing · 00:45 of 03:30", "Transcribing audio"),
+            ("Reading Git status", "Checking Git"),
+            ("Unknown worker · technical payload", "Working")
+        ] { precondition(ActivitySummary.current(event) == title) }
+        precondition(ActivitySummary.current("Loading RE5 · 6-bit") == "Preparing the image")
+        precondition(ActivitySummary.current("Drawing · 2 of 5") == "Creating the image")
+        precondition(ActivitySummary.current("Reading PDF section 7 of 12") == "Reading the PDF")
+        precondition(ActivitySummary.current("Executing in online VM").contains("Internet on"))
+        precondition(ActivitySummary.current("Waiting for your answer") == "Waiting for your answer")
+        precondition(ActivitySummary.current("Verification failed") == "Verification failed")
+        precondition(ActivitySummary.describe([],result:EditResult(image_seed:42)).title == "Created your picture")
         precondition(ActivitySummary.current("Starting · chat") == "Thinking")
-        precondition(ActivitySummary.current("Running cargo test · offline Apple VM") == "Running commands in the local VM")
+        precondition(ActivitySummary.current("Running cargo test · offline Apple VM") == "Running commands offline")
         let plan = ["Plan · Check Git and run tests", "Preview only"]
         precondition(ActivitySummary.describe(plan,result:EditResult()).title == "Prepared a plan")
         var consoleReceipt = EditResult(verified:true, answer:"Created main.js in /tmp/example.\n\nVerified `node main.js` in the offline VM. Output follows.\n\n    hello world", route:"Project agent",outputs:["main.js"],created:["main.js"])
@@ -138,9 +651,9 @@ struct NavigationSmoke {
         consoleReceipt.error = "Verification failed"
         precondition(consoleReceipt.visibleAnswer == consoleReceipt.answer)
         let done = ["Checked Git status","Checked Git diff","Read file","Command exited · 0"]
-        precondition(ActivitySummary.describe(done,result:EditResult()).title == "Checked Git, read files, ran commands")
+        precondition(ActivitySummary.describe(done,result:EditResult()).title == "Ran commands")
         precondition(ActivitySummary.describe(done,result:EditResult(route:"Stopped")).title == "Stopped")
-        precondition(ActivitySummary.describe(["Command exited · 1"],result:EditResult(verified:false)).title == "Check failed, ran commands")
+        precondition(ActivitySummary.describe(["Command exited · 1"],result:EditResult(verified:false)).title == "Check failed")
         continuation.start(root:"")
         let sessionID = continuation.session
         let blocked = EditTurn(prompt:"Create an app",path:"")

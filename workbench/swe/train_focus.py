@@ -28,7 +28,9 @@ def main():
         focus.add_argument('--'+name,action='store_true')
     cli.add_argument('--observations',action='store_true',help='Rehearse matched observation pairs with the threshold curriculum')
     cli.add_argument('--counterfactuals',action='store_true',help='Rehearse distinct diagnoses for identical attempts')
+    cli.add_argument('--polyglot',action='store_true',help='Warm-start from the verified advisor on multilingual reports')
     args=cli.parse_args()
+    if args.polyglot:args.counterfactuals=True
     if args.counterfactuals:args.observations=True
     if args.observations:args.threshold=True
     args.clean=any((args.clean,args.blend,args.causes,args.retain,args.balanced,args.guard,args.pairs,args.threshold))
@@ -159,6 +161,21 @@ def main():
             dev=matched('dev')
             from clean_eval import evaluation_rows
             assert not {compact(q) for _,q in train+dev} & {compact(q) for _,q in evaluation_rows()}
+    if args.polyglot:
+        from polyglot_teacher import examples as multilingual
+        from observation_gate import load,probability
+        pairs=multilingual('train')
+        model_gate=load(old/'classifier.json')
+        def uncertainty(pair):
+            label,q=pair
+            score=probability(q,model_gate)
+            return abs(float(label=='abstain')-score) if score is not None else 0
+        # Rehearse the examples on which the portable ImpulseAI gate is most uncertain or wrong.
+        hard=sorted(pairs,key=uncertainty,reverse=True)[:len(pairs)//5]
+        train=random.Random(3741).sample(train,80)+pairs+hard
+        held.update(compact(q) for _,q in multilingual('probe'))
+        if held.intersection(compact(q) for _,q in train+dev):raise ValueError('Evaluation overlap')
+        cfg=json.loads((old/'adapter_config.json').read_text())
     prefix='Next repair: ' if args.repair else 'Evidence focus: '
     labels={'siblings','protocol','callee','guard','abstain'} if args.repair else {'caller','definition','state','failure'}
     if {q[:500] for _,q in train} & {q[:500] for _,q in dev}:raise ValueError('Overlapping reports')
@@ -184,7 +201,7 @@ def main():
     params.update(model=str(model),train=True,adapter_path=str(output),
         resume_adapter_file=str(old/'adapters.safetensors'),seed=3741,
         grad_checkpoint=True,batch_size=4,iters=len(train)//4 if args.trace else max(100 if args.repair else 80,len(train)//4),
-        learning_rate=0.00000012 if args.counterfactuals else 0.00000035 if args.observations else 0.0000006 if args.threshold else 0.00000075 if args.pairs else 0.000001 if args.guard else 0.00000075 if args.balanced else 0.0000005 if args.retain else 0.000001 if args.blend else 0.000002 if args.types else 0.000004 if args.rehearse else 0.00001 if args.trace else 0.000025 if args.refine else 0.00005,steps_per_report=20,steps_per_eval=80,
+        learning_rate=0.000001 if args.polyglot else 0.00000012 if args.counterfactuals else 0.00000035 if args.observations else 0.0000006 if args.threshold else 0.00000075 if args.pairs else 0.000001 if args.guard else 0.00000075 if args.balanced else 0.0000005 if args.retain else 0.000001 if args.blend else 0.000002 if args.types else 0.000004 if args.rehearse else 0.00001 if args.trace else 0.000025 if args.refine else 0.00005,steps_per_report=20,steps_per_eval=80,
         val_batches=4,save_every=10000,max_seq_length=256,mask_prompt=True)
     print('Rows',len(train),len(dev),flush=True)
     lora.train_model(SimpleNamespace(**params),net,Rows(train),Rows(dev),None)

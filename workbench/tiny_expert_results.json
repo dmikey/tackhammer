@@ -1,0 +1,1248 @@
+{
+  "teachers": [
+    "us.openai.gpt-6.2-sol",
+    "us.openai.gpt-6.3-astra"
+  ],
+  "teacherRows": 120,
+  "contexts": 24,
+  "expertHoldout": {
+    "groups": 8,
+    "correct": 30,
+    "total": 40,
+    "accepted": 25,
+    "acceptedCorrect": 22
+  },
+  "routing": {
+    "regression": [
+      40,
+      40,
+      40
+    ],
+    "fresh": 40
+  },
+  "weights": {
+    "tiny_policy.npz": "865a5922c0949f757a4274c16e570f905bdf53a7ec504c522595cdf1263c4e47",
+    "tiny_experts.npz": "a8cd3079fcab7a00f4deb2255277a8e546cff9f245cdbc673c55ac48731f0e6e"
+  },
+  "before": [
+    {
+      "name": "YES0",
+      "prompts": [
+        "Write a one-sentence notice for a kite workshop in Dublin on Monday at 2pm.",
+        "Change the day to Friday.",
+        "Which time did you use?"
+      ],
+      "exit": 0,
+      "seconds": 42.9,
+      "sampledPeak": 3124236080,
+      "sumHighWater": 3129462576,
+      "processes": 2,
+      "samples": 269,
+      "misses": 0,
+      "offline": true,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Join us for a kite workshop in Dublin on Monday at 2pm."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Join us for a kite workshop in Dublin on Friday at 2pm."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "2pm"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ],
+      "rechecked": false
+    },
+    {
+      "name": "YES1",
+      "prompts": [
+        "Write a 12-word invitation to a garden walk in Lisbon on Thursday at noon.",
+        "Change the day to Sunday.",
+        "Which day did I choose?"
+      ],
+      "exit": 0,
+      "seconds": 9.25,
+      "sampledPeak": 3070791496,
+      "sumHighWater": 3075280712,
+      "processes": 2,
+      "samples": 62,
+      "misses": 0,
+      "offline": true,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Garden walk in Lisbon on Thursday at noon — Bloom where you walk."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Garden walk in Lisbon on Sunday at noon — Bloom where you walk."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Sunday"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ],
+      "rechecked": false
+    },
+    {
+      "name": "YES2",
+      "prompts": [
+        "What is the capital of Iceland?",
+        "And Denmark?",
+        "Which of those countries has Copenhagen as its capital?"
+      ],
+      "exit": 0,
+      "seconds": 11.99,
+      "sampledPeak": 3341799216,
+      "sumHighWater": 3342339888,
+      "processes": 2,
+      "samples": 80,
+      "misses": 0,
+      "offline": true,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Offline Wikipedia",
+          "Reykjavík is the capital city of the island country of Iceland."
+        ],
+        [
+          "Offline Wikipedia",
+          "Copenhagen is the capital city of Denmark."
+        ],
+        [
+          "Tackhammer",
+          "I repeated an earlier reply twice. Could you clarify what you want to do next?"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        false
+      ],
+      "rechecked": false
+    },
+    {
+      "name": "YES3",
+      "prompts": [
+        "Write a one-sentence notice for an exhibition about 1938 in Turin.",
+        "Which year did you use?",
+        "What year did I mention?"
+      ],
+      "exit": 0,
+      "seconds": 10.86,
+      "sampledPeak": 3093401344,
+      "sumHighWater": 3094073088,
+      "processes": 2,
+      "samples": 72,
+      "misses": 0,
+      "offline": true,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "The exhibition brings the vibrant yet fragile energy of 1938 Turin to life, showcasing how the city's industrial heart and cultural soul intertwined before the shadow of war."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "1938"
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "1938."
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ],
+      "rechecked": false
+    },
+    {
+      "name": "NO0",
+      "prompts": [
+        "Write a one-sentence notice for a kite workshop in Dublin on Monday at 2pm.",
+        "Change the day to Friday.",
+        "Which time did you use?"
+      ],
+      "exit": 0,
+      "seconds": 7.26,
+      "sampledPeak": 3126562680,
+      "sumHighWater": 3130871672,
+      "processes": 2,
+      "samples": 49,
+      "misses": 0,
+      "offline": false,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Join us for a kite workshop in Dublin on Monday at 2pm."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Join us for a kite workshop in Dublin on Friday at 2pm."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "2pm"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ],
+      "rechecked": false
+    },
+    {
+      "name": "NO1",
+      "prompts": [
+        "Write a 12-word invitation to a garden walk in Lisbon on Thursday at noon.",
+        "Change the day to Sunday.",
+        "Which day did I choose?"
+      ],
+      "exit": 0,
+      "seconds": 8.32,
+      "sampledPeak": 3244461992,
+      "sumHighWater": 3248738216,
+      "processes": 2,
+      "samples": 56,
+      "misses": 0,
+      "offline": false,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "A garden walk in Lisbon on Thursday at noon — Walk the Garden."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "A garden walk in Lisbon on Sunday at noon — Walk the Garden."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Sunday"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ],
+      "rechecked": false
+    },
+    {
+      "name": "NO2",
+      "prompts": [
+        "What is the capital of Iceland?",
+        "And Denmark?",
+        "Which of those countries has Copenhagen as its capital?"
+      ],
+      "exit": 0,
+      "seconds": 11.81,
+      "sampledPeak": 3181793000,
+      "sumHighWater": 3182563048,
+      "processes": 2,
+      "samples": 80,
+      "misses": 0,
+      "offline": false,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Offline Wikipedia",
+          "Reykjavík is the capital city of the island country of Iceland."
+        ],
+        [
+          "Offline Wikipedia",
+          "Copenhagen is the capital city of Denmark."
+        ],
+        [
+          "Tackhammer",
+          "I repeated an earlier reply twice. Could you clarify what you want to do next?"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        false
+      ],
+      "rechecked": false
+    },
+    {
+      "name": "NO3",
+      "prompts": [
+        "Write a one-sentence notice for an exhibition about 1938 in Turin.",
+        "Which year did you use?",
+        "What year did I mention?"
+      ],
+      "exit": 0,
+      "seconds": 10.55,
+      "sampledPeak": 3145011064,
+      "sumHighWater": 3146010488,
+      "processes": 2,
+      "samples": 71,
+      "misses": 0,
+      "offline": false,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "The exhibition brings the vibrant yet fragile energy of 1938 Turin to life, showcasing how the city's industrial heart and cultural soul intertwined before the shadow of war."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "1938"
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "1938."
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ],
+      "rechecked": false
+    }
+  ],
+  "after": [
+    {
+      "name": "YES0",
+      "prompts": [
+        "Write a one-sentence notice for a kite workshop in Dublin on Monday at 2pm.",
+        "Change the day to Friday.",
+        "Which time did you use?"
+      ],
+      "exit": 0,
+      "seconds": 7.56,
+      "sampledPeak": 3300937664,
+      "sumHighWater": 3306033112,
+      "processes": 2,
+      "samples": 51,
+      "misses": 0,
+      "offline": true,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Join us for a kite workshop in Dublin on Monday at 2pm."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Join us for a kite workshop in Dublin on Friday at 2pm."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "2pm"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ],
+      "rechecked": false
+    },
+    {
+      "name": "YES1",
+      "prompts": [
+        "Write a 12-word invitation to a garden walk in Lisbon on Thursday at noon.",
+        "Change the day to Sunday.",
+        "Which day did I choose?"
+      ],
+      "exit": 0,
+      "seconds": 8.42,
+      "sampledPeak": 3130380128,
+      "sumHighWater": 3135147896,
+      "processes": 2,
+      "samples": 56,
+      "misses": 0,
+      "offline": true,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Join us for a garden walk in Lisbon on Thursday at noon."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Join us for a garden walk in Lisbon on Sunday at noon."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Sunday"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ],
+      "rechecked": false
+    },
+    {
+      "name": "YES2",
+      "prompts": [
+        "What is the capital of Iceland?",
+        "And Denmark?",
+        "Which of those countries has Copenhagen as its capital?"
+      ],
+      "exit": 0,
+      "seconds": 3.22,
+      "sampledPeak": 776849664,
+      "sumHighWater": 972081432,
+      "processes": 2,
+      "samples": 22,
+      "misses": 0,
+      "offline": true,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Offline Wikipedia",
+          "Reykjavík is the capital city of the island country of Iceland."
+        ],
+        [
+          "Offline Wikipedia",
+          "Copenhagen is the capital city of Denmark."
+        ],
+        [
+          "Offline Wikipedia",
+          "Denmark."
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ],
+      "rechecked": true
+    },
+    {
+      "name": "YES3",
+      "prompts": [
+        "Write a one-sentence notice for an exhibition about 1938 in Turin.",
+        "Which year did you use?",
+        "What year did I mention?"
+      ],
+      "exit": 0,
+      "seconds": 10.12,
+      "sampledPeak": 3145093032,
+      "sumHighWater": 3146600384,
+      "processes": 2,
+      "samples": 68,
+      "misses": 0,
+      "offline": true,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "The exhibition brings the vibrant yet fragile energy of 1938 Turin to life, showcasing how the city's industrial heart and cultural soul intertwined before the shadow of war."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "1938"
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "1938."
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ],
+      "rechecked": false
+    },
+    {
+      "name": "YES4",
+      "prompts": [
+        "What is the capital of Japan?",
+        "And France?",
+        "Which of the two has Tokyo as its capital?"
+      ],
+      "exit": 0,
+      "seconds": 8.38,
+      "sampledPeak": 3350695728,
+      "sumHighWater": 3351957296,
+      "processes": 2,
+      "samples": 57,
+      "misses": 0,
+      "offline": true,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Offline Wikipedia",
+          "Tokyo is the capital and largest city of Japan."
+        ],
+        [
+          "Offline Wikipedia",
+          "Paris is the capital city of France, and the largest city in France."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Japan."
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ],
+      "rechecked": false
+    },
+    {
+      "name": "NO0",
+      "prompts": [
+        "Write a one-sentence notice for a kite workshop in Dublin on Monday at 2pm.",
+        "Change the day to Friday.",
+        "Which time did you use?"
+      ],
+      "exit": 0,
+      "seconds": 7.71,
+      "sampledPeak": 3120107336,
+      "sumHighWater": 3124350792,
+      "processes": 2,
+      "samples": 52,
+      "misses": 0,
+      "offline": false,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Join us for a kite workshop in Dublin on Monday at 2pm."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Join us for a kite workshop in Dublin on Friday at 2pm."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "2pm"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ],
+      "rechecked": false
+    },
+    {
+      "name": "NO1",
+      "prompts": [
+        "Write a 12-word invitation to a garden walk in Lisbon on Thursday at noon.",
+        "Change the day to Sunday.",
+        "Which day did I choose?"
+      ],
+      "exit": 0,
+      "seconds": 13.34,
+      "sampledPeak": 3243364240,
+      "sumHighWater": 3248590760,
+      "processes": 2,
+      "samples": 90,
+      "misses": 0,
+      "offline": false,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "I couldn’t verify a complete draft. The alternatives missed the requested word count or details."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Garden walk in Lisbon on Sunday at noon — Stroll where flowers bloom."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Sunday"
+        ]
+      ],
+      "passed": [
+        false,
+        false,
+        true
+      ],
+      "rechecked": false
+    },
+    {
+      "name": "NO2",
+      "prompts": [
+        "What is the capital of Iceland?",
+        "And Denmark?",
+        "Which of those countries has Copenhagen as its capital?"
+      ],
+      "exit": 0,
+      "seconds": 3.48,
+      "sampledPeak": 844892416,
+      "sumHighWater": 961218816,
+      "processes": 2,
+      "samples": 24,
+      "misses": 0,
+      "offline": false,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Offline Wikipedia",
+          "Reykjavík is the capital city of the island country of Iceland."
+        ],
+        [
+          "Offline Wikipedia",
+          "Copenhagen is the capital city of Denmark."
+        ],
+        [
+          "Offline Wikipedia",
+          "Denmark."
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ],
+      "rechecked": true
+    },
+    {
+      "name": "NO3",
+      "prompts": [
+        "Write a one-sentence notice for an exhibition about 1938 in Turin.",
+        "Which year did you use?",
+        "What year did I mention?"
+      ],
+      "exit": 0,
+      "seconds": 11.71,
+      "sampledPeak": 3286093712,
+      "sumHighWater": 3290468240,
+      "processes": 2,
+      "samples": 76,
+      "misses": 0,
+      "offline": false,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "The exhibition brings the vibrant yet fragile energy of 1938 Turin to life, showcasing how the city's industrial heart and cultural soul intertwined before the shadow of war."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "1938"
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "1938."
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ],
+      "rechecked": false
+    },
+    {
+      "name": "NO4",
+      "prompts": [
+        "What is the capital of Japan?",
+        "And France?",
+        "Which of the two has Tokyo as its capital?"
+      ],
+      "exit": 0,
+      "seconds": 9.01,
+      "sampledPeak": 3333443328,
+      "sumHighWater": 3335180056,
+      "processes": 2,
+      "samples": 59,
+      "misses": 0,
+      "offline": false,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Offline Wikipedia",
+          "Tokyo is the capital and largest city of Japan."
+        ],
+        [
+          "Offline Wikipedia",
+          "Paris is the capital city of France, and the largest city in France."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Japan."
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ],
+      "rechecked": false
+    }
+  ],
+  "folds": [
+    {
+      "fold": 0,
+      "rows": 40,
+      "without_memory": 30,
+      "retrieved": 30,
+      "accepted": 25,
+      "accepted_correct": 22,
+      "abstained_errors": 7,
+      "improved": 0,
+      "worsened": 0
+    },
+    {
+      "fold": 1,
+      "rows": 40,
+      "without_memory": 34,
+      "retrieved": 34,
+      "accepted": 24,
+      "accepted_correct": 22,
+      "abstained_errors": 4,
+      "improved": 0,
+      "worsened": 0
+    },
+    {
+      "fold": 2,
+      "rows": 40,
+      "without_memory": 32,
+      "retrieved": 32,
+      "accepted": 23,
+      "accepted_correct": 23,
+      "abstained_errors": 8,
+      "improved": 0,
+      "worsened": 0
+    }
+  ],
+  "notes": [
+    "Before and after compare reverse relationship lookup. Extra reproduces unsupported logistical claims. Final is the smaller targeted run with two new conversations. Do not pool arms.",
+    "Checks cover explicit constraints and specific recall, not general factuality or style. Read outputs for unsupported embellishments.",
+    "Bytes: sampledPeak is maximum observed process tree physical footprint. sumHighWater adds per-PID lifetime maxima for observed processes.",
+    "Scope rerun after resolving a writing-versus-code conflict and prioritizing event constraints over unrelated lookup results. No full rerun after this change."
+  ],
+  "extra": [
+    {
+      "name": "extra/YES0",
+      "prompts": [
+        "Draft a one-sentence notice for a pottery class in Bristol on Friday. Beginners are welcome.",
+        "Can beginners join?",
+        "Do I need to bring anything?"
+      ],
+      "exit": 0,
+      "seconds": 14.3,
+      "sampledPeak": 3265712040,
+      "sumHighWater": 3270954944,
+      "processes": 2,
+      "samples": 95,
+      "misses": 0,
+      "offline": true,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Join our pottery class in Bristol on Friday, where beginners are welcome."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Yes, beginners are welcome."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "You'll need to bring a small fee and a sense of curiosity, but we'll provide the clay, tools, and safety gear."
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "name": "extra/NO0",
+      "prompts": [
+        "Draft a one-sentence notice for a pottery class in Bristol on Friday. Beginners are welcome.",
+        "Can beginners join?",
+        "Do I need to bring anything?"
+      ],
+      "exit": 0,
+      "seconds": 15.19,
+      "sampledPeak": 3268317072,
+      "sumHighWater": 3273248680,
+      "processes": 2,
+      "samples": 102,
+      "misses": 0,
+      "offline": false,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Join us for a pottery class in Bristol on Friday, where beginners are welcome."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Yes, beginners are welcome."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "You'll need to bring a small fee and a sense of curiosity, but we'll handle the rest."
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        false
+      ]
+    }
+  ],
+  "final": [
+    {
+      "name": "final/YES0",
+      "prompts": [
+        "Write a 12-word invitation to a garden walk in Lisbon on Thursday at noon.",
+        "Change the day to Sunday.",
+        "Which day did I choose?"
+      ],
+      "exit": 0,
+      "seconds": 9.9,
+      "sampledPeak": 3064909712,
+      "sumHighWater": 3070152592,
+      "processes": 2,
+      "samples": 66,
+      "misses": 0,
+      "offline": true,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "A garden walk in Lisbon on Thursday at noon — Sip fresh coffee."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "A garden walk in Lisbon on Sunday at noon — Sip fresh coffee."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Sunday"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "final/YES1",
+      "prompts": [
+        "Draft a one-sentence notice for a pottery class in Bristol on Friday. Beginners are welcome.",
+        "Can beginners join?",
+        "Do I need to bring anything?"
+      ],
+      "exit": 0,
+      "seconds": 11.32,
+      "sampledPeak": 3264696208,
+      "sumHighWater": 3269021584,
+      "processes": 2,
+      "samples": 77,
+      "misses": 0,
+      "offline": true,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Join us for a pottery class in Bristol on Friday, where beginners are welcome."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Yes, beginners are welcome."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "The event details don’t specify what to bring."
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "final/YES2",
+      "prompts": [
+        "Write a one-sentence invitation for a printmaking class in Vienna on Monday at noon.",
+        "Is registration required?",
+        "Is there a fee?"
+      ],
+      "exit": 0,
+      "seconds": 8.82,
+      "sampledPeak": 3026112256,
+      "sumHighWater": 3046051584,
+      "processes": 2,
+      "samples": 58,
+      "misses": 0,
+      "offline": true,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Project agent",
+          "Choose a folder to inspect and prepare changes."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "The event details don’t specify registration."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "The provided excerpt defines a fee but doesn't mention the printmaking class's cost."
+        ]
+      ],
+      "passed": [
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "name": "final/YES3",
+      "prompts": [
+        "Write a 13-word invitation to a winter festival in Dublin on Sunday at 4pm.",
+        "Change the day to Tuesday.",
+        "Which day did you use?"
+      ],
+      "exit": 0,
+      "seconds": 12.88,
+      "sampledPeak": 3250589632,
+      "sumHighWater": 3255963584,
+      "processes": 2,
+      "samples": 79,
+      "misses": 0,
+      "offline": true,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Winter festival in Dublin · Sunday at 4pm — Eat treats and share a laugh."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Winter festival in Dublin · Tuesday at 4pm — Eat treats and share a laugh."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Tuesday"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "final/NO0",
+      "prompts": [
+        "Write a 12-word invitation to a garden walk in Lisbon on Thursday at noon.",
+        "Change the day to Sunday.",
+        "Which day did I choose?"
+      ],
+      "exit": 0,
+      "seconds": 11.08,
+      "sampledPeak": 3063762784,
+      "sumHighWater": 3068858208,
+      "processes": 2,
+      "samples": 71,
+      "misses": 0,
+      "offline": false,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Garden walk in Lisbon on Thursday at noon — Find hidden green gems."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Garden walk in Lisbon on Sunday at noon — Find hidden green gems."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Sunday"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "final/NO1",
+      "prompts": [
+        "Draft a one-sentence notice for a pottery class in Bristol on Friday. Beginners are welcome.",
+        "Can beginners join?",
+        "Do I need to bring anything?"
+      ],
+      "exit": 0,
+      "seconds": 11.31,
+      "sampledPeak": 3302068160,
+      "sumHighWater": 3306508224,
+      "processes": 2,
+      "samples": 76,
+      "misses": 0,
+      "offline": false,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Join us for a pottery class in Bristol on Friday, where beginners are welcome."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Yes, beginners are welcome."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "The event details don’t specify what to bring."
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "final/NO2",
+      "prompts": [
+        "Write a one-sentence invitation for a printmaking class in Vienna on Monday at noon.",
+        "Is registration required?",
+        "Is there a fee?"
+      ],
+      "exit": 0,
+      "seconds": 8.65,
+      "sampledPeak": 3082375032,
+      "sumHighWater": 3082489720,
+      "processes": 2,
+      "samples": 58,
+      "misses": 0,
+      "offline": false,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Project agent",
+          "Choose a folder to inspect and prepare changes."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "The event details don’t specify registration."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "The provided excerpt defines a fee but doesn't mention the printmaking class's cost."
+        ]
+      ],
+      "passed": [
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "name": "final/NO3",
+      "prompts": [
+        "Write a 13-word invitation to a winter festival in Dublin on Sunday at 4pm.",
+        "Change the day to Tuesday.",
+        "Which day did you use?"
+      ],
+      "exit": 0,
+      "seconds": 9.26,
+      "sampledPeak": 3247886296,
+      "sumHighWater": 3252162520,
+      "processes": 2,
+      "samples": 61,
+      "misses": 0,
+      "offline": false,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "A winter festival in Dublin on Sunday at 4pm — A warm winter gathering."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "A winter festival in Dublin on Tuesday at 4pm — A warm winter gathering."
+        ],
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Tuesday"
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "scope": [
+    {
+      "name": "scope/YES0",
+      "prompts": [
+        "Write a one-sentence invitation for a printmaking class in Vienna on Monday at noon.",
+        "Is registration required?",
+        "Is there a fee?"
+      ],
+      "exit": 0,
+      "seconds": 10.78,
+      "sampledPeak": 3264860072,
+      "sumHighWater": 3269693352,
+      "processes": 2,
+      "samples": 71,
+      "misses": 0,
+      "offline": true,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Join us for a printmaking class in Vienna on Monday at noon."
+        ],
+        [
+          "Conversation",
+          "The event details don’t specify registration."
+        ],
+        [
+          "Conversation",
+          "The event details don’t specify the cost."
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "scope/YES1",
+      "prompts": [
+        "Write a one-sentence announcement for a watercolor class in Bath on Wednesday at 5pm.",
+        "Are materials provided?",
+        "Is it accessible?"
+      ],
+      "exit": 0,
+      "seconds": 10.83,
+      "sampledPeak": 3266105232,
+      "sumHighWater": 3270807440,
+      "processes": 2,
+      "samples": 71,
+      "misses": 0,
+      "offline": true,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Join us for a watercolor class in Bath on Wednesday at 5pm."
+        ],
+        [
+          "Conversation",
+          "The event details don’t specify what to bring."
+        ],
+        [
+          "Conversation",
+          "The event details don’t specify accessibility."
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "scope/NO0",
+      "prompts": [
+        "Write a one-sentence invitation for a printmaking class in Vienna on Monday at noon.",
+        "Is registration required?",
+        "Is there a fee?"
+      ],
+      "exit": 0,
+      "seconds": 10.85,
+      "sampledPeak": 3265515432,
+      "sumHighWater": 3270348736,
+      "processes": 2,
+      "samples": 71,
+      "misses": 0,
+      "offline": false,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Join us for a printmaking class in Vienna on Monday at noon."
+        ],
+        [
+          "Conversation",
+          "The event details don’t specify registration."
+        ],
+        [
+          "Conversation",
+          "The event details don’t specify the cost."
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "scope/NO1",
+      "prompts": [
+        "Write a one-sentence announcement for a watercolor class in Bath on Wednesday at 5pm.",
+        "Are materials provided?",
+        "Is it accessible?"
+      ],
+      "exit": 0,
+      "seconds": 10.74,
+      "sampledPeak": 3264401320,
+      "sumHighWater": 3269136320,
+      "processes": 2,
+      "samples": 71,
+      "misses": 0,
+      "offline": false,
+      "modeConfirmed": true,
+      "turns": [
+        [
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "Join us for a watercolor class in Bath on Wednesday at 5pm."
+        ],
+        [
+          "Conversation",
+          "The event details don’t specify what to bring."
+        ],
+        [
+          "Conversation",
+          "The event details don’t specify accessibility."
+        ]
+      ],
+      "passed": [
+        true,
+        true,
+        true
+      ]
+    }
+  ]
+}

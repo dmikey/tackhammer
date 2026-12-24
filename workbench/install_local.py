@@ -3,6 +3,7 @@ import ctypes,os,shutil,subprocess,sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from notices import notices
+from sync_runtime import sync
 from adapter_bundle import configured as bundle_adapters
 from model_bundle import bundle as bundle_models
 
@@ -55,24 +56,28 @@ def portable_python(root):
             subprocess.run(['codesign','--force','--sign','-',file],check=True)
     tree(ROOT/'.venv/lib/python3.12/site-packages',lib/'site-packages')
 
-def install(app):
+def install(app, source=None):
+    source = source or Path.home()/'Applications/Tackhammer.app'
     if app.exists():raise FileExistsError(app)
     app.parent.mkdir(parents=True,exist_ok=True)
     with TemporaryDirectory(dir=app.parent) as tmp:
         bundle=Path(tmp)/app.name
-        shutil.copytree(ROOT/'Tackhammer.app',bundle,copy_function=copy,ignore=shutil.ignore_patterns('Runtime','Licenses.txt'))
+        shutil.copytree(source,bundle,copy_function=copy,ignore=shutil.ignore_patterns('Runtime','Licenses.txt'))
+        # A previously built app may predate Artifacts. Refresh its offline renderer too.
+        renderer=bundle/'Contents/Resources/Mermaid'
+        renderer.mkdir(parents=True,exist_ok=True)
+        for name in ('mermaid.min.js','LICENSE'):
+            source=ROOT/'.local-library/Mermaid'/name
+            if source.is_file():
+                shutil.copy2(source,renderer/name)
+            if not (renderer/name).is_file() or not (renderer/name).stat().st_size:
+                raise FileNotFoundError('Run zsh workbench/setup_mermaid.sh before packaging Tackhammer.')
         stage=bundle/'Contents/Resources/Runtime'
         portable_python(stage)
         tree(ROOT/'.mcp-sdk',stage/'MCP')
         for directory in ('model','model-fast','workbench/guest','workbench/embedding','workbench/web-runtime'):
             tree(ROOT/directory,stage/directory)
-        for folder in (ROOT,ROOT/'inference',ROOT/'workbench',ROOT/'exact-edit'):
-            for pattern in ('*.py','*.json','*-cost.jsonl'):
-                for file in folder.glob(pattern):
-                    if file.name != 'coding-model.json' and not file.name.startswith('browser-test'):
-                        copy(file,stage/file.relative_to(ROOT))
-        for name in ('attached.py','evidence_edits.py','train_repairs.py','mutations.py','router.json','locate.py'):
-            copy(ROOT/'workbench/swe'/name,stage/'workbench/swe'/name)
+        sync(stage)
         bundle_models(stage)
         bundle_adapters(stage)
         notices(bundle)
@@ -80,4 +85,4 @@ def install(app):
     print(app)
 
 if __name__=='__main__':
-    install(Path(sys.argv[1]).absolute())
+    install(Path(sys.argv[1]).absolute(), Path(sys.argv[2]) if len(sys.argv)>2 else None)

@@ -1,0 +1,146 @@
+[
+  {
+    "lang": "python",
+    "consumer": "from store import read_stock\n\n\ndef reorder_needed(sku):\n    return read_stock(sku) < 5",
+    "provider": "# store.py\nimport json\nfrom pathlib import Path\n\n\ndef read_stock(path, sku):\n    return json.loads(Path(path).read_text(encoding='utf-8')).get(sku, 0)",
+    "distractor": "# demo_stock.py\ndef read_stock(sku):\n    return 12 if sku.startswith('DEMO-') else 0",
+    "goal": "Pass the inventory JSON path into reorder_needed and forward it to read_stock before the SKU.",
+    "symbol": "read_stock"
+  },
+  {
+    "lang": "typescript",
+    "consumer": "import { displayTotal } from './store';\n\nexport function invoiceLabel(cents: number, currency: string): string {\n  return displayTotal(currency, cents);\n}",
+    "provider": "// store.ts\nexport function displayTotal(cents: number, currency: string): string {\n  return new Intl.NumberFormat('en', { style: 'currency', currency }).format(cents / 100);\n}",
+    "distractor": "// chart.ts\nexport function displayTotal(series: string, points: number): string {\n  return `${series}: ${points} points`;\n}",
+    "goal": "Fix the invoice formatter call so it passes cents first and the currency code second.",
+    "symbol": "displayTotal"
+  },
+  {
+    "lang": "go",
+    "consumer": "package reports\n\nimport \"example.com/market/store\"\n\nfunc Header(day string) string {\n\treturn store.SnapshotName(day, \"\")\n}",
+    "provider": "// store/snapshot.go\npackage store\n\nfunc SnapshotName(region, day string) string {\n\treturn region + \"-\" + day + \".csv\"\n}",
+    "distractor": "// camera/snapshot.go\npackage camera\n\nfunc SnapshotName(cameraID, frame string) string {\n\treturn cameraID + \"-\" + frame + \".jpg\"\n}",
+    "goal": "Accept a region in Header and pass it before the day so the report uses the correct CSV name.",
+    "symbol": "SnapshotName"
+  },
+  {
+    "lang": "javascript",
+    "consumer": "import { loadDraft } from './store.js';\n\nexport function preview(id) {\n  return loadDraft(id).trim();\n}",
+    "provider": "// store.js\nimport { readFile } from 'node:fs/promises';\n\nexport function loadDraft(id) {\n  return readFile(new URL(`./drafts/${encodeURIComponent(id)}.txt`, import.meta.url), 'utf8');\n}",
+    "distractor": "// demo.js\nexport function loadDraft(id) {\n  return `Example draft ${id}`;\n}",
+    "goal": "Make preview async and await the draft text before trimming it.",
+    "symbol": "loadDraft"
+  },
+  {
+    "lang": "swift",
+    "consumer": "// BasketView.swift\nfunc basketSubtitle(count: Int) -> String {\n    return basketSummary(count: count)\n}",
+    "provider": "// Store.swift (same target)\nfunc basketSummary(itemCount: Int) -> String {\n    return \"\\(itemCount) \\(itemCount == 1 ? \"item\" : \"items\")\"\n}",
+    "distractor": "// Workshop.swift\nfunc basketSummary(count: Int) -> String {\n    return \"\\(count) baskets woven\"\n}",
+    "goal": "Use the itemCount argument label so the checkout subtitle counts items rather than woven baskets.",
+    "symbol": "basketSummary"
+  },
+  {
+    "lang": "rust",
+    "consumer": "use crate::store::cache_path;\nuse std::path::PathBuf;\n\npub fn thumbnail_path(id: &str) -> PathBuf {\n    cache_path(id)\n}",
+    "provider": "// store.rs\nuse std::path::{Path, PathBuf};\n\npub fn cache_path(root: &Path, id: &str) -> PathBuf {\n    root.join(\"thumbs\").join(format!(\"{id}.png\"))\n}",
+    "distractor": "// fixtures.rs\nuse std::path::PathBuf;\n\npub fn cache_path(id: &str) -> PathBuf {\n    PathBuf::from(\"tests/images\").join(format!(\"{id}.png\"))\n}",
+    "goal": "Accept the configured cache root in thumbnail_path and forward it to cache_path.",
+    "symbol": "cache_path"
+  },
+  {
+    "lang": "javascript",
+    "consumer": "import { appendEvent } from './store.js';\n\nexport async function recordPickup(orderId, logPath) {\n  await appendEvent({ type: 'pickup', orderId });\n}",
+    "provider": "// store.js\nimport { appendFile } from 'node:fs/promises';\n\nexport function appendEvent(path, event) {\n  return appendFile(path, JSON.stringify(event) + '\\n', 'utf8');\n}",
+    "distractor": "// timeline.js\nexport function appendEvent(event) {\n  return [...document.querySelectorAll('.event')].map(node => node.textContent).concat(event.title);\n}",
+    "goal": "Pass logPath as the first argument so the pickup event is appended to the configured log.",
+    "symbol": "appendEvent"
+  },
+  {
+    "lang": "python",
+    "consumer": "from store import normalize_tag\n\n\ndef search_tag(raw):\n    return normalize_tag(raw, limit=24)",
+    "provider": "# store.py\ndef normalize_tag(text, *, max_length=32):\n    return '-'.join(text.casefold().split())[:max_length]",
+    "distractor": "# printer.py\ndef normalize_tag(text, *, limit=16):\n    return text.strip().upper()[:limit]",
+    "goal": "Use the store helper's max_length keyword while preserving the search tag's 24-character limit.",
+    "symbol": "normalize_tag"
+  },
+  {
+    "lang": "swift",
+    "consumer": "import Foundation\nimport Store\n\nfunc restoreNote(at url: URL) -> String {\n    return readNote(at: url, encoding: .utf8)\n}",
+    "provider": "// Store/NoteIO.swift\nimport Foundation\n\npublic func readNote(at url: URL, encoding: String.Encoding) throws -> String {\n    return try String(contentsOf: url, encoding: encoding)\n}",
+    "distractor": "// PreviewData/Notes.swift\nimport Foundation\n\npublic func readNote(at url: URL, encoding: String.Encoding) -> String {\n    return \"Sample note: \\(url.lastPathComponent)\"\n}",
+    "goal": "Make restoreNote throw and use try so callers can handle note-reading errors.",
+    "symbol": "readNote"
+  },
+  {
+    "lang": "go",
+    "consumer": "package checkout\n\nimport \"example.com/market/store\"\n\nfunc Total(lines []int, fee int) int {\n\treturn store.SumCents(lines) + fee\n}",
+    "provider": "// store/money.go\npackage store\n\nfunc SumCents(values ...int) int {\n\ttotal := 0\n\tfor _, value := range values {\n\t\ttotal += value\n\t}\n\treturn total\n}",
+    "distractor": "// testdata/money.go\npackage testdata\n\nfunc SumCents(values []int) int {\n\treturn len(values) * 100\n}",
+    "goal": "Expand the line-item slice into variadic arguments and keep the fee addition unchanged.",
+    "symbol": "SumCents"
+  },
+  {
+    "lang": "rust",
+    "consumer": "use crate::store::read_manifest;\n\npub fn manifest_title(path: &std::path::Path) -> String {\n    read_manifest(path).lines().next().unwrap_or_default().to_owned()\n}",
+    "provider": "// store.rs\nuse std::{fs, io, path::Path};\n\npub fn read_manifest(path: &Path) -> io::Result<String> {\n    fs::read_to_string(path)\n}",
+    "distractor": "// samples.rs\nuse std::path::Path;\n\npub fn read_manifest(_path: &Path) -> String {\n    \"Sample collection\\ntracks=3\".to_owned()\n}",
+    "goal": "Return io::Result<String> from manifest_title and propagate read failures before extracting the first line.",
+    "symbol": "read_manifest"
+  },
+  {
+    "lang": "typescript",
+    "consumer": "import { pickWarehouse } from './store';\n\nexport function routeOrder(region: string, express: boolean): string {\n  return pickWarehouse(region, express);\n}",
+    "provider": "// store.ts\nexport function pickWarehouse(region: string, options: { express: boolean }): string {\n  return `${region}-${options.express ? 'priority' : 'standard'}`;\n}",
+    "distractor": "// seating.ts\nexport function pickWarehouse(zone: string, accessible: boolean): string {\n  return `${zone} tour, ${accessible ? 'step-free' : 'stairs'}`;\n}",
+    "goal": "Wrap the express flag in the options object expected by the warehouse selector.",
+    "symbol": "pickWarehouse"
+  },
+  {
+    "lang": "go",
+    "consumer": "package planner\n\nimport \"example.com/market/store\"\n\nfunc Estimate(zone string) int {\n\treturn store.TransitDays(zone)\n}",
+    "provider": "// store/shipping.go\npackage store\n\nfunc TransitDays(zone string) (int, bool) {\n\tdays, ok := map[string]int{\"local\": 1, \"remote\": 4}[zone]\n\treturn days, ok\n}",
+    "distractor": "// sandbox/shipping.go\npackage sandbox\n\nfunc TransitDays(zone string) int {\n\treturn len(zone)\n}",
+    "goal": "Return both the transit estimate and its availability flag so unknown zones remain distinguishable from zero-day delivery.",
+    "symbol": "TransitDays"
+  },
+  {
+    "lang": "swift",
+    "consumer": "import Store\n\nfunc refreshPrice(sku: String) -> Int {\n    return currentPrice(for: sku)\n}",
+    "provider": "// Store/PriceBook.swift\nprivate actor PriceBook {\n    let prices = [\"MUG\": 1200]\n    func cents(for sku: String) -> Int? { prices[sku] }\n}\n\nprivate let book = PriceBook()\n\npublic func currentPrice(for sku: String) async -> Int? {\n    return await book.cents(for: sku)\n}",
+    "distractor": "// MockCatalog/Prices.swift\npublic func currentPrice(for sku: String) -> Int {\n    return sku.isEmpty ? 0 : 999\n}",
+    "goal": "Make refreshPrice async, await the catalog lookup, and preserve nil for unknown SKUs.",
+    "symbol": "currentPrice"
+  },
+  {
+    "lang": "python",
+    "consumer": "from store import write_receipt\n\n\ndef archive_receipt(receipt, folder):\n    return write_receipt(receipt, folder)",
+    "provider": "# store.py\nimport json\nfrom pathlib import Path\n\n\ndef write_receipt(folder, receipt):\n    path = Path(folder) / 'receipt.json'\n    path.write_text(json.dumps(receipt), encoding='utf-8')\n    return path",
+    "distractor": "# thermal.py\ndef write_receipt(receipt, printer):\n    printer.send(receipt['summary'])",
+    "goal": "Pass the archive folder first and the receipt payload second to save the JSON file.",
+    "symbol": "write_receipt"
+  },
+  {
+    "lang": "typescript",
+    "consumer": "import { findCoupon } from './store';\n\nexport function discount(code: string): number {\n  return findCoupon(code).percent;\n}",
+    "provider": "// store.ts\nconst coupons = new Map<string, { percent: number }>([['WELCOME', { percent: 10 }]]);\n\nexport function findCoupon(code: string): { percent: number } | undefined {\n  return coupons.get(code.trim().toUpperCase());\n}",
+    "distractor": "// flyer.ts\nexport function findCoupon(page: string): { percent: number } {\n  return { percent: page.includes('SALE') ? 5 : 0 };\n}",
+    "goal": "Return a zero-percent discount when the store has no matching coupon.",
+    "symbol": "findCoupon"
+  },
+  {
+    "lang": "javascript",
+    "consumer": "import { countCrates } from './layout.js';\n\nexport function shipmentBadge(items, capacity) {\n  return `${countCrates(items, capacity)} crates`;\n}",
+    "provider": "// store.js\nexport function countCrates(items, capacity) {\n  if (!Number.isInteger(capacity) || capacity < 1) throw new RangeError('Invalid capacity');\n  return Math.ceil(items.length / capacity);\n}",
+    "distractor": "// layout.js\nexport function countCrates(width, height) {\n  return Math.floor(width / 40) * Math.floor(height / 30);\n}",
+    "goal": "Import countCrates from the store so the badge counts packed crates, not available floor slots.",
+    "symbol": "countCrates"
+  },
+  {
+    "lang": "rust",
+    "consumer": "use crate::store::reserve_slot;\nuse std::collections::HashSet;\n\npub fn book(slots: &mut HashSet<String>, key: String) -> bool {\n    reserve_slot(slots, key);\n    true\n}",
+    "provider": "// store.rs\nuse std::collections::HashSet;\n\npub fn reserve_slot(slots: &mut HashSet<String>, key: String) -> bool {\n    slots.insert(key)\n}",
+    "distractor": "// calendar_preview.rs\npub fn reserve_slot(day: u8, hour: u8) -> bool {\n    day < 5 && (9..17).contains(&hour)\n}",
+    "goal": "Return the store's reservation result so duplicate bookings report false.",
+    "symbol": "reserve_slot"
+  }
+]

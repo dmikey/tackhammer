@@ -30,6 +30,11 @@ def headlines(text):
 
 
 def timely(text):
+    from retrieval import freshness,PRIVATE,public_research
+    proposal=public_research(text)
+    if proposal and len(proposal)<=500:
+        return proposal
+    if freshness(text) and not PRIVATE.search(text):return text
     if re.match(r"(?i)^(?:what(?:'s| is| are)|show me|get me|give me|fetch|list|find|check|look up|who won|when is) ",text) and re.search(
             r"(?i)\b(?:latest|current|today(?:'s)?|live|right now|this week|tomorrow|tonight|forecast|yesterday)\b",text):
         return text
@@ -40,7 +45,7 @@ SKILLS = {
     conditions_skill.ID: conditions_skill.register(Lookup),
     'headlines': Lookup('Google News',headlines,lambda query:web_search.headlines(query),
                         'Read the US headlines feed and check publication times','Which headlines?',automatic=True),
-    'web': Lookup('Bing',timely,lambda query:web_search.search(query),
+    'web': Lookup('Bing',timely,lambda query:web_search.search(query,cache=True),
                   'Search public sources and check the returned links','What should I search for?')
 }
 
@@ -51,7 +56,7 @@ def select(text,pending=None):
     query=clean_query(text).replace('’',"'")
     question=re.sub(r'^'+ADDRESSEE,'',query,flags=re.I)
     question=' '.join(question.split())
-    restricted = re.search(r"(?i)\b(?:no web|without|never|do not|don't|offline|secret|password|token|repo|workspace|codebase|installed|file|project|function|code|test|private|my|our|git|commits?|changes|branch|tasks?)\b",question)
+    restricted = re.search(r"(?i)\b(?:no web|without|never|do not|don't|offline|secret|password|token|repo|workspace|codebase|installed|file|project(?! (?:management|manager)\b)|function|code|test|private|my|our|git|commits?|changes|branch|tasks?)\b",question)
     for key,skill in SKILLS.items():
         if restricted and not skill.local:continue
         value=skill.match(question)
@@ -70,31 +75,36 @@ def dispatch(request,network,progress):
         query=request['instruction']
     else:
         match=select(request['instruction'].strip(),request.get('pending_tool'))
-        if not match and re.fullmatch(
-                r"(?i)(?:(?:can|could|would|will) you )?(?:please )?(?:search(?: (?:online|the web))?(?: for)? (?:it|that|this|them)|look (?:that|it) up|look up (?:it|that)|find (?:it|that) online)[.?! ]*",
-                request['instruction'].strip()):
-            # Resolve only a safe, recognizable lookup from the preceding user turn.
-            # Never send an assistant response or arbitrary prior text as a query.
-            history=request.get('history') or []
-            previous=history[-1].get('user','') if history else ''
-            match=select(previous.strip())
-            if not match:
-                from tool_discovery import discover
-                previous_action=discover(previous)
-                if previous_action and previous_action[0]=='web':
-                    match=previous_action
+        from retrieval import REFER,topic
+        if not match and REFER.fullmatch(request['instruction'].strip()):
+            match=topic(request.get('history') or [],select)
             if not match or SKILLS[match[0]].local or not match[1]:
                 return dict(answer='What should I search the web for?' if network else 'Internet access is off.',
                             route='Tackhammer',pending_tool='web' if network else None)
-        if not match:return
+        if not match:
+            text=request['instruction'].strip()
+            if (not request.get('pending_tool') and re.match(r"(?i)^(?:what (?:is|are)|how (?:do|does)|why (?:do|does)|define|explain)\b",text)
+                    and not re.search(r"(?i)\b(?:this|that|these|those|it|you|we|code|project|file|write|create|summarize|example|poem|story|without|no web|no internet|based on|then)\b",text)):
+                from public_evidence import recall
+                if cached:=recall(text):
+                    progress('Found a saved public source')
+                    return cached
+            return
         key,query=match
     skill=SKILLS[key]
+    from plan_review import check as review_step
+    review_step('Plan · '+skill.plan)
     progress('Plan · '+skill.plan)
     if not network and not skill.local:
+        if key=='web' and query:
+            from public_evidence import recall
+            if cached:=recall(query):
+                progress('Found a saved public source')
+                return cached
         return dict(answer='Internet access is off. I cannot check live information offline.',route='Tackhammer')
     if not query:
         return dict(answer=skill.missing,route='Tackhammer',pending_tool=key)
-    auto=skill.automatic and request.get('permissions')=='Auto' and not request.get('pending_tool')
+    auto=skill.automatic and not (not approved and REFER.fullmatch(request['instruction'].strip())) and request.get('permissions')=='Auto' and not request.get('pending_tool')
     if not skill.local and not approved and not auto:
         return dict(answer='Review the query before sending it to '+skill.provider+'.',
                     route='Tackhammer',lookup_id=key,provider=skill.provider,web_query=query)
@@ -107,6 +117,9 @@ def dispatch(request,network,progress):
     if (not skill.local and not result.get('links')) or not result.get('answer'):
         progress('No verified result · waiting for clarification')
         return dict(answer=result.get('answer') or skill.missing,route=skill.provider,pending_tool=key)
-    progress('Received results from '+skill.provider)
+    if key=='web':
+        progress('Checked '+str(len(result['links']))+' source links for relevance')
+    else:
+        progress('Received results from '+skill.provider)
     if skill.summarize:result['_summarize']=True
     return result

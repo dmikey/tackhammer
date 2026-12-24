@@ -43,19 +43,53 @@ def prose_prefix(text, before):
     return before[:max((m.end() for m in ends), default=0)].strip()
 
 
+def short_list_limit(prompt):
+    """Only guard compact flat list transformations. Leave explicit expansions alone."""
+    if len(prompt)>600 or _LITERAL.search(prompt) or re.search(
+            r'(?i)\b(?:expand|pad|fill|generate|range|combinations|permutations|product|pairs|matrix|copies)\b',prompt):
+        return None
+    if not re.search(r'(?i)\b(?:only|just|nothing (?:else|more)|no (?:surrounding|extra) text|exactly one|alone|without (?:commentary|explanation))\b',prompt):
+        return None
+    items=re.findall(r'\[[^\[\]\n]{1,240}\]',prompt)
+    if not items:
+        # An exact formatted field or a follow-up may have no bracketed source.
+        if (re.search(r'(?i)\b(?:list|array|fields?|delimited|separated)\b',prompt)
+                and not re.search(r'\b\d{2,}\b',prompt)):
+            return 64
+        return None
+    if len(items)!=1 or not re.search(r'(?i)\b(?:list|array)\b',prompt):
+        return None
+    rest=prompt.replace(items[0],'')
+    if '[' in rest or ']' in rest or re.search(r'\b\d{2,}\b',rest):
+        return None
+    return max(48,6*(items[0].count(',')+1))
+
+
 class ProseMonitor:
-    def __init__(self, prompt, decode, report):
+    def __init__(self, prompt, decode, report, *, list_limit=None):
         self.decode, self.report = decode, report
         self.enabled = not _LITERAL.search(prompt)
         self.prefix = None
         self.next_check = 24
+        self.list_limit = list_limit
+        self.list_loop = False
 
     def __call__(self, tokens):
         if self.enabled and len(tokens) >= self.next_check:
             self.next_check = len(tokens) + 3
             start = cycle(tokens)
             if start is not None:
-                self.prefix = prose_prefix(self.decode(tokens), self.decode(tokens[:start]))
+                text = self.decode(tokens)
+                if (self.list_limit is not None and len(tokens)-start>=96
+                        and not text.lstrip().startswith(('{','<','```','ASK_USER','TOOL_QUERY'))
+                        and ']' not in text and text.count(',')>=self.list_limit
+                        and (text.lstrip().startswith('[') or re.fullmatch(
+                            r"[0-9, .+\-\s'\"]+", text[-96:]))):
+                    # An incomplete list has no safe prefix to show as an answer.
+                    self.list_loop = True
+                    self.prefix = ''
+                    return False
+                self.prefix = prose_prefix(text, self.decode(tokens[:start]))
                 if self.prefix is not None:
                     return False
                 self.next_check += 12

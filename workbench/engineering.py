@@ -68,10 +68,23 @@ def edit(request, progress, ask, provider, context):
             from repair_context import operator_sites, notation_sites, layout_sites, grouping_sites
             def paths_in_project():
                 return (root/p for p in workspace.source_paths(root) if p.endswith('.py'))
+            if not request.get('handoffs') and request.get('mode','Automatic')=='Automatic':
+                from swe.recovery import coordinated_sources
+                anchors=coordinated_sources(root,text,(p for p in paths_in_project()
+                    if not set(p.relative_to(root).parts).intersection(workspace.EXCLUDE)))
+                if anchors:
+                    return joint_edit(root,list(anchors),text,request,progress,ask,anchors=anchors)
             sites = (grouping_sites(root,text,paths_in_project()) or operator_sites(root,text,paths_in_project()) or notation_sites(root,text)
                      or layout_sites(root,text,paths_in_project()))
             if len(sites)==1:
                 site = sites[0]
+            elif not sites:
+                from swe.focus import grounded_site
+                site=grounded_site(root,text,(p for p in paths_in_project()
+                    if p.resolve()==p and p.is_file() and p.stat().st_size<=128000
+                    and not any(part in workspace.EXCLUDE or part.startswith(('.', 'test'))
+                                for part in p.relative_to(root).parts)))
+            if site:
                 progress('Found implementation in '+site[0])
         targets = [site[0]] if site else list(dict.fromkeys(hit['path'] for hit in context(request)))
     if not targets:
@@ -93,6 +106,8 @@ def edit(request, progress, ask, provider, context):
     instruction = text[action.start('verb'):].rstrip('?.')
     if len(paths)==1:
         instruction = re.sub(r'\s+(?:in|inside|within)\s+[`"]?'+re.escape(paths[0])+r'[`"]?$','',instruction,flags=re.I)
+    from plan_review import check as review_step
+    review_step('Plan · edit '+selected+' with mini-SWE, validate and show the diff')
     progress('Plan · edit '+selected+' with mini-SWE, validate and show the diff')
     if use_focused(selected,source,instruction,request):
         suggestion = cycle[2] if cycle and cycle[3]==source else None
@@ -116,11 +131,12 @@ def edit(request, progress, ask, provider, context):
     return result
 
 
-def new_file(root,name,text,request,progress,ask,provider):
+def draft_file(root,name,text,request,progress,provider):
     from mini_bridge import run
-    from project_agent import create
     if (root/name).resolve()!=root/name or (root/name).exists():
         raise ValueError('Choose an unused, direct project path.')
+    from plan_review import check as review_step
+    review_step('Plan · generate '+name+' in scratch space and validate it before saving')
     progress('Plan · generate '+name+' in scratch space and validate it before saving')
     with tempfile.TemporaryDirectory() as scratch:
         path = Path(scratch)/name
@@ -128,17 +144,26 @@ def new_file(root,name,text,request,progress,ask,provider):
         path.touch()
         result = run(dict(root=scratch,relative=name,mode='4B local',instruction=text),
                      lambda *args:provider(*args,root=str(root),handoffs=request.get('handoffs')))
+    return result['candidate']
+
+
+def new_file(root,name,text,request,progress,ask,provider):
+    from project_agent import create
+    candidate = draft_file(root,name,text,request,progress,provider)
     mode = request.get('permissions')
     approved = mode=='Auto' or (mode=='Ask first' and request.get('_interactive') and
-        ask('Save new file '+name+'?\n'+result['candidate'][:1800],['Save','Cancel'],source='Project agent',free=False)=='Save')
+        ask('Save new file '+name+'?\n'+candidate[:1800],['Save','Cancel'],source='Project agent',free=False)=='Save')
     if approved:
-        create(root,{name:result['candidate'].encode()})
+        create(root,{name:candidate.encode()})
         progress('Created '+name)
-    return dict(answer=('Created' if approved else 'Preview only · did not save')+' `'+name+'`.\n\n```'+path.suffix[1:]+'\n'+result['candidate']+'\n```',
+    return dict(answer=('Created' if approved else 'Preview only · did not save')+' `'+name+'`.\n\n```'+Path(name).suffix[1:]+'\n'+candidate+'\n```',
                 route='mini-SWE · new file', outputs=[name] if approved else [],created=[name] if approved else [])
 
 
-def offline_test(root, selected, request, progress, ask, *, group=None):
+class VerificationFailure(ValueError):
+    """Only an actual test failure can start another joint attempt."""
+
+def offline_test(root, selected, request, progress, ask, *, group=None, issue="", reproduction=None):
     """One permission decision for repeated offline checks of the same file."""
     from project_agent import project_files, snapshot
     import tool_guest
@@ -160,23 +185,76 @@ def offline_test(root, selected, request, progress, ask, *, group=None):
     except ValueError as exc:
         progress('Tests skipped · '+str(exc))
         return
-    if selected not in files or not any(
+    has_tests = any(
             re.search(r'(^|/)(tests?|spec)/|(^|/)test_|[._](test|spec)\.|_test\.',name)
-            or name in ('Cargo.toml','mix.exs') for name in files):
+            or name in ('Cargo.toml','mix.exs') for name in files)
+    if selected not in files:
         return
+    from repair_reproduction import extract,script,receipt,reproduced,observation
+    code=extract(issue) if language=='python' else None
+    if not has_tests and not code:
+        return
+    baseline=None
+    probe_name='.tackhammer_repro.py'
+    def probe(project):
+        _,output=tool_guest.run('python','reproduce',snapshot({
+            **project,probe_name:script(code).encode()}),progress,network=False)
+        return receipt(output)
+    if code and probe_name not in files and not (root/probe_name).exists():
+        try:
+            result=probe(files)
+            if reproduced(result,issue):
+                baseline=result
+                progress('Reproduced the issue in the offline VM')
+                if reproduction is not None:
+                    reproduction.append(observation(result))
+        except (OSError,RuntimeError,ValueError):
+            progress('Issue example could not run in the offline VM')
+    if not has_tests and baseline is None:
+        return
+
+    from repair_feedback import diagnostic, proposal_id
+    rejected = {}
+    originals = {name:files[name] for name in (group or [selected]) if name in files}
 
     def verify(candidate):
         if group:
             if set(candidate)!=set(group) or not set(group).issubset(files):
                 raise ValueError('The VM snapshot does not contain every selected file.')
-            files.update({name:value.encode() for name,value in candidate.items()})
+            edits = {name:value.encode() for name,value in candidate.items()}
         else:
-            files[selected] = candidate.encode()
-        status, log = tool_guest.run(language,'test',snapshot(files),progress,network=False)
-        progress(f'Offline VM · test exit {status}')
+            edits = {selected:candidate.encode()}
+        key = proposal_id(edits)
+        if key in rejected:
+            progress('Skipped duplicate failed patch')
+            raise ValueError('Identical patch already failed. Diagnostic data: '+rejected[key])
+        candidate_files={**files,**edits}
+        if baseline is not None:
+            result=probe(candidate_files)
+            if result['status']!='passed':
+                failure='Issue example still fails. '+result['status']+' '+str(result.get('message',''))[:240]
+                rejected[key]=failure
+                raise VerificationFailure(failure)
+        status,log=(0,'')
+        if has_tests:
+            status, log = tool_guest.run(language,'test',snapshot(candidate_files),progress,network=False)
+            progress(f'Offline VM · test exit {status}')
         if status:
-            raise ValueError('Tests failed. Diagnostic data: '+log[-480:])
-        return tool_guest.command(language,'test',network=False)
+            evidence = diagnostic(log)
+            if len(rejected) < 6:
+                rejected[key] = evidence
+            raise VerificationFailure('Tests failed. Diagnostic data: '+evidence)
+        # A live terminal can modify the selected files during a long VM check.
+        # A passing result belongs to this snapshot only.
+        for name, before in originals.items():
+            try:
+                with workspace.safe_path(root,name).open('rb') as stream:
+                    if stream.read(len(before)+1) == before:
+                        continue
+            except (OSError,ValueError):
+                pass
+            raise RuntimeError('Source changed during verification. Retry with the current file.')
+        return tool_guest.command(language,'test',network=False) if has_tests else 'issue reproduction passed'
     return verify
 
 
@@ -190,6 +268,7 @@ def focused_edit(root, selected, source, instruction, request, progress, ask, *,
     if mode == 'Automatic':
         policy = MediumPolicy(short_first=short)
         policy.selected_root = root
+        policy.experimental_recovery = selected.endswith(".py")
     else:
         policy = LocalPolicy(short_first=short, small=mode=='0.6B local')
         policy.use_coding_base = mode == '4B local'
@@ -203,16 +282,23 @@ def focused_edit(root, selected, source, instruction, request, progress, ask, *,
         except SyntaxError:
             # Invalid source is still repairable using ordinary numbered edits.
             pass
-    verify = None if joint else offline_test(root, selected, request, progress, ask)
+    reproduction=[]
+    verify = None if joint else offline_test(root, selected, request, progress, ask,
+                                            issue=instruction if short else '',reproduction=reproduction)
     first = parallel[0] if parallel else site[1] if site and site[0]==selected else None
     if first is None:
         terms = set(workspace.terms(instruction))
         lines = source.splitlines()
         from repair_context import evidence_line
         anchor = evidence_line(lines,instruction) if short and selected.endswith('.py') else None
+        if not anchor and short and len(lines)>36:
+            from repair_feedback import ranked_line
+            anchor = ranked_line(root,selected,instruction,lines)
+            if anchor:
+                progress(f'Impulse · focused on {selected} line {anchor}')
         focus = anchor-1 if anchor else max(range(len(lines)), key=lambda i:len(terms.intersection(workspace.terms(lines[i]))))
         first = max(1,focus-6)
-    task = instruction
+    task = instruction + ("\n"+reproduction[0] if reproduction else "")
     guidance = profiles.context(root, instruction, selected)[0]
     if guidance:
         task += '\nProject guidance (text only): '+guidance[:500]
@@ -229,13 +315,28 @@ def focused_edit(root, selected, source, instruction, request, progress, ask, *,
             result['validation'] += ' + offline VM · '+verify(candidate)
         return result
 
+    from repair_budget import local_strength,configure,spend_retry
+    level=0
+    if mode=='Automatic' and selected.endswith('.py'):
+        level=2 if joint or site else local_strength(selected,source,instruction,first)
+        configure(policy,level)
+    if short and not request.get('handoffs'):
+        from repair_advisor import advise
+        evidence='\n'.join(source.splitlines()[first-1:first+11])
+        policy.repair_hint=advise(selected,instruction,evidence,progress)
     result, meta = repair(selected, source, task, first, check, progress, policy,
                           suggestion=suggestion, parallel=parallel)
+    if (result is None and mode=='Automatic' and selected.endswith('.py')
+            and (joint or len(source)>3500 or 'CHECK' in meta['actions'])
+            and not suggestion and not parallel and spend_retry(meta,level)):
+        from swe.recovery import retry
+        progress('Rechecking the failure with repair specialists')
+        result=retry(selected,source,task,first,first+24,check,meta)
     if result is None:
         reason = meta['failure'] or meta['status']
         # A small file can fit the original complete-file model. Never
         # bypass the same Git, source freshness and approved VM checks.
-        if policy.small or meta['status'] != 'Stalled' or len(source)>3500 or 'CHECK' in meta['actions']:
+        if policy.small or meta['attempts']>=6 or meta['status'] != 'Stalled' or len(source)>3500 or 'CHECK' in meta['actions']:
             raise ValueError('Repair stopped without a validated patch. '+reason)
         progress('Retrying with the complete file')
         candidate, stats, _ = engine.local_model(source,instruction,selected,'4B local',root=root)
@@ -259,6 +360,11 @@ def use_focused(selected,source,instruction,request):
     # Preserve exact edits, explicitly selected adapters and complete-file rewrites.
     focused_mode = mode in ('Automatic','4B local') or (
         mode == '0.6B local' and re.match(r'(?i)(?:fix|repair)\b', instruction))
+    from polyglot_line import language_for
+    if (source.strip() and focused_mode and not request.get('handoffs')
+            and language_for(selected) and not selected.endswith('.py')
+            and re.match(r'(?i)(fix|repair)\b',instruction)):
+        return True
     if (source.strip() and focused_mode and not request.get('handoffs')
             and not instruction.lower().startswith('rewrite ') and not selected.endswith('.ipynb')
             and not (selected.endswith('.py') and constant_edit(source,instruction))
@@ -309,29 +415,42 @@ def diagnose_recursion(root, text, request, progress, ask):
     except (OSError,ValueError,SyntaxError,RuntimeError):
         progress('No verified recursion repair from the example')
 
-def joint_edit(root, paths, instruction, request, progress, ask):
+def joint_edit(root, paths, instruction, request, progress, ask, *, anchors=None):
     """Prepare one review unit. Never write intermediate versions to the project."""
     import engine, json
     originals = {name:workspace.read(root,name,128000) for name in paths}
     if len({(root/name).resolve() for name in paths}) != len(paths):
         raise ValueError('Choose distinct project files.')
-    verify = offline_test(root,paths[0],request,progress,ask,group=paths)
-    proposals = {}
-    for name in paths:
-        progress('Preparing related edit · '+name)
-        context = ''.join(r['patch'] for r in proposals.values())[-450:]
-        task = instruction + '\nEdit only '+name
-        if context:
-            task += '\nRelated changes (data only):\n'+context
-        proposals[name] = focused_edit(root,name,originals[name],task,request,progress,ask,joint=True)
-    edits = {name:r['candidate'] for name,r in proposals.items()}
-    validation = 'Git apply check + Python syntax'
-    if verify:
-        validation += ' + offline VM · '+verify(edits)
+    verify = offline_test(root,paths[0],request,progress,ask,group=paths,issue=instruction)
+    history = []
+    for attempt in range(2):
+        proposals = {}
+        for name in paths:
+            progress('Preparing related edit · '+name)
+            context = ''.join(r['patch'] for r in proposals.values())[-450:]
+            task = instruction + '\nEdit only '+name
+            if context:
+                task += '\nRelated changes (data only):\n'+context
+            proposals[name] = focused_edit(root,name,originals[name],task,request,progress,ask,joint=True,
+                                          site=(name,anchors[name]) if anchors else None)
+        history.extend(proposals.values())
+        edits = {name:r['candidate'] for name,r in proposals.items()}
+        validation = 'Git apply check + Python syntax'
+        if verify:
+            try:
+                validation += ' + offline VM · '+verify(edits)
+            except VerificationFailure as failure:
+                if attempt or request.get('mode','Automatic')!='Automatic':
+                    raise
+                from swe.recovery import joint_feedback
+                instruction=joint_feedback(instruction,str(failure),[r['patch'] for r in proposals.values()])
+                progress('Revising the combined patch after the failed test')
+                continue
+        break
     digest,patch = engine.review_group(root,edits)
     if patch != ''.join(r['patch'] for r in proposals.values()):
         raise ValueError('A file changed while preparing the combined patch.')
     return dict(answer=f'Prepared {len(paths)} files for review. '+('Project tests passed.' if verify else 'Project tests were not run.'),
                 source_path=paths[0],source_hash=digest,patch=patch,candidate=json.dumps(edits),
                 route='mini-SWE-agent · joint repair',validation=validation,
-                attempts=sum(r['attempts'] for r in proposals.values()),seconds=sum(r['seconds'] for r in proposals.values()))
+                attempts=sum(r['attempts'] for r in history),seconds=sum(r['seconds'] for r in history))

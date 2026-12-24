@@ -1,0 +1,460 @@
+{
+  "phase": "python-line-v1",
+  "base": "f5a0d9dd3efa73510542a8023d610ff26be2b4b020d181cfc4bedaa1fcc5dd9e",
+  "weights": {
+    "collections": [
+      "188eade802b97ec1753fa01369f2bff3287946069d0aa9b66f8af2a6824dbc71",
+      12.0
+    ],
+    "bounds": [
+      "92ef18f8dc0fa80a90994f2b6434d105775f76ad27e8f15aca4525dd594c746b",
+      12.0
+    ]
+  },
+  "recipes": {
+    "collections": [
+      [
+        "collections",
+        1.0
+      ]
+    ],
+    "bounds": [
+      [
+        "bounds",
+        1.0
+      ]
+    ],
+    "bounds+collections": [
+      [
+        "bounds",
+        0.5
+      ],
+      [
+        "collections",
+        0.5
+      ]
+    ]
+  },
+  "train": [
+    [
+      "Add up all scores and return the total.\nreturn max(scores)",
+      {
+        "base": [
+          false,
+          4
+        ],
+        "bounds": [
+          false,
+          1
+        ],
+        "collections": [
+          true,
+          4
+        ],
+        "bounds+collections": [
+          false,
+          1
+        ]
+      }
+    ],
+    [
+      "Return a set of unique scores.\nreturn list(scores)",
+      {
+        "base": [
+          false,
+          13
+        ],
+        "bounds": [
+          false,
+          1
+        ],
+        "collections": [
+          true,
+          4
+        ],
+        "bounds+collections": [
+          false,
+          1
+        ]
+      }
+    ],
+    [
+      "Include scores whose length equals the cap in the limit.\nif len(scores) < cap:",
+      {
+        "base": [
+          false,
+          7
+        ],
+        "bounds": [
+          true,
+          7
+        ],
+        "collections": [
+          false,
+          1
+        ],
+        "bounds+collections": [
+          false,
+          1
+        ]
+      }
+    ],
+    [
+      "Handle empty scores before checking whether the first element is None. Treat an empty sequence as missing.\nif scores[0] is None:",
+      {
+        "base": [
+          false,
+          8
+        ],
+        "bounds": [
+          false,
+          10
+        ],
+        "collections": [
+          false,
+          1
+        ],
+        "bounds+collections": [
+          false,
+          1
+        ]
+      }
+    ],
+    [
+      "Add up all entries and return the total.\nreturn max(entries)",
+      {
+        "base": [
+          false,
+          4
+        ],
+        "bounds": [
+          false,
+          1
+        ],
+        "collections": [
+          true,
+          4
+        ],
+        "bounds+collections": [
+          false,
+          1
+        ]
+      }
+    ],
+    [
+      "Return a set of unique entries.\nreturn list(entries)",
+      {
+        "base": [
+          false,
+          4
+        ],
+        "bounds": [
+          false,
+          1
+        ],
+        "collections": [
+          true,
+          4
+        ],
+        "bounds+collections": [
+          false,
+          1
+        ]
+      }
+    ],
+    [
+      "Include entries whose length equals the cap in the limit.\nif len(entries) < cap:",
+      {
+        "base": [
+          false,
+          7
+        ],
+        "bounds": [
+          true,
+          7
+        ],
+        "collections": [
+          false,
+          1
+        ],
+        "bounds+collections": [
+          false,
+          1
+        ]
+      }
+    ],
+    [
+      "Handle empty entries before checking whether the first element is None. Treat an empty sequence as missing.\nif entries[0] is None:",
+      {
+        "base": [
+          false,
+          8
+        ],
+        "bounds": [
+          false,
+          10
+        ],
+        "collections": [
+          false,
+          1
+        ],
+        "bounds+collections": [
+          false,
+          1
+        ]
+      }
+    ],
+    [
+      "Add up all quantities and return the total.\nreturn max(quantities)",
+      {
+        "base": [
+          false,
+          6
+        ],
+        "bounds": [
+          false,
+          1
+        ],
+        "collections": [
+          true,
+          6
+        ],
+        "bounds+collections": [
+          false,
+          1
+        ]
+      }
+    ],
+    [
+      "Return a set of unique quantities.\nreturn list(quantities)",
+      {
+        "base": [
+          false,
+          6
+        ],
+        "bounds": [
+          false,
+          1
+        ],
+        "collections": [
+          true,
+          6
+        ],
+        "bounds+collections": [
+          false,
+          1
+        ]
+      }
+    ],
+    [
+      "Include quantities whose length equals the cap in the limit.\nif len(quantities) < cap:",
+      {
+        "base": [
+          false,
+          9
+        ],
+        "bounds": [
+          true,
+          9
+        ],
+        "collections": [
+          false,
+          1
+        ],
+        "bounds+collections": [
+          false,
+          1
+        ]
+      }
+    ],
+    [
+      "Handle empty quantities before checking whether the first element is None. Treat an empty sequence as missing.\nif quantities[0] is None:",
+      {
+        "base": [
+          false,
+          8
+        ],
+        "bounds": [
+          false,
+          10
+        ],
+        "collections": [
+          false,
+          1
+        ],
+        "bounds+collections": [
+          false,
+          1
+        ]
+      }
+    ],
+    [
+      "Add up all widgets and return the total.\nreturn max(widgets)",
+      {
+        "base": [
+          false,
+          5
+        ],
+        "bounds": [
+          false,
+          1
+        ],
+        "collections": [
+          true,
+          5
+        ],
+        "bounds+collections": [
+          false,
+          1
+        ]
+      }
+    ],
+    [
+      "Return a set of unique widgets.\nreturn list(widgets)",
+      {
+        "base": [
+          false,
+          7
+        ],
+        "bounds": [
+          false,
+          1
+        ],
+        "collections": [
+          true,
+          5
+        ],
+        "bounds+collections": [
+          false,
+          1
+        ]
+      }
+    ],
+    [
+      "Include widgets whose length equals the cap in the limit.\nif len(widgets) < cap:",
+      {
+        "base": [
+          false,
+          8
+        ],
+        "bounds": [
+          true,
+          8
+        ],
+        "collections": [
+          false,
+          1
+        ],
+        "bounds+collections": [
+          false,
+          1
+        ]
+      }
+    ],
+    [
+      "Handle empty widgets before checking whether the first element is None. Treat an empty sequence as missing.\nif widgets[0] is None:",
+      {
+        "base": [
+          false,
+          8
+        ],
+        "bounds": [
+          false,
+          10
+        ],
+        "collections": [
+          false,
+          1
+        ],
+        "bounds+collections": [
+          false,
+          1
+        ]
+      }
+    ],
+    [
+      "Add up all batches and return the total.\nreturn max(batches)",
+      {
+        "base": [
+          false,
+          5
+        ],
+        "bounds": [
+          false,
+          1
+        ],
+        "collections": [
+          true,
+          5
+        ],
+        "bounds+collections": [
+          false,
+          1
+        ]
+      }
+    ],
+    [
+      "Return a set of unique batches.\nreturn list(batches)",
+      {
+        "base": [
+          false,
+          5
+        ],
+        "bounds": [
+          false,
+          1
+        ],
+        "collections": [
+          true,
+          5
+        ],
+        "bounds+collections": [
+          false,
+          1
+        ]
+      }
+    ],
+    [
+      "Include batches whose length equals the cap in the limit.\nif len(batches) < cap:",
+      {
+        "base": [
+          false,
+          16
+        ],
+        "bounds": [
+          true,
+          8
+        ],
+        "collections": [
+          false,
+          1
+        ],
+        "bounds+collections": [
+          false,
+          1
+        ]
+      }
+    ],
+    [
+      "Handle empty batches before checking whether the first element is None. Treat an empty sequence as missing.\nif batches[0] is None:",
+      {
+        "base": [
+          false,
+          8
+        ],
+        "bounds": [
+          false,
+          10
+        ],
+        "collections": [
+          false,
+          1
+        ],
+        "bounds+collections": [
+          false,
+          1
+        ]
+      }
+    ]
+  ]
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "lang": "python",
+    "consumer": "import csv\nfrom freight import pallet_count\n\ndef prepare_manifest(path):\n    with open(path, newline='') as stream:\n        rows = csv.DictReader(stream)\n        return [pallet_count(int(row['cartons']), 48) for row in rows]",
+    "provider": "def pallet_count(cartons, capacity):\n    return (cartons + capacity - 1) // capacity",
+    "distractor": "def pallet_count(aisles, racks):\n    return aisles * racks",
+    "goal": "Fix manifest generation so partially filled pallets are included in the required pallet count.",
+    "symbol": "pallet_count"
+  },
+  {
+    "lang": "python",
+    "consumer": "from sanitation import collection_day\n\ndef district_notice(district, weekday):\n    scheduled = collection_day(weekday, district['delay'])\n    return f\"Collection scheduled for {scheduled}\"",
+    "provider": "def collection_day(weekday, delay):\n    days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']\n    return days[(weekday + delay) % 7]",
+    "distractor": "def collection_day(timestamp):\n    return timestamp.date().isoformat()",
+    "goal": "Repair collection notices so holiday delays roll over correctly into the following week.",
+    "symbol": "collection_day"
+  },
+  {
+    "lang": "python",
+    "consumer": "import json\nfrom reservoir import advance_level\n\ndef run_cycle(config_path):\n    with open(config_path) as source:\n        state = json.load(source)\n    return advance_level(state['level'], state['inflow'], state['release'])",
+    "provider": "def advance_level(level, inflow, release):\n    return max(0.0, level + inflow - release)",
+    "distractor": "def advance_level(score, threshold, bonus):\n    return score // threshold + bonus",
+    "goal": "Correct the reservoir simulation update so releases cannot produce a negative water level.",
+    "symbol": "advance_level"
+  },
+  {
+    "lang": "javascript",
+    "consumer": "import { parkingFee } from './meter.js';\n\nexport function renderReceipt(minutes) {\n  const cents = parkingFee(minutes, 125, 1000);\n  return `$${(cents / 100).toFixed(2)}`;\n}",
+    "provider": "export function parkingFee(duration, hourlyRate, dailyCap) {\n  return Math.min(Math.ceil(duration / 60) * hourlyRate, dailyCap);\n}",
+    "distractor": "export function parkingFee(zoneCode, rates) {\n  return rates[zoneCode] ?? 0;\n}",
+    "goal": "Fix parking receipts to charge for each started hour without exceeding the daily maximum.",
+    "symbol": "parkingFee"
+  },
+  {
+    "lang": "javascript",
+    "consumer": "import { stepPosition } from './motion.js';\n\nexport function tick(vehicle, seconds) {\n  vehicle.position = stepPosition(vehicle.position, vehicle.speed, seconds);\n  return vehicle;\n}",
+    "provider": "export function stepPosition(position, velocity, elapsed) {\n  return position + velocity * elapsed;\n}",
+    "distractor": "export function stepPosition(index, direction, length) {\n  return (index + direction + length) % length;\n}",
+    "goal": "Repair vehicle movement so the simulated distance accounts for elapsed time.",
+    "symbol": "stepPosition"
+  },
+  {
+    "lang": "javascript",
+    "consumer": "import { readFile } from 'node:fs/promises';\nimport { dispatchBatch } from './warehouse.js';\n\nexport async function loadDispatch(filename, limit) {\n  const orders = JSON.parse(await readFile(filename, 'utf8'));\n  return dispatchBatch(orders, limit);\n}",
+    "provider": "export function dispatchBatch(orders, capacity) {\n  return orders.filter(order => order.ready).slice(0, capacity);\n}",
+    "distractor": "export function dispatchBatch(events, channel, publish) {\n  return events.map(event => publish(channel, event));\n}",
+    "goal": "Restore outbound batch selection so only ready orders are loaded up to truck capacity.",
+    "symbol": "dispatchBatch"
+  },
+  {
+    "lang": "typescript",
+    "consumer": "import { nextPopulation } from './growth';\n\nexport function forecast(initial: number, rates: number[]): number[] {\n  let current = initial;\n  return rates.map(rate => {\n    current = nextPopulation(current, rate);\n    return current;\n  });\n}",
+    "provider": "export function nextPopulation(population: number, growthRate: number): number {\n  return Math.max(0, Math.round(population * (1 + growthRate)));\n}",
+    "distractor": "export function nextPopulation(candidates: string[], survivors: number): string[] {\n  return candidates.slice(0, survivors);\n}",
+    "goal": "Fix the population forecast to compound each period's growth rate and return whole individuals.",
+    "symbol": "nextPopulation"
+  },
+  {
+    "lang": "typescript",
+    "consumer": "import { shippingZone } from './routing';\n\ntype Parcel = { destination: string; weightKg: number };\n\nexport function labelFor(parcel: Parcel): string {\n  const zone = shippingZone(parcel.destination);\n  return `${zone}-${parcel.weightKg}kg`;\n}",
+    "provider": "export function shippingZone(postalCode: string): string {\n  const prefix = postalCode.trim().slice(0, 2);\n  return prefix === '10' ? 'LOCAL' : 'REGIONAL';\n}",
+    "distractor": "export function shippingZone(origin: number, destination: number): number {\n  return Math.abs(destination - origin);\n}",
+    "goal": "Repair parcel labels so routing zones are determined from the destination postal prefix.",
+    "symbol": "shippingZone"
+  },
+  {
+    "lang": "typescript",
+    "consumer": "import { writeFile } from 'node:fs/promises';\nimport { servicePriority } from './maintenance';\n\nexport async function saveQueue(path: string, ages: number[]): Promise<void> {\n  const priorities = ages.map(days => servicePriority(days, 7, 21));\n  await writeFile(path, JSON.stringify(priorities));\n}",
+    "provider": "export function servicePriority(ageDays: number, warning: number, overdue: number): string {\n  if (ageDays >= overdue) return 'urgent';\n  return ageDays >= warning ? 'review' : 'normal';\n}",
+    "distractor": "export function servicePriority(base: number, multiplier: number, offset: number): number {\n  return base * multiplier + offset;\n}",
+    "goal": "Correct exported maintenance priorities so requests are classified at the configured age thresholds.",
+    "symbol": "servicePriority"
+  },
+  {
+    "lang": "go",
+    "consumer": "package freight\n\nfunc LoadingPlan(weights []int, limit int) int {\n    total := 0\n    for _, weight := range weights {\n        total += weight\n    }\n    return TruckCount(total, limit)\n}",
+    "provider": "package freight\n\nfunc TruckCount(payload int, capacity int) int {\n    return (payload + capacity - 1) / capacity\n}",
+    "distractor": "package freight\n\nfunc TruckCount(registrations []string) int {\n    return len(registrations)\n}",
+    "goal": "Fix the loading planner to round up the number of trucks required for the combined payload.",
+    "symbol": "TruckCount"
+  },
+  {
+    "lang": "go",
+    "consumer": "package transit\n\nimport \"fmt\"\n\nfunc PlatformDisplay(now int, interval int) string {\n    wait := NextDeparture(now, interval)\n    return fmt.Sprintf(\"Arrives in %d min\", wait)\n}",
+    "provider": "package transit\n\nfunc NextDeparture(currentMinute int, headway int) int {\n    return (headway - currentMinute%headway) % headway\n}",
+    "distractor": "package transit\n\nfunc NextDeparture(stopIndex int, stopCount int) int {\n    return (stopIndex + 1) % stopCount\n}",
+    "goal": "Repair the platform display so it shows zero wait when a scheduled departure is due.",
+    "symbol": "NextDeparture"
+  },
+  {
+    "lang": "go",
+    "consumer": "package simulation\n\nimport (\n    \"fmt\"\n    \"os\"\n)\n\nfunc SaveTemperature(path string, current float64) error {\n    updated := CoolStep(current, 20.0, 0.15)\n    return os.WriteFile(path, []byte(fmt.Sprintf(\"%.2f\", updated)), 0644)\n}",
+    "provider": "package simulation\n\nfunc CoolStep(temperature, ambient, coefficient float64) float64 {\n    return temperature - coefficient*(temperature-ambient)\n}",
+    "distractor": "package simulation\n\nfunc CoolStep(remaining, decrement int) int {\n    if remaining < decrement {\n        return 0\n    }\n    return remaining - decrement\n}",
+    "goal": "Fix the saved thermal simulation result to move the temperature toward ambient conditions.",
+    "symbol": "CoolStep"
+  },
+  {
+    "lang": "rust",
+    "consumer": "use crate::water::bill_amount;\n\npub fn invoice(readings: &[u64], unit_price: u64) -> Vec<u64> {\n    readings.windows(2)\n        .map(|pair| bill_amount(pair[0], pair[1], unit_price))\n        .collect()\n}",
+    "provider": "pub fn bill_amount(previous: u64, current: u64, rate: u64) -> u64 {\n    current.saturating_sub(previous) * rate\n}",
+    "distractor": "pub fn bill_amount(items: &[u64], discount: u64) -> u64 {\n    items.iter().sum::<u64>().saturating_sub(discount)\n}",
+    "goal": "Repair water invoices to charge for consumption between consecutive meter readings.",
+    "symbol": "bill_amount"
+  },
+  {
+    "lang": "rust",
+    "consumer": "use crate::traffic::queue_step;\n\npub fn simulate(initial: usize, arrivals: &[usize]) -> Vec<usize> {\n    let mut waiting = initial;\n    arrivals.iter().map(|&incoming| {\n        waiting = queue_step(waiting, incoming, 5);\n        waiting\n    }).collect()\n}",
+    "provider": "pub fn queue_step(waiting: usize, arrivals: usize, throughput: usize) -> usize {\n    (waiting + arrivals).saturating_sub(throughput)\n}",
+    "distractor": "pub fn queue_step(cursor: usize, stride: usize, slots: usize) -> usize {\n    (cursor + stride) % slots\n}",
+    "goal": "Correct the traffic simulation so each interval adds arriving vehicles and removes up to five waiting vehicles.",
+    "symbol": "queue_step"
+  },
+  {
+    "lang": "rust",
+    "consumer": "use std::fs;\nuse crate::inventory::reorder_units;\n\npub fn replenish(path: &str, target: u32) -> std::io::Result<Vec<u32>> {\n    let data = fs::read_to_string(path)?;\n    Ok(data.lines()\n        .filter_map(|line| line.trim().parse::<u32>().ok())\n        .map(|stock| reorder_units(stock, target))\n        .collect())\n}",
+    "provider": "pub fn reorder_units(on_hand: u32, desired: u32) -> u32 {\n    desired.saturating_sub(on_hand)\n}",
+    "distractor": "pub fn reorder_units(values: &mut [u32]) {\n    values.sort_unstable();\n}",
+    "goal": "Fix warehouse replenishment calculations to request only the units missing from the target stock level.",
+    "symbol": "reorder_units"
+  },
+  {
+    "lang": "swift",
+    "consumer": "func simulateBattery(samples: [Double], initial: Double) -> [Double] {\n    var charge = initial\n    return samples.map { usage in\n        charge = batteryStep(charge, usage)\n        return charge\n    }\n}",
+    "provider": "func batteryStep(_ remaining: Double, _ consumption: Double) -> Double {\n    return max(0.0, remaining - consumption)\n}",
+    "distractor": "func batteryStep(_ voltage: Double, _ minimum: Double, _ maximum: Double) -> Double {\n    return (voltage - minimum) / (maximum - minimum)\n}",
+    "goal": "Repair the battery simulation to subtract each consumption sample without allowing negative charge.",
+    "symbol": "batteryStep"
+  },
+  {
+    "lang": "swift",
+    "consumer": "import Foundation\n\nfunc exportLabels(_ weights: [Int], to file: URL) throws {\n    let labels = weights.map { parcelClass($0, 500, 2000) }\n    try labels.joined(separator: \"\\n\").write(to: file, atomically: true, encoding: .utf8)\n}",
+    "provider": "func parcelClass(_ grams: Int, _ smallLimit: Int, _ mediumLimit: Int) -> String {\n    if grams <= smallLimit { return \"Small\" }\n    return grams <= mediumLimit ? \"Medium\" : \"Large\"\n}",
+    "distractor": "func parcelClass(_ length: Int, _ width: Int, _ height: Int) -> String {\n    return length * width * height > 10000 ? \"Bulky\" : \"Standard\"\n}",
+    "goal": "Fix exported shipping labels to classify parcels by weight rather than package volume.",
+    "symbol": "parcelClass"
+  },
+  {
+    "lang": "swift",
+    "consumer": "func librarySummary(loans: [Int], allowance: Int) -> String {\n    let total = loans.reduce(0) { sum, days in\n        sum + overdueDays(days, allowance)\n    }\n    return \"Total overdue days: \\(total)\"\n}",
+    "provider": "func overdueDays(_ borrowedDays: Int, _ loanPeriod: Int) -> Int {\n    return max(0, borrowedDays - loanPeriod)\n}",
+    "distractor": "func overdueDays(_ deadlines: [Int], _ today: Int, _ grace: Int) -> Int {\n    return deadlines.filter { $0 + grace < today }.count\n}",
+    "goal": "Correct the municipal library summary to total days beyond the permitted loan period for each item.",
+    "symbol": "overdueDays"
+  }
+]

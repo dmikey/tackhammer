@@ -9,10 +9,10 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / 'coding-model.example.json'
 
 
-def assets():
+def assets(*, middle=True):
     spec = json.loads(MANIFEST.read_text())
     source = Path(os.environ.get('TACKHAMMER_Q35_DIR', ROOT / 'model-q35'))
-    for size in ('0.8B', '4B'):
+    for size in (('0.8B','2B','4B') if middle else ('0.8B','4B')):
         item = spec[size]
         if item['path'] != 'model-q35/' + size:
             raise ValueError('Expected portable model directory')
@@ -31,13 +31,20 @@ def verify(path, expected):
 
 
 def bundle(runtime):
-    for src, rel, digest in assets():
+    flag = os.environ.get("TACKHAMMER_BUNDLE_2B", "1")
+    if flag not in ("0", "1"):
+        raise ValueError("TACKHAMMER_BUNDLE_2B must be 0 or 1")
+    middle = flag == "1"
+    for src, rel, digest in assets(middle=middle):
         dest = runtime / rel
         if not dest.exists():
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, dest)
         verify(dest, digest)
-    shutil.copyfile(MANIFEST, runtime / 'coding-model.json')
+    spec = json.loads(MANIFEST.read_text())
+    if not middle:
+        spec.pop("2B", None)
+    (runtime/'coding-model.json').write_text(json.dumps(spec, indent=2))
 
 
 if __name__ == '__main__':

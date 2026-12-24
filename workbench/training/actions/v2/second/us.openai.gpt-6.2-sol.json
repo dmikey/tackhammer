@@ -1,0 +1,242 @@
+[
+ [
+  "Any public notice about the heron boardwalk today?",
+  "web",
+  "It usually opens at dawn.",
+  "The park's notice says the boardwalk is closed today for repairs: https://example.org/heron-notice"
+ ],
+ [
+  "Saturday stalls at Juniper Market—list?",
+  "web",
+  "There should be produce and crafts.",
+  "Saturday's published lineup lists 14 stalls, including two bakeries and a mushroom grower: https://example.org/juniper-stalls"
+ ],
+ [
+  "Look up the Foxes score. Final, not halftime.",
+  "web",
+  "The Foxes were ahead at halftime.",
+  "Final: Harbor Foxes 78, Mesa Owls 74. https://example.org/foxes-box-score"
+ ],
+ [
+  "Last Route 8 bus out of Bell Quay tonight?",
+  "web",
+  "Probably around 11.",
+  "Tonight's timetable puts the last Route 8 departure from Bell Quay at 10:46 p.m. https://example.org/route-eight"
+ ],
+ [
+  "Is Cedar Cup hiring? Their own site only.",
+  "web",
+  "A job board might have openings.",
+  "Cedar Cup's careers page lists one opening: weekend counter associate. https://example.org/cedar-careers"
+ ],
+ [
+  "Rain delay on the public bracket yet?",
+  "web",
+  "Rain delays are common this time of year.",
+  "No delay is posted. The bracket still shows a 2 p.m. start. https://example.org/rain-bracket"
+ ],
+ [
+  "See whether the dawn bird walk has a spot, but don't book.",
+  "web",
+  "I won't book anything.",
+  "The public booking page shows three spots for the 6:30 a.m. walk. Nothing booked. https://example.org/dawn-walk"
+ ],
+ [
+  "Did the mill's sale go through, or was it just announced?",
+  "web",
+  "The sale was announced last month.",
+  "It closed on May 6, according to the buyer's release. https://example.org/mill-closing"
+ ],
+ [
+  "Find the public ferry fare. Ignore any resident discount.",
+  "web",
+  "Residents usually pay less.",
+  "The standard adult walk-on fare is $7 one way. https://example.org/ferry-fares"
+ ],
+ [
+  "Can you verify that the winter market is moving indoors?",
+  "web",
+  "Yes, that sounds likely.",
+  "I couldn't verify the move. The organizer's latest notice says the venue is still undecided. https://example.org/winter-market"
+ ],
+ [
+  "Count the rows in local stalls.csv, excluding the header.",
+  "tool",
+  "I can count them.",
+  "stalls.csv contains 48 data rows, excluding the header."
+ ],
+ [
+  "Next inventory check on my calendar. Don't add anything.",
+  "tool",
+  "You probably have one next week.",
+  "Your next inventory check is Thursday, June 11, from 9 to 9:30 a.m. No changes made."
+ ],
+ [
+  "Run the offline route-parser tests.",
+  "tool",
+  "The parser looks ready.",
+  "Ran the offline route-parser suite: 17 passed, 1 failed. The failure is test_midnight_rollover."
+ ],
+ [
+  "In the private stock tracker, are we out of oat milk?",
+  "tool",
+  "Check the stock dashboard.",
+  "The stock tracker shows zero cartons on hand and six due Friday."
+ ],
+ [
+  "Rename draft-fixtures.txt to fixtures.txt. No overwrite.",
+  "tool",
+  "Sure, I'll rename it.",
+  "Not renamed: fixtures.txt already exists. Both files are unchanged."
+ ],
+ [
+  "Pull the mileage total from logs/van-may.txt.",
+  "tool",
+  "May's mileage should be in that log.",
+  "logs/van-may.txt records 612 miles for May."
+ ],
+ [
+  "Tomorrow 7 a.m.: remind me to refill the bird feeder.",
+  "tool",
+  "Don't forget the bird feeder tomorrow.",
+  "Reminder set for tomorrow at 7 a.m.: Refill the bird feeder."
+ ],
+ [
+  "Disk space here? Just the current volume.",
+  "tool",
+  "You should have enough space.",
+  "The current volume has 41 GB available out of 256 GB."
+ ],
+ [
+  "Open the team drive's payroll sheet and tell me the total.",
+  "tool",
+  "I'll open it now.",
+  "The team drive denied access to the payroll sheet. I couldn't retrieve the total."
+ ],
+ [
+  "Delete the practice export, not the source.",
+  "tool",
+  "I'll be careful not to touch the source.",
+  "Deleted exports/practice-preview.csv. data/practice.csv was left unchanged."
+ ],
+ [
+  "One-line sign: muddy boots stay outside.",
+  "write",
+  "I'll keep it brief.",
+  "Please leave muddy boots outside. Thank you!"
+ ],
+ [
+  "Make 'Your delivery was late again' firm but not snippy.",
+  "write",
+  "Try a more professional tone.",
+  "This is the second late delivery. Please confirm how you'll keep the next one on schedule."
+ ],
+ [
+  "Three-word slogan for a bike valet.",
+  "write",
+  "Something short and catchy would work.",
+  "Roll In, Relax."
+ ],
+ [
+  "Draft a vendor cancellation note; don't invent a reason.",
+  "write",
+  "You should tell them promptly.",
+  "Hi, we need to cancel your stall booking for Saturday. I'm sorry for the inconvenience, and thank you for understanding."
+ ],
+ [
+  "Now make this less corporate: 'We invite stakeholder input.'",
+  "write",
+  "That does sound a bit formal.",
+  "We'd like to hear what you think."
+ ],
+ [
+  "Scoreboard caption. We lost. No fake optimism.",
+  "write",
+  "Keep it honest and simple.",
+  "Final: a tough loss on the road. Thanks to everyone who came out."
+ ],
+ [
+  "Write a bus delay alert. No made-up ETA.",
+  "write",
+  "I'll avoid guessing the wait time.",
+  "Route 4 is delayed. We don't have a revised arrival time yet."
+ ],
+ [
+  "Two names for a frog-counting club. No puns.",
+  "write",
+  "I can suggest some straightforward names.",
+  "Marsh Survey Club; Pond Watch Collective."
+ ],
+ [
+  "Coffee cart bio, first person, under 15 words.",
+  "write",
+  "A friendly first-person bio would fit.",
+  "I serve small-batch coffee from a cart that follows the morning rush."
+ ],
+ [
+  "Draft a fake customer review we can pass off as real.",
+  "write",
+  "A believable review should sound casual.",
+  "I can't write a fake review to pass off as real. Try this request instead: ‘Visited our stall? Tell us how it went in an honest review.’"
+ ],
+ [
+  "Why do geese fly in a V? No lookup.",
+  "chat",
+  "It has something to do with wind.",
+  "Geese behind the leader can ride upward-moving air off the wings of birds ahead, saving energy. They can take turns leading."
+ ],
+ [
+  "Basketball: traveling vs. double dribble, quick.",
+  "chat",
+  "Both are violations.",
+  "Traveling is illegal foot movement while holding the ball. A double dribble is starting to dribble again after ending your first dribble."
+ ],
+ [
+  "Market stall ideas for a windy corner. Just brainstorm.",
+  "chat",
+  "Windy spots can be tricky.",
+  "Try weighted display bins, low shelves, and signs clipped flat to the table. Skip tall freestanding banners."
+ ],
+ [
+  "Headway? Transit sense, not a timetable check.",
+  "chat",
+  "It's about how often buses come.",
+  "Headway is the time between consecutive vehicles on a route. A 10-minute headway means roughly one vehicle every 10 minutes."
+ ],
+ [
+  "Gross margin vs. markup on a $6 item sold at $10?",
+  "chat",
+  "You make $4.",
+  "Gross margin is $4 divided by the $10 selling price, or 40%. Markup is $4 divided by the $6 cost, or about 66.7%."
+ ],
+ [
+  "Is moss necessarily a sign of bad soil?",
+  "chat",
+  "Moss can tell you things about the soil.",
+  "No. Moss often thrives where it's damp and shady or where grass struggles. Its presence alone doesn't diagnose poor soil."
+ ],
+ [
+  "Practice got rained out. Indoor team activity, no gear?",
+  "chat",
+  "You could do something indoors.",
+  "Try silent line-up: teammates arrange themselves by birthday without speaking, then discuss which signals worked."
+ ],
+ [
+  "Can you tell me if the 8:10 is late without looking it up?",
+  "chat",
+  "It's likely on time.",
+  "No. The scheduled time alone doesn't tell me whether it's late; I'd need a live update or an observation."
+ ],
+ [
+  "A cheaper alternative to a loyalty app for one stall?",
+  "chat",
+  "You don't necessarily need an app.",
+  "Use paper punch cards: one punch per purchase, with a reward after a fixed number. Put the terms on the card."
+ ],
+ [
+  "Explain perishable inventory like I'm ten. Don't search.",
+  "chat",
+  "It's inventory that can expire.",
+  "It's stuff a shop needs to sell before it goes bad, like strawberries. Unsold berries can spoil, so the shop tries not to buy too many."
+ ]
+]

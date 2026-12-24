@@ -1,0 +1,54 @@
+{
+  "sha256": "6b485249e376771f31a813ead22d6267af9745902cd44ac73682e92c7a0cb4e2",
+  "folds": [
+    {
+      "fold": 0,
+      "rows": 40,
+      "without_memory": 40,
+      "retrieved": 40,
+      "accepted": 36,
+      "accepted_correct": 36,
+      "abstained_errors": 0,
+      "improved": 0,
+      "worsened": 0
+    },
+    {
+      "fold": 1,
+      "rows": 40,
+      "without_memory": 40,
+      "retrieved": 40,
+      "accepted": 37,
+      "accepted_correct": 37,
+      "abstained_errors": 0,
+      "improved": 0,
+      "worsened": 0
+    },
+    {
+      "fold": 2,
+      "rows": 40,
+      "without_memory": 40,
+      "retrieved": 40,
+      "accepted": 39,
+      "accepted_correct": 39,
+      "abstained_errors": 0,
+      "improved": 0,
+      "worsened": 0
+    }
+  ],
+  "blind": {
+    "rows": 200,
+    "without_memory": 173,
+    "retrieved": 173,
+    "accepted": 173,
+    "accepted_correct": 158,
+    "helped": 0,
+    "hurt": 0,
+    "by_expert": {
+      "recall": 31,
+      "edit": 40,
+      "explain": 25,
+      "fresh": 38,
+      "follow": 39
+    }
+  }
+}

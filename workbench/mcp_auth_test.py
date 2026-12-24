@@ -23,7 +23,7 @@ async def main():
         path=req.url.path
         seen.append(path)
         if path=='/mcp':
-            if req.headers.get('authorization')=='Bearer fixture':
+            if req.headers.get('authorization')=='Bearer '+current[0]:
                 return await app(scope,receive,send)
             reply=JSONResponse({},401,headers={'WWW-Authenticate':f'Bearer resource_metadata="{base}/.well-known/oauth-protected-resource/mcp"'})
         elif 'oauth-protected-resource' in path:
@@ -34,11 +34,21 @@ async def main():
             reply=JSONResponse(dict(await req.json(),client_id='public-test'),201)
         elif path=='/token':
             form=parse_qs((await req.body()).decode())
-            assert form['code']==['test-code'] and form['resource']==[resource]
-            assert base64.urlsafe_b64encode(hashlib.sha256(form['code_verifier'][0].encode()).digest()).decode().rstrip('=')==challenge
-            reply=JSONResponse(dict(access_token='fixture',token_type='Bearer',expires_in=3600))
+            exchanges.append(form['grant_type'][0])
+            assert form['resource']==[resource]
+            if form['grant_type']==['authorization_code']:
+                assert form['code']==['test-code']
+                assert base64.urlsafe_b64encode(hashlib.sha256(form['code_verifier'][0].encode()).digest()).decode().rstrip('=')==challenge
+                reply=JSONResponse(dict(access_token='fixture',refresh_token='r1',token_type='Bearer',expires_in=3600))
+            else:
+                assert form['refresh_token']==['r1' if len(exchanges)==2 else 'r2']
+                current[0]='updated-'+str(len(exchanges))
+                rotated={'refresh_token':'r2'} if len(exchanges)==2 else {}
+                reply=JSONResponse(dict(access_token=current[0],token_type='Bearer',expires_in=3600,**rotated))
         else:reply=JSONResponse({},404)
         await reply(scope,receive,send)
+    current=['fixture']
+    exchanges=[]
     challenge=''
     async def redirect(target):
         nonlocal challenge
@@ -54,13 +64,47 @@ async def main():
     from unittest.mock import patch
     server=uvicorn.Server(uvicorn.Config(handler,log_level='error',lifespan='on'))
     task=asyncio.create_task(server.serve(sockets=[sock]))
+    vault=bridge.Keychain(resource)
+    assert not vault.access('read')
+    async def invoke(**plan):
+        return json.loads(await bridge.execute('/mcp '+resource+' tools','','Auto',json.dumps(plan),saved=True))
     try:
         while not server.started:await asyncio.sleep(.02)
         with patch.object(bridge.subprocess,'run',launch):
-            result=await asyncio.wait_for(bridge.execute('/mcp '+resource+' tools',''),12)
-        assert 'hello' in result and '/token' in seen
-        print('OAuth discovery, DCR, PKCE, invalid state rejection and authorized tools/list passed.')
+            # Exercise Settings -> chat handoff with the same saved endpoint.
+            entry=dict(name='Fixture',id='fixture',requiredTools=['hello'])
+            with patch.object(bridge,'official',lambda url:entry if url==resource else None):
+                command='/mcp '+resource+' test fixture'
+                first=json.loads(await bridge.execute(command,'','Ask first',saved=True))
+                assert first['status']=='verified' and first['tools']==['hello']
+                @mcp.tool()
+                def get_release()->str:return 'current'
+                second=json.loads(await bridge.execute(command,'','Ask first',saved=True))
+                assert second['tools']==['get_release','hello']
+            fresh=await invoke(kind='discover',query='get_release')
+            descriptor=next(t for t in fresh['tools'] if t['name']=='get_release')
+            assert (await invoke(kind='call',name='get_release',digest=descriptor['digest'],arguments={}))['output']=='current'
+            assert seen.count('/register')==1
+            catalog=await asyncio.wait_for(invoke(kind='discover',query='hello'),12)
+            tool=next(t for t in catalog['tools'] if t['name']=='hello')
+            call=dict(kind='call',name='hello',digest=tool['digest'],arguments={})
+            assert (await invoke(**call))['output']=='hello'
+            assert exchanges==['authorization_code']
+            state=vault.access('read')
+            assert state['expires'] and state['tokens']['refresh_token']=='r1'
+            state['expires']=1
+            vault.access('write',state)
+            assert (await invoke(**call))['output']=='hello'
+            assert vault.access('read')['tokens']['refresh_token']=='r2'
+            current[0]='revoked'
+            assert (await invoke(**call))['output']=='hello'
+            assert exchanges==['authorization_code','refresh_token','refresh_token'],exchanges
+            assert vault.access('read')['tokens']['refresh_token']=='r2'
+            await bridge.execute('/mcp '+resource+' disconnect','','Auto')
+            assert not vault.access('read')
+        print('OAuth DCR, PKCE, state, Keychain, tool execution, expiry, 401 refresh, rotation and disconnect passed.')
     finally:
+        vault.access('delete')
         print(seen)
         server.should_exit=True
         await task

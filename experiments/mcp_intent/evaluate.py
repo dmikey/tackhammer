@@ -22,9 +22,14 @@ from validation import CASES
 if '--dev' not in sys.argv: cases=CASES
 if '--holdout' in sys.argv:
     from holdout import CASES as cases
+discoveries=0
 def discover(index,**plan):
+    global discoveries
+    discoveries+=1
     assert index==1 and plan['kind']=='discover'
-    return dict(count=12,names=['orchard_item_'+str(i) for i in range(12)])
+    names=['orchard_item_'+str(i) for i in range(12)]
+    return dict(count=len(names),names=names,
+                tools=[dict(name=name,description='',schema={}) for name in names[:8]])
 agent_mcp.exchange=discover
 agent_mcp.ask=lambda *a,**kw:None  # unexpected chooser is scored as an error
 request=dict(_interactive=True,mcp_servers=['Atlas','Orchard'],mcp_keys=['first','second'],
@@ -33,9 +38,13 @@ question='Can you use the Orchard MCP?'
 first=agent_mcp.route(dict(request,instruction=question),None,infer=infer)
 assert first['mcp_context']=='second' and first['answer'].startswith('Yes,')
 def observed(prompt):
+    before=discoveries
     result=agent_mcp.route(dict(request,instruction=prompt,mcp_context=first['mcp_context'],
         history=[dict(user=question,assistant=first['answer'])]),None,infer=infer)
     if result is None:return 'other'
+    if discoveries==before and result.get('route')=='Conversation' and result.get('_receipt')=='waiting':
+        print('Clarified without discovery:',prompt,flush=True)
+        return 'other'
     answer=result['answer']
     if answer.startswith('Yes,'):return 'access'
     if 'orchard_item_11' in answer:return 'list'

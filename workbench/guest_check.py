@@ -29,6 +29,7 @@ poweroff -f
 BASH_BOOT=b"""#!/bin/sh
 export PATH=/bin:/sbin:/usr/bin:/usr/sbin
 cd /tmp || exit 1
+[ -e /dev/null ] || mknod -m 666 /dev/null c 1 3
 echo IMPULSE_BASH_BEGIN
 (ulimit -f 16; timeout -k 2 12 /bin/bash --noprofile --norc /command > /output 2>&1)
 status=$?
@@ -155,8 +156,8 @@ def archive(candidate, shell, destination, *, bash=False, extra=None, boot=None,
             elif item.issym(): entry(name,0o120777,item.linkname.encode())
             elif item.isfile() or item.islnk(): entry(name,0o100000|item.mode,root.extractfile(item).read())
         if bash:
-            from guest_shell import ZSH_FILES
-            packages=BASH_FILES | ZSH_FILES if zsh else BASH_FILES
+            from guest_shell import ZSH_FILES, SSH_FILES
+            packages=BASH_FILES | SSH_FILES | (ZSH_FILES if zsh else {})
             for name,digest in packages.items():
                 if hashlib.sha256((GUEST/name).read_bytes()).hexdigest()!=digest:
                     raise ValueError('Unexpected shell package digest.')
@@ -170,7 +171,7 @@ def archive(candidate, shell, destination, *, bash=False, extra=None, boot=None,
                             if item.issym(): entry(name,0o120777,item.linkname.encode())
                             elif item.isfile(): entry(name,0o100000|item.mode,package.extractfile(item).read())
                             continue
-                        if name!='bin/bash' and not name.startswith(('usr/lib/libreadline.so','usr/lib/libhistory.so','usr/lib/libncurses','usr/lib/libtinfo')):
+                        if name not in ('bin/bash','usr/bin/ssh') and not name.startswith(('usr/lib/libreadline.so','usr/lib/libhistory.so','usr/lib/libncurses','usr/lib/libtinfo')):
                             continue
                         if item.issym(): entry(name,0o120777,item.linkname.encode())
                         elif item.isfile() or item.islnk(): entry(name,0o100000|item.mode,package.extractfile(item).read())
@@ -193,7 +194,10 @@ def check(candidate,suffix,*,bash=False,network=False,shared=None,workspace=None
     for name,digest in DIGESTS.items():
         if hashlib.sha256((GUEST/name).read_bytes()).hexdigest()!=digest:
             raise ValueError('Unexpected VM image digest for '+name)
-    runner=Path(os.environ.get('TACKHAMMER_GUEST', HERE.parent/'Tackhammer.app/Contents/MacOS/ImpulseGuest'))
+    helper = HERE.parent/'Tackhammer.app/Contents/MacOS/ImpulseGuest'
+    if not helper.exists():
+        helper = Path.home()/'Applications/Tackhammer.app/Contents/MacOS/ImpulseGuest'
+    runner=Path(os.environ.get('TACKHAMMER_GUEST', helper))
     with tempfile.TemporaryDirectory() as path:
         init=Path(path)/'initramfs.gz'
         log=Path(path)/'serial.log'
@@ -222,7 +226,9 @@ def check(candidate,suffix,*,bash=False,network=False,shared=None,workspace=None
         if bash:
             import re
             text=log.read_text(errors='replace')
-            answer=re.search(r'IMPULSE_BASH_BEGIN\s*\n(.*?)\nIMPULSE_BASH_EXIT=(\d+)',text,re.S)
+            # Output is untrusted and may itself contain an exit marker.
+            # Only accept the last exit status followed by the guest trailer.
+            answer=re.search(r'IMPULSE_BASH_BEGIN[ \t]*\n(.*)\nIMPULSE_BASH_EXIT=(\d+)\nIMPULSE_GUEST_OK(?:\n|$)',text,re.S)
             if not answer:
                 raise RuntimeError('The Bash guest returned no command receipt.')
             if 'not found' in answer[1] and answer[2]=='127':

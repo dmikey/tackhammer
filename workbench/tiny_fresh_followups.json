@@ -1,0 +1,546 @@
+{
+  "installedOffline": [
+    {
+      "name": "YES0",
+      "prompts": [
+        "Draft a one-sentence welcome to the textile exhibition in Porto on Saturday.",
+        "Make it more personal.",
+        "Use a more formal tone."
+      ],
+      "exit": 0,
+      "seconds": 23.03,
+      "sampledPeak": 3067301488,
+      "sumHighWater": 3084144264,
+      "processes": 2,
+      "samples": 147,
+      "misses": 0,
+      "launches": 1,
+      "turns": [
+        [
+          "1",
+          "Qwen3.5 2B",
+          "unconfirmed",
+          "Join us in Porto this Saturday for a welcome to the textile exhibition."
+        ],
+        [
+          "2",
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "I’d love to see you at the textile exhibition in Porto on Saturday."
+        ],
+        [
+          "3",
+          "Qwen3.5 2B",
+          "unconfirmed",
+          "It is our pleasure to welcome you to the textile exhibition in Porto on Saturday.\n"
+        ]
+      ]
+    },
+    {
+      "name": "YES1",
+      "prompts": [
+        "Write a one-sentence notice for a robotics club in Bath on Wednesday at 6pm.",
+        "When does it start?",
+        "Move it to Monday.",
+        "Which day did I choose?"
+      ],
+      "exit": 0,
+      "seconds": 9.12,
+      "sampledPeak": 2805616360,
+      "sumHighWater": 2819395328,
+      "processes": 2,
+      "samples": 59,
+      "misses": 0,
+      "launches": 1,
+      "turns": [
+        [
+          "1",
+          "Qwen3.5 2B",
+          "unconfirmed",
+          "Join us this Wednesday at 6pm in Bath for our robotics club."
+        ],
+        [
+          "2",
+          "Conversation",
+          "unconfirmed",
+          "Wednesday at 6pm."
+        ],
+        [
+          "3",
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Join us this Monday at 6pm in Bath for our robotics club."
+        ],
+        [
+          "4",
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Monday\n"
+        ]
+      ]
+    },
+    {
+      "name": "YES2",
+      "prompts": [
+        "Tess owns Quarry.",
+        "Spark depends on Quarry.",
+        "Correction: Zoya owns Quarry.",
+        "Who owns Spark’s dependency?",
+        "Who owns Spark?"
+      ],
+      "exit": 0,
+      "seconds": 1.76,
+      "sampledPeak": 88458728,
+      "sumHighWater": 88638952,
+      "processes": 2,
+      "samples": 12,
+      "misses": 0,
+      "launches": 1,
+      "turns": [
+        [
+          "1",
+          "Conversation",
+          "unconfirmed",
+          "I’ll treat Tess as the owner of Quarry in this conversation."
+        ],
+        [
+          "2",
+          "Conversation",
+          "unconfirmed",
+          "Spark depends on Quarry, which Tess owns."
+        ],
+        [
+          "3",
+          "Conversation",
+          "unconfirmed",
+          "I’ll use Zoya instead of Tess for Quarry’s owner."
+        ],
+        [
+          "4",
+          "Conversation",
+          "unconfirmed",
+          "Zoya owns Quarry."
+        ],
+        [
+          "5",
+          "Conversation",
+          "unconfirmed",
+          "You haven’t specified Spark’s owner in these details.\n"
+        ]
+      ]
+    },
+    {
+      "name": "YES3",
+      "prompts": [
+        "Dev owns Birch.",
+        "Nora owns Fern.",
+        "Do Birch and Fern have the same owner?",
+        "Actually, Dev owns Fern.",
+        "Do Birch and Fern share the same owner?"
+      ],
+      "exit": 0,
+      "seconds": 1.74,
+      "sampledPeak": 88016360,
+      "sumHighWater": 88180200,
+      "processes": 2,
+      "samples": 12,
+      "misses": 0,
+      "launches": 1,
+      "turns": [
+        [
+          "1",
+          "Conversation",
+          "unconfirmed",
+          "I’ll treat Dev as the owner of Birch in this conversation."
+        ],
+        [
+          "2",
+          "Conversation",
+          "unconfirmed",
+          "Fern is with Nora."
+        ],
+        [
+          "3",
+          "Conversation",
+          "unconfirmed",
+          "No. Dev owns Birch and Nora owns Fern."
+        ],
+        [
+          "4",
+          "Conversation",
+          "unconfirmed",
+          "I’ll use Dev instead of Nora for Fern’s owner."
+        ],
+        [
+          "5",
+          "Conversation",
+          "unconfirmed",
+          "Yes. Both list Dev as their owner.\n"
+        ]
+      ]
+    }
+  ],
+  "isolatedAuto": [
+    {
+      "name": "NO0",
+      "prompts": [
+        "Draft a one-sentence welcome to the textile exhibition in Porto on Saturday.",
+        "Make it more personal.",
+        "Use a more formal tone."
+      ],
+      "exit": 0,
+      "seconds": 72.61,
+      "sampledPeak": 3140128704,
+      "sumHighWater": 3150008256,
+      "processes": 2,
+      "samples": 437,
+      "misses": 0,
+      "launches": 1,
+      "turns": [
+        [
+          "1",
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Welcome to the textile exhibition in Porto on Saturday."
+        ],
+        [
+          "2",
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "I’d love to see you at the textile exhibition in Porto on Saturday."
+        ],
+        [
+          "3",
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "It is our pleasure to welcome you to the textile exhibition in Porto on Saturday.\n"
+        ]
+      ]
+    },
+    {
+      "name": "NO1",
+      "prompts": [
+        "Write a one-sentence notice for a robotics club in Bath on Wednesday at 6pm.",
+        "When does it start?",
+        "Move it to Monday.",
+        "Which day did I choose?"
+      ],
+      "exit": 0,
+      "seconds": 11.83,
+      "sampledPeak": 3137245120,
+      "sumHighWater": 3150827480,
+      "processes": 2,
+      "samples": 73,
+      "misses": 0,
+      "launches": 1,
+      "turns": [
+        [
+          "1",
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Join the robotics club in Bath on Wednesday at 6pm."
+        ],
+        [
+          "2",
+          "Conversation",
+          "unconfirmed",
+          "Wednesday at 6pm."
+        ],
+        [
+          "3",
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Join the robotics club in Bath on Monday at 6pm."
+        ],
+        [
+          "4",
+          "Qwen3.5 4B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Monday\n"
+        ]
+      ]
+    },
+    {
+      "name": "NO2",
+      "prompts": [
+        "Tess owns Quarry.",
+        "Spark depends on Quarry.",
+        "Correction: Zoya owns Quarry.",
+        "Who owns Spark’s dependency?",
+        "Who owns Spark?"
+      ],
+      "exit": 0,
+      "seconds": 1.99,
+      "sampledPeak": 88589824,
+      "sumHighWater": 88802816,
+      "processes": 2,
+      "samples": 13,
+      "misses": 0,
+      "launches": 1,
+      "turns": [
+        [
+          "1",
+          "Conversation",
+          "unconfirmed",
+          "I’ll treat Tess as the owner of Quarry in this conversation."
+        ],
+        [
+          "2",
+          "Conversation",
+          "unconfirmed",
+          "Spark depends on Quarry, which Tess owns."
+        ],
+        [
+          "3",
+          "Conversation",
+          "unconfirmed",
+          "I’ll use Zoya instead of Tess for Quarry’s owner."
+        ],
+        [
+          "4",
+          "Conversation",
+          "unconfirmed",
+          "Zoya owns Quarry."
+        ],
+        [
+          "5",
+          "Conversation",
+          "unconfirmed",
+          "You haven’t specified Spark’s owner in these details.\n"
+        ]
+      ]
+    },
+    {
+      "name": "NO3",
+      "prompts": [
+        "Dev owns Birch.",
+        "Nora owns Fern.",
+        "Do Birch and Fern have the same owner?",
+        "Actually, Dev owns Fern.",
+        "Do Birch and Fern share the same owner?"
+      ],
+      "exit": 0,
+      "seconds": 1.77,
+      "sampledPeak": 88147456,
+      "sumHighWater": 88409600,
+      "processes": 2,
+      "samples": 12,
+      "misses": 0,
+      "launches": 1,
+      "turns": [
+        [
+          "1",
+          "Conversation",
+          "unconfirmed",
+          "I’ll treat Dev as the owner of Birch in this conversation."
+        ],
+        [
+          "2",
+          "Conversation",
+          "unconfirmed",
+          "Fern is with Nora."
+        ],
+        [
+          "3",
+          "Conversation",
+          "unconfirmed",
+          "No. Dev owns Birch and Nora owns Fern."
+        ],
+        [
+          "4",
+          "Conversation",
+          "unconfirmed",
+          "I’ll use Dev instead of Nora for Fern’s owner."
+        ],
+        [
+          "5",
+          "Conversation",
+          "unconfirmed",
+          "Yes. Both list Dev as their owner.\n"
+        ]
+      ]
+    }
+  ],
+  "initialOffline": [
+    {
+      "name": "YES0",
+      "prompts": [
+        "Draft a one-sentence welcome to the textile exhibition in Porto on Saturday.",
+        "Make it more personal.",
+        "Use a more formal tone."
+      ],
+      "exit": 0,
+      "seconds": 46.52,
+      "sampledPeak": 1096468952,
+      "sumHighWater": 1137363440,
+      "processes": 2,
+      "samples": 290,
+      "misses": 0,
+      "launches": 1,
+      "turns": [
+        [
+          "1",
+          "Qwen3.5 0.8B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Welcome to the textile exhibition in Porto on Saturday."
+        ],
+        [
+          "2",
+          "Qwen3.5 0.8B + Conversation & writing LoRA",
+          "unconfirmed",
+          "I’d love to see you at the textile exhibition in Porto on Saturday."
+        ],
+        [
+          "3",
+          "Qwen3.5 0.8B + Conversation & writing LoRA",
+          "unconfirmed",
+          "It is our pleasure to welcome you to the textile exhibition in Porto on Saturday.\n"
+        ]
+      ]
+    },
+    {
+      "name": "YES1",
+      "prompts": [
+        "Write a one-sentence notice for a robotics club in Bath on Wednesday at 6pm.",
+        "When does it start?",
+        "Move it to Monday.",
+        "Which day did I choose?"
+      ],
+      "exit": 0,
+      "seconds": 11.05,
+      "sampledPeak": 1247316512,
+      "sumHighWater": 1268877880,
+      "processes": 2,
+      "samples": 68,
+      "misses": 0,
+      "launches": 1,
+      "turns": [
+        [
+          "1",
+          "Qwen3.5 0.8B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Join us for a robotics club in Bath on Wednesday at 6pm."
+        ],
+        [
+          "2",
+          "Conversation",
+          "unconfirmed",
+          "Wednesday at 6pm."
+        ],
+        [
+          "3",
+          "Qwen3.5 0.8B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Join us for a robotics club in Bath on Monday at 6pm."
+        ],
+        [
+          "4",
+          "Qwen3.5 0.8B + Conversation & writing LoRA",
+          "unconfirmed",
+          "Monday\n"
+        ]
+      ]
+    },
+    {
+      "name": "YES2",
+      "prompts": [
+        "Tess owns Quarry.",
+        "Spark depends on Quarry.",
+        "Correction: Zoya owns Quarry.",
+        "Who owns Spark’s dependency?",
+        "Who owns Spark?"
+      ],
+      "exit": 0,
+      "seconds": 2.33,
+      "sampledPeak": 86918656,
+      "sumHighWater": 87967232,
+      "processes": 2,
+      "samples": 13,
+      "misses": 0,
+      "launches": 1,
+      "turns": [
+        [
+          "1",
+          "Conversation",
+          "unconfirmed",
+          "I’ll treat Tess as the owner of Quarry in this conversation."
+        ],
+        [
+          "2",
+          "Conversation",
+          "unconfirmed",
+          "Spark depends on Quarry, which Tess owns."
+        ],
+        [
+          "3",
+          "Conversation",
+          "unconfirmed",
+          "I’ll use Zoya instead of Tess for Quarry’s owner."
+        ],
+        [
+          "4",
+          "Conversation",
+          "unconfirmed",
+          "Zoya owns Quarry."
+        ],
+        [
+          "5",
+          "Conversation",
+          "unconfirmed",
+          "You haven’t specified Spark’s owner in these details.\n"
+        ]
+      ]
+    },
+    {
+      "name": "YES3",
+      "prompts": [
+        "Dev owns Birch.",
+        "Nora owns Fern.",
+        "Do Birch and Fern have the same owner?",
+        "Actually, Dev owns Fern.",
+        "Do Birch and Fern share the same owner?"
+      ],
+      "exit": 0,
+      "seconds": 1.91,
+      "sampledPeak": 87279104,
+      "sumHighWater": 87934464,
+      "processes": 2,
+      "samples": 12,
+      "misses": 0,
+      "launches": 1,
+      "turns": [
+        [
+          "1",
+          "Conversation",
+          "unconfirmed",
+          "I’ll treat Dev as the owner of Birch in this conversation."
+        ],
+        [
+          "2",
+          "Conversation",
+          "unconfirmed",
+          "Fern is with Nora."
+        ],
+        [
+          "3",
+          "Conversation",
+          "unconfirmed",
+          "No. Dev owns Birch and Nora owns Fern."
+        ],
+        [
+          "4",
+          "Conversation",
+          "unconfirmed",
+          "I’ll use Dev instead of Nora for Fern’s owner."
+        ],
+        [
+          "5",
+          "Conversation",
+          "unconfirmed",
+          "Yes. Both list Dev as their owner.\n"
+        ]
+      ]
+    }
+  ],
+  "notes": "Installed offline uses automatic model selection. Auto uses the isolated native 4B test build. The newer integrated release has separate engine and reference changes. The initial offline run is retained for comparison."
+}

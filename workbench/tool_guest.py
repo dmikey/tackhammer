@@ -123,8 +123,8 @@ COMMANDS = {
     'go': {'console':checked('go test ./...', 'go run .'), 'build':'go build ./...', 'test':'go test ./...', 'check':'go vet ./...', 'run':'go run .'},
     'elixir': {'console':checked('mix test && mix compile', 'mix run main.exs'), 'build':'mix compile', 'test':'mix test', 'check':'mix compile --warnings-as-errors', 'run':'mix run main.exs'},
     'rust': {'console':checked('cargo test --offline', 'cargo run --offline --quiet'), 'run':'cargo run --offline --quiet', 'build':'cargo build --offline -j 1','test':'cargo test --offline -j 1','check':'cargo check --offline -j 1'},
-    'python': {'console':checked('python3 -m pytest -q','python3 main.py'),'run':'python3 main.py','build':'python3 -m compileall -q .','test':'python3 -m pytest -q','check':'python3 -m compileall -q .'},
-    'javascript': {'console':checked('node --test index.test.js','node index.js'),'run':'node .','starter':'node --check vendor.js && node --check app.js','test':'node --test','check':"find . -name '*.js' -exec sh -c 'for f do node --check \"$f\" || exit 1; done' sh {} +"},
+    'python': {'console':checked('python3 -m pytest -q','python3 main.py'),'run':'python3 main.py','reproduce':'python3 .tackhammer_repro.py','build':'python3 -m compileall -q .','test':'python3 -m pytest -q','check':'python3 -m compileall -q .'},
+    'javascript': {'console':checked('node --test index.test.js','node index.js'),'run':'node .','smoke':'timeout -k 1 6 node . </dev/null','starter':'node --check vendor.js && node --check app.js','test':'node --test','check':"find . -name '*.js' -exec sh -c 'for f do node --check \"$f\" || exit 1; done' sh {} +"},
     'ruby': {'console':'ruby main.rb','test':"""ruby -Ilib -e 'Dir["{test,spec}/**/*_test.rb"].sort.each { |f| require_relative f }'"""},
 }
 
@@ -142,8 +142,7 @@ def command(language, action, release_mode=False, *, network=False):
     return cmd
 
 
-def run(language, action, snapshot, progress, release_mode=False, *, network=False):
-    cmd = command(language, action, release_mode, network=network)
+def payload(language, snapshot):
     info = manifest(language)
     hashes = json.loads(info.read_text())
     extra = {'project.tar':snapshot}
@@ -173,7 +172,14 @@ if apk --no-network --no-progress add PACKAGES > /setup 2>&1; then
     export CARGO_NET_OFFLINE=true CARGO_HOME=/tmp/cargo CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0
     chown -R nobody /project
     chmod 755 /task
-    timeout -k 3 110 su -s /bin/sh nobody -c 'export HOME=/tmp; sh /task' >/output 2>&1
+"""
+    return boot.replace(b"PACKAGES",PACKAGES[language].encode()),extra
+
+
+def run(language, action, snapshot, progress, release_mode=False, *, network=False):
+    cmd = command(language, action, release_mode, network=network)
+    boot,extra = payload(language,snapshot)
+    boot += b"""    timeout -k 3 110 su -s /bin/sh nobody -c 'export HOME=/tmp; sh /task' >/output 2>&1
     result=$?
     echo TACK_RESULT
     tail -c 6000 /output | sed 's/IMPULSE_GUEST_/GUEST_/g'
@@ -189,7 +195,7 @@ poweroff -f
     if network:
         boot = boot.replace(b'CARGO_NET_OFFLINE=true',b'CARGO_NET_OFFLINE=false')
     progress('Running '+cmd+(' · online Apple VM' if network else ' · offline Apple VM'))
-    text = machine(boot.replace(b'PACKAGES',PACKAGES[language].encode()),extra,True,network=network)
+    text = machine(boot,extra,True,network=network)
     match = re.search(r'TACK_RESULT\n(.*)\nTACK_EXIT=(\d+)\nIMPULSE_GUEST_OK',text,re.S)
     if not match:
         raise RuntimeError('VM tool setup failed. '+text[-1500:])

@@ -1,0 +1,726 @@
+{
+ "us.openai.gpt-6.3-astra": [
+  [
+   "Suggest a material for the footbridge.",
+   "Use galvanized steel for the supporting beams.",
+   "Which metal did you suggest?",
+   "recall"
+  ],
+  [
+   "Suggest a material for the footbridge.",
+   "Use galvanized steel for the supporting beams.",
+   "Rephrase that as a formal specification.",
+   "edit"
+  ],
+  [
+   "Suggest a material for the footbridge.",
+   "Use galvanized steel for the supporting beams.",
+   "What tipped the balance toward galvanized steel?",
+   "explain"
+  ],
+  [
+   "Suggest a material for the footbridge.",
+   "Use galvanized steel for the supporting beams.",
+   "How do mushrooms reproduce?",
+   "fresh"
+  ],
+  [
+   "Suggest a material for the footbridge.",
+   "Use galvanized steel for the supporting beams.",
+   "What decking would complement those beams?",
+   "follow"
+  ],
+  [
+   "Draft a server maintenance notice.",
+   "Servers will be offline Friday from 2 to 4 UTC.",
+   "When exactly was that outage scheduled?",
+   "recall"
+  ],
+  [
+   "Draft a server maintenance notice.",
+   "Servers will be offline Friday from 2 to 4 UTC.",
+   "Add an apology for the inconvenience.",
+   "edit"
+  ],
+  [
+   "Draft a server maintenance notice.",
+   "Servers will be offline Friday from 2 to 4 UTC.",
+   "Why express the window in UTC?",
+   "explain"
+  ],
+  [
+   "Draft a server maintenance notice.",
+   "Servers will be offline Friday from 2 to 4 UTC.",
+   "Name three Renaissance painters.",
+   "fresh"
+  ],
+  [
+   "Draft a server maintenance notice.",
+   "Servers will be offline Friday from 2 to 4 UTC.",
+   "How should we notify users when service resumes?",
+   "follow"
+  ],
+  [
+   "Plan a quick fractions activity.",
+   "Have pairs divide paper circles into eight equal slices.",
+   "How many slices apiece again?",
+   "recall"
+  ],
+  [
+   "Plan a quick fractions activity.",
+   "Have pairs divide paper circles into eight equal slices.",
+   "Adapt it for groups of four.",
+   "edit"
+  ],
+  [
+   "Plan a quick fractions activity.",
+   "Have pairs divide paper circles into eight equal slices.",
+   "What's the reasoning behind using circles?",
+   "explain"
+  ],
+  [
+   "Plan a quick fractions activity.",
+   "Have pairs divide paper circles into eight equal slices.",
+   "Where does the Danube empty?",
+   "fresh"
+  ],
+  [
+   "Plan a quick fractions activity.",
+   "Have pairs divide paper circles into eight equal slices.",
+   "How could I assess their understanding afterward?",
+   "follow"
+  ],
+  [
+   "Write an opening line for a mystery.",
+   "At dawn, the lighthouse keeper found a second shadow.",
+   "Who spotted the extra shadow?",
+   "recall"
+  ],
+  [
+   "Write an opening line for a mystery.",
+   "At dawn, the lighthouse keeper found a second shadow.",
+   "Put that in the keeper's own voice.",
+   "edit"
+  ],
+  [
+   "Write an opening line for a mystery.",
+   "At dawn, the lighthouse keeper found a second shadow.",
+   "Why open at dawn rather than midnight?",
+   "explain"
+  ],
+  [
+   "Write an opening line for a mystery.",
+   "At dawn, the lighthouse keeper found a second shadow.",
+   "Can basil grow indoors?",
+   "fresh"
+  ],
+  [
+   "Write an opening line for a mystery.",
+   "At dawn, the lighthouse keeper found a second shadow.",
+   "What secret might the keeper be hiding?",
+   "follow"
+  ],
+  [
+   "Recommend a wetland survey location.",
+   "Start at Willow Marsh near the eastern boardwalk.",
+   "Which marsh was it?",
+   "recall"
+  ],
+  [
+   "Recommend a wetland survey location.",
+   "Start at Willow Marsh near the eastern boardwalk.",
+   "Turn that into a fieldwork checklist item.",
+   "edit"
+  ],
+  [
+   "Recommend a wetland survey location.",
+   "Start at Willow Marsh near the eastern boardwalk.",
+   "What makes the eastern approach preferable?",
+   "explain"
+  ],
+  [
+   "Recommend a wetland survey location.",
+   "Start at Willow Marsh near the eastern boardwalk.",
+   "Explain compound interest simply.",
+   "fresh"
+  ],
+  [
+   "Recommend a wetland survey location.",
+   "Start at Willow Marsh near the eastern boardwalk.",
+   "Which bird species should we record there?",
+   "follow"
+  ],
+  [
+   "Compose a neighborhood cleanup invitation.",
+   "Join us Saturday at Pine Square for a litter pickup!",
+   "Where are volunteers supposed to gather?",
+   "recall"
+  ],
+  [
+   "Compose a neighborhood cleanup invitation.",
+   "Join us Saturday at Pine Square for a litter pickup!",
+   "Make the invitation sound less chipper.",
+   "edit"
+  ],
+  [
+   "Compose a neighborhood cleanup invitation.",
+   "Join us Saturday at Pine Square for a litter pickup!",
+   "Why did you lead with an invitation?",
+   "explain"
+  ],
+  [
+   "Compose a neighborhood cleanup invitation.",
+   "Join us Saturday at Pine Square for a litter pickup!",
+   "What distinguishes bronze from brass?",
+   "fresh"
+  ],
+  [
+   "Compose a neighborhood cleanup invitation.",
+   "Join us Saturday at Pine Square for a litter pickup!",
+   "Should volunteers bring their own gloves?",
+   "follow"
+  ],
+  [
+   "Propose a prototype cooling arrangement.",
+   "Mount two exhaust fans above the motor housing.",
+   "Remind me of the fan count.",
+   "recall"
+  ],
+  [
+   "Propose a prototype cooling arrangement.",
+   "Mount two exhaust fans above the motor housing.",
+   "Rewrite this as a passive construction.",
+   "edit"
+  ],
+  [
+   "Propose a prototype cooling arrangement.",
+   "Mount two exhaust fans above the motor housing.",
+   "What's the rationale for mounting them overhead?",
+   "explain"
+  ],
+  [
+   "Propose a prototype cooling arrangement.",
+   "Mount two exhaust fans above the motor housing.",
+   "Who wrote Middlemarch?",
+   "fresh"
+  ],
+  [
+   "Propose a prototype cooling arrangement.",
+   "Mount two exhaust fans above the motor housing.",
+   "How might we measure the resulting temperature drop?",
+   "follow"
+  ],
+  [
+   "Suggest a backup routine for my laptop.",
+   "Run incremental backups nightly and full backups every Sunday.",
+   "Which day gets the full backup?",
+   "recall"
+  ],
+  [
+   "Suggest a backup routine for my laptop.",
+   "Run incremental backups nightly and full backups every Sunday.",
+   "Condense that into two calendar entries.",
+   "edit"
+  ],
+  [
+   "Suggest a backup routine for my laptop.",
+   "Run incremental backups nightly and full backups every Sunday.",
+   "Why favor incremental backups on weeknights?",
+   "explain"
+  ],
+  [
+   "Suggest a backup routine for my laptop.",
+   "Run incremental backups nightly and full backups every Sunday.",
+   "How long do oak trees live?",
+   "fresh"
+  ],
+  [
+   "Suggest a backup routine for my laptop.",
+   "Run incremental backups nightly and full backups every Sunday.",
+   "Can I automate those jobs on Linux?",
+   "follow"
+  ],
+  [
+   "Give me a classroom debate prompt.",
+   "Should schools replace homework with supervised study periods?",
+   "What was supposed to replace homework?",
+   "recall"
+  ],
+  [
+   "Give me a classroom debate prompt.",
+   "Should schools replace homework with supervised study periods?",
+   "Frame it as a motion instead.",
+   "edit"
+  ],
+  [
+   "Give me a classroom debate prompt.",
+   "Should schools replace homework with supervised study periods?",
+   "Why pick homework as the sticking point?",
+   "explain"
+  ],
+  [
+   "Give me a classroom debate prompt.",
+   "Should schools replace homework with supervised study periods?",
+   "Describe the stages of a solar eclipse.",
+   "fresh"
+  ],
+  [
+   "Give me a classroom debate prompt.",
+   "Should schools replace homework with supervised study periods?",
+   "What arguments could the opposition raise?",
+   "follow"
+  ],
+  [
+   "Invent a fantasy merchant's motto.",
+   "Three silver moons buy one forgotten dream.",
+   "What price did you put on a dream?",
+   "recall"
+  ],
+  [
+   "Invent a fantasy merchant's motto.",
+   "Three silver moons buy one forgotten dream.",
+   "Give it a more ominous cadence.",
+   "edit"
+  ],
+  [
+   "Invent a fantasy merchant's motto.",
+   "Three silver moons buy one forgotten dream.",
+   "Why call the currency moons?",
+   "explain"
+  ],
+  [
+   "Invent a fantasy merchant's motto.",
+   "Three silver moons buy one forgotten dream.",
+   "How does a refrigerator work?",
+   "fresh"
+  ],
+  [
+   "Invent a fantasy merchant's motto.",
+   "Three silver moons buy one forgotten dream.",
+   "What else might this merchant trade?",
+   "follow"
+  ],
+  [
+   "Outline a stream monitoring schedule.",
+   "Measure turbidity every Tuesday for six weeks.",
+   "How long was the sampling campaign?",
+   "recall"
+  ],
+  [
+   "Outline a stream monitoring schedule.",
+   "Measure turbidity every Tuesday for six weeks.",
+   "Stretch the schedule to three months.",
+   "edit"
+  ],
+  [
+   "Outline a stream monitoring schedule.",
+   "Measure turbidity every Tuesday for six weeks.",
+   "Why settle on weekly readings?",
+   "explain"
+  ],
+  [
+   "Outline a stream monitoring schedule.",
+   "Measure turbidity every Tuesday for six weeks.",
+   "Suggest a title for a jazz album.",
+   "fresh"
+  ],
+  [
+   "Outline a stream monitoring schedule.",
+   "Measure turbidity every Tuesday for six weeks.",
+   "Would heavy rainfall warrant an extra reading?",
+   "follow"
+  ],
+  [
+   "Draft a library fundraiser headline.",
+   "Help Us Raise $800 for New Picture Books",
+   "What sum were we aiming for?",
+   "recall"
+  ],
+  [
+   "Draft a library fundraiser headline.",
+   "Help Us Raise $800 for New Picture Books",
+   "Lose the dollar figure but keep the appeal.",
+   "edit"
+  ],
+  [
+   "Draft a library fundraiser headline.",
+   "Help Us Raise $800 for New Picture Books",
+   "Why mention the target right in the headline?",
+   "explain"
+  ],
+  [
+   "Draft a library fundraiser headline.",
+   "Help Us Raise $800 for New Picture Books",
+   "What's the capital of Mongolia?",
+   "fresh"
+  ],
+  [
+   "Draft a library fundraiser headline.",
+   "Help Us Raise $800 for New Picture Books",
+   "Which local businesses might sponsor the campaign?",
+   "follow"
+  ]
+ ],
+ "us.openai.gpt-6.2-sol": [
+  [
+   "Plan a relay warmup.",
+   "Jog twice around the track, then practice handoffs.",
+   "How many laps did you prescribe?",
+   "recall"
+  ],
+  [
+   "Plan a relay warmup.",
+   "Jog twice around the track, then practice handoffs.",
+   "Swap the jog for skipping.",
+   "edit"
+  ],
+  [
+   "Plan a relay warmup.",
+   "Jog twice around the track, then practice handoffs.",
+   "Why put handoffs after jogging?",
+   "explain"
+  ],
+  [
+   "Plan a relay warmup.",
+   "Jog twice around the track, then practice handoffs.",
+   "What gives flamingos their pink color?",
+   "fresh"
+  ],
+  [
+   "Plan a relay warmup.",
+   "Jog twice around the track, then practice handoffs.",
+   "How should beginners hold the baton?",
+   "follow"
+  ],
+  [
+   "Draft a badminton club notice.",
+   "Doubles night starts Friday at six in Cedar Hall.",
+   "Which hall did you name?",
+   "recall"
+  ],
+  [
+   "Draft a badminton club notice.",
+   "Doubles night starts Friday at six in Cedar Hall.",
+   "Move it to Saturday and keep the venue.",
+   "edit"
+  ],
+  [
+   "Draft a badminton club notice.",
+   "Doubles night starts Friday at six in Cedar Hall.",
+   "Why lead with doubles rather than the venue?",
+   "explain"
+  ],
+  [
+   "Draft a badminton club notice.",
+   "Doubles night starts Friday at six in Cedar Hall.",
+   "Convert three liters to milliliters.",
+   "fresh"
+  ],
+  [
+   "Draft a badminton club notice.",
+   "Doubles night starts Friday at six in Cedar Hall.",
+   "How can players without partners join in?",
+   "follow"
+  ],
+  [
+   "Set an agenda for a sketching workshop.",
+   "Start with blind contours, then spend twenty minutes shading.",
+   "What came before shading?",
+   "recall"
+  ],
+  [
+   "Set an agenda for a sketching workshop.",
+   "Start with blind contours, then spend twenty minutes shading.",
+   "Cut the shading block in half.",
+   "edit"
+  ],
+  [
+   "Set an agenda for a sketching workshop.",
+   "Start with blind contours, then spend twenty minutes shading.",
+   "What makes blind contours a good opener?",
+   "explain"
+  ],
+  [
+   "Set an agenda for a sketching workshop.",
+   "Start with blind contours, then spend twenty minutes shading.",
+   "Which planet has the shortest day?",
+   "fresh"
+  ],
+  [
+   "Set an agenda for a sketching workshop.",
+   "Start with blind contours, then spend twenty minutes shading.",
+   "What pencil grades should attendees bring?",
+   "follow"
+  ],
+  [
+   "Write a flyer line for bread class.",
+   "Knead your first sourdough loaf on May 12.",
+   "Which date is on the flyer?",
+   "recall"
+  ],
+  [
+   "Write a flyer line for bread class.",
+   "Knead your first sourdough loaf on May 12.",
+   "Make the invitation sound less formal.",
+   "edit"
+  ],
+  [
+   "Write a flyer line for bread class.",
+   "Knead your first sourdough loaf on May 12.",
+   "Why open with kneading instead of baking?",
+   "explain"
+  ],
+  [
+   "Write a flyer line for bread class.",
+   "Knead your first sourdough loaf on May 12.",
+   "How do tides work?",
+   "fresh"
+  ],
+  [
+   "Write a flyer line for bread class.",
+   "Knead your first sourdough loaf on May 12.",
+   "Can students take home some starter?",
+   "follow"
+  ],
+  [
+   "Pitch a new travel mug.",
+   "Meet Drift: a leakproof mug launching this Thursday.",
+   "Which day did you give for launch?",
+   "recall"
+  ],
+  [
+   "Pitch a new travel mug.",
+   "Meet Drift: a leakproof mug launching this Thursday.",
+   "Drop the leakproof claim.",
+   "edit"
+  ],
+  [
+   "Pitch a new travel mug.",
+   "Meet Drift: a leakproof mug launching this Thursday.",
+   "Why spotlight the seal over heat retention?",
+   "explain"
+  ],
+  [
+   "Pitch a new travel mug.",
+   "Meet Drift: a leakproof mug launching this Thursday.",
+   "Name two animals that hibernate.",
+   "fresh"
+  ],
+  [
+   "Pitch a new travel mug.",
+   "Meet Drift: a leakproof mug launching this Thursday.",
+   "Where should we announce preorder availability?",
+   "follow"
+  ],
+  [
+   "Draft a teaser for our calendar app.",
+   "Orbit opens its beta to 80 testers next week.",
+   "What cap did you put on testers?",
+   "recall"
+  ],
+  [
+   "Draft a teaser for our calendar app.",
+   "Orbit opens its beta to 80 testers next week.",
+   "Replace the tester count with limited spots.",
+   "edit"
+  ],
+  [
+   "Draft a teaser for our calendar app.",
+   "Orbit opens its beta to 80 testers next week.",
+   "Why put the tester count in the teaser?",
+   "explain"
+  ],
+  [
+   "Draft a teaser for our calendar app.",
+   "Orbit opens its beta to 80 testers next week.",
+   "How long do oak trees live?",
+   "fresh"
+  ],
+  [
+   "Draft a teaser for our calendar app.",
+   "Orbit opens its beta to 80 testers next week.",
+   "What should the beta signup form ask?",
+   "follow"
+  ],
+  [
+   "Suggest a finish for a clay bowl.",
+   "Try a matte sage glaze on the outside.",
+   "Which shade did you settle on?",
+   "recall"
+  ],
+  [
+   "Suggest a finish for a clay bowl.",
+   "Try a matte sage glaze on the outside.",
+   "Keep the sage but make it glossy.",
+   "edit"
+  ],
+  [
+   "Suggest a finish for a clay bowl.",
+   "Try a matte sage glaze on the outside.",
+   "What made matte preferable here?",
+   "explain"
+  ],
+  [
+   "Suggest a finish for a clay bowl.",
+   "Try a matte sage glaze on the outside.",
+   "When did the first subway open?",
+   "fresh"
+  ],
+  [
+   "Suggest a finish for a clay bowl.",
+   "Try a matte sage glaze on the outside.",
+   "What glaze should I use inside if serving soup?",
+   "follow"
+  ],
+  [
+   "Draft a label for my felt fox kit.",
+   "Stitch a pocket fox with six orange felt pieces.",
+   "How many pieces does the label mention?",
+   "recall"
+  ],
+  [
+   "Draft a label for my felt fox kit.",
+   "Stitch a pocket fox with six orange felt pieces.",
+   "Make the label rhyme without changing the count.",
+   "edit"
+  ],
+  [
+   "Draft a label for my felt fox kit.",
+   "Stitch a pocket fox with six orange felt pieces.",
+   "Why call it a pocket fox?",
+   "explain"
+  ],
+  [
+   "Draft a label for my felt fox kit.",
+   "Stitch a pocket fox with six orange felt pieces.",
+   "Explain how a sundial works.",
+   "fresh"
+  ],
+  [
+   "Draft a label for my felt fox kit.",
+   "Stitch a pocket fox with six orange felt pieces.",
+   "Which stitch is easiest for joining the edges?",
+   "follow"
+  ],
+  [
+   "Arrange our jazz trio's opening numbers.",
+   "Open with Blue Bossa, then play Autumn Leaves.",
+   "Which tune comes second?",
+   "recall"
+  ],
+  [
+   "Arrange our jazz trio's opening numbers.",
+   "Open with Blue Bossa, then play Autumn Leaves.",
+   "Reverse those two tunes.",
+   "edit"
+  ],
+  [
+   "Arrange our jazz trio's opening numbers.",
+   "Open with Blue Bossa, then play Autumn Leaves.",
+   "Why does Blue Bossa work better up front?",
+   "explain"
+  ],
+  [
+   "Arrange our jazz trio's opening numbers.",
+   "Open with Blue Bossa, then play Autumn Leaves.",
+   "What causes a lunar eclipse?",
+   "fresh"
+  ],
+  [
+   "Arrange our jazz trio's opening numbers.",
+   "Open with Blue Bossa, then play Autumn Leaves.",
+   "What tempo should we take on the opener?",
+   "follow"
+  ],
+  [
+   "Write a poster line for choir rehearsal.",
+   "Winter choir rehearses Tuesdays in the Lantern Room.",
+   "What room is rehearsal in, according to that line?",
+   "recall"
+  ],
+  [
+   "Write a poster line for choir rehearsal.",
+   "Winter choir rehearses Tuesdays in the Lantern Room.",
+   "Make it welcoming to first-time singers.",
+   "edit"
+  ],
+  [
+   "Write a poster line for choir rehearsal.",
+   "Winter choir rehearses Tuesdays in the Lantern Room.",
+   "Why specify winter in the poster copy?",
+   "explain"
+  ],
+  [
+   "Write a poster line for choir rehearsal.",
+   "Winter choir rehearses Tuesdays in the Lantern Room.",
+   "Define the word watershed.",
+   "fresh"
+  ],
+  [
+   "Write a poster line for choir rehearsal.",
+   "Winter choir rehearses Tuesdays in the Lantern Room.",
+   "What warmup suits a choir with mixed experience?",
+   "follow"
+  ],
+  [
+   "Plan a slow morning in Lisbon.",
+   "Ride Tram 28 early, then wander through Alfama.",
+   "Which neighborhood did you send me through?",
+   "recall"
+  ],
+  [
+   "Plan a slow morning in Lisbon.",
+   "Ride Tram 28 early, then wander through Alfama.",
+   "Replace the tram ride with a short walk.",
+   "edit"
+  ],
+  [
+   "Plan a slow morning in Lisbon.",
+   "Ride Tram 28 early, then wander through Alfama.",
+   "What's the reasoning behind taking the tram early?",
+   "explain"
+  ],
+  [
+   "Plan a slow morning in Lisbon.",
+   "Ride Tram 28 early, then wander through Alfama.",
+   "Why does ice float?",
+   "fresh"
+  ],
+  [
+   "Plan a slow morning in Lisbon.",
+   "Ride Tram 28 early, then wander through Alfama.",
+   "How do I pay for that tram?",
+   "follow"
+  ],
+  [
+   "Suggest a rainy afternoon in Oslo.",
+   "Visit the MUNCH museum before coffee by the harbor.",
+   "What museum did you suggest?",
+   "recall"
+  ],
+  [
+   "Suggest a rainy afternoon in Oslo.",
+   "Visit the MUNCH museum before coffee by the harbor.",
+   "Put coffee first and leave the museum second.",
+   "edit"
+  ],
+  [
+   "Suggest a rainy afternoon in Oslo.",
+   "Visit the MUNCH museum before coffee by the harbor.",
+   "Why choose a harborside café in wet weather?",
+   "explain"
+  ],
+  [
+   "Suggest a rainy afternoon in Oslo.",
+   "Visit the MUNCH museum before coffee by the harbor.",
+   "How many sides does a dodecagon have?",
+   "fresh"
+  ],
+  [
+   "Suggest a rainy afternoon in Oslo.",
+   "Visit the MUNCH museum before coffee by the harbor.",
+   "Should I book museum tickets ahead?",
+   "follow"
+  ]
+ ]
+}

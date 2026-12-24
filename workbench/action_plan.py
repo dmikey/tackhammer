@@ -30,6 +30,8 @@ def execute(request, progress, run_project):
     if not all(steps):
         return dict(route='Project agent',answer='I could not verify every step. Nothing ran. Please separate this step from the plan: '+parts[steps.index(None)][:180])
     from workspace import tools
+    from plan_review import Incomplete, check as review_step
+    review_step(' → '.join(label for label,_ in steps), 'Require a result for each step in order and stop on failure')
     progress('Plan · '+' → '.join(label for label,_ in steps))
     receipts=[]
     result={}
@@ -44,11 +46,12 @@ def execute(request, progress, run_project):
                 result=run_project(dict(request,instruction=command))
                 answer=result.get('answer') or result.get('error') or 'Waiting for review.'
                 ok=result.get('verified') is True
-        except (OSError, ValueError, RuntimeError) as exc:
+        except (OSError, ValueError, RuntimeError, Incomplete) as exc:
             answer=str(exc)
             ok=False
         receipts.append(f'**{label.title()}**\n\n{answer}')
         if not ok:
+            result['verified']=False
             if i<len(steps):
                 receipts.append('Stopped before '+steps[i][0]+'. The previous step needs attention.')
             break
@@ -67,6 +70,8 @@ def readiness(request,progress,run_project):
     if not request.get('root'):
         return dict(answer='Choose a project to inspect and verify.',need_project=True,route='Project agent')
     root=Path(request['root'])
+    from plan_review import Incomplete, check as review_step
+    review_step('Plan · inspect project → select supported checks → verify results')
     progress('Plan · inspect project → select supported checks → verify results')
     notes=[]
     if (root/'.git').exists():
@@ -85,7 +90,10 @@ def readiness(request,progress,run_project):
         # command uses &&, so a failed build still prevents test execution.
         for task in ['+'.join(tasks)] if tasks else []:
             progress('Selected '+language+' '+task)
-            result=run_project(dict(request,instruction='/'+task+' '+language))
+            try:
+                result=run_project(dict(request,instruction='/'+task+' '+language))
+            except Incomplete as exc:
+                result=dict(verified=False,answer=str(exc),route='Plan review')
             notes.append(result.get('answer') or result.get('error') or 'Review required.')
             if not result.get('verified'):
                 notes.append('Verification stopped at '+language+' '+task+'.')

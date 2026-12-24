@@ -1,7 +1,8 @@
 import argparse,json,time
+from runtime_metrics import memory as sample_memory
 from inference.collect import encode,mx,load,make_prompt_cache,trim_prompt_cache
 from inference.lookup import Lookup
-from inference.prompts import TEST
+from inference.prompts import TEST, multiline_action
 from inference.fused import fuse
 from inference.planner import Plan
 from inference.calibrate import precision,cache_for
@@ -17,28 +18,39 @@ def bounded_prefill(model,tokens,cache,interval=6,*,pipelined=False):
         if i%interval==0: (mx.async_eval if pipelined else mx.eval)(h)
     return m.norm(h)
 
+# Cumulative across all model calls in one worker request, including retries.
+# Count accepted tokens before the streaming callback can interrupt generation.
 usage = [0, 0]
+prompt_size = 0
 
-def multiline_action(text):
-    """Range edits and fenced blocks need their payload after the header."""
-    return text.lstrip().startswith(('EDIT ', 'STAGE ', '```'))
+def begin_decode(size):
+    global prompt_size
+    prompt_size = size
+    usage[0] += size
 
 
-def hybrid_generate(model, tok, ids, limit, emit, stop_line, start, stream, revision):
+def hybrid_generate(model, tok, ids, limit, emit, stop_line, start, stream, revision, sampler=None, on_prefill=None):
     from mlx_lm.generate import generate_step
     from inference.hybrid_prefix import HybridPrefill
     prefill = HybridPrefill(model, ids, stream, revision, stop_line)
     cache = prefill.cache
     out = []
     ready = None
+    def progress(done, total):
+        if on_prefill is not None:
+            on_prefill(done, total)
+        prefill.progress(done, total)
+
     for token, _ in generate_step(mx.array(ids[prefill.reused:]), model, prompt_cache=cache,
-                                  prompt_progress_callback=prefill.progress,
+                                  prompt_progress_callback=progress, sampler=sampler,
                                   max_tokens=limit, prefill_step_size=prefill.step):
         if ready is None:
             ready = time.perf_counter()
+            begin_decode(len(ids))
         if token in tok.eos_token_ids:
             break
         out.append(token)
+        usage[1] += 1
         if emit and emit(out) is False:
             break
         if stop_line and '\n' in tok.decode([token]):
@@ -46,26 +58,30 @@ def hybrid_generate(model, tok, ids, limit, emit, stop_line, start, stream, revi
                 break
     end = time.perf_counter()
     ready = ready or end
-    usage[0] += len(ids)
-    usage[1] += len(out)
     prefill.commit()
     return dict(prefix_reused=prefill.reused, prefill_step=prefill.step, mode='hybrid', prompt=len(ids), ttft_ms=(ready-start)*1000,
                 tps=max(0,len(out)-1)/max(1e-9,end-ready), seconds=end-start, ids=out,
                 proposed=0, accepted=0, calls=len(out), fp=0, bits=16, lengths=[],
-                kv=sum(c.nbytes for c in cache), live=mx.get_active_memory(), peak=mx.get_peak_memory())
+                kv=sum(c.nbytes for c in cache), live=sample_memory(mx,'get_active_memory'), peak=sample_memory(mx,'get_peak_memory'))
 
 
-def generate(model,tok,q,mode,limit,emit=None,policy=None,*,prefix_stream=None,prefix_revision=None,prompt_ids=None,stop_line=False):
+def generate(model,tok,q,mode,limit,emit=None,policy=None,*,prefix_stream=None,prefix_revision=None,prompt_ids=None,stop_line=False,temperature=0.0,on_prefill=None):
     start=time.perf_counter()
+    sampler=None
+    if temperature:
+        from mlx_lm.sample_utils import make_sampler
+        if not 0 < temperature <= 1:
+            raise ValueError("Invalid sampling temperature")
+        sampler=make_sampler(temp=temperature,top_k=20,top_p=.90)
     ids=encode(tok,q) if prompt_ids is None else prompt_ids
     if getattr(model, 'model_type', None) == 'qwen3_5':
-        return hybrid_generate(model, tok, ids, limit, emit, stop_line, start, prefix_stream, prefix_revision)
+        return hybrid_generate(model, tok, ids, limit, emit, stop_line, start, prefix_stream, prefix_revision, sampler, on_prefill)
     plan=None
     if mode in ('joint','boost','compact','lean','packed','stream') or mode.startswith('fixed-'):
         plan=Plan(len(model.layers)==28,ids,mode)
     prefix_key=None
     reused=0
-    if prefix_stream is not None and mode=='stream':
+    if sampler is None and prefix_stream is not None and mode=='stream':
         first,cache,reused,prefix_key=prefix_stream.prefill(model,ids,plan,revision=prefix_revision)
     else:
         precision(model,plan.fp if plan else 0)
@@ -89,9 +105,12 @@ def generate(model,tok,q,mode,limit,emit=None,policy=None,*,prefix_stream=None,p
             cache=[c.to_quantized(bits=plan.bits) for c in cache]
             for c in cache: c.step=plan.step
             mx.eval([(c.keys,c.values) for c in cache])
-        first=mx.argmax(model.model.embed_tokens.as_linear(h[:,-1:]),axis=-1).item()
+        logits=model.model.embed_tokens.as_linear(h[:,-1:])
+        first=(sampler(logits-mx.logsumexp(logits,axis=-1,keepdims=True)) if sampler else mx.argmax(logits,axis=-1)).item()
+        del logits
         del h
     ready=time.perf_counter()
+    begin_decode(len(ids))
     out=[]
     proposed=accepted=calls=0
     lookup=plan.prompt_index if plan and plan.prompt_index is not None else Lookup(ids)
@@ -103,6 +122,7 @@ def generate(model,tok,q,mode,limit,emit=None,policy=None,*,prefix_stream=None,p
                 stop=True
                 break
             out.append(t)
+            usage[1] += 1
             if stop_line and '\n' in tok.decode([t]):
                 if stop_line=='action' and multiline_action(tok.decode(out)):
                     continue
@@ -111,7 +131,7 @@ def generate(model,tok,q,mode,limit,emit=None,policy=None,*,prefix_stream=None,p
         if emit and emit(out) is False: break
         if stop or len(out)>=limit: break
         draft=[]
-        if mode!='serial':
+        if sampler is None and mode!='serial':
             lookup.extend(new)
             draft,x=lookup.propose()
             if plan:
@@ -127,7 +147,8 @@ def generate(model,tok,q,mode,limit,emit=None,policy=None,*,prefix_stream=None,p
             draft=draft[:limit-len(out)-1]
         proposed+=len(draft)
         logits=model(mx.array([[out[-1],*draft]]),cache=cache)
-        predictions=mx.argmax(logits,axis=-1).tolist()[0]
+        predictions=([sampler(logits[:,-1,:]-mx.logsumexp(logits[:,-1,:],axis=-1,keepdims=True)).item()]
+                     if sampler else mx.argmax(logits,axis=-1).tolist()[0])
         del logits  # Drop the full vocabulary before scheduling another draft.
         calls+=1
         n=0
@@ -142,14 +163,12 @@ def generate(model,tok,q,mode,limit,emit=None,policy=None,*,prefix_stream=None,p
     end=time.perf_counter()
     if prefix_key is not None:
         prefix_stream.retain(prefix_key,ids,cache)
-    usage[0] += len(ids)
-    usage[1] += len(out)
     return dict(prefix_reused=reused,mode=mode,prompt=len(ids),ttft_ms=(ready-start)*1000,
                 tps=max(0,len(out)-1)/(end-ready),seconds=end-start,ids=out,
                 proposed=proposed,accepted=accepted,calls=calls,
                 fp=plan.fp if plan else 0,bits=plan.bits if plan else 16,
                 lengths=plan.counts if plan else [],kv=sum(c.nbytes for c in cache),
-                live=mx.get_active_memory(),peak=mx.get_peak_memory())
+                live=sample_memory(mx,'get_active_memory'),peak=sample_memory(mx,'get_peak_memory'))
 
 def main():
     parser=argparse.ArgumentParser()

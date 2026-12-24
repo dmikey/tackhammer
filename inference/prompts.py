@@ -31,3 +31,8 @@ TEST = {
 'edit':'Change port 8000 to port 9000, preserving everything else. Return just the lines.\n'+'\n'.join(f'server backend_{i} address 10.1.2.{i} port 8000 check interval 30' for i in range(12)),
 'copy':'Repeat this paragraph twice exactly, without commentary.\nThe blue boat crossed the harbor at noon. By the old stone bridge, fishermen watched a small white bird circle the bell tower. Nobody spoke until the last sail slipped below the horizon.'
 }
+
+
+def multiline_action(text):
+    """Range edits and fenced blocks need their payload after the header."""
+    return text.lstrip().startswith(('EDIT ', 'STAGE ', '```'))

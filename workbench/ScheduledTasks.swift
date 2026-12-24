@@ -79,7 +79,7 @@ extension WorkbenchState {
                 return "Already scheduled here. " + describe(existing)
             }
             tasks.append(task)
-            return save("Scheduled in this chat while Tackhammer is open. " + describe(task))
+            return save("Scheduled in this chat. " + describe(task))
         case let .update(code, change):
             let matches = tasks.indices.filter { code == nil || tasks[$0].code == code }
             guard matches.count == 1, let i = matches.first else {
@@ -104,7 +104,7 @@ extension WorkbenchState {
     /// before starting inference. Never switch the displayed session or touch drafts.
     func claimScheduled(at now: Date, mode: String, roles: [String]) -> ScheduledDelivery? {
         guard !busy, !confirmBash, !confirmWeb, !confirmApply, !confirmGuest, question == nil,
-              !confirmDelete, !confirmRemoval, webTurn == nil, waiting == nil, !generating, !settingsOpen, !fileSheet, renameTarget == nil else { return nil }
+              !confirmDelete, !confirmRemoval, webTurn == nil, waiting == nil, !generating, !settingsOpen, gallery == nil, !fileSheet, renameTarget == nil else { return nil }
         var first: (chat: Int, timer: Int, date: Date)?
         for (i, chat) in sessions.enumerated() {
             guard let timers = chat.schedules, chat.archived != true,
@@ -118,7 +118,7 @@ extension WorkbenchState {
         guard let timer = original.schedules?[slot.timer] else { return nil }
         let request = EditRequest(root:original.workspacePath, relative:"", instruction:timer.message,
                                   mode:mode, needle:"", replacement:"", operation:"chat",
-                                  history:original.chatHistory, session_id:original.id.uuidString, excluded_roles:roles)
+                                  history:original.chatHistory.filter { $0.timer_setup != true }, session_id:original.id.uuidString, scheduled_delivery:true, excluded_roles:roles)
         let turn = EditTurn(prompt:timer.message, path:"", scheduledAt:now)
         sessions[slot.chat].schedules?[slot.timer].advance(at:now)
         sessions[slot.chat].turns.append(turn)
@@ -134,7 +134,18 @@ extension EditSession {
     var chatHistory: [ChatPair] {
         turns.suffix(32).compactMap { turn -> ChatPair? in
             guard let answer = turn.result?.answer, !turn.prompt.hasPrefix("![Preview](") else { return nil }
-            return ChatPair(user:String(turn.prompt.prefix(1200)), assistant:String(answer.prefix(2400)), outcome:turn.outcome)
+            let brief = turn.result?.image_seed == nil ? nil : (turn.result?.image_prompt ?? turn.prompt)
+            // Preserve an addressable entry for every section, including the middle of a long plan.
+            let excerpt:String
+            if answer.count > 2400 && turn.result?.route?.hasSuffix(" · outline") == true {
+                let lines = answer.components(separatedBy:"\n").filter { !$0.isEmpty }
+                let budget = max(1, 2400 / max(1,lines.count) - 2)
+                excerpt = lines.map { $0.count <= budget ? $0 : String($0.prefix(budget)) + "…" }
+                    .joined(separator:"\n")
+            } else {
+                excerpt = answer.count <= 2400 ? answer : String(answer.prefix(1600)) + "\n…\n" + String(answer.suffix(790))
+            }
+            return ChatPair(timer_setup:turn.result?.route == "Scheduled tasks" ? true : nil,image_prompt:brief.map { String($0.prefix(1200)) },user:String(turn.prompt.prefix(1200)), assistant:excerpt, outcome:turn.outcome,source_paths:turn.result?.sources?.prefix(4).map { $0.path },observation:turn.result?.observation,retry_paths:turn.result?.retry_paths,response_state:turn.result?.response_state,public_query:turn.result?.public_query)
         }
     }
 
@@ -183,14 +194,24 @@ enum TimerCommand {
             return .update(m[2].isEmpty ? nil : m[2].lowercased(),
                            action == "pause" ? .pause : action == "resume" ? .resume : .remove)
         }
+        // Parse the request envelope separately from the interval and the user's message.
+        let scope = #"(?:here|in this (?:chat|thread|conversation|session))"#
+        let noun = #"(?:(?:a|an|the|my)\s+)?(?:(?:recurring|repeating|scheduled)\s+)?(?:task|reminder|timer|follow[- ]up)"#
+        let create = #"(?:schedule(?:\s+"# + noun + #")?|(?:set(?:\s+up)?|create|add|start)\s+"# + noun + #"|remind me|follow up)"#
+        let envelope = create + #"(?:\s+"# + scope + #")?(?:\s+(?:to|for|that))?[\s,:]+(.+)"#
+        var scheduling = false
         var editing = false
         var code: String?
         if let m = match(#"(?:edit|update|change|reschedule)"# + target + identifier + #"\s+(?:to )?(every .+)"#) {
             editing = true
             code = m[1].isEmpty ? nil : m[1].lowercased()
             command = m[2]
-        } else if let m = match(#"(?:schedule|remind me|set a timer|follow up)(?: to| for)?\s+(.+)"#) {
-            command = m[1]
+        } else if explicit == nil, let m = match(envelope) {
+            scheduling = true
+            command = m[1].replacingOccurrences(of:#"(?i)^run\s+(?=every\s)"#,with:"",options:.regularExpression)
+            if let scoped = match(#"(.+?)\s+"# + scope + #"\s+(every\s+(?:\d{1,6}\s*)?(?:minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w)[.!]?)"#) {
+                command = scoped[1] + " " + scoped[2]
+            }
         } else if explicit == nil {
             let action = #"(?:run|check|monitor|review|test|report|inspect|summarize|send|remind|follow up|verify|track|watch|show|update|notify|tell|scan|build|refresh)\b"#
             guard !command.hasSuffix("?"), !command.contains("\n"),
@@ -205,12 +226,21 @@ enum TimerCommand {
         } else if let m = match(#"(.+?)\s+"# + period + #"[.!]?"#) {
             fields = [m[0],m[2],m[3],m[1]]
         }
-        guard let m = fields else { return explicit != nil || editing ? .help : nil }
+        // Keep both parts of an instruction when the interval separates two actions.
+        else if explicit == nil, !editing,
+                let m = match(#"(.+?)\s+"# + period + #"(?:,?\s+)(and|then|to)\s+(.+)"#),
+                m[1].range(of:#"(?i)\bevery\b"#,options:.regularExpression) == nil,
+                m[5].range(of:#"(?i)\bevery\b"#,options:.regularExpression) == nil {
+            fields = [m[0],m[2],m[3],m[1] + " " + m[4] + " " + m[5]]
+        }
+        guard let m = fields else { return explicit != nil || editing || scheduling && command.range(of:#"(?i)\bevery\b"#,options:.regularExpression) != nil ? .help : nil }
         let number = Int(m[1]) ?? 1
         let factor = ["m":1, "h":60, "d":1440, "w":10080][String(m[2].lowercased().prefix(1))] ?? 1
         let message = m[3].trimmingCharacters(in:.whitespacesAndNewlines)
+        let payload = scheduling ? message.replacingOccurrences(of:#"(?i)^(?:and\s+)?says?\s+"#,with:"say ",options:.regularExpression) : message
+        if scheduling && message.range(of:"^" + noun + "(?:\\s+" + scope + ")?$",options:[.regularExpression,.caseInsensitive]) != nil { return .help }
         guard (1...525600).contains(number*factor), editing || !message.isEmpty else { return .help }
-        return editing ? .update(code,.edit(number*factor,message)) : .add(number*factor,message)
+        return editing ? .update(code,.edit(number*factor,message)) : .add(number*factor,payload)
     }
 }
 
@@ -227,13 +257,25 @@ private final class ScheduleSelection: ObservableObject {
     @Published var editing: ScheduleRow?
     @Published var removing: ScheduleRow?
     @Published var saveFailed = false
+    @Published var backgroundEnabled = BackgroundSchedules.job.enabled
+    @Published var backgroundError: String?
 
 }
 
 struct ScheduledTasksView: View {
     @ObservedObject var state: WorkbenchState
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var scheme
     @StateObject private var selection = ScheduleSelection()
+
+    let openBot: (LocalBot) -> Void
+
+    private var routines: [LocalBot] {
+        state.bots.filter { bot in
+            guard bot.timer != nil else { return false }
+            if selection.filter != "All" && (bot.paused || bot.timer?.paused == true) != (selection.filter == "Paused") { return false }
+            return selection.search.isEmpty || [bot.plan.name,bot.plan.task].contains { $0.localizedStandardContains(selection.search) }
+        }
+    }
 
     private var rows: [ScheduleRow] {
         var rows: [ScheduleRow] = []
@@ -250,20 +292,8 @@ struct ScheduledTasksView: View {
         }
     }
 
-    var body: some View {
-        VStack(alignment:.leading, spacing:16) {
-            HStack {
-                Text("Scheduled").font(.title.bold())
-                Spacer()
-                Button {
-                    guard let active = state.active else { return }
-                    selection.editing = ScheduleRow(chat:active.id,title:active.title,
-                        task:ScheduledTask(message:"",minutes:60,next:Date().addingTimeInterval(3600)))
-                } label: {
-                    Label("Add",systemImage:"plus").padding(.horizontal,6).padding(.vertical,3)
-                }.buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
-            }
-            HStack(spacing:12) {
+    private var controls: some View {
+        HStack(spacing:14) {
                 Menu {
                     Picker("Show", selection:$selection.filter) {
                         ForEach(["All","Active","Paused"],id:\.self) { Text($0) }
@@ -274,39 +304,107 @@ struct ScheduledTasksView: View {
                     .accessibilityLabel("Filter tasks")
                 HStack {
                     Image(systemName:"magnifyingglass").foregroundStyle(.secondary)
-                    TextField("Search tasks and chats",text:$selection.search).textFieldStyle(.plain)
+                    TextField("Search",text:$selection.search).textFieldStyle(.plain)
                     if !selection.search.isEmpty {
                         Button { selection.search = "" } label: { Image(systemName:"xmark.circle.fill") }
                             .buttonStyle(.plain).accessibilityLabel("Clear search")
                     }
                 }.padding(.horizontal,12).frame(height:34).overlay(Capsule().stroke(.secondary.opacity(0.25)))
-            }
-            let visible = rows
-            if visible.isEmpty {
-                VStack(spacing:10) {
-                    Image(systemName:"calendar.badge.clock").font(.largeTitle).foregroundStyle(.secondary)
-                    Text(selection.filter == "All" && selection.search.isEmpty ? "No scheduled tasks" : "No matching tasks").font(.headline)
-                    Text("Add a task here or type “/schedule every 15 minutes check Git status” in a chat.")
-                        .foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth:300)
-                }.frame(maxWidth:.infinity,maxHeight:.infinity)
-            } else {
-                ScrollView {
-                    LazyVStack(spacing:0) {
-                        ForEach(visible) { row in
-                            taskRow(row)
-                            Divider().padding(.horizontal,10)
+                    .frame(maxWidth:264)
+                Button {
+                    guard let active = state.active else { return }
+                    selection.editing = ScheduleRow(chat:active.id,title:active.title,
+                        task:ScheduledTask(message:"",minutes:60,next:Date().addingTimeInterval(3600)))
+                } label: {
+                    Label("Add",systemImage:"plus").padding(.horizontal,6).padding(.vertical,3)
+                        .frame(height:34).padding(.horizontal,10)
+                        .foregroundStyle(scheme == .dark ? Color.black : Color.white)
+                        .background(Capsule().fill(Color.primary))
+                }.buttonStyle(.plain).disabled(state.active == nil)
+        }
+    }
+
+    private func columns(_ title:String, _ next:String, _ cadence:String, width:CGFloat) -> some View {
+        HStack(spacing:12) {
+            Text(verbatim:title).lineLimit(2).frame(maxWidth:.infinity,alignment:.leading)
+            Text(next).foregroundStyle(.secondary).frame(width:width * 0.235,alignment:.leading)
+            Text(cadence).foregroundStyle(.secondary).frame(width:width * 0.21,alignment:.leading)
+        }
+    }
+
+    @ViewBuilder private func details(_ title:String, _ task:ScheduledTask, paused:Bool, width:CGFloat) -> some View {
+        let next = paused ? "Paused" : task.next.formatted(.dateTime.month().day().hour().minute())
+        if width >= 610 {
+            columns(title,next,task.cadence,width:width)
+        } else {
+            VStack(alignment:.leading,spacing:5) {
+                Text(verbatim:title).lineLimit(2)
+                Text(next + " · " + task.cadence).foregroundStyle(.secondary)
+            }.frame(maxWidth:.infinity,alignment:.leading)
+        }
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            let inset = min(52,proxy.size.width * 0.045)
+            let width = proxy.size.width - 2 * inset
+            VStack(alignment:.leading,spacing:18) {
+                HStack {
+                    Text("Scheduled").font(.system(size:26,weight:.medium)).accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    if width >= 610 { controls }
+                }
+                if width < 610 { controls }
+                if width >= 610 {
+                    columns("Task","Next run","Scheduled",width:width)
+                        .padding(.trailing,36).padding(.horizontal,12).padding(.vertical,6)
+                        .foregroundStyle(.secondary).accessibilityAddTraits(.isHeader)
+                }
+                let visible = rows
+                let scheduledBots = routines
+                if visible.isEmpty && scheduledBots.isEmpty {
+                    VStack(spacing:10) {
+                        Image(systemName:"calendar.badge.clock").font(.largeTitle).foregroundStyle(.secondary)
+                        Text(selection.filter == "All" && selection.search.isEmpty ? "No scheduled tasks" : "No matching tasks").font(.headline)
+                        Text("Add a task here or type “/schedule every 15 minutes check Git status” in a chat.")
+                            .foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth:300)
+                    }.frame(maxWidth:.infinity,maxHeight:.infinity)
+                } else {
+                    ScrollView {
+                        LazyVStack(spacing:0) {
+                            ForEach(scheduledBots) { bot in
+                                if let timer = bot.timer {
+                                    Button { openBot(bot) } label: {
+                                        HStack(spacing:8) {
+                                            details(bot.plan.name,timer,paused:bot.paused || timer.paused,width:width)
+                                            Image(systemName:"person.2").foregroundStyle(.secondary).frame(width:28)
+                                        }.padding(.horizontal,12).frame(minHeight:64).contentShape(Rectangle())
+                                    }.buttonStyle(.plain).disabled(state.busy).help("Open Bot · " + bot.plan.name)
+                                        .accessibilityHint("Open Bot")
+                                    Divider().opacity(0.5)
+                                }
+                            }
+                            ForEach(visible) { row in
+                                taskRow(row,width:width)
+                                Divider().opacity(0.5)
+                            }
                         }
                     }
                 }
-            }
-            Divider()
-            HStack {
-                Text("Runs while Tackhammer is open. Missed intervals become one follow-up.")
-                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
-                Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
-            }
-        }.padding(22).frame(width:550,height:510)
+                VStack(alignment:.leading,spacing:5) {
+                    Toggle("Run chat tasks after quitting",isOn:Binding(get:{ selection.backgroundEnabled },set:{ value in
+                        do { try BackgroundSchedules.job.configure(value); selection.backgroundError = nil }
+                        catch { selection.backgroundError = error.localizedDescription }
+                        selection.backgroundEnabled = BackgroundSchedules.job.enabled
+                    })).toggleStyle(.switch).controlSize(.small)
+                    Text(selection.backgroundError ?? (selection.backgroundEnabled
+                        ? "Runs locally after sign-in. Missed intervals run once. Manage Bots separately."
+                        : "Chat tasks run while Tackhammer is open. Manage background Bots separately."))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }.font(.system(size:14)).padding(.horizontal,inset).padding(.top,inset).padding(.bottom,16)
+        }
+        .onExitCommand { state.panel = nil }
         .sheet(item:$selection.editing) { row in
             ScheduleEditor(state:state, initial:row)
         }
@@ -318,30 +416,27 @@ struct ScheduledTasksView: View {
         .alert("Couldn’t save task",isPresented:$selection.saveFailed) {} message: { Text(state.error ?? "Try again.") }
     }
 
-    private func taskRow(_ row: ScheduleRow) -> some View {
-        HStack(spacing:10) {
+    private func taskRow(_ row: ScheduleRow, width:CGFloat) -> some View {
+        HStack(spacing:8) {
             Button { selection.editing = row } label: {
-                VStack(alignment:.leading,spacing:5) {
-                    Text(verbatim:row.task.message).font(.body.weight(.medium)).lineLimit(1)
-                    Text(row.task.summary).foregroundStyle(.secondary).lineLimit(1)
-                    Label(row.title,systemImage:"bubble.left").font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                }.frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
-            }.buttonStyle(.plain).help(row.task.message)
+                details(row.task.message,row.task,paused:row.task.paused,width:width)
+                    .frame(minHeight:64).contentShape(Rectangle())
+            }.buttonStyle(.plain).help(row.title + " · " + row.task.message)
+                .accessibilityHint("Edit chat timer for " + row.title)
             Menu {
                 Button("Edit…") { selection.editing = row }
                 Button(row.task.paused ? "Resume" : "Pause") { change(row, remove:false) }
                 Button("Open chat") {
                     if let chat = state.sessions.first(where:{ $0.id == row.chat }) {
                         state.select(chat)
-                        dismiss()
                     }
                 }.disabled(state.busy)
                 Divider()
                 Button("Remove…",role:.destructive) { selection.removing = row }
             } label: {
                 Image(systemName:"ellipsis").frame(width:25,height:25).contentShape(Rectangle())
-            }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().accessibilityLabel("Task actions")
-        }.padding(11)
+            }.menuStyle(.borderlessButton).menuIndicator(.hidden).frame(width:28).accessibilityLabel("Task actions")
+        }.padding(.horizontal,12)
     }
 
     private func change(_ row: ScheduleRow, remove: Bool) {
@@ -413,7 +508,7 @@ private struct ScheduleEditor: View {
             if draft.customStart {
                 DatePicker("Next run",selection:$draft.next,displayedComponents:[.date,.hourAndMinute])
             }
-            Text("Sends a message to this chat using your current permissions. Changing the interval restarts the timer.").foregroundStyle(.secondary)
+            Text("Sends a message to this chat. Background runs are local only. Changing the interval restarts the timer.").foregroundStyle(.secondary)
                 .fixedSize(horizontal:false,vertical:true)
             if !draft.error.isEmpty { Text(draft.error).foregroundStyle(.orange) }
             HStack {
@@ -429,7 +524,18 @@ private struct ScheduleEditor: View {
     private func save() {
         guard let minutes, let owner = state.sessions.first(where:{ $0.id == draft.chat }) else { return }
         var tasks = owner.schedules ?? []
+        // A timer can fire while the editor is open. Merge onto its live deadline
+        // and pause state so a message-only edit never replays a claimed run.
+        let index = tasks.firstIndex { $0.id == initial.task.id }
         var edited = initial.task
+        if !adding {
+            guard let index else { draft.error = "This task no longer exists."; return }
+            edited = tasks[index]
+            guard edited.message == initial.task.message, edited.minutes == initial.task.minutes else {
+                draft.error = "This task changed. Reopen it to edit the latest version."
+                return
+            }
+        }
         edited.message = draft.message.trimmingCharacters(in:.whitespacesAndNewlines)
         edited.minutes = minutes
         if draft.customStart {
@@ -439,9 +545,65 @@ private struct ScheduleEditor: View {
             edited.next = Date().addingTimeInterval(edited.interval)
         }
         if adding { tasks.append(edited) }
-        else if let i = tasks.firstIndex(where:{ $0.id == edited.id }) { tasks[i] = edited }
-        else { draft.error = "This task no longer exists."; return }
+        else if let index { tasks[index] = edited }
         if state.setTimers(tasks, chat:draft.chat) { dismiss() }
         else { draft.error = state.error ?? "Couldn’t save this task." }
+    }
+}
+
+/// The GUI owns this same lease from before restore until its scheduler unmounts.
+/// A claim writes both the advanced deadline and the turn in one atomic replace.
+enum BackgroundSchedules {
+    static let job = LoginJob(suffix:".schedules",argument:"--background-schedules")
+
+    @MainActor static func tick() async {
+        let state = WorkbenchState()
+        guard job.enabled, let owner = BotLease(state.history,suffix:"schedule") else { return }
+        defer { withExtendedLifetime(owner) {} }
+        guard let data = try? Data(contentsOf:state.history),
+              let saved = try? JSONDecoder().decode([EditSession].self,from:data) else { return }
+        state.backgroundHistory = true
+        state.sessions = saved
+        for i in state.sessions.indices {
+            let chat = saved[i]
+            if chat.pendingPlan?.isEmpty == false { state.pausedQueues.insert(chat.id) }
+            if let last = chat.turns.last, last.result == nil {
+                if last.scheduledAt != nil {
+                    state.sessions[i].turns[chat.turns.count-1].result = EditResult(response_state:"blocked",
+                        answer:"The scheduled task was interrupted. Check the result before retrying.",route:"Scheduled tasks")
+                } else if last.inFlight == true { state.pausedQueues.insert(chat.id) }
+            }
+        }
+        let defaults = UserDefaults.standard
+        let runtime = Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/Runtime")
+        let now = Date()
+        // Freeze the cutoff so a slow response cannot repeatedly claim a short timer.
+        while job.enabled, let delivery = state.claimScheduled(at:now,
+            mode:defaults.string(forKey:"preferredEngine") ?? "Automatic",
+            roles:(defaults.string(forKey:"excludedRoles") ?? "").split(separator:",").map(String.init)) {
+            var request = delivery.request
+            request.permissions = "Preview only"
+            request.network_allowed = false
+            request.root = ""
+            let worker = Worker.shared
+            let id = UUID()
+            let timeout = Task {
+                do { try await Task.sleep(for:.seconds(120)) } catch { return }
+                await worker.stop(id)
+            }
+            defer { timeout.cancel() }
+            var result:EditResult
+            do {
+                result = try await worker.run(request,id:id,runtime:runtime,telemetry:state.telemetry,
+                    browser:nil,interaction:{ _ in nil },progress:{ _ in })
+                if result.web_query != nil || result.pending_tool != nil || result.need_project == true {
+                    result = EditResult(response_state:"blocked",answer:"This task needs your input. Open the chat to continue.",route:"Scheduled tasks")
+                }
+            } catch {
+                result = EditResult(response_state:"blocked",answer:"The background run was interrupted. Check before retrying.",route:"Scheduled tasks")
+            }
+            state.complete(delivery.turn.id,with:result,owner:delivery.chat)
+            if state.error != nil { return }
+        }
     }
 }

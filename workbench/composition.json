@@ -1,0 +1,782 @@
+[
+  {
+    "brief": "Compare sofas that fit through a narrow apartment doorway",
+    "composition": "Draw a scaled doorway beside each sofa’s packed outline in a horizontal sequence; place carton dimensions and removable parts directly beneath the corresponding edges.",
+    "mobile": "Keep doorway width visible while shoppers swipe between packed sofa outlines.",
+    "copy": "Check doorway fit"
+  },
+  {
+    "brief": "Choose a coffee subscription by cost per daily cup",
+    "composition": "Set three roaster bags on a shared shelf line, then align bag weight, shipping frequency, and calculated cup cost beneath them in tabular numerals.",
+    "mobile": "Keep serving size above compact rows sorted by cost per cup.",
+    "copy": "Set daily cups"
+  },
+  {
+    "brief": "Find replacement filters that match an older air purifier",
+    "composition": "Place a model number field beside a line drawing of the purifier’s serial plate, then list matching filters with gasket profiles and exact model codes.",
+    "mobile": "Put model entry first and collapse the serial plate guide.",
+    "copy": "Find matching filters"
+  },
+  {
+    "brief": "Preview how floor tiles look across a small bathroom",
+    "composition": "Reserve most of the page for a tiled floor plan, with a single swatch rail below and grout width labeled beside a visible joint.",
+    "mobile": "Pin swatches below the preview and show grout controls on demand.",
+    "copy": "Preview tile layout"
+  },
+  {
+    "brief": "Compare rain jackets for a long bicycle commute",
+    "composition": "Use a wide side profile photograph with leader lines to cuffs, vents, and dropped hems; swap jackets in place while keeping annotation positions fixed.",
+    "mobile": "Place jacket tabs above the image and feature notes directly below.",
+    "copy": "Compare commute features"
+  },
+  {
+    "brief": "Assemble a dinnerware set without buying unnecessary pieces",
+    "composition": "Arrange overhead plate and bowl cutouts on a place setting, with small quantity steppers beside each silhouette and an itemized total in a narrow side column.",
+    "mobile": "Stack piece controls below the setting and dock the subtotal.",
+    "copy": "Add selected pieces"
+  },
+  {
+    "brief": "Pick a refurbished laptop by wear and battery condition",
+    "composition": "Give each individual unit a contact sheet of actual wear photographs, with battery health and warranty duration aligned in a narrow ledger beside the images.",
+    "mobile": "Show battery health before the swipeable wear photos for each unit.",
+    "copy": "Inspect this unit"
+  },
+  {
+    "brief": "Order enough wallpaper to match a repeating pattern",
+    "composition": "Show the pattern at a consistent scale across vertical strips, mark repeat boundaries with fine rules, and align roll counts beneath the proposed cuts.",
+    "mobile": "Show required rolls first, with the cut plan below.",
+    "copy": "Calculate roll count"
+  },
+  {
+    "brief": "Find a bouquet that can arrive before dinner",
+    "composition": "Run a delivery timeline above a single row of bouquet photographs, grouping arrangements beneath their earliest available window and setting vase dimensions in small captions.",
+    "mobile": "Ask for the delivery postcode, then list bouquets by arrival window.",
+    "copy": "Check delivery times"
+  },
+  {
+    "brief": "Compare induction pans by usable surface rather than rim size",
+    "composition": "Nest pan outlines around a shared center, using solid lines for cooking surfaces and dotted lines for rims; align price with each labeled outline.",
+    "mobile": "Show two selected outlines at once, with diameters beneath.",
+    "copy": "Compare cooking surfaces"
+  },
+  {
+    "brief": "Find which downstream call delayed a checkout request",
+    "composition": "Align indented service names against a continuous waterfall timeline, using graphite bars, rust-colored blocking spans, and a narrow monospace duration column.",
+    "mobile": "Keep service names fixed while the timeline scrolls horizontally.",
+    "copy": "Isolate blocking spans"
+  },
+  {
+    "brief": "Decide whether a deployment introduced a latency regression",
+    "composition": "Stack two synchronized latency profiles around a central deployment rule, with contrasting solid and dashed lines and directly labeled percentile endpoints.",
+    "mobile": "Lead with percentile differences, then stack profiles on identical time scales.",
+    "copy": "Compare release windows"
+  },
+  {
+    "brief": "Identify which service is spreading failures across dependencies",
+    "composition": "Arrange services as a left-to-right dependency diagram on warm white, varying connector thickness by traffic and marking failed routes with vermilion strokes.",
+    "mobile": "Show the selected service between expandable upstream and downstream lists.",
+    "copy": "Follow failure path"
+  },
+  {
+    "brief": "Determine what happened immediately before an exception occurred",
+    "composition": "Build a dense chronological log transcript with a ruled timestamp gutter, muted metadata, and an expanded exception interrupting the otherwise uniform text rhythm.",
+    "mobile": "Collapse metadata beneath each message and anchor scrolling at the exception.",
+    "copy": "Show preceding events"
+  },
+  {
+    "brief": "Choose which recurring error deserves investigation first",
+    "composition": "Use an editorial ranked list with generous row spacing, prominent exception signatures, compact frequency histograms, and affected user counts aligned along the right edge.",
+    "mobile": "Put affected users beneath each signature and retain inline frequency histograms.",
+    "copy": "Inspect error group"
+  },
+  {
+    "brief": "Locate missing instrumentation in a distributed request trace",
+    "composition": "Draw a vertical execution spine with offset span annotations, leaving visibly hatched intervals wherever elapsed time lacks an attributed operation.",
+    "mobile": "Preserve the execution spine and place all annotations to its right.",
+    "copy": "Inspect unattributed time"
+  },
+  {
+    "brief": "Select a representative slow request for detailed inspection",
+    "composition": "Give a scatterplot most of the canvas, using tiny ink dots, draggable selection boundaries, and a slim bottom strip listing matching trace identifiers.",
+    "mobile": "Use tap-selectable latency bands above a short matching trace list.",
+    "copy": "Open selected trace"
+  },
+  {
+    "brief": "Check whether overnight incidents exhausted the error budget",
+    "composition": "Present a long horizontal budget ledger divided into daily segments, with consumed allowance in ochre and incident annotations hanging beneath precise tick marks.",
+    "mobile": "Turn the ledger vertically, showing remaining allowance before daily consumption.",
+    "copy": "Review budget consumption"
+  },
+  {
+    "brief": "Find redundant database queries within a single request",
+    "composition": "Typeset normalized SQL in a spacious code manuscript, grouping repeated statements with margin brackets and placing cumulative execution time beside each group.",
+    "mobile": "Wrap query text and move repetition counts above each statement.",
+    "copy": "Expand repeated queries"
+  },
+  {
+    "brief": "Decide which trace attributes to exclude from ingestion",
+    "composition": "Construct a field inventory resembling a typesetter's specimen sheet, pairing monospace attribute names with proportional storage bars and restrained inline exclusion controls.",
+    "mobile": "Prioritize attribute names and storage share, revealing sample values on tap.",
+    "copy": "Preview exclusion impact"
+  },
+  {
+    "brief": "Choose the airport transfer that gets me there before check-in",
+    "composition": "Align train, coach, and taxi on a shared time ruler, mark check-in with a vertical rule, and place each fare beside its arrival time.",
+    "mobile": "Keep the deadline visible above three stacked timelines with identical scales.",
+    "copy": "Select airport transfer"
+  },
+  {
+    "brief": "Find a step-free walk from the station to my hotel",
+    "composition": "Draw two routes on a muted street map, label verified lifts at their entrances, and align a narrow transfer strip with the selected station exit.",
+    "mobile": "Keep the selected exit and lift status visible below the map.",
+    "copy": "Start step-free walk"
+  },
+  {
+    "brief": "Decide which delivery stops to move after a road closure",
+    "composition": "Set the original and revised manifests as two aligned lists linked by thin rules, showing delivery windows only beside stops whose arrival times change.",
+    "mobile": "Stack changed stops with their original and revised times on one line.",
+    "copy": "Apply revised stop order"
+  },
+  {
+    "brief": "Pick a campsite before the trail loses daylight",
+    "composition": "Use a wide elevation profile as the page spine, place campsite names at their trail positions, and draw a sunset marker on the hiking-time scale below.",
+    "mobile": "Pin remaining daylight above the scrollable profile and campsite list.",
+    "copy": "Save campsite waypoint"
+  },
+  {
+    "brief": "Choose the right ferry sailing for my loaded van",
+    "composition": "Lay out departures as ruled boarding slips with large times, then reserve a consistent right margin for vehicle clearance, deck availability, and check-in cutoff.",
+    "mobile": "Show vehicle fit beside each departure before fare and cutoff details.",
+    "copy": "Book vehicle space"
+  },
+  {
+    "brief": "Assign arriving trucks to bays without blocking the yard",
+    "composition": "Draw the yard as a numbered floor plan, place waiting trucks in a single arrival queue below it, and outline bays that fit the selected trailer.",
+    "mobile": "Select a truck first, then tap a compatible bay on the plan.",
+    "copy": "Assign selected bay"
+  },
+  {
+    "brief": "Find a luggage locker that fits before my train",
+    "composition": "Use a station directory with a simple locker opening diagram beside bag dimensions, then list available banks by platform walking time in a compact table.",
+    "mobile": "Place the bag fit check above the nearest available locker.",
+    "copy": "Reserve this locker"
+  },
+  {
+    "brief": "Choose where to charge before crossing a remote stretch",
+    "composition": "Flatten the drive into one distance strip, mark the no-service segment with hatching, and print predicted arrival charge beneath each candidate stop in tabular numerals.",
+    "mobile": "Show the last viable charger above the remaining route choices.",
+    "copy": "Add charging stop"
+  },
+  {
+    "brief": "Pick a museum detour without missing my dinner reservation",
+    "composition": "Build a vertical afternoon itinerary with dinner fixed at the bottom, indented museum branches, and proportional gaps showing the time left after each return.",
+    "mobile": "Keep dinner fixed in the footer while detour options scroll.",
+    "copy": "Add museum detour"
+  },
+  {
+    "brief": "Decide whether to wait or rebook my missed connection",
+    "composition": "Set two decision columns beneath the missed departure, align their arrival, cost, and transfer rows, and place the rebooking cutoff beside the relevant option.",
+    "mobile": "Pair values row by row instead of stacking entire options.",
+    "copy": "Rebook this connection"
+  },
+  {
+    "brief": "Choose which supplier invoices to pay before Friday",
+    "composition": "Arrange invoices along a horizontal due date ruler, with selected amounts below it and the projected cash balance aligned to the last payment date.",
+    "mobile": "Stack invoices by due date; pin the remaining cash balance.",
+    "copy": "Schedule selected payments"
+  },
+  {
+    "brief": "Find why this bank deposit differs from recorded sales",
+    "composition": "Set the bank deposit and sales totals in aligned columns, then reveal fees and refunds between them as arithmetic rows sharing one decimal stop.",
+    "mobile": "Stack both totals above the adjustment rows; keep the difference visible.",
+    "copy": "Confirm deposit match"
+  },
+  {
+    "brief": "Decide whether to remind a customer about an overdue invoice",
+    "composition": "Place the editable reminder on a narrow page with an invoice stub at its foot; show prior contact dates in a ruled margin beside the draft.",
+    "mobile": "Show the amount and last contact above the editable draft.",
+    "copy": "Send payment reminder"
+  },
+  {
+    "brief": "Check whether payroll will clear before customer payments arrive",
+    "composition": "Plot a stepped cash balance with paydays marked by vertical rules; use a dashed line for balances that depend on unpaid invoices and label the first shortfall.",
+    "mobile": "Show the earliest shortfall first, then payroll and expected receipts.",
+    "copy": "Test receipt delay"
+  },
+  {
+    "brief": "Split a software bill between two departments before posting",
+    "composition": "Keep the original bill total above an allocation strip whose segments follow entered amounts; put editable department rows below and reserve a labeled segment for unallocated cost.",
+    "mobile": "Place amount inputs below the strip; keep the unallocated total above them.",
+    "copy": "Post split expense"
+  },
+  {
+    "brief": "Decide whether a missing receipt should block month end close",
+    "composition": "Build a closing checklist as one column of ruled account sections, expanding only the active exception to show the missing document and the policy that governs deferral.",
+    "mobile": "List unresolved exceptions first; collapse cleared accounts into one disclosure.",
+    "copy": "Defer receipt review"
+  },
+  {
+    "brief": "Check which billing period will receive a customer credit",
+    "composition": "Show the current and next invoice as offset paper sheets with line items aligned; switching the application date moves the credit row and updates both totals.",
+    "mobile": "Put the period selector above the affected invoice and revised total.",
+    "copy": "Apply customer credit"
+  },
+  {
+    "brief": "Check why this month’s subscription bill is higher than last month’s",
+    "composition": "Start with the net change, then align prior and current charges by line item; use a slim signed difference column and fold unchanged lines into one disclosure.",
+    "mobile": "Show changed items first, with old and new amounts beneath each.",
+    "copy": "Show proration details"
+  },
+  {
+    "brief": "Choose which exchange rate to use for a reimbursement",
+    "composition": "Place the receipt amount in oversized type above a vertical list of rate sources; each radio row pairs its quote date with the converted reimbursement.",
+    "mobile": "Keep the foreign amount above the options; pin the selected reimbursement total.",
+    "copy": "Use selected rate"
+  },
+  {
+    "brief": "Verify debits and credits before posting an adjusting entry",
+    "composition": "Use a ruled journal with the memo spanning its full width and debit and credit columns narrowing toward the right; align the balance check under both totals.",
+    "mobile": "Stack account entries with explicit debit or credit labels; show totals together.",
+    "copy": "Post journal entry"
+  },
+  {
+    "brief": "Choose tonight’s dinner using ingredients already in the fridge",
+    "composition": "Build a grocery receipt layout with editable ingredient rows on the left and one oversized recipe photograph beside a compact cooking summary.",
+    "mobile": "Lead with ingredient selection, then reveal the best matching recipe.",
+    "copy": "Find a dinner"
+  },
+  {
+    "brief": "Reserve a quiet restaurant table for two on Friday",
+    "composition": "Draw an interactive dining room floor plan in charcoal lines, with available tables in terracotta and a narrow reservation column using understated serif headings.",
+    "mobile": "Place date and party size above a pannable floor plan.",
+    "copy": "Reserve table 6"
+  },
+  {
+    "brief": "Follow a complicated baking recipe without losing my place",
+    "composition": "Present a single numbered instruction in large bookish type on warm white, with measured ingredients in the margin and a horizontal progress rule.",
+    "mobile": "Keep the current instruction and timer visible above thumb-level navigation.",
+    "copy": "Start 20-minute timer"
+  },
+  {
+    "brief": "Compare seasonal produce before ordering a weekly farm box",
+    "composition": "Arrange cutout vegetable photographs along a continuous horizontal market shelf, with handwritten variety names, plain weight labels and an itemized order slip below.",
+    "mobile": "Scroll produce sideways while keeping the box subtotal visible.",
+    "copy": "Add two leeks"
+  },
+  {
+    "brief": "Plan a dinner party around guests’ dietary restrictions",
+    "composition": "Set a vertically composed dinner menu in elegant serif type beside a guest ledger, linking incompatible dishes to affected names with thin rust-colored rules.",
+    "mobile": "Show dietary conflicts directly beneath each proposed course.",
+    "copy": "Replace the starter"
+  },
+  {
+    "brief": "Find a nearby lunch spot before my break ends",
+    "composition": "Split a monochrome neighborhood map from a tightly typeset walking itinerary, using cobalt route lines and prominent travel times instead of restaurant photography.",
+    "mobile": "Lead with walking time and opening hours above a collapsible map.",
+    "copy": "Show walking route"
+  },
+  {
+    "brief": "Select a hotel breakfast delivery time and meal",
+    "composition": "Reinterpret a hotel door hanger as a tall ivory order form, pairing generous radio controls with navy small caps and a perforated-looking confirmation footer.",
+    "mobile": "Choose delivery time first, followed by breakfast options and room number.",
+    "copy": "Order for 8:30"
+  },
+  {
+    "brief": "Adjust a family recipe for a larger gathering",
+    "composition": "Anchor a flour-dusted cookbook spread with an oversized serving count, aligning original and adjusted quantities in tabular numerals alongside a single ingredient list.",
+    "mobile": "Pin the serving control above live-updating ingredient quantities.",
+    "copy": "Scale to 12 servings"
+  },
+  {
+    "brief": "Choose a wine to accompany a specific seafood dish",
+    "composition": "Center a photographed bottle against muted olive paper, flanked by a concise pairing explanation and a vertical sequence of alternative wines in condensed type.",
+    "mobile": "Show the selected dish, recommended bottle and price before alternatives.",
+    "copy": "Pair with grilled trout"
+  },
+  {
+    "brief": "Schedule sourdough preparation around tomorrow morning’s bake",
+    "composition": "Plot fermentation stages along a vertical midnight-to-noon timeline, distinguishing hands-on work with solid ochre blocks and resting periods with fine dotted intervals.",
+    "mobile": "Start with desired bake time, then display the calculated schedule chronologically.",
+    "copy": "Plan backward from 9am"
+  },
+  {
+    "brief": "Choose which unresolved issue the team tackles before release",
+    "composition": "Set release day in oversized numerals above a single ranked issue list; align owner initials and blocking dependencies on a narrow ruled edge.",
+    "mobile": "Keep the release date visible and show dependencies beneath each issue.",
+    "copy": "Prioritize this issue"
+  },
+  {
+    "brief": "Move a review to a time every owner can attend",
+    "composition": "Stack owner availability as thin horizontal tracks on one time axis; draw the proposed review as a movable outline spanning all attendees.",
+    "mobile": "Show shared openings first; tap a time to inspect individual availability.",
+    "copy": "Move review here"
+  },
+  {
+    "brief": "Hand off an overdue issue before going on leave",
+    "composition": "Lay out a handoff slip with the issue at left and recipient choices at right; place conflicting leave dates directly under affected names.",
+    "mobile": "Show the issue and leave dates before the recipient list.",
+    "copy": "Assign and notify"
+  },
+  {
+    "brief": "Decide which team commitments to cut from this week",
+    "composition": "Place commitments in a numbered column with a heavy cutoff rule; move the rule to update the hours retained and the issues deferred.",
+    "mobile": "Use move buttons beside the cutoff and keep retained hours visible.",
+    "copy": "Defer issues below"
+  },
+  {
+    "brief": "Find out what changed between two scheduled team check-ins",
+    "composition": "Bracket a chronological change log with the two meeting times; use indented continuation lines for issue updates and plain strikeouts for superseded dates.",
+    "mobile": "Keep both meeting dates above the log; collapse unchanged issues.",
+    "copy": "Review changed issues"
+  },
+  {
+    "brief": "Decide whether to interrupt planned work for an urgent issue",
+    "composition": "Place the incoming issue above a horizontal strip of today’s commitments; selecting an insertion point adds a plain displacement note beneath each affected commitment.",
+    "mobile": "Show the first displaced commitment before the confirmation button.",
+    "copy": "Insert into today"
+  },
+  {
+    "brief": "Turn a meeting decision into an issue with ownership",
+    "composition": "Keep meeting notes in a continuous text column; highlighting a decision sentence inserts a compact issue form underneath with an assignee picker and due date.",
+    "mobile": "Open the form directly below the selected sentence.",
+    "copy": "Create linked issue"
+  },
+  {
+    "brief": "Check whether a dependency can finish before a milestone",
+    "composition": "Arrange linked issues as a descending staircase ordered by dependency, with due dates on the right and a milestone rule crossing late steps.",
+    "mobile": "Flatten the staircase into dependency order and label the first late issue.",
+    "copy": "Review late dependency"
+  },
+  {
+    "brief": "Reserve focus time to finish an issue before review",
+    "composition": "Anchor the issue title above a vertical day ruler; render meetings as occupied intervals and place selectable focus blocks only in gaps long enough.",
+    "mobile": "List qualifying gaps by day, with duration beside each start time.",
+    "copy": "Reserve focus time"
+  },
+  {
+    "brief": "Route a new issue to the team on duty",
+    "composition": "Set the incoming report as a full-width header over a typographic duty roster; pair each team name with its shift range and next handoff.",
+    "mobile": "Show the current team first and put its handoff time above routing.",
+    "copy": "Route to on-call"
+  },
+  {
+    "brief": "Choose a novel to start during your commute",
+    "composition": "Set each novel’s opening paragraph in a generous serif beneath a narrow title rail; place estimated first chapter time beside the start action.",
+    "mobile": "Show one excerpt at a time, with chapter length beside the action.",
+    "copy": "Start chapter one"
+  },
+  {
+    "brief": "Find the definition that fits the sentence you’re reading",
+    "composition": "Pin the source sentence above a ruled stack of numbered senses, using a single underline to connect the selected sense with its example.",
+    "mobile": "Keep the source sentence visible while the senses scroll beneath.",
+    "copy": "Save this meaning"
+  },
+  {
+    "brief": "Determine which algebra step changed the equation incorrectly",
+    "composition": "Align equations on their equals signs in one vertical derivation, with a narrow annotation margin that opens beneath whichever transformation the learner selects.",
+    "mobile": "Move annotations inline and preserve alignment across equation steps.",
+    "copy": "Check this step"
+  },
+  {
+    "brief": "Decide which primary source supports your history argument",
+    "composition": "Place the learner’s claim across the top, then pair two excerpts at equal measure with dates and speakers aligned in a shared caption band.",
+    "mobile": "Pin the claim and switch excerpts without losing either scroll position.",
+    "copy": "Cite this passage"
+  },
+  {
+    "brief": "Pick the pronunciation you need for an upcoming conversation",
+    "composition": "Set the headword large above a short pronunciation menu; align phonetic spelling, region, and playback so each variant reads as one compact line.",
+    "mobile": "Keep playback beside each spelling and wrap region names below.",
+    "copy": "Play this pronunciation"
+  },
+  {
+    "brief": "Check which tree matches the leaf you found",
+    "composition": "Draw leaf silhouettes at a shared scale on an untextured plate, then place the margin and vein choices directly below the specimens they distinguish.",
+    "mobile": "Keep two silhouettes visible while advancing through one trait at a time.",
+    "copy": "Compare leaf margins"
+  },
+  {
+    "brief": "Find where you stopped in a long assigned reading",
+    "composition": "Reserve the main column for a short excerpt around the last saved paragraph; use a thin chapter rail to show its position in the text.",
+    "mobile": "Put the chapter label above the excerpt and the resume action below.",
+    "copy": "Resume at paragraph"
+  },
+  {
+    "brief": "Choose which unsettled concept to review before the quiz",
+    "composition": "Build a checklist from missed questions, grouped under plain concept headings; expand only the selected item to reveal the original prompt and last answer.",
+    "mobile": "Open the selected question in place beneath its concept heading.",
+    "copy": "Retry this question"
+  },
+  {
+    "brief": "Find the rule that applies to your citation",
+    "composition": "Lead with a sample citation whose components are individually selectable; place the matching rule beneath it and keep the source type in a quiet header.",
+    "mobile": "Wrap the sample naturally and keep its rule immediately below.",
+    "copy": "Copy citation format"
+  },
+  {
+    "brief": "Decide where a passage belongs in your outline",
+    "composition": "Set the passage in a narrow reading column beside an indented outline, revealing one insertion line beneath the heading the reader selects.",
+    "mobile": "Collapse the passage to two lines above the full outline.",
+    "copy": "Insert under heading"
+  },
+  {
+    "brief": "Choose a late screening at an independent cinema",
+    "composition": "Set oversized condensed showtimes down the left margin, pairing each with a monochrome film still and a single line of director credits.",
+    "mobile": "Lead with tonight’s showtimes, then reveal film details beneath the selected time.",
+    "copy": "Choose this screening"
+  },
+  {
+    "brief": "Find a jazz performance within walking distance tonight",
+    "composition": "Draw a spare street map with numbered venue markers beside a narrow alphabetical index, using warm ivory paper tones and ink-blue lettering.",
+    "mobile": "Show nearby venues first with a persistent switch to the map.",
+    "copy": "Get walking directions"
+  },
+  {
+    "brief": "Listen back to a community radio show",
+    "composition": "Build a horizontal broadcast timeline with ruled hour divisions, a movable playhead and handwritten-style programme titles above a compact transport bar.",
+    "mobile": "Center the selected broadcast above playback controls and a scrollable schedule.",
+    "copy": "Play from start"
+  },
+  {
+    "brief": "Plan a gallery visit around available exhibition dates",
+    "composition": "Anchor a generous white page with one uncropped artwork, placing exhibition dates in a slender serif column beside a miniature monthly calendar.",
+    "mobile": "Place closing dates directly beneath the artwork, before exhibition notes.",
+    "copy": "Pick a visit date"
+  },
+  {
+    "brief": "Preview a small press magazine before ordering it",
+    "composition": "Present facing editorial pages against a flat recycled-paper background, with exposed page numbers, discreet navigation arrows and a typeset colophon underneath.",
+    "mobile": "Display one full-width page at a time with numbered navigation below.",
+    "copy": "Order this issue"
+  },
+  {
+    "brief": "Choose a dance workshop suited to my experience",
+    "composition": "Arrange workshops along a vertical progression from introductory to advanced, using full-body rehearsal photographs and short instructor notes separated by fine rules.",
+    "mobile": "Start with experience level, followed by matching sessions and available times.",
+    "copy": "Reserve a place"
+  },
+  {
+    "brief": "Resolve overlapping sets in my festival schedule",
+    "composition": "Align stage names above parallel time columns, marking selected performances with solid cobalt blocks and scheduling conflicts with a precise diagonal hatch.",
+    "mobile": "Stack conflicting performances together with start times and stage distances visible.",
+    "copy": "Keep this set"
+  },
+  {
+    "brief": "Compare two vinyl pressings before buying a record",
+    "composition": "Place circular record labels side by side above aligned specification rows for mastering, pressing plant and condition, using compact monospaced numerals.",
+    "mobile": "Keep both pressing names fixed above horizontally aligned comparison rows.",
+    "copy": "Select this pressing"
+  },
+  {
+    "brief": "Explore oral histories from a neighborhood’s music scene",
+    "composition": "Pair a large archival portrait with a narrow synchronized transcript, using generous paragraph spacing and muted brick-colored timestamps as playback anchors.",
+    "mobile": "Keep audio controls visible while the transcript scrolls beneath the portrait.",
+    "copy": "Play this passage"
+  },
+  {
+    "brief": "Pick an orchestra seat with an unobstructed view",
+    "composition": "Center a curved seating diagram beneath a simple stage outline, with a restrained side rail showing row elevation, sightline notes and ticket price.",
+    "mobile": "Expand the seating diagram above a bottom sheet containing selected seat details.",
+    "copy": "Hold this seat"
+  },
+  {
+    "brief": "Decide whether to tune in before the final whistle",
+    "composition": "Build a live scoreboard on an off-white field: set equal-width scores in tabular numerals, then give the latest lead change a single ruled line below.",
+    "mobile": "Keep both scores and the match clock visible above the feed.",
+    "copy": "Open live match"
+  },
+  {
+    "brief": "Choose which legal move to play in a chess puzzle",
+    "composition": "Center a square board in a narrow column, mark the selected square with an inset outline, and place the move notation directly above the confirmation button.",
+    "mobile": "Fit the board to screen width; keep confirmation within thumb reach.",
+    "copy": "Play this move"
+  },
+  {
+    "brief": "Record who won the last point in doubles tennis",
+    "composition": "Split the lower half into two court-colored point targets, align each with its team name above, and keep the running score centered between the baselines.",
+    "mobile": "Keep both point targets side by side with undo immediately above.",
+    "copy": "Point to Rivera"
+  },
+  {
+    "brief": "Pick a substitute before the fantasy roster locks",
+    "composition": "Pin the outgoing player on a narrow jersey stripe and align eligible replacements in a ruled list, with kickoff times beside names and roster cost at the edge.",
+    "mobile": "Pin the open roster slot; show kickoff before projections.",
+    "copy": "Start this player"
+  },
+  {
+    "brief": "Find the bowling frame where your lead disappeared",
+    "composition": "Render two stacked scorecard strips with traditional spare and strike marks, then connect the first lead reversal to an explanation with a thin vertical rule.",
+    "mobile": "Open at the swing frame with adjacent frames still visible.",
+    "copy": "Show swing frame"
+  },
+  {
+    "brief": "Choose when to trigger the next cycling relay handoff",
+    "composition": "Draw the lap as a flat oval with a marked exchange zone, then place the incoming rider's time to that zone beneath it in large numerals.",
+    "mobile": "Stack the oval above the countdown and keep handoff below it.",
+    "copy": "Signal next rider"
+  },
+  {
+    "brief": "Pick which arcade rival to challenge for a leaderboard spot",
+    "composition": "Set rival times on a vertical finish tape centered on your personal best, with each target labeled by the time you need to shave off.",
+    "mobile": "Show the two nearest faster rivals without scrolling.",
+    "copy": "Race this ghost"
+  },
+  {
+    "brief": "Decide whether to use your final basketball timeout",
+    "composition": "Set the clock and score margin on one dark scoreboard band, then place a half-court possession diagram beside a vertical tally of remaining timeouts.",
+    "mobile": "Keep clock and margin together; put the timeout action below the tally.",
+    "copy": "Call final timeout"
+  },
+  {
+    "brief": "Choose a word that scores without wasting your blank tile",
+    "composition": "Put the letter rack on a low wooden strip, preview the chosen word in the board cells, and show its points beside the unused letters.",
+    "mobile": "Keep the rack fixed while the board pans above it.",
+    "copy": "Play for 32"
+  },
+  {
+    "brief": "Check whether skipping the final quiz question preserves first place",
+    "composition": "Lay out a quizmaster's score slip with the current lead at the top and answer, miss, and skip outcomes aligned on a shared points ruler.",
+    "mobile": "Show the current lead first; keep all three outcomes visible.",
+    "copy": "Skip final question"
+  },
+  {
+    "brief": "Decide whether to release a machined batch after inspection",
+    "composition": "Set a dimensioned part silhouette beside a vertical tolerance strip; align measured values to drawing callouts and place the release action beneath the first failing dimension.",
+    "mobile": "Stack the part above measurements; jump directly to the first failure.",
+    "copy": "Release inspected batch"
+  },
+  {
+    "brief": "Choose which pump to isolate before opening the header",
+    "composition": "Draw a single left to right piping schematic with labeled valves and flow arrows; place the selected isolation boundary above a compact verification ledger.",
+    "mobile": "Show the selected branch first; keep valve tags visible while scrolling.",
+    "copy": "Save isolation plan"
+  },
+  {
+    "brief": "Decide whether a reference run needs to be repeated",
+    "composition": "Overlay the current and reference spectra on one shared baseline; label traces at their endpoints and reserve a narrow gutter for peak shifts in instrument units.",
+    "mobile": "Keep both traces visible; list peak shifts immediately below the plot.",
+    "copy": "Repeat reference run"
+  },
+  {
+    "brief": "Move a furnace cycle around a scheduled power curtailment",
+    "composition": "Use one horizontal time ruler with stepped heat, soak and cool segments; hatch the curtailment window and print each proposed start beside its finish time.",
+    "mobile": "Turn the ruler vertical and place feasible start times beside the window.",
+    "copy": "Confirm revised start"
+  },
+  {
+    "brief": "Choose which weld repair takes the crew’s remaining shift",
+    "composition": "Make a large seam cross section the navigation surface; anchor repair locations to its edge and reveal crew minutes and inspection prerequisites beside the selected location.",
+    "mobile": "List repairs by seam position; expand the selected cross section inline.",
+    "copy": "Assign this repair"
+  },
+  {
+    "brief": "Find the specimen that explains a failed corrosion test",
+    "composition": "Arrange specimen photographs as a physical contact sheet with etched IDs below; separate failed controls with a divider and open one annotated image above its exposure notes.",
+    "mobile": "Use a swipeable specimen strip; keep the selected ID above exposure notes.",
+    "copy": "Flag suspect specimen"
+  },
+  {
+    "brief": "Accept or reject a proposed revision to a fixture",
+    "composition": "Put old and revised outlines on a shared registration plane with a draggable split; set changed dimensions in tabular numerals below, followed by the revision decision.",
+    "mobile": "Toggle registered outlines; keep changed dimensions and decision below the drawing.",
+    "copy": "Approve fixture revision"
+  },
+  {
+    "brief": "Decide which silo can accept the incoming material load",
+    "composition": "Scale silo cutaways to a common fill axis; show available headroom as unfilled space and print material compatibility under each vessel in plain text.",
+    "mobile": "Show compatible silos first with headroom and unloading limits on each row.",
+    "copy": "Reserve silo capacity"
+  },
+  {
+    "brief": "Choose which sensor drift to investigate before the next run",
+    "composition": "Build a calibration ledger around one bold zero line; diverging ticks show signed drift, while a selected row unfolds into the last three calibration readings.",
+    "mobile": "Sort by drift magnitude; keep signed values beside sensor names.",
+    "copy": "Open calibration check"
+  },
+  {
+    "brief": "Decide whether a shipment can leave the cold room",
+    "composition": "Stack a temperature trace above a door event strip on one time axis; bracket excursions and set the release decision directly below the exposure summary.",
+    "mobile": "Lead with exposure duration; expand the trace and door events together.",
+    "copy": "Authorize shipment release"
+  },
+  {
+    "brief": "Find the next recycling collection for my street",
+    "composition": "Set an oversized collection date beside a narrow address form, using forest green ink, warm paper backgrounds and simple bin silhouettes.",
+    "mobile": "Lead with address entry, then reveal the collection date above sorting instructions.",
+    "copy": "Check my collection"
+  },
+  {
+    "brief": "Report a broken streetlight near my apartment",
+    "composition": "Give a monochrome street map two thirds of the page, with a fixed incident form and amber location marker occupying the remaining column.",
+    "mobile": "Place a collapsible incident form beneath a touch-friendly location map.",
+    "copy": "Report this light"
+  },
+  {
+    "brief": "Choose an affordable swimming lesson for my child",
+    "composition": "Build a horizontal weekly timetable with pool-blue lane dividers, compact session descriptions and a persistent selection summary along the right edge.",
+    "mobile": "Replace the weekly timetable with a day selector and chronological session list.",
+    "copy": "Reserve a place"
+  },
+  {
+    "brief": "Check whether I qualify for emergency heating assistance",
+    "composition": "Present one eligibility question per page in a generous central column, pairing dark plum serif headings with plain rectangular answer controls.",
+    "mobile": "Keep the question, answers and next action within one comfortable viewport.",
+    "copy": "Check my eligibility"
+  },
+  {
+    "brief": "Find a nearby food pantry open this evening",
+    "composition": "Arrange pantry listings like a printed neighborhood directory, with bold opening hours in the left margin and terracotta rules separating addresses and access requirements.",
+    "mobile": "Show opening hours and distance before addresses, directions and access requirements.",
+    "copy": "Show open pantries"
+  },
+  {
+    "brief": "Review a proposed development before submitting public comments",
+    "composition": "Anchor a wide architectural site drawing above a newspaper-style reading column, with numbered annotations linking proposed changes to corresponding public consultation questions.",
+    "mobile": "Stack annotated drawing excerpts beside their explanations, ending with the comment form.",
+    "copy": "Submit my comments"
+  },
+  {
+    "brief": "Book a quiet study room at the library",
+    "composition": "Pair a simplified library floor plan with a vertical availability strip, using burgundy room outlines and restrained monospace labels for reservation times.",
+    "mobile": "Start with available times, then reveal matching rooms and floor locations.",
+    "copy": "Book this room"
+  },
+  {
+    "brief": "Find a volunteer shift that fits my weekend",
+    "composition": "Compose a community noticeboard as staggered full-width listings, combining documentary photo crops, bold weekday typography and compact descriptions on uncoated cream backgrounds.",
+    "mobile": "Prioritize shift duration and location, moving photographs below essential details.",
+    "copy": "Join this shift"
+  },
+  {
+    "brief": "Check which roads are closed during the parade",
+    "composition": "Draw a continuous vermilion route down the page, placing intersection names, closure windows and alternative crossings along it like a transit diagram.",
+    "mobile": "Keep the route line left-aligned beside chronological closure information.",
+    "copy": "Find my crossing"
+  },
+  {
+    "brief": "Renew my residential parking permit before it expires",
+    "composition": "Center a permit-shaped document preview with navy registration lettering, placing editable vehicle details underneath and an itemized renewal fee beside the final action.",
+    "mobile": "Condense the permit preview and keep the total directly above payment.",
+    "copy": "Renew my permit"
+  },
+  {
+    "brief": "Decide whether this photographer can capture a candlelit wedding",
+    "composition": "Open with one candlelit reception photograph, then pair a ceremony frame with a dance floor frame at equal widths, captioned with their actual lighting conditions.",
+    "mobile": "Show the reception first, then stack the two captioned frames.",
+    "copy": "View Full Wedding"
+  },
+  {
+    "brief": "Find out whether a folding bike fits under your desk",
+    "composition": "Pair a side profile of the folded bike with a ruled dimension diagram at the same scale. Place a clearance checker directly beneath the width and height labels.",
+    "mobile": "Show folded dimensions above two labeled clearance inputs.",
+    "copy": "Check Desk Clearance"
+  },
+  {
+    "brief": "Choose a typeface for a bilingual museum exhibition",
+    "composition": "Set the same exhibition title in both scripts on a shared baseline, then place matching wall label specimens below with a single size control for both.",
+    "mobile": "Stack the scripts and keep their size control above both specimens.",
+    "copy": "Test My Title"
+  },
+  {
+    "brief": "Judge whether this architect can preserve your original floor plan",
+    "composition": "Build the case study around an existing floor plan printed in black. Toggle a rust colored intervention layer and key three short notes to altered walls.",
+    "mobile": "Place the layer toggle above the plan and numbered notes below.",
+    "copy": "Show Proposed Changes"
+  },
+  {
+    "brief": "Check whether this pottery studio sells dishes you can replace individually",
+    "composition": "Arrange one place setting as an overhead photograph, with each vessel numbered. Put a matching price list alongside it, including glaze names and current individual availability.",
+    "mobile": "Follow the numbered photograph with a matching list of individual pieces.",
+    "copy": "Buy One Dinner Plate"
+  },
+  {
+    "brief": "Hear how this sound designer handles dialogue in crowded scenes",
+    "composition": "Use a locked film still as the backdrop to a compact transport bar. Let listeners switch between raw and mixed audio without resetting the playhead.",
+    "mobile": "Put play and mix controls below the still, followed by transcript.",
+    "copy": "Play Dialogue Comparison"
+  },
+  {
+    "brief": "Check which tour performances offer captions and step free entry",
+    "composition": "Treat the page as a tour bill: dates in a narrow margin, venues in larger type, and captioning and entry details directly under each venue.",
+    "mobile": "Put access details before each performance’s ticket button.",
+    "copy": "Find Captioned Performances"
+  },
+  {
+    "brief": "See whether this illustrator can teach a tricky recipe step",
+    "composition": "Run a continuous strip of three illustrated folding steps across the page, with unbroken arrows showing dough movement and one short instruction beneath each drawing.",
+    "mobile": "Stack the steps vertically and redraw the arrows to point down.",
+    "copy": "View Illustrated Recipe"
+  },
+  {
+    "brief": "Check whether this caterer can serve a nut free lunch",
+    "composition": "Set one sample menu like a restaurant proof, with dish names flush left and a narrow annotation column distinguishing ingredient risks from shared kitchen risks.",
+    "mobile": "Keep each allergen note with its dish and show kitchen policy first.",
+    "copy": "Ask About Nut Handling"
+  },
+  {
+    "brief": "Decide if this bookbinder can repair a loose spine",
+    "composition": "Lead with aligned detail crops of the same spine before and after repair. Beneath them, use a shop ticket layout for materials, turnaround, and intake requirements.",
+    "mobile": "Keep labeled spine crops adjacent, then show turnaround and intake.",
+    "copy": "Request a Repair Estimate"
+  },
+  {
+    "brief": "Find which grocery pack costs less per ounce",
+    "composition": "Set two package labels side by side with price and weight inputs; align unit prices on a shared baseline and underline only the lower result.",
+    "mobile": "Stack the labels and keep both unit prices together beneath them.",
+    "copy": "Compare unit prices"
+  },
+  {
+    "brief": "Work out when to leave for the airport",
+    "composition": "Build a vertical itinerary backward from departure, with editable duration rows for security and travel; reserve the largest type for the leave time at the top.",
+    "mobile": "Keep the leave time visible while duration rows scroll beneath it.",
+    "copy": "Calculate leave time"
+  },
+  {
+    "brief": "See whether yesterday’s leftovers are still within storage guidance",
+    "composition": "Use a masking tape style date strip above the food type and storage fields; put the recommended use date directly below, with guidance in plain text.",
+    "mobile": "Show the use date first after calculation; leave inputs directly below.",
+    "copy": "Check storage window"
+  },
+  {
+    "brief": "Split dinner fairly when not everyone ordered drinks",
+    "composition": "Lay out an itemized receipt with names beside each charge; put each person’s total below a tear line, using tabular numerals only for money.",
+    "mobile": "Tap an item to assign it; expand totals from the bottom.",
+    "copy": "Split the bill"
+  },
+  {
+    "brief": "Check whether a sofa can fit against the wall",
+    "composition": "Draw a simple wall elevation with dimension arrows for the sofa and usable wall width; print spare clearance alongside the gap rather than in a separate panel.",
+    "mobile": "Place width inputs above an automatically scaled drawing.",
+    "copy": "Check wall fit"
+  },
+  {
+    "brief": "Decide how much to save from each paycheck",
+    "composition": "Set the goal amount atop a ruled savings ledger; list remaining paydays in date order and align the required contribution with the next payday.",
+    "mobile": "Show the next contribution first; tuck later dates into an expandable list.",
+    "copy": "Set paycheck amount"
+  },
+  {
+    "brief": "Scale a recipe to use the eggs on hand",
+    "composition": "Lead with an editable egg count in a narrow cookbook margin; align original and scaled quantities beside ingredient names and retain familiar kitchen fractions.",
+    "mobile": "Put egg count above the list; collapse original amounts by default.",
+    "copy": "Scale to my eggs"
+  },
+  {
+    "brief": "Find which houseplant is ready for a soil check",
+    "composition": "Arrange plants as labeled nursery stakes along a horizontal date strip, with the next soil check at the reading edge and completed checks in muted ink.",
+    "mobile": "Turn the date strip vertical, keeping the next check first.",
+    "copy": "Log soil check"
+  },
+  {
+    "brief": "See if laundry will finish before leaving home",
+    "composition": "Place one wash and dry block each on a shared time ruler; mark departure with a thin vertical line and label any overrun in minutes.",
+    "mobile": "Stack cycle inputs above the ruler and put the finish time below.",
+    "copy": "Check finish time"
+  },
+  {
+    "brief": "Choose which library book to finish before it’s due",
+    "composition": "Use a narrow shelf of book spines labeled with titles and due dates; open the selected book below to reveal pages left and daily reading target.",
+    "mobile": "Replace spines with title rows sorted by due date; expand one inline.",
+    "copy": "Compare reading targets"
+  }
+]

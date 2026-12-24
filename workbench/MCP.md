@@ -1,8 +1,30 @@
 # MCP in Tackhammer
 
-Open **Settings → Plugins** or **+ → Plugins**. Name the connection and choose Streamable HTTP for a server address or Local executable for a trusted server already installed on the Mac. Enter each local argument on its own line. Choose **Add server**, then **Tools** to review the connection request and discover tools. **Call…** takes a tool name and JSON arguments. Saving a connection does not run the server. The minus button forgets the bookmark. Remote removal also clears the worker’s session credentials.
+Open **Settings → MCP Servers**. Choose **Official** for Impulse, Linear, Notion or Sentry. **Connect** saves the endpoint before asking to list its tools. Finish sign-in in your browser if prompted. A saved connection can still need authorization. Look for the verification result and expand **Available tools** to inspect the names returned by the server.
 
-Tackhammer saves connection details in plain text. Do not include secrets. Use browser sign-in when offered. The app does not download arbitrary plugin executables.
+**Discover** searches the public MCP Registry when you press Search or Browse. Only the search term and paging parameters go to the directory. Listings come from their publishers. Review the server URL before connecting. Tackhammer shows active, latest HTTPS Streamable HTTP endpoints that need no URL substitution or required custom headers. It does not install packages or grant permissions from directory metadata.
+
+**Installed** includes saved connections. **Refresh** reads the current tool list without executing tools. Chat retrieves fresh tool definitions on demand and checks the selected tool again before calling it. No restart is needed. Reset approvals to forget saved permissions. Removing a remote server requests deletion of its local credentials. To revoke the upstream grant, use the provider’s account settings.
+
+### Opening results
+
+In main and side chats, supported records show a compact card. Select a linked row to open its HTTPS destination in the side browser, or right-click to copy the link. Expand **Technical details** to inspect the returned data within the existing 24,000-character response limit. Lists show up to five records. Plain text, errors and unrecognized results keep their regular presentation. Ask for JSON explicitly for a raw response.
+
+### Answering follow-up questions
+
+Use the question card to supply missing fields. Tackhammer keeps your previous answers while the request is open. Medium and Heavy can make one additional local pass to extract missing text from the original request. Corrected drafts still require review. Cancelling ends the draft. If a creation response lacks an item ID or returns a different title, check the destination before trying again.
+
+### Reviewing a tool request
+
+When creating an item, Tackhammer can check teams, projects, workspaces and folders using a compatible list tool on the same connection. Choose a destination from the returned records. Only the first 100 records in the first provider response are considered. If there is no compatible list tool, enter the exact name or ID.
+
+Chat shows the action, server and fields before you approve. Expand **Technical details** to inspect the exact request. Cancel skips the call.
+
+In **Auto**, when you explicitly ask for a new item with a fixed destination and simple text fields, the card may offer to remember your choice. For example, you can allow new Linear issues for one team in this chat. The box starts unchecked. Changing the server, tool definition, destination or chat requires a new decision. This permission ends when Tackhammer quits. Use **Reset approvals** on the installed connection to revoke it sooner. Updates, deletions and sends are outside this permission. Saved read permissions can last across launches.
+
+**Add custom…** accepts a Streamable HTTP endpoint or a trusted local executable. Enter local arguments one per line. Use **Call…** to supply a tool name and JSON arguments.
+
+Bookmarks contain plain-text names, addresses and launch arguments. Saved OAuth credentials use the macOS login Keychain. Do not include secrets. Use browser sign-in when offered. The app does not download arbitrary plugin executables.
 
 You can also enter these requests in chat.
 

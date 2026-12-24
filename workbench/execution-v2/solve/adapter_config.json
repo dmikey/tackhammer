@@ -1,0 +1,46 @@
+{
+    "adapter_path": "solve/weights",
+    "batch_size": 2,
+    "clear_cache_threshold": 0,
+    "config": "config.yaml",
+    "data": "solve",
+    "fine_tune_type": "lora",
+    "grad_accumulation_steps": 1,
+    "grad_checkpoint": false,
+    "iters": 140,
+    "learning_rate": 0.0001,
+    "lora_parameters": {
+        "keys": [
+            "mlp.up_proj",
+            "mlp.down_proj"
+        ],
+        "rank": 8,
+        "scale": 8.0,
+        "dropout": 0.0
+    },
+    "lr_schedule": null,
+    "mask_prompt": true,
+    "max_seq_length": 384,
+    "model": "model-q35/0.8B",
+    "num_layers": 4,
+    "optimizer": "adam",
+    "optimizer_config": {
+        "adam": {},
+        "adamw": {},
+        "muon": {},
+        "sgd": {},
+        "adafactor": {}
+    },
+    "project_name": null,
+    "report_to": null,
+    "resume_adapter_file": null,
+    "save_every": 70,
+    "seed": 0,
+    "steps_per_eval": 70,
+    "steps_per_report": 10,
+    "test": false,
+    "test_batches": 500,
+    "train": true,
+    "trust_remote_code": false,
+    "val_batches": 6
+}

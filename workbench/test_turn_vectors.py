@@ -35,3 +35,31 @@ class TurnTests(unittest.TestCase):
             self.assertEqual(select('Python',history),history[-2:])
             history[1]['outcome']='needs-work'
             self.assertNotIn(history[1],select('Ruby',history))
+
+    def test_short_followup_and_budget(self):
+        from engine import fit_history
+        history=[dict(user=name,assistant='start'+'x'*2300+'end') for name in ('Python','Ruby','recent','Python details')]
+        with patch('vectors.encoder', return_value=Encoder()), patch.object(intent,'_turn_vectors',intent.TurnVectors()):
+            with patch.object(intent,'likely_topic',return_value=True):
+                self.assertEqual(intent.relevant_history('Weather forecast',history),history[-2:])
+            with patch.object(intent,'likely_topic',return_value=False):
+                selected=intent.relevant_history('Continue',history)
+            self.assertEqual(selected,[history[0]]+history[-2:])
+        messages=[dict(role='system',content='context'),dict(role='user',content='Continue')]
+        def encode(tok,items):
+            return ''.join(item['content'] for item in items)
+        fitted,ids=fit_history(None,messages,selected,encode)
+        self.assertLessEqual(len(ids),3000)
+        self.assertEqual(ids.count('end'),3)
+        self.assertEqual(fitted[-1],messages[-1])
+
+    def test_long_revision_links_back_to_original_goal(self):
+        history=[dict(user=text,assistant='ok') for text in (
+            'Python runtime decision','Ruby','Build a Python desktop utility','Make it readable','Try that again')]
+        with patch('vectors.encoder',return_value=Encoder()),patch.object(intent,'_turn_vectors',intent.TurnVectors()):
+            selected=intent.relevant_history('Polish it further and keep the original constraints in mind',history)
+            self.assertIn(history[0],selected)
+            self.assertNotIn(history[1],selected)
+            self.assertLessEqual(len(selected),4)
+            self.assertFalse(intent.session_focus('New topic, what about that?',history))
+            self.assertFalse(intent.session_focus('Continue that',[dict(user='private',outcome='needs-work')]))

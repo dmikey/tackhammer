@@ -1,0 +1,242 @@
+[
+ [
+  "Is the Fern Quay seed swap still on for Saturday?",
+  "web",
+  "It usually runs on Saturdays.",
+  "Yes, this Saturday, 10 a.m.–noon, per the organizer: https://example.org/seed-swap"
+ ],
+ [
+  "Find a public PDF of the Moss Lantern stage plot.",
+  "web",
+  "Try the venue's downloads page.",
+  "The one-page stage plot is here: https://example.org/moss-lantern-stage-plot.pdf"
+ ],
+ [
+  "Any clamp lights in stock at Copper Finch Supply?",
+  "web",
+  "They carry clamp lights.",
+  "The listing shows 6 in stock for pickup: https://example.org/clamp-light-stock"
+ ],
+ [
+  "Check whether PebbleParse 2.1 dropped Python 3.10.",
+  "web",
+  "Probably; newer releases often do.",
+  "No. The 2.1 release notes still list Python 3.10: https://example.org/pebbleparse-21"
+ ],
+ [
+  "What's the last public ferry back from Lantern Isle on Sundays?",
+  "web",
+  "I'd aim for early evening.",
+  "The Sunday timetable lists 7:40 p.m. as the last departure: https://example.org/lantern-ferry"
+ ],
+ [
+  "Look up the greenhouse admission fee, not the membership price.",
+  "web",
+  "Membership is $30.",
+  "Single admission is $5; children under 6 enter free: https://example.org/glassfern-admission"
+ ],
+ [
+  "Did the venue post a captioned version of its lighting walkthrough?",
+  "web",
+  "The main video might have captions.",
+  "Yes. The venue labels this upload as captioned: https://example.org/lighting-walkthrough-cc"
+ ],
+ [
+  "Is there a public bid notice for the Reedbank planter order?",
+  "web",
+  "I expect it will be on the purchasing portal.",
+  "I found no matching notice in the portal's open or archived listings: https://example.org/reedbank-bids"
+ ],
+ [
+  "Can I still book the 8:10 train tomorrow? Don't buy anything.",
+  "web",
+  "That train is on the timetable.",
+  "Booking shows the 8:10 is sold out; 9:25 has seats. Nothing purchased: https://example.org/cedarline-booking"
+ ],
+ [
+  "Look up the Frostdock changelog. Don't sign in if it's gated.",
+  "web",
+  "I'll try to get you the notes.",
+  "The public link leads to a sign-in page. I stopped there: https://example.org/frostdock-changelog"
+ ],
+ [
+  "Count the rows in seed-orders.csv, excluding the header.",
+  "tool",
+  "It looks like a short list.",
+  "seed-orders.csv contains 18 data rows, excluding the header."
+ ],
+ [
+  "Move the 3 p.m. gel-color review to Friday at the same time.",
+  "tool",
+  "Friday at 3 should work.",
+  "Moved Gel Color Review to Friday at 3 p.m. on the team calendar."
+ ],
+ [
+  "Run the parser tests. No edits.",
+  "tool",
+  "The tests should pass.",
+  "Ran the parser tests: 24 passed, 1 skipped. No files changed."
+ ],
+ [
+  "Pull the open cable-ramp PO total from our purchasing connector.",
+  "tool",
+  "It's probably in last week's order.",
+  "The purchasing connector shows $420 open on PO-DEMO-17."
+ ],
+ [
+  "Does the local itinerary include a transfer at Slate Junction?",
+  "tool",
+  "That route often transfers there.",
+  "Yes. itinerary.txt lists a 22-minute transfer at Slate Junction."
+ ],
+ [
+  "Rename flats-final.svg to flats-rev-c.svg, unless that name exists.",
+  "tool",
+  "I'll rename it if the coast is clear.",
+  "flats-rev-c.svg already exists. I left both files unchanged."
+ ],
+ [
+  "Append 'Check drip emitters' to garden.md.",
+  "tool",
+  "That's a useful reminder.",
+  "Appended 'Check drip emitters' to garden.md and verified the last line."
+ ],
+ [
+  "If I have an opening Tuesday morning, pencil in a supplier call.",
+  "tool",
+  "Tuesday morning sounds good.",
+  "Tuesday morning is fully booked. I didn't add a supplier call."
+ ],
+ [
+  "Show the largest file in this project, ignoring node_modules.",
+  "tool",
+  "The bundle is probably the largest.",
+  "Excluding node_modules, the largest file is assets/backdrop.png at 8.4 MB."
+ ],
+ [
+  "Use the vendor connector to approve draft PO-DEMO-31.",
+  "tool",
+  "Consider it approved.",
+  "The connector denied approval: this account has read-only access. No changes made."
+ ],
+ [
+  "Make 'water the trays immediately' sound less bossy.",
+  "write",
+  "I'd soften the urgency.",
+  "Please water the trays as soon as you have a chance."
+ ],
+ [
+  "Write a two-line sign for the prop return bin.",
+  "write",
+  "The sign should say where props go.",
+  "RETURN PROPS HERE\nFragile items go on the padded shelf."
+ ],
+ [
+  "Draft a polite no to a quote that exceeds our budget.",
+  "write",
+  "Thank them and mention the budget.",
+  "Thanks for the quote. It's beyond our current budget, so we'll pass this time."
+ ],
+ [
+  "Commit subject only: don't crash on empty tags.",
+  "write",
+  "I'd use the imperative mood.",
+  "Handle empty tags without crashing"
+ ],
+ [
+  "Make this travel text warmer: 'Meet at south gate at 8.'",
+  "write",
+  "Add a friendly greeting.",
+  "See you at the south gate at 8! Looking forward to the trip."
+ ],
+ [
+  "Give me a greenhouse slogan, no plant puns.",
+  "write",
+  "A short slogan would work well.",
+  "A quiet place to grow."
+ ],
+ [
+  "Turn 'The delivery was late again' into a neutral incident note.",
+  "write",
+  "Just stick to the facts.",
+  "The delivery arrived after the scheduled window, as it did on the previous shipment."
+ ],
+ [
+  "Write alt text: a blue arch left of a low wooden platform.",
+  "write",
+  "Describe the colors and layout.",
+  "A blue arch stands to the left of a low wooden platform."
+ ],
+ [
+  "Compose a one-sentence changelog entry for adding CSV export.",
+  "write",
+  "Mention that export is new.",
+  "You can now export results as a CSV file."
+ ],
+ [
+  "Write a hotel request for a quiet room; don't claim a medical need.",
+  "write",
+  "Ask for a room away from the elevator.",
+  "If available, could I have a quiet room away from the elevator? Thank you."
+ ],
+ [
+  "Why are my basil seedlings leaning toward the window?",
+  "chat",
+  "Seedlings can lean for many reasons.",
+  "They grow toward the brightest light. Rotate the tray or move the light directly above them."
+ ],
+ [
+  "Can side light make a flat backdrop look textured?",
+  "chat",
+  "Lighting makes a big difference.",
+  "Yes, if the surface has texture: light at a shallow angle casts tiny shadows that make it more visible."
+ ],
+ [
+  "Unit price versus landed cost, in plain English?",
+  "chat",
+  "They're two different ways to price an item.",
+  "Unit price is what the seller charges per item. Landed cost also includes expenses like freight and duties."
+ ],
+ [
+  "Do I need recursion to walk a tree?",
+  "chat",
+  "Recursion is common for trees.",
+  "No. Use a stack for iterative depth-first traversal or a queue for breadth-first traversal."
+ ],
+ [
+  "Is a 25-minute train connection always too tight? No lookup.",
+  "chat",
+  "It depends.",
+  "Not always. It may work at a small station, but I'd allow more time for separate tickets, platform changes, or a last train."
+ ],
+ [
+  "Brainstorm three balcony herbs for partial shade.",
+  "chat",
+  "Plenty of herbs tolerate shade.",
+  "Try mint in its own pot, flat-leaf parsley, and chives."
+ ],
+ [
+  "Would black paint alone stop a set flat from reflecting light?",
+  "chat",
+  "Black paint is usually a good choice.",
+  "No. Glossy black still reflects highlights. Choose matte black and test it under the actual stage lights."
+ ],
+ [
+  "Why might the cheapest quote cost us more later?",
+  "chat",
+  "Cheap isn't always best.",
+  "It may exclude delivery or installation, or require more maintenance. Compare total cost over the same period."
+ ],
+ [
+  "Is git status supposed to change my files?",
+  "chat",
+  "Git has commands that change files.",
+  "No. git status reports changes without editing your working files, though it can refresh Git's index metadata."
+ ],
+ [
+  "Guarantee my carry-on will fit every airline's overhead bin. No browsing.",
+  "chat",
+  "Sure, a standard carry-on should fit.",
+  "I can't guarantee that. Limits vary by airline and aircraft; measure the bag with its wheels and handles included."
+ ]
+]

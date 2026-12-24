@@ -11,7 +11,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def search(query):
+def search(query,*,cache=False):
     if not query.strip() or len(query)>500 or any(ord(c)<32 for c in query):
         raise ValueError('Enter a single search query of 1–500 characters.')
     url='https://www.bing.com/search?'+urllib.parse.urlencode({'format':'rss','q':query})
@@ -19,6 +19,8 @@ def search(query):
     # Ignore process proxy configuration and prevent the provider from redirecting the query.
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
     with opener.open(request,timeout=9) as response:
+        headers=getattr(response,'headers',{})
+        cache=cache and not re.search(r'(?i)no-store|no-cache|private|max-age',str(headers.get('Cache-Control','')))
         body=response.read(196609)
     if len(body)>196608:
         raise ValueError('Search response exceeded the size limit.')
@@ -36,7 +38,45 @@ def search(query):
         description=html.unescape(re.sub('<[^>]+>','',item.findtext('description',''))).strip()[:240]
         references.append(dict(title=title,url=link))
         snippets.append(f"{title}\n{description}" if description else title)
-    return dict(answer='\n\n'.join(snippets) or 'The search provider returned no results.',
+    from retrieval import rank,freshness
+    scope='site:linkedin.com/jobs/view/ '
+    jobs=query.startswith(scope)
+    if jobs:
+        def listing(link):
+            parsed=urllib.parse.urlsplit(link['url'])
+            host=parsed.hostname or ''
+            return (parsed.scheme=='https' and (host=='linkedin.com' or host.endswith('.linkedin.com'))
+                    and parsed.path.startswith('/jobs/view/') and len(parsed.path)>len('/jobs/view/'))
+        from retrieval import evidence_terms
+        required=evidence_terms(query[len(scope):])
+        items=[(text,link) for text,link in zip(snippets,references)
+               if listing(link) and required.issubset(evidence_terms(text))]
+        rows=rank(query[len(scope):],items)
+    else:
+        rows=rank(query,list(zip(snippets,references)))
+    if cache and not jobs:
+        from public_evidence import remember
+        remember(query,rows)
+    snippets=[row[0] for row in rows]
+    references=[row[1] for row in rows]
+    if jobs:
+        summary=('I found public LinkedIn listings. I couldn’t verify that applications are still open.'
+                 if rows else 'I couldn’t verify a matching public LinkedIn listing.')
+        return dict(answer=summary+''.join('\n• '+link['title'] for link in references),
+                    links=references,route='Public job search · Bing')
+    if query.endswith(' supported versions official documentation'):
+        # A download link alone does not establish the supported release set.
+        evidence=[s for s in snippets if re.search(r'(?i)\b(?:support(?:ed|s)?|maintenance|end.of.life)\b',s)
+                  and re.search(r'\b\d+\.\d+',s)]
+        if evidence:
+            answer='Support evidence from the search excerpts:\n'+'\n'.join(evidence[:2])
+        else:
+            answer='I couldn’t verify which versions are still supported from these excerpts.'
+        return dict(answer=answer,links=references,route='Version support · Bing')
+    if freshness(query):
+        heading='These search excerpts do not establish an official date.' if rows else 'I couldn’t verify a release date from matching sources.'
+        snippets.insert(0,heading)
+    return dict(answer='\n\n'.join(snippets) or 'I couldn’t verify that from the search results.',
                 links=references,route='Web search · Bing')
 
 

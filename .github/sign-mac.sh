@@ -49,6 +49,9 @@ for item in sorted(root.rglob('*')):
             subprocess.run([*sys.argv[2:],item],check=True)
             subprocess.run(['codesign','--verify','--strict',item],check=True)
 PY
+for helper in TackhammerWhisper TackhammerHTMLCheck TackhammerImage; do
+    "${sign[@]}" "$app/Contents/MacOS/$helper"
+done
 "${sign[@]}" --entitlements workbench/virtualization.entitlements "$app/Contents/MacOS/ImpulseGuest"
 "${sign[@]}" "$app"
 codesign --verify --deep --strict --verbose=2 "$app"

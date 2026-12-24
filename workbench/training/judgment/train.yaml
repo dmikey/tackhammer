@@ -1,0 +1,22 @@
+model: model-q35/0.8B
+data: workbench/training/judgment/data
+train: true
+fine_tune_type: lora
+num_layers: 6
+lora_parameters:
+  rank: 4
+  scale: 8.0
+  dropout: 0.0
+  keys: [mlp.up_proj]
+batch_size: 1
+iters: 112
+learning_rate: 0.0001
+max_seq_length: 256
+mask_prompt: true
+grad_checkpoint: true
+steps_per_report: 8
+steps_per_eval: 28
+val_batches: 16
+save_every: 112
+seed: 81
+adapter_path: workbench/training/judgment/candidate

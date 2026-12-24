@@ -1,0 +1,194 @@
+[
+  [
+    "Should we book Alder Hall or Birch House for a community meeting requiring wheelchair access?",
+    "Alder Hall has three entrance steps and no alternative accessible entrance.",
+    "Birch House offers a level entrance and wheelchair-accessible meeting rooms.",
+    "Reject Alder Hall because its entrance fails the wheelchair-access requirement [1]. Book Birch House for its level entrance and accessible meeting rooms [2]."
+  ],
+  [
+    "Which tutoring program should I choose if evening attendance is essential?",
+    "Maple Tutors holds all instructional sessions between nine and noon on weekdays.",
+    "Cedar Learning offers evening mathematics sessions every Tuesday and Thursday.",
+    "Maple Tutors is unsuitable because all its sessions take place before noon [1]. Choose Cedar Learning for its Tuesday and Thursday evening mathematics sessions [2]."
+  ],
+  [
+    "Should I plant Dune Pearl or Meadow Gold if irrigation water is limited?",
+    "Dune Pearl maintained consistent yields under reduced irrigation during local field trials.",
+    "Meadow Gold produced higher yields under full irrigation in neighboring demonstration plots.",
+    "Dune Pearl has stronger evidence for limited irrigation [1]. Meadow Gold's higher yields were recorded under full irrigation [2]. Prioritize water availability and plant Dune Pearl [1]."
+  ],
+  [
+    "Which packaging concept should we advance if customers must be able to reseal it?",
+    "FoldNest uses a single adhesive strip that cannot be reused after opening.",
+    "ClipLeaf incorporates a reusable closure tested through repeated opening and closing cycles.",
+    "Reject FoldNest because its adhesive strip cannot be reused after opening [1]. Advance ClipLeaf because its reusable closure directly satisfies the resealing requirement [2]."
+  ],
+  [
+    "Can we use Stoneway Bridge or Brookspan Bridge for vehicles weighing eight tonnes?",
+    "Stoneway Bridge currently has a posted maximum vehicle weight of six tonnes.",
+    "Brookspan Bridge permits vehicles weighing up to seven tonnes under current restrictions.",
+    "Neither bridge meets the eight-tonne requirement. Reject Stoneway Bridge because its limit is six tonnes [1]. Exclude Brookspan Bridge as well and seek another crossing because its limit is seven tonnes [2]."
+  ],
+  [
+    "Which campsite should I reserve if dogs must be allowed?",
+    "Pine Hollow's current visitor rules prohibit pets throughout the entire camping area.",
+    "Fern Bend's previous season brochure described several pitches as suitable for dogs.",
+    "Reject Pine Hollow because its current rules prohibit pets [1]. Fern Bend's dog-friendly listing comes from a previous season [2]. Check Fern Bend's current pet policy before reserving."
+  ],
+  [
+    "Should our neighborhood use Lantern Board or Gather Post to reach residents without smartphones?",
+    "Lantern Board distributes printed neighborhood notices through participating shops and libraries.",
+    "Gather Post requires residents to install its mobile application to receive notices.",
+    "Gather Post excludes residents who cannot install its required mobile application [2]. Reject Gather Post and choose Lantern Board for its printed distribution through local shops and libraries [1]."
+  ],
+  [
+    "Which course should I take if I need a recognized completion certificate?",
+    "Northfield Academy issues completion certificates, but its brochure does not identify any accrediting organization.",
+    "Brightpath School provides informal workshops without issuing certificates to participating students.",
+    "Reject Brightpath School because it issues no completion certificates [2]. Northfield Academy offers certificates, but their recognition remains unclear [1]. Ask Northfield Academy to identify its accrediting organization."
+  ],
+  [
+    "Which tomato variety should I select if disease resistance matters more than fruit size?",
+    "Ruby Crest showed resistance to leaf mold during two regional growing trials.",
+    "Giant Vale produced larger individual fruits, but researchers did not evaluate disease resistance.",
+    "Giant Vale's larger fruit offers no evidence about disease resistance [2]. Choose Ruby Crest for its demonstrated leaf mold resistance in regional trials [1]."
+  ],
+  [
+    "Should we release the ArcGrip or SoftLoop handle if one-handed use is mandatory?",
+    "ArcGrip required both hands during every observed opening task in usability testing.",
+    "SoftLoop participants completed opening tasks using one hand during the latest usability study.",
+    "Reject ArcGrip because every observed opening task required both hands [1]. Select SoftLoop for release because participants demonstrated one-handed opening during usability testing [2]."
+  ],
+  [
+    "Which road repair proposal should we support if keeping the road open is essential?",
+    "Eastline Works proposes complete road closure throughout the resurfacing project.",
+    "Westbank Civil plans alternating traffic through one open lane during resurfacing.",
+    "Eastline Works violates the requirement to maintain road access because it proposes complete closure [1]. Support Westbank Civil for its alternating traffic arrangement through one open lane [2]."
+  ],
+  [
+    "Is Lake Amber or Moss Reservoir better for swimming this weekend?",
+    "Lake Amber's latest posted water quality assessment was completed last summer.",
+    "Moss Reservoir's current recreation bulletin lists boating facilities but omits swimming conditions.",
+    "Neither option has confirmed current swimming conditions. Lake Amber's assessment dates from last summer [1], while Moss Reservoir's bulletin covers boating instead [2]. Check the latest swimming advisories for both locations."
+  ],
+  [
+    "Which volunteer program should we recommend to people available only on Sundays?",
+    "Harbor Helpers schedules volunteer shifts exclusively on Saturday mornings throughout the year.",
+    "Willow Circle runs community garden maintenance sessions every Sunday afternoon.",
+    "Reject Harbor Helpers because its Saturday-only schedule conflicts with Sunday availability [1]. Recommend Willow Circle for its recurring Sunday afternoon community garden maintenance sessions [2]."
+  ],
+  [
+    "Should I choose Elm Studio or Chalk House for a beginner drawing class?",
+    "Elm Studio requires applicants to submit a portfolio demonstrating intermediate drawing techniques.",
+    "Chalk House introduces basic drawing techniques and requires no previous artistic experience.",
+    "Elm Studio requires demonstrated intermediate drawing skills, making it unsuitable for a beginner [1]. Choose Chalk House for its introductory instruction and lack of prior experience requirements [2]."
+  ],
+  [
+    "Which greenhouse covering should we buy if heat retention is our priority?",
+    "ThermaWeave retained more overnight heat than standard film during controlled greenhouse testing.",
+    "ClearBloom transmitted more daylight than standard film, but overnight temperatures were not measured.",
+    "ClearBloom's daylight results leave its overnight heat retention unknown [2]. Buy ThermaWeave because controlled greenhouse testing demonstrated improved overnight heat retention compared with standard film [1]."
+  ],
+  [
+    "Can we approve SnapTile for outdoor use if waterproofing is mandatory?",
+    "SnapTile's product page describes the enclosure as waterproof under normal outdoor conditions.",
+    "SnapTile's latest technical manual states that the enclosure is intended for dry indoor environments.",
+    "Do not approve SnapTile yet. Its product page claims outdoor waterproofing [1], but its latest manual specifies dry indoor use [2]. Request written clarification of SnapTile's outdoor waterproofing specification."
+  ],
+  [
+    "Should we install RiverGlow or LaneBright where electrical connections are unavailable?",
+    "RiverGlow streetlights operate using integrated solar panels and rechargeable battery packs.",
+    "LaneBright fixtures require continuous connection to an external electrical distribution network.",
+    "Reject LaneBright because it requires an external electrical connection [2]. Install RiverGlow instead, prioritizing its integrated solar panels and rechargeable battery packs [1]."
+  ],
+  [
+    "Which walking route should I take if I want the shortest documented distance?",
+    "The marked Copper Trail loop covers four kilometers from the main entrance.",
+    "The marked Silver Path loop covers six kilometers from the main entrance.",
+    "Copper Trail covers four kilometers from the main entrance [1], compared with six kilometers for Silver Path [2]. Take Copper Trail to prioritize the shorter documented distance [1]."
+  ],
+  [
+    "Should we rent Orchard Room or Mill Loft for a gathering of 80 people?",
+    "Orchard Room has a maximum permitted occupancy of seventy people for public events.",
+    "Mill Loft advertises flexible seating arrangements but does not publish its permitted occupancy.",
+    "Reject Orchard Room because its permitted occupancy is below the required attendance [1]. Mill Loft's seating flexibility does not establish its capacity [2]. Request Mill Loft's permitted occupancy before booking."
+  ],
+  [
+    "Which learning platform should our school choose if offline lessons are mandatory?",
+    "StudySprout requires an active internet connection whenever students open a lesson.",
+    "LessonNest allows students to download complete lessons for later use without internet access.",
+    "StudySprout fails the offline requirement because opening lessons requires an active connection [1]. Choose LessonNest for its downloadable lessons that students can use without internet access [2]."
+  ],
+  [
+    "Should I choose FieldRise or GreenBed compost if organic certification is required?",
+    "FieldRise displays an organic certification document that expired during the previous growing season.",
+    "GreenBed describes its compost as naturally produced but provides no certification documentation.",
+    "Neither product demonstrates current organic certification. FieldRise's displayed certificate has expired [1], while GreenBed provides no certification documents [2]. Request a renewed certificate from FieldRise before purchasing."
+  ],
+  [
+    "Which bottle design should we prioritize if reducing material use outweighs appearance?",
+    "SlimArc uses less plastic per bottle than the existing production design.",
+    "GlossPeak received higher visual appeal ratings, but its material consumption was not recorded.",
+    "GlossPeak's appearance ratings do not establish its material consumption [2]. Prioritize SlimArc because it uses less plastic per bottle than the existing production design [1]."
+  ],
+  [
+    "Can we select North Drain or South Drain if construction must finish before June?",
+    "North Drain's construction schedule lists final completion during the second week of June.",
+    "South Drain's contractor expects completion in May, subject to outstanding permit approval.",
+    "Reject North Drain because its scheduled completion falls after the deadline [1]. South Drain could finish in May, but permit approval remains outstanding [2]. Verify South Drain's permit status before selection."
+  ],
+  [
+    "Which climbing class should I book if I have absolutely no climbing experience?",
+    "Peak Steps accepts only participants who have previously completed an introductory climbing course.",
+    "Rock Meadow offers introductory climbing instruction specifically designed for participants without prior experience.",
+    "Reject Peak Steps because it requires previous introductory course completion [1]. Book Rock Meadow because its introductory instruction is specifically designed for participants without climbing experience [2]."
+  ],
+  [
+    "Which community kitchen should we use if a dedicated vegetarian preparation area is essential?",
+    "Sunrise Kitchen shares all preparation surfaces between vegetarian and nonvegetarian cooking groups.",
+    "Garden Hearth maintains a separate preparation room reserved exclusively for vegetarian cooking.",
+    "Sunrise Kitchen fails the dedicated-area requirement because all preparation surfaces are shared [1]. Choose Garden Hearth for its separate room reserved exclusively for vegetarian cooking [2]."
+  ],
+  [
+    "Should I enroll in Riverstone College's evening course if attendance must be fully remote?",
+    "Riverstone College's enrollment page describes the evening course as entirely online.",
+    "Riverstone College's current course handbook requires students to attend an in-person final assessment.",
+    "Do not enroll in Riverstone College's evening course yet. The enrollment page promises online delivery [1], but the current handbook requires an in-person assessment [2]. Confirm whether a remote assessment is available."
+  ],
+  [
+    "Which orchard irrigation system should we choose if labor savings matter most?",
+    "DripVale reduced weekly manual watering time during a trial in an established orchard.",
+    "RainCrown distributed water evenly across test plots, but researchers recorded no labor measurements.",
+    "RainCrown's distribution results leave its labor requirements uncertain [2]. Choose DripVale because its orchard trial demonstrated a reduction in weekly manual watering time [1]."
+  ],
+  [
+    "Which prototype should we manufacture if it must fit inside a 30-centimeter compartment?",
+    "BoxWing measures thirty-two centimeters along its longest side when fully assembled.",
+    "FoldRay measures twenty-eight centimeters along its longest side when fully assembled.",
+    "Reject BoxWing because its assembled length exceeds the compartment limit [1]. Advance FoldRay because its longest assembled side falls within the stated size constraint [2]."
+  ],
+  [
+    "Should we approve Hillcrest Walk or Canal Walk if step-free access is mandatory?",
+    "Hillcrest Walk's proposed alignment includes stairs with no accompanying ramp or lift.",
+    "Canal Walk's preliminary drawings show a continuous ramp, but final accessibility review remains pending.",
+    "Reject Hillcrest Walk because its stairs lack a step-free alternative [1]. Canal Walk shows a continuous ramp, although accessibility review remains pending [2]. Obtain Canal Walk's final accessibility review before approval."
+  ],
+  [
+    "Which recreation center should I join if weekend swimming access is essential?",
+    "Bluefin Center's current timetable lists swimming sessions from Monday through Friday only.",
+    "Ripple House's current timetable includes public swimming sessions on Saturday and Sunday mornings.",
+    "Reject Bluefin Center because its swimming schedule excludes weekends [1]. Join Ripple House for its public swimming sessions on both Saturday and Sunday mornings [2]."
+  ],
+  [
+    "Should our association choose Oak Ledger or Pine Ledger if annual fees cannot exceed $200?",
+    "Oak Ledger charges an annual subscription fee of $240 for community organizations.",
+    "Pine Ledger advertises a $180 annual subscription plus an unspecified mandatory administration fee.",
+    "Reject Oak Ledger because its annual subscription exceeds the budget [1]. Pine Ledger's mandatory administration fee leaves its total cost uncertain [2]. Request Pine Ledger's complete annual price before committing."
+  ],
+  [
+    "Which outdoor workshop should I book if cancellation refunds are essential?",
+    "Wildbrook Workshop's current booking terms explicitly exclude refunds for cancellations by participants.",
+    "Hillfern Workshop's registration page mentions cancellation requests without describing any refund policy.",
+    "Reject Wildbrook Workshop because participant cancellations are explicitly nonrefundable [1]. Hillfern Workshop mentions cancellations without confirming refunds [2]. Obtain Hillfern Workshop's written refund terms before booking."
+  ]
+]

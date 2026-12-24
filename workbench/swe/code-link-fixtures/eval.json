@@ -1,0 +1,146 @@
+[
+  {
+    "lang": "python",
+    "consumer": "from billing.pricing import compute_subtotal\n\ndef build_invoice(cart):\n    amount = compute_subtotal(cart.items, cart.discount)\n    return {\"subtotal\": amount, \"currency\": cart.currency}",
+    "provider": "def compute_subtotal(\n    items,\n    discount_percent,\n):\n    gross = sum(item.price * item.quantity for item in items)\n    return gross - discount_percent",
+    "distractor": "def compute_subtotal(entries, adjustment):\n    return sum(entry.hours for entry in entries) + adjustment",
+    "goal": "Fix invoice subtotals so percentage discounts are applied to the gross amount rather than deducted as a flat amount.",
+    "symbol": "compute_subtotal"
+  },
+  {
+    "lang": "javascript",
+    "consumer": "import { usePlayerStore } from './stores/player.js';\nimport { formatDuration } from './utils/time.js';\n\nexport function updateClock(label) {\n  const player = usePlayerStore();\n  label.textContent = formatDuration(player.elapsedSeconds);\n}",
+    "provider": "export function formatDuration(seconds) {\n  const minutes = Math.floor(seconds / 60);\n  const remainder = Math.floor(seconds % 60);\n  return `${minutes}:${remainder}`;\n}",
+    "distractor": "export function formatDuration(days) {\n  return `${days} business days`;\n}",
+    "goal": "Ensure the playback clock displays single-digit seconds with a leading zero.",
+    "symbol": "formatDuration"
+  },
+  {
+    "lang": "go",
+    "consumer": "package reports\n\nimport \"example.com/ledger/storage\"\n\nfunc ExportMonthly(dir string, data []byte) error {\n\treturn storage.WriteReport(dir, \"monthly.csv\", data)\n}",
+    "provider": "package storage\n\nimport (\n\t\"os\"\n\t\"path/filepath\"\n)\n\nfunc WriteReport(\n\tdir string,\n\tname string,\n\tdata []byte,\n) error {\n\treturn os.WriteFile(filepath.Join(dir, name), data, 0644)\n}",
+    "distractor": "package diagnostics\n\nimport \"io\"\n\nfunc WriteReport(w io.Writer, message string) error {\n\t_, err := io.WriteString(w, message)\n\treturn err\n}",
+    "goal": "Create missing export directories before writing a monthly report and propagate directory creation errors.",
+    "symbol": "WriteReport"
+  },
+  {
+    "lang": "typescript",
+    "consumer": "import { inventoryStore } from '../stores/inventory';\nimport { availableUnits } from '../domain/stock';\n\nexport function stockBadge(sku: string): string {\n  const item = inventoryStore.get(sku);\n  return `${availableUnits(item.onHand, item.reserved)} available`;\n}",
+    "provider": "export function availableUnits(\n  onHand: number,\n  reserved: number,\n): number {\n  return onHand - reserved;\n}",
+    "distractor": "export function availableUnits(plan: string): string[] {\n  return plan === 'metric' ? ['kg', 'cm'] : ['lb', 'in'];\n}",
+    "goal": "Prevent the inventory badge from showing negative availability when reservations exceed stock.",
+    "symbol": "availableUnits"
+  },
+  {
+    "lang": "rust",
+    "consumer": "use crate::config::read_theme;\nuse std::path::Path;\n\npub fn active_theme(home: &Path) -> String {\n    read_theme(&home.join(\"theme.txt\")).unwrap_or_else(|_| \"light\".into())\n}",
+    "provider": "use std::{fs, io, path::Path};\n\npub fn read_theme(path: &Path) -> io::Result<String> {\n    fs::read_to_string(path)\n}",
+    "distractor": "pub fn read_theme(index: usize) -> &'static str {\n    let themes = [\"forest\", \"ocean\", \"desert\"];\n    themes.get(index).copied().unwrap_or(\"forest\")\n}",
+    "goal": "Trim surrounding whitespace from the saved theme name so files ending in a newline load correctly.",
+    "symbol": "read_theme"
+  },
+  {
+    "lang": "swift",
+    "consumer": "import SwiftUI\n\nstruct DeliveryLabel: View {\n    let arrival: Date\n\n    var body: some View {\n        Text(deliveryCaption(for: arrival, now: Date()))\n    }\n}",
+    "provider": "import Foundation\n\nfunc deliveryCaption(\n    for arrival: Date,\n    now: Date\n) -> String {\n    let hours = Int(arrival.timeIntervalSince(now) / 3600)\n    return \"Arrives in \\(hours) hours\"\n}",
+    "distractor": "func deliveryCaption(for carrier: String, trackingID: String) -> String {\n    return \"\\(carrier) \u00b7 \\(trackingID)\"\n}",
+    "goal": "Show an overdue message instead of a negative countdown when the expected delivery time has passed.",
+    "symbol": "deliveryCaption"
+  },
+  {
+    "lang": "typescript",
+    "consumer": "import { parsePageSize } from './query';\nimport { listTickets } from './repository';\n\nexport async function fetchTickets(query: URLSearchParams) {\n  const limit = parsePageSize(query.get('limit'), 25);\n  return listTickets({ limit });\n}",
+    "provider": "export function parsePageSize(raw: string | null, fallback: number): number {\n  if (raw === null) return fallback;\n  return Number(raw);\n}",
+    "distractor": "export function parsePageSize(spec: string): [number, number] {\n  const [width, height] = spec.split('x').map(Number);\n  return [width, height];\n}",
+    "goal": "Accept only integer ticket page sizes from 1 through 100 and use the fallback for invalid input.",
+    "symbol": "parsePageSize"
+  },
+  {
+    "lang": "python",
+    "consumer": "from pathlib import Path\nfrom journal.archive import append_entry\n\ndef save_note(notebook: Path, text: str) -> None:\n    append_entry(notebook / 'entries.log', text)",
+    "provider": "from pathlib import Path\n\ndef append_entry(path: Path, text: str) -> None:\n    with path.open('w', encoding='utf-8') as stream:\n        stream.write(text + '\\n')",
+    "distractor": "def append_entry(history: list[str], command: str) -> None:\n    if not history or history[-1] != command:\n        history.append(command)",
+    "goal": "Preserve existing journal entries when saving a new note instead of overwriting the log.",
+    "symbol": "append_entry"
+  },
+  {
+    "lang": "swift",
+    "consumer": "import Foundation\n\nstruct ReceiptRepository {\n    let directory: URL\n\n    func load(orderID: String) throws -> Data {\n        let url = receiptURL(in: directory, orderID: orderID)\n        return try Data(contentsOf: url)\n    }\n}",
+    "provider": "import Foundation\n\nfunc receiptURL(in directory: URL, orderID: String) -> URL {\n    directory.appendingPathComponent(orderID)\n        .appendingPathExtension(\"txt\")\n}",
+    "distractor": "import Foundation\n\nfunc receiptURL(host: String, token: String) -> URL? {\n    URL(string: \"https://\\(host)/receipts/\\(token)\")\n}",
+    "goal": "Look up locally stored receipts using the PDF extension used by the receipt exporter.",
+    "symbol": "receiptURL"
+  },
+  {
+    "lang": "javascript",
+    "consumer": "import { normalizeTags } from './lib/tags.js';\n\nexport async function publishArticle(db, draft) {\n  const tags = normalizeTags(draft.tags);\n  return db.articles.insert({ title: draft.title, tags });\n}",
+    "provider": "export function normalizeTags(values) {\n  return values.map(value => value.trim().toLowerCase());\n}",
+    "distractor": "export function normalizeTags(markup) {\n  return markup.replace(/<BR\\s*\\/?>/gi, '<br>');\n}",
+    "goal": "Remove empty and duplicate article tags after normalization while preserving first-seen order.",
+    "symbol": "normalizeTags"
+  },
+  {
+    "lang": "rust",
+    "consumer": "use crate::pagination::page_offset;\n\npub fn visible_rows(rows: &[String], page: usize) -> Vec<&str> {\n    let start = page_offset(page, 20);\n    rows.iter().skip(start).take(20).map(String::as_str).collect()\n}",
+    "provider": "pub fn page_offset(\n    page: usize,\n    page_size: usize,\n) -> usize {\n    page * page_size\n}",
+    "distractor": "pub fn page_offset(address: u64, page_mask: u64) -> u64 {\n    address & page_mask\n}",
+    "goal": "Correct one-based table pagination so page 1 starts at the first row and page 0 does not underflow.",
+    "symbol": "page_offset"
+  },
+  {
+    "lang": "go",
+    "consumer": "package checkout\n\nimport (\n\t\"net/http\"\n\t\"example.com/shop/session\"\n)\n\nfunc BasketHandler(w http.ResponseWriter, r *http.Request) {\n\tid := session.CookieValue(r, \"basket\")\n\tif id == \"\" {\n\t\thttp.Error(w, \"Missing basket\", http.StatusBadRequest)\n\t\treturn\n\t}\n\tw.WriteHeader(http.StatusNoContent)\n}",
+    "provider": "package session\n\nimport \"net/http\"\n\nfunc CookieValue(r *http.Request, name string) string {\n\tcookie, _ := r.Cookie(name)\n\treturn cookie.Value\n}",
+    "distractor": "package fixtures\n\nimport \"strconv\"\n\nfunc CookieValue(batch int, position int) string {\n\treturn strconv.Itoa(batch*100 + position)\n}",
+    "goal": "Return an empty string when the requested cookie is missing instead of dereferencing a nil cookie.",
+    "symbol": "CookieValue"
+  },
+  {
+    "lang": "javascript",
+    "consumer": "import { readFile } from 'node:fs/promises';\nimport { decodePreferences } from './preferences.js';\n\nexport async function loadWorkspace(path) {\n  const source = await readFile(path, 'utf8');\n  return decodePreferences(source, { sidebar: true, zoom: 100 });\n}",
+    "provider": "export function decodePreferences(\n  source,\n  defaults,\n) {\n  const saved = JSON.parse(source);\n  return { ...saved, ...defaults };\n}",
+    "distractor": "export function decodePreferences(query) {\n  const params = new URLSearchParams(query);\n  return { language: params.get('lang') || 'en' };\n}",
+    "goal": "Let saved workspace preferences override defaults while retaining defaults for missing fields.",
+    "symbol": "decodePreferences"
+  },
+  {
+    "lang": "swift",
+    "consumer": "import SwiftUI\n\nstruct ReadingProgress: View {\n    @EnvironmentObject var store: LibraryStore\n\n    var body: some View {\n        ProgressView(value: progressFraction(\n            completed: store.pagesRead,\n            total: store.pageCount\n        ))\n    }\n}",
+    "provider": "func progressFraction(\n    completed: Int,\n    total: Int\n) -> Double {\n    return Double(completed / total)\n}",
+    "distractor": "func progressFraction(step: Double, duration: Double) -> Double {\n    return step.truncatingRemainder(dividingBy: duration) / duration\n}",
+    "goal": "Calculate fractional reading progress without integer truncation and return zero when the page count is zero.",
+    "symbol": "progressFraction"
+  },
+  {
+    "lang": "go",
+    "consumer": "package notifications\n\nimport (\n\t\"time\"\n\t\"example.com/reminders/schedule\"\n)\n\nfunc QueueReminder(now time.Time, delayMinutes int) time.Time {\n\treturn schedule.NextReminder(now, delayMinutes)\n}",
+    "provider": "package schedule\n\nimport \"time\"\n\nfunc NextReminder(\n\tnow time.Time,\n\tdelayMinutes int,\n) time.Time {\n\treturn now.Add(time.Duration(delayMinutes) * time.Second)\n}",
+    "distractor": "package calendar\n\nimport \"time\"\n\nfunc NextReminder(events []time.Time, after time.Time) time.Time {\n\tfor _, event := range events {\n\t\tif event.After(after) {\n\t\t\treturn event\n\t\t}\n\t}\n\treturn time.Time{}\n}",
+    "goal": "Schedule reminder delays in minutes rather than seconds.",
+    "symbol": "NextReminder"
+  },
+  {
+    "lang": "rust",
+    "consumer": "use crate::search::matches_title;\n\npub fn filter_books<'a>(books: &'a [String], query: &str) -> Vec<&'a String> {\n    books.iter().filter(|title| matches_title(title, query)).collect()\n}",
+    "provider": "pub fn matches_title(title: &str, query: &str) -> bool {\n    title.to_lowercase().contains(query)\n}",
+    "distractor": "pub fn matches_title(expected: &str, heading: &str) -> bool {\n    heading.trim_start_matches('#').trim() == expected\n}",
+    "goal": "Make book title searches case-insensitive for both the stored title and the user's query.",
+    "symbol": "matches_title"
+  },
+  {
+    "lang": "python",
+    "consumer": "from dashboard.labels import axis_ticks\n\ndef render_chart(series):\n    maximum = max(series, default=0)\n    return {'points': series, 'ticks': axis_ticks(maximum, 5)}",
+    "provider": "def axis_ticks(\n    maximum: int,\n    step: int,\n) -> list[int]:\n    return list(range(0, maximum, step))",
+    "distractor": "def axis_ticks(start_time, end_time, interval):\n    ticks = []\n    while start_time < end_time:\n        ticks.append(start_time.isoformat())\n        start_time += interval\n    return ticks",
+    "goal": "Include the upper chart tick when the maximum is an exact multiple of the step, including zero.",
+    "symbol": "axis_ticks"
+  },
+  {
+    "lang": "typescript",
+    "consumer": "import { useMessageStore } from '@/stores/messages';\nimport { unreadCount } from '@/selectors/inbox';\n\nexport function inboxTitle(): string {\n  const store = useMessageStore();\n  const count = unreadCount(store.messages, store.activeFolder);\n  return count ? `Inbox (${count})` : 'Inbox';\n}",
+    "provider": "type Message = {\n  folder: string;\n  read: boolean;\n  archived: boolean;\n};\n\nexport function unreadCount(\n  messages: readonly Message[],\n  folder: string,\n): number {\n  return messages.filter(m => m.folder === folder && !m.read).length;\n}",
+    "distractor": "export function unreadCount(lastSeen: number, latestSequence: number): number {\n  return Math.max(0, latestSequence - lastSeen);\n}",
+    "goal": "Exclude archived messages from the active folder's unread badge.",
+    "symbol": "unreadCount"
+  }
+]

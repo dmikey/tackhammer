@@ -1,0 +1,100 @@
+[
+  {
+    "turns": [
+      "Write a 300 word story about a potter named Mara who returns a lost bell at a railway station.",
+      "Retell it from the point of view of the bell."
+    ],
+    "attachment": null,
+    "checks": [
+      {
+        "min_words": 300
+      },
+      {}
+    ]
+  },
+  {
+    "turns": [
+      "Write a poem in eight lines about rain in a greenhouse.",
+      "Give me another version with a playful voice and clipped rhythm.",
+      "Now make it solemn. Keep eight lines."
+    ],
+    "attachment": null,
+    "checks": [
+      {
+        "lines": 8
+      },
+      {
+        "lines": 8
+      },
+      {
+        "lines": 8
+      }
+    ]
+  },
+  {
+    "turns": [
+      "Write a poem in eight lines about rain in a greenhouse.",
+      "Another one, but a tender lullaby."
+    ],
+    "attachment": null,
+    "checks": [
+      {
+        "lines": 8
+      },
+      {
+        "lines": 8
+      }
+    ]
+  },
+  {
+    "turns": [
+      "What does page 3 say about the shuttle?",
+      "Which two items should I bring according to page 2?",
+      "Remind me of the departure point on page 3."
+    ],
+    "attachment": "guide.pdf"
+  },
+  {
+    "turns": [
+      "Read the name, time and location on this poster.",
+      "Write one punchy invitation using those details.",
+      "Make it warmer. Keep the time and location."
+    ],
+    "attachment": "poster.png"
+  },
+  {
+    "turns": [
+      "Write a friendly invitation for a rooftop dinner on Tuesday at 7 PM.",
+      "Rewrite it as a formal invitation. Keep the date and time.",
+      "Make it playful and under 25 words."
+    ],
+    "attachment": null,
+    "checks": [
+      {},
+      {},
+      {
+        "max_words": 24
+      }
+    ]
+  },
+  {
+    "turns": [
+      "Write a 300 word story about a potter named Mara who returns a lost bell at a railway station.",
+      "Rewrite it as a comedy set in a mountain village. Keep Mara and the bell."
+    ],
+    "attachment": null,
+    "checks": [
+      {
+        "min_words": 300
+      },
+      {}
+    ]
+  },
+  {
+    "turns": [
+      "Write a resume. Use only these facts: Nico Vale, Technician at Alder from 2019 to 2021. Repaired 42 sensors.",
+      "Change the title to Field Technician. Keep the numbers."
+    ],
+    "attachment": null
+  }
+]

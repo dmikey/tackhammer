@@ -5,16 +5,18 @@ import secrets
 import threading
 
 _current = None
+_guard = threading.RLock()
 
 
-def stop():
+def stop(expected=None):
     global _current
-    if _current:
+    with _guard:
+        if not _current or (expected is not None and _current[0] is not expected):return
         server, timer = _current
         _current = None
-        timer.cancel()
-        server.shutdown()
-        server.server_close()
+    timer.cancel()
+    server.shutdown()
+    server.server_close()
 
 
 def serve(data, *, scripts=()):
@@ -42,11 +44,7 @@ def serve(data, *, scripts=()):
             self.end_headers()
             self.wfile.write(data)
     server = ThreadingHTTPServer(('127.0.0.1',0),Handler)
-    threading.Thread(target=server.serve_forever,daemon=True).start()
-    timer = threading.Timer(600,lambda: stop() if _current and _current[0] is server else None)
-    timer.daemon = True
-    _current = server,timer
-    timer.start()
+    publish(server)
     conn = http.client.HTTPConnection('127.0.0.1',server.server_port,timeout=4)
     try:
         conn.request('GET',path)
@@ -59,3 +57,18 @@ def serve(data, *, scripts=()):
     finally:
         conn.close()
     return f'http://127.0.0.1:{server.server_port}'+path
+
+
+def publish(server):
+    global _current
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    timer = threading.Timer(600,lambda: stop(expected=server))
+    timer.daemon = True
+    with _guard:
+        old=_current
+        _current = server,timer
+        timer.start()
+    if old:
+        old[1].cancel()
+        old[0].shutdown()
+        old[0].server_close()

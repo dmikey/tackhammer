@@ -1,0 +1,194 @@
+[
+  [
+    "Which field staging site should we book if vehicle access after dusk is mandatory and covered storage is preferred?",
+    "The site inspection lists covered storage at Alder Pad but says its vehicle gate closes at dusk.",
+    "The access register approves vehicle entry at Brindle Yard after dusk and describes all storage there as uncovered.",
+    "Reject Alder Pad: its vehicle gate closes at dusk, despite the covered storage [1]. Book Brindle Yard for its approved after-dusk vehicle access, giving the mandatory access requirement priority over covered storage [2]."
+  ],
+  [
+    "Pick a river crossing for a supply run. A loaded-vehicle rating is mandatory, but a shorter route would help.",
+    "The field sketch marks Fern Ford as the shorter crossing but records no loaded-vehicle rating for it.",
+    "The current route sheet marks Slate Span as the longer crossing and approves it for the loaded supply vehicle.",
+    "Rule out Fern Ford for this run because the sketch does not establish a loaded-vehicle rating [1]. Put Slate Span on the route sheet: its approval for the loaded vehicle matters more than the shorter crossing [2]."
+  ],
+  [
+    "Where should we stage supplies if a lockable room and same-day vehicle access are both mandatory?",
+    "The depot manager confirms Juniper Shed has a lockable room, but vehicle access cannot begin until tomorrow.",
+    "The dispatch roster confirms vehicle access today at Mica Bay, where supplies would remain in an unlocked room.",
+    "Reject Juniper Shed because its vehicle access starts tomorrow [1]. Exclude Mica Bay because its room is unlocked, and ask dispatch to identify a site with both a lockable room and vehicle access today [2]."
+  ],
+  [
+    "Should we assign the crew to North Tern Camp or Willow Camp? Potable water is mandatory; proximity is secondary.",
+    "Last season's inspection lists potable water at North Tern Camp and places it closer to the work site.",
+    "Today's camp register confirms an active potable water point at Willow Camp but gives no travel distance.",
+    "Do not assign North Tern Camp on last season's water record alone [1]. Assign Willow Camp on today's potable-water confirmation, giving the mandatory water requirement priority over an unverified travel-distance comparison [2]."
+  ],
+  [
+    "Which delivery slot should I reserve? A forklift must be available at unloading, but I'd prefer the earliest slot.",
+    "The dock roster shows Early Finch is the first slot, with forklift coverage beginning after that slot ends.",
+    "The equipment schedule confirms a forklift is reserved for Copper Noon throughout its unloading window.",
+    "Reject Early Finch: its unloading slot ends before forklift coverage begins [1]. Reserve Copper Noon on the strength of its forklift booking, putting the mandatory unloading requirement ahead of the preferred earlier start [2]."
+  ],
+  [
+    "Which meeting room works if step-free entry and a hearing loop are mandatory, while daylight is optional?",
+    "The venue access sheet lists step-free entry and daylight at Lark Room, but no hearing loop is installed.",
+    "The current facilities inventory lists step-free entry and a working hearing loop at Moss Room, which has no windows.",
+    "Reject Lark Room because daylight does not compensate for the missing hearing loop [1]. Book Moss Room: it meets both access requirements, which take priority over the preference for daylight [2]."
+  ],
+  [
+    "Can either shuttle carry a passenger who must remain in their wheelchair and needs a confirmed wheelchair restraint?",
+    "The boarding guide for Vale Shuttle describes a wheelchair ramp but does not mention a wheelchair restraint.",
+    "The Birch Shuttle operator confirms a wheelchair restraint is fitted but requires passengers to transfer to a seat.",
+    "Reject Birch Shuttle because it requires a transfer [2]. Keep Vale Shuttle unbooked until its operator confirms both a wheelchair restraint and permission for the passenger to remain in their wheelchair [1]."
+  ],
+  [
+    "We need a document available to screen-reader users today. Which version should we hand out if preserving the layout is optional?",
+    "The accessibility review says Facsimile Pack preserves the print layout but consists entirely of untagged page images.",
+    "Today's screen-reader test passed for Plain Reed Edition, which omits the original decorative layout and page borders.",
+    "Reject Facsimile Pack for this distribution because its untagged page images do not meet the screen-reader requirement [1]. Hand out Plain Reed Edition, prioritizing today's screen-reader test over preservation of the decorative layout [2]."
+  ],
+  [
+    "Pick a tour entrance. No stairs are allowed, and a staffed entrance would be nice.",
+    "The visitor map shows a staffed desk at Wren Gate and three steps on its only visitor approach.",
+    "The latest route inspection confirms level access at Oriel Gate and notes that the entrance is unstaffed.",
+    "Exclude Wren Gate because its only visitor approach has steps [1]. Designate Oriel Gate as the tour entrance: its inspected level route takes priority over the preference for a staffed desk [2]."
+  ],
+  [
+    "Should I hold a talk in Iris Hall or Fen Studio? Live captions are mandatory, not just a recording.",
+    "The Iris Hall booking sheet confirms a recording service but explicitly excludes live captions from the package.",
+    "The Fen Studio quote includes a projector and recording but leaves the live-caption service field blank.",
+    "Reject Iris Hall because its package explicitly excludes live captions [1]. Leave Fen Studio unbooked and ask its booking desk to confirm live captions for the talk, since the quote covers recording but not caption availability [2]."
+  ],
+  [
+    "Choose a pump bracket. It must fit the existing hole pattern without drilling; fast delivery is a preference.",
+    "The current drawing shows that Ember Bracket needs new mounting holes, and the supplier lists it ready to ship.",
+    "The fit-check report confirms Cinder Bracket matches the existing holes without drilling; the supplier lists a later dispatch.",
+    "Reject Ember Bracket because it requires new mounting holes [1]. Order Cinder Bracket based on the documented fit, accepting the later dispatch rather than violating the no-drilling requirement [2]."
+  ],
+  [
+    "Which enclosure should we put into a washdown area? Washdown approval is mandatory; a clear lid is desirable.",
+    "The vendor sheet describes Opal Case as having a clear lid but explicitly excludes washdown from approved uses.",
+    "The acceptance register approves Basalt Case for washdown service and identifies its lid as solid and opaque.",
+    "Reject Opal Case because its approved uses exclude washdown [1]. Select Basalt Case for the washdown area, giving its documented approval priority over the convenience of a clear lid [2]."
+  ],
+  [
+    "Should we use the cheaper gauge? The gauge must have current calibration documentation before it goes into service.",
+    "The purchasing comparison lists Yarrow Gauge at the lower price and marks its calibration certificate as expired.",
+    "The instrument register lists Sedge Gauge at the higher price with a current calibration certificate on file.",
+    "Reject Yarrow Gauge because its expired certificate fails the documentation requirement [1]. Select Sedge Gauge for service, putting the current certificate on file ahead of the lower purchase price [2]."
+  ],
+  [
+    "Choose a replacement drive. It must plug into the existing connector and support the existing supply voltage.",
+    "The bench check confirms Rill Drive fits the existing connector but is incompatible with the installed supply voltage.",
+    "The vendor sheet confirms Thorn Drive supports the installed voltage but does not identify its mating connector.",
+    "Reject Rill Drive because it is incompatible with the installed supply voltage [1]. Hold Thorn Drive out of service and ask its vendor to confirm that it mates directly with the existing connector [2]."
+  ],
+  [
+    "Which test stand should we reserve? Remote logging is mandatory, and I'd like a stand near the assembly bench.",
+    "The floor plan puts Kite Stand beside the assembly bench, but its inspection sheet lists local logging only.",
+    "The commissioning report confirms remote logging on Tallow Stand, which is located away from the assembly bench.",
+    "Reject Kite Stand because it supports only local logging [1]. Reserve Tallow Stand for its verified remote logging rather than choosing on proximity to the assembly bench [2]."
+  ],
+  [
+    "Which guest room should I reserve? A roll-in shower is mandatory, but the guest would prefer a courtyard view.",
+    "The room inventory gives Lumen Suite a courtyard view and describes the shower as having a raised threshold.",
+    "The access audit confirms a roll-in shower in Pebble Suite and lists its outlook as the service lane.",
+    "Reject Lumen Suite because its raised shower threshold conflicts with the roll-in requirement [1]. Reserve Pebble Suite for the audited roll-in shower, giving bathroom access priority over the courtyard view [2]."
+  ],
+  [
+    "Pick a dinner package. The caterer must confirm separate preparation for a guest's allergy; table service is optional.",
+    "The Hearth Table quote includes table service but says the caterer cannot provide separate preparation for allergy orders.",
+    "The Drift Buffet kitchen lead confirms a separate preparation area and dedicated utensils for the specified allergy order.",
+    "Reject Hearth Table because the caterer cannot provide separate preparation [1]. Choose Drift Buffet on the kitchen lead's specific confirmation, prioritizing the guest's mandatory preparation requirement over table service [2]."
+  ],
+  [
+    "Can I book either venue if teardown must finish after midnight and amplified music is required?",
+    "The signed conditions for Clover Loft permit amplified music but require all teardown to finish before midnight.",
+    "The current Orris Pavilion contract allows teardown after midnight but prohibits amplified music inside the venue.",
+    "Reject Clover Loft because teardown must finish before midnight [1]. Reject Orris Pavilion because it prohibits amplified music, then request an alternative contract explicitly allowing both amplified music and teardown after midnight [2]."
+  ],
+  [
+    "Which hotel package should I pick if cancellation without a fee is mandatory and breakfast is just a preference?",
+    "The current Tern House offer includes breakfast but states that cancellation carries a fee under this package.",
+    "The current Amber Nook offer allows cancellation without a fee under the quoted terms but excludes breakfast.",
+    "Rule out Tern House because its package charges for cancellation [1]. Choose Amber Nook under the quoted terms, giving fee-free cancellation the required priority over an included breakfast [2]."
+  ],
+  [
+    "Where should we hold a workshop if an exclusive room is mandatory and being near reception would help?",
+    "The reception floor plan places Marle Alcove directly beside the front desk but does not show booking terms.",
+    "The event agreement guarantees exclusive use of Dune Parlor and places it away from the front desk.",
+    "Do not book Marle Alcove on the strength of its location alone; the floor plan does not establish exclusivity [1]. Reserve Dune Parlor for its contractual exclusive use, accepting the distance from reception [2]."
+  ],
+  [
+    "Which floor patch should I buy? It must be approved for the existing timber subfloor, with quick curing preferred.",
+    "The Swift Ochre technical sheet lists a short cure time but restricts application to concrete subfloors.",
+    "The Linden Fill installation guide approves it for timber subfloors and lists a longer cure time.",
+    "Reject Swift Ochre because its approved substrate is concrete, not timber [1]. Buy Linden Fill for the existing timber subfloor, accepting a longer cure instead of compromising substrate compatibility [2]."
+  ],
+  [
+    "Pick a replacement vent grille. It must fit the existing opening without cutting, and I'd like a brass finish.",
+    "The fit record says Bracken Brass would require widening the opening; the finish sample is labeled brass.",
+    "The installer dry-fitted Flax Grille without cutting and recorded that the supplied finish is painted white.",
+    "Exclude Bracken Brass because fitting it would require widening the opening [1]. Select Flax Grille based on the successful no-cut dry fit, letting the installation constraint take priority over the brass finish [2]."
+  ],
+  [
+    "Can either sealant be used for a continuously submerged joint if it also must be paintable?",
+    "The technical sheet says Coral Seal is paintable but specifically prohibits use in continuously submerged joints.",
+    "The approval list permits Mere Seal for continuous immersion but says nothing about whether it accepts paint.",
+    "Reject Coral Seal because its instructions forbid continuous submersion [1]. Keep Mere Seal on hold despite its immersion approval, and check its current technical sheet for explicit paintability before buying it [2]."
+  ],
+  [
+    "Which door sweep should I order? I must avoid drilling the door, but I'd prefer a dark finish.",
+    "The installation instructions require screws through the door face for Nettle Sweep, which comes in a dark finish.",
+    "The current product guide lists a no-drill clamp mount for Ashen Sweep and shows only a light finish.",
+    "Reject Nettle Sweep because its mounting instructions require drilling the door face [1]. Order Ashen Sweep for its no-drill clamp mount, accepting the light finish rather than compromising the mounting constraint [2]."
+  ],
+  [
+    "Should I book either repair estimate? I need a fixed total that includes disposal; a sooner appointment is secondary.",
+    "The written estimate for Sable Repair lists a fixed labor and materials price but bills disposal separately.",
+    "The Vireo Repair estimate includes disposal and offers a later appointment, but labels the total as provisional.",
+    "Reject Sable Repair because disposal is billed outside the fixed price [1]. Do not book Vireo Repair on a provisional total; ask for a revised written estimate with a fixed amount that includes disposal [2]."
+  ],
+  [
+    "Choose a train for a trip with a bike. A confirmed bike space is mandatory, but an earlier arrival is better.",
+    "The timetable shows Finch Arrow arrives earlier, but the booking screen marks bicycle reservations unavailable for that departure.",
+    "The current booking screen shows a reservable bicycle space on Rowan Local, which arrives later than Finch Arrow.",
+    "Reject Finch Arrow because bike reservations are unavailable for that departure [1]. Reserve Rowan Local with the bicycle space on the same booking, prioritizing confirmed bike carriage over an earlier arrival [2]."
+  ],
+  [
+    "Which transfer should I book? The driver must provide the requested child seat, and I'd prefer a direct ride.",
+    "The booking terms for Flint Direct describe a nonstop ride but require passengers to supply their own child seat.",
+    "The Meadow Link confirmation includes the requested child seat and lists a scheduled stop on the route.",
+    "Reject Flint Direct because it requires you to bring the child seat [1]. Book Meadow Link with the confirmed seat, accepting the scheduled stop to meet the mandatory equipment requirement [2]."
+  ],
+  [
+    "Pick a ferry. An enclosed pet area is required, but I would rather have a shorter crossing.",
+    "The current service notice describes Gull Sprint as the shorter crossing and restricts pets to its open deck.",
+    "The current vessel guide identifies an enclosed pet area on Heron Passage and lists a longer crossing.",
+    "Rule out Gull Sprint because pets are restricted to the open deck [1]. Book Heron Passage for the enclosed pet area, accepting the longer crossing to satisfy the pet requirement [2]."
+  ],
+  [
+    "Can either itinerary work? No overnight connection is allowed, and the fare must include a checked bag.",
+    "The issued itinerary for Aster Route includes a checked bag but lists an overnight connection between segments.",
+    "The fare display for Briar Route shows a same-day connection but does not state the checked-baggage allowance.",
+    "Reject Aster Route because its overnight connection violates the itinerary constraint [1]. Keep Briar Route unbooked and check its fare rules for an included checked bag, since the display establishes only the same-day connection [2]."
+  ],
+  [
+    "Which station should be our starting point? The platform must be reachable without stairs today; a shorter walk is secondary.",
+    "An older visitor brochure describes lift access at Aldercross Station and shows a shorter walk from the hotel.",
+    "Today's service bulletin confirms the step-free platform route at Mallow Station is open but gives no walking estimate.",
+    "Rule out Aldercross Station for now because the brochure does not establish today's lift status [1]. Start at Mallow Station, prioritizing the confirmed open step-free route over a shorter walk [2]."
+  ],
+  [
+    "Which field shelter should we take if the ground rules prohibit stakes and low packed weight is preferred?",
+    "The setup manual for Lilt Canopy requires ground stakes, and the gear card lists it as the lighter option.",
+    "The setup manual permits ballast-only anchoring for Tor Shelter, and the gear card lists the higher packed weight.",
+    "Reject Lilt Canopy because its setup requires prohibited stakes [1]. Pack Tor Shelter with the ballast specified in its setup manual, accepting the higher packed weight to meet the anchoring restriction [2]."
+  ],
+  [
+    "Which hotel should we choose if late check-in must be guaranteed and free parking would be useful?",
+    "The booking page for Sora Lodge advertises free parking but says late arrivals are accepted only if staff are available.",
+    "The booking confirmation for Venn Court guarantees late check-in for the stated arrival and lists parking as paid.",
+    "Reject Sora Lodge because its late check-in is conditional on staff availability [1]. Confirm Venn Court for the stated arrival, accepting paid parking in exchange for the required late check-in guarantee [2]."
+  ]
+]

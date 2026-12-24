@@ -109,7 +109,14 @@ def recover(path,source,issue,start,end,check,meta):
         n=statement(source,issue,path,start,end,role)
         meta['recovery']=dict(role=role,line=n)
         if not n:return
-        strategy=ask('repair-strategy','Next repair: '+brief(issue)[:500],8).lower()
+        strategy=None
+        if __package__:
+            from repair_advisor import classify
+            evidence=meta.get('failure','')[:100]+' '+source.splitlines()[n-1]
+            strategy=classify(path,issue,evidence,lambda _:None)
+            if strategy:meta['actions'].append('REPAIR_ADVISOR')
+        if strategy is None:
+            strategy=ask('repair-strategy','Next repair: '+brief(issue)[:500],8).lower()
         hint=STRATEGIES.get(strategy,'')
         meta['recovery']['strategy']=strategy if hint else 'abstain'
         env=Workspace(path,source,check,lambda _:None)

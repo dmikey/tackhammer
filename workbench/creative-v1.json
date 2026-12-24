@@ -1,0 +1,27 @@
+{
+  "lite": {
+    "adapters.safetensors": "8f0029aec6364db52edf08b7cf9daa99ad009ec13c5880ccb4b5142b97f9c553",
+    "adapter_config.json": "b18d352011a0dd18c7963b7a7084362b44a5b84a9ba10aaae1591d9d0a429a32",
+    "base": "392e8d466d56100ada00eb82031fb854297fc9e389b7d303eba3af114e87bce2"
+  },
+  "conversation": {
+    "adapters.safetensors": "1eb4d4b8136a308946fdcd7a2fe8bf78f410ba58404a751d2e320756b517de1b",
+    "adapter_config.json": "b18d352011a0dd18c7963b7a7084362b44a5b84a9ba10aaae1591d9d0a429a32",
+    "base": "f5a0d9dd3efa73510542a8023d610ff26be2b4b020d181cfc4bedaa1fcc5dd9e"
+  },
+  "heavy": {
+    "adapters.safetensors": "a1d672594c60f1802b100b153322482f5332d7b01ed03f62985ac6b003c33b00",
+    "adapter_config.json": "ffee8b814a8b9e9798b4ddf9d892082ce9ecd6b00cb3fdfaa28b8b2f5131c22b",
+    "base": "5fb9acd0246866381cf8c5c354c6db1019f6498eec4ccb4f5edcc71ffeacb2db"
+  },
+  "medium": {
+    "adapters.safetensors": "66cb8b867e31685b5165f4971c44b47805b9d4fc0be81ba8a2832f6c519406bb",
+    "adapter_config.json": "b18d352011a0dd18c7963b7a7084362b44a5b84a9ba10aaae1591d9d0a429a32",
+    "base": "f5a0d9dd3efa73510542a8023d610ff26be2b4b020d181cfc4bedaa1fcc5dd9e"
+  },
+  "palette": {
+    "adapters.safetensors": "1da50b1aceceb4643c0bac256de64a9f3687266d4615f0b98580677ed6247703",
+    "adapter_config.json": "b18d352011a0dd18c7963b7a7084362b44a5b84a9ba10aaae1591d9d0a429a32",
+    "base": "f5a0d9dd3efa73510542a8023d610ff26be2b4b020d181cfc4bedaa1fcc5dd9e"
+  }
+}

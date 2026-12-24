@@ -125,7 +125,7 @@ def localized(root, selected, goal, line_number):
 
 
 def adapter_path(home, name):
-    if name not in DOMAINS:
+    if name not in DOMAINS and name not in ('judgment','intent','matched'):
         raise ValueError('Unknown Qwen3.5 specialist')
     folder=home/'workbench'/('lora-q35-'+name)/'adapter'
     cfg=json.loads((folder/'adapter_config.json').read_text())
@@ -168,14 +168,58 @@ def infer(name, line, goal, metrics):
         if getattr(engine.active_bank,'instructions',None):
             engine.active_bank.instructions.clear()
         return None
-    model,tok=engine.resident(True, coding=True, adapter='q35-'+name)
-    stream=stream_for(engine.active_bank,tok,name,budget)
-    label='Qwen3.5 0.8B · '+name+' LoRA'
-    row=generate(model,tok,HEADER+goal+'\nSource: '+line,'stream',32,
-                 prefix_stream=stream, prefix_revision=('q35',name),
-                 emit=decode_monitor(label,mx),stop_line=True)
-    metrics.append(dict(model=label,adapter='q35-'+name,generated=len(row['ids']),**{
+    stack=None
+    if budget>=64*MIB:
+        try:
+            from outcome_router import selection
+            stack=selection(engine.HOME,name,goal,line)
+        except (ImportError,OSError,ValueError,TypeError,KeyError):
+            stack=None
+    if stack:
+        model,tok=engine.resident(True,coding=True)
+        engine.prompt_prefix.prefix.clear()
+        stream=None
+    else:
+        model,tok=engine.resident(True,coding=True,adapter='q35-'+name)
+        stream=stream_for(engine.active_bank,tok,name,budget)
+    label='Qwen3.5 0.8B · '+(stack[0] if stack else name)+' LoRA'
+    try:
+        if stack:
+            engine.active_bank.compose(stack[1])
+        row=generate(model,tok,HEADER+goal+'\nSource: '+line,'stream',32,
+                     prefix_stream=stream, prefix_revision=('q35',name),
+                     emit=decode_monitor(label,mx),stop_line=True)
+    finally:
+        if stack:
+            engine.active_bank.select()
+            engine.prompt_prefix.prefix.clear()
+    metrics.append(dict(model=label,adapter='q35-'+(stack[0] if stack else name),generated=len(row['ids']),**{
         key:row[key] for key in ('prompt','ttft_ms','tps','seconds','peak','prefix_reused')}))
     answer=engine.decoded(tok.decode(row['ids'])).strip()
     if len(row['ids'])<32 and valid(line,answer):
         return answer
+
+
+def alternate_region(path, source, task, visible):
+    """Find one unseen location using the saved ranker and the current snapshot."""
+    if not task.strip() or not path.endswith('.py') or len(source) > 1_500_000:
+        return None
+    from swe import locate
+    from repair_context import evidence_line
+    issue = task[:4096]
+    lines = source.splitlines()
+    blocks = locate.source_candidates(issue, [(Path(path), lines)])
+    choices = []
+    tree = ranker()
+    for (_, start, end), features in blocks.items():
+        if not visible.isdisjoint(range(start, end + 1)):
+            continue
+        confidence = locate.score(tree, features)
+        if confidence < .5 or features['votes'] < 2:
+            continue
+        anchor = evidence_line(lines, issue, start, end)
+        if not (anchor or features['symbol'] or features['named']):
+            continue
+        choices.append((confidence, features['symbol'], features['overlap'],
+                        -max(start, (anchor or start) - 3)))
+    return -max(choices)[-1] if choices else None

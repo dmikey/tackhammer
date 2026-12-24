@@ -1,0 +1,150 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcade</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f2f6ff;background:#0c1018;font:15px system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:clamp(10px,3vw,32px)}
+header,footer,nav,.pad{display:flex;align-items:center;gap:8px;justify-content:space-between}
+header{margin-bottom:15px}h1{margin:0;font-size:clamp(21px,4vw,38px);letter-spacing:-.04em;overflow-wrap:anywhere}
+p{color:#adbcd3;font-size:14px;line-height:1.45;margin:5px 0 0}
+aside{text-align:right;font:11px monospace;letter-spacing:.12em;color:#84efd0}
+output{display:block;font:bold 23px monospace;letter-spacing:0}
+section{position:relative;overflow:hidden;border-radius:16px;outline:1px solid #ffffff25;background:#101a2b}
+canvas{display:block;width:100%;height:auto;aspect-ratio:8/5;touch-action:none}
+#note{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);padding:8px 16px;border-radius:20px;background:#09101ced;text-align:center;pointer-events:none}
+#note:empty{display:none}footer{margin-top:16px;flex-wrap:wrap}
+button{font:600 14px system-ui;color:inherit;background:#222c3d;border:1px solid #ffffff17;border-radius:12px;min-width:44px;min-height:44px;touch-action:none;user-select:none;-webkit-user-select:none}
+button:active{background:#425474}nav button,.pad button:last-child{padding:0 14px}#play{color:#0b1917;background:#84efd0}
+button:focus-visible,canvas:focus-visible{outline:3px solid #ffcc72;outline-offset:-3px}
+.pad{flex-wrap:wrap}button:disabled{opacity:.45}
+</style></head>
+<body><main><header><div><h1>Arcade</h1><p id="goal"></p></div><aside>SCORE<output>0</output></aside></header>
+<section><canvas tabindex="0" width="960" height="600" aria-label="Game area"></canvas><strong id="note" role="status"></strong></section>
+<footer><nav><button id="play">Play</button><button id="restart">Restart</button></nav>
+<div class="pad"><button data-key="ArrowLeft" aria-label="Left">←</button><button data-key="ArrowUp" aria-label="Up">↑</button><button data-key="ArrowDown" aria-label="Down">↓</button><button data-key="ArrowRight" aria-label="Right">→</button><button data-key="Space">Action</button></div></footer>
+<p>WASD or arrows · Space for action · P to pause · R to restart</p></main>
+<!--library-->
+<script data-game="v1">
+/*logic*/
+</script>
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s), view=$('canvas'), note=$('#note'), play=$('#play'), score=$('output');
+const three=typeof THREE!=='undefined', keys=new Set(), touches=new Map();
+let renderer, g, update, running=false, ended=false, last=0, debt=0;
+const step=1/60;
+function clearInput(){keys.clear();touches.clear()}
+function dispose(){
+  if(!g?.scene)return;
+  const assets=new Set();
+  if(g.scene.background?.isTexture)assets.add(g.scene.background);
+  g.scene.traverse(o=>{
+    if(o.geometry)assets.add(o.geometry);
+    for(const m of [o.material].flat())if(m){
+      assets.add(m);for(const t of Object.values(m))if(t?.isTexture)assets.add(t);
+    }
+  });
+  assets.forEach(a=>a.dispose());
+}
+function reset(){
+  dispose();clearInput();ended=false;debt=0;score.value='0';note.textContent='';
+  g={x:0,y:0,action:false,
+    title(name,hint){document.title=$('h1').textContent=String(name);$('#goal').textContent=hint||''},
+    score(n){if(!Number.isFinite(n))throw Error('Invalid score');score.value=String(n)},
+    end(text){ended=true;running=false;note.textContent=text||'Game over';play.textContent='Play again'}};
+  if(three){
+    renderer??=new THREE.WebGLRenderer({canvas:view,antialias:true,alpha:false});
+    renderer.setSize(960,600,false);
+    const scene=g.scene=new THREE.Scene();
+    scene.background=new THREE.Color(0x101a2b);
+    const camera=g.camera=new THREE.PerspectiveCamera(50,1.6,.1,500);
+    camera.position.set(0,8,14);camera.lookAt(0,0,0);
+    const sun=new THREE.DirectionalLight(0xfff0db,2.6);
+    sun.position.set(4,8,5);g.lights=[sun,new THREE.HemisphereLight(0xe2f4ff,0x6d639a,1.65)];
+    scene.add(...g.lights);
+    g.move=(mesh,dt,speed=6)=>{
+      const p=mesh.position,delta=dt*speed/Math.max(1,Math.hypot(g.x,g.y));
+      p.x=THREE.MathUtils.clamp(p.x+g.x*delta,-7,7);
+      p.z=THREE.MathUtils.clamp(p.z+g.y*delta,-4,4);
+    };
+    g.hit=(a,b,radius=1)=>Math.hypot(a.position.x-b.position.x,a.position.z-b.position.z)<radius;
+    g.scatter=(mesh,avoid)=>{
+      const p=mesh.position;
+      for(let i=0;i<12;i++){
+        p.x=14*Math.random()-7;p.z=8*Math.random()-4;
+        if(!avoid||Math.hypot(p.x-avoid.position.x,p.z-avoid.position.z)>=2)break;
+      }
+      return mesh;
+    };
+    const shapes={box:()=>new THREE.BoxGeometry(),sphere:()=>new THREE.SphereGeometry(.5,16,12),
+      cone:()=>new THREE.ConeGeometry(.5,1,12),cylinder:()=>new THREE.CylinderGeometry(.5,.5,1,16),
+      dodecahedron:()=>new THREE.DodecahedronGeometry(.5),icosahedron:()=>new THREE.IcosahedronGeometry(.5),
+      octahedron:()=>new THREE.OctahedronGeometry(.5),tetrahedron:()=>new THREE.TetrahedronGeometry(.5),
+      plane:()=>new THREE.PlaneGeometry(),capsule:()=>new THREE.CapsuleGeometry(.25,.5),
+      torus:()=>new THREE.TorusGeometry(.39,.11,8,24)};
+    const geo=new Map(),mat=new Map();
+    g.mesh=(shape,color,x=0,y=0,z=0,w=1,h=w,d=w)=>{
+      if(!Object.hasOwn(shapes,shape))throw Error('Unsupported mesh shape');
+      if(!geo.has(shape))geo.set(shape,shapes[shape]());
+      if(!mat.has(color))mat.set(color,new THREE.MeshStandardMaterial({color}));
+      const o=new THREE.Mesh(geo.get(shape),mat.get(color));
+      o.position.set(x,y,z);o.scale.set(w,h,d);scene.add(o);return o;
+    };
+  }else{
+    view.width=960;g.ctx=view.getContext('2d');
+  }
+  update=createGame(g);
+  if(typeof update!=='function')throw Error('Missing update');
+  tick();paint();
+}
+function tick(){
+  const down=(...names)=>names.some(k=>keys.has(k)||[...touches.values()].includes(k));
+  g.x=+down('ArrowRight','KeyD')-down('ArrowLeft','KeyA');
+  g.y=+down('ArrowDown','KeyS')-down('ArrowUp','KeyW');
+  g.action=down('Space');update(step);
+}
+function paint(){if(three)renderer.render(g.scene,g.camera)}
+function run(on){
+  running=on;last=performance.now();play.textContent=on?'Pause':'Resume';
+  note.textContent=on?'':'Paused';clearInput();
+  if(on)view.focus({preventScroll:true});
+}
+function restart(){reset();if(!ended)run(true)}
+play.onclick=()=>ended?restart():run(!running);
+$('#restart').onclick=restart;
+view.onpointerdown=()=>{if(!running)play.click()};
+for(const button of document.querySelectorAll('[data-key]')){
+  button.onpointerdown=e=>{
+    e.preventDefault();button.setPointerCapture(e.pointerId);
+    if(!running)play.click();touches.set(e.pointerId,button.dataset.key);
+  };
+  button.onlostpointercapture=button.onpointercancel=button.onpointerup=e=>touches.delete(e.pointerId);
+}
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.code==='KeyP'||e.code==='KeyR'){
+    if(!e.repeat)(e.code==='KeyP'?play.click():restart());return;
+  }
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD','Space'].includes(e.code))return;
+  if(e.code==='Space'&&e.target.tagName==='BUTTON')return;
+  e.preventDefault();if(!running&&!e.repeat)play.click();keys.add(e.code);
+});
+addEventListener('keyup',e=>keys.delete(e.code));
+function pause(){if(running)run(false);clearInput()}
+addEventListener('blur',pause);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+function frame(t){
+  if(running){
+    debt+=Math.min(.1,Math.max(0,(t-last)/1000));last=t;
+    while(running&&debt>=step){tick();debt-=step}
+    paint();
+  }
+  requestAnimationFrame(frame);
+}
+try{
+  reset();note.textContent='Press Play to start';
+  /*probe*/
+  requestAnimationFrame(frame);
+}catch(error){note.textContent='Unable to start. Check browser graphics support.';throw error}
+})();
+</script></body></html>

@@ -1,0 +1,4 @@
+# Private storage outside the source repository. Use a local disk.
+home = "~/.tackhammer-studio"
+# vm uses the installed Apple Virtualization helper. docker requires local alpine:3.21.
+runner = "vm"

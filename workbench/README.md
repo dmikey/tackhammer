@@ -10,6 +10,10 @@ Hover over the waveform in the toolbar for the current inference stage, model, t
 
 Open the gear at the bottom of the sidebar. **General** shows runtime components and chooses a worktree location. **Skills** imports and enables or disables instruction files. **Specialists** controls which research roles are available and shows bundled adapter sizes. **Plugins** saves [MCP connections](MCP.md).
 
+**Installed components** shows the available checkpoints. Medium routes ordinary chat and unsent drafts to 2B when it fits. Checkpoint-specific adapters stay on compatible weights. Some changes to prior facts need at least 2B. Heavy requests 4B for normal chat and pauses if it cannot fit. The inference monitor shows the active model. Deterministic tools can run without a model.
+
+Source setup includes 2B by default. Set `TACKHAMMER_Q35_DIR` to a folder with the pinned 0.8B, 2B and 4B directories to reuse local files. Full portable builds can explicitly omit 2B with `TACKHAMMER_BUNDLE_2B=0`. Release packaging requires all three. It creates the chunk manifest and removes downloadable packs from a disposable staging copy before signing. Keep the original portable build for fully offline installs.
+
 ## Project actions
 
 Select an empty folder and ask “Create a Node.js app that says hello world”. Python, Rust, Go and Elixir also support simple console output. With cached tools, Tackhammer tests the generated project and verifies its output inside the offline VM before writing new files. Existing paths are protected. In Offline mode with no cached toolchain, generated console files can be saved as unverified. Ask “Run it” to launch the saved app again in a disposable VM. This is a bounded command, not a persistent server.
@@ -117,3 +121,29 @@ Live lookups use registered providers. A skill extracts the required input and r
 With an empty composer, press ↑ to recall sent messages and ↓ to move forward. Each side chat has its own history. Editing a recalled message returns the arrows to normal cursor movement.
 
 The inference monitor counts input and generated tokens across completed local model calls, including research roles. Lifetime starts when this version is installed. Daily, weekly and monthly totals follow the Mac’s calendar. Older sessions and interrupted workers cannot be reconstructed.
+
+## Generated files and offline previews
+
+Open **Files** beside chat. Attach a CSV, TSV or XLSX table and ask “Build a dashboard from this table.” With the dashboard visible, try “Make it dark, add a monthly breakdown and export a PDF.” Choose a destination in the save dialog. A monthly view needs a date column such as YYYY-MM-DD. The dashboard includes the table in the HTML file, so share the export only with people who can see the entire dataset.
+
+Generated work opens directly in Files. Switch between Preview, Source and Show changes. Use **Open → Attach to chat** for an edit or open the file in your editor. The default offline terminal shares the live folder at `/shared`. A session without a project uses its own local folder. The version menu previews earlier drafts. **Restore** saves a new version and keeps later drafts available. The copy button copies source. Export saves source or a PDF of the preview. The dashboard’s interactive controls are temporary. Request changes in chat to save the new defaults.
+
+Use `/artifact` with a description to start a separate piece of work. The panel supports standalone HTML, SVG, CSV, text, Markdown, slides separated by a line of three hyphens, Mermaid and code. Pictures can be saved as SVG with an embedded image and recordings as timestamped text. Code projects stay in their original folders. Older chat links offer to save the previous work to Files.
+
+Versions are stored locally with the chat. Each version can contain up to 2 MB of source. Use manual edits for model rewrites beyond 4,500 characters. Table dashboards support up to 10,000 data rows and 128 columns, subject to the source limit. The chart shows up to 60 groups and the sample table shows 25 rows. Preview HTML uses inline assets and scripts. Exported HTML can run JavaScript outside of Tackhammer when opened in another browser.
+
+For developers building from source, run `zsh workbench/setup_mermaid.sh` once from the parent directory to fetch and verify the pinned Mermaid package before building. The app includes the renderer and its license. No diagram service or runtime download is required.
+
+### Review a design
+
+Open a generated file in **Files → Preview**. Choose **Review → Review visible area** to freeze the screen. Click a detail, describe a change, and choose **Pin note**. If a matching label is detected in the source, **Quote** inserts it into your note. The first pin saves a private image with the chat on this Mac. **Export → Save visible area as PNG** saves a clean image separately.
+
+Reopen a review from the Review menu. Select a pin to jump to its note. Use the circle to resolve or reopen it, or right-click to delete it. **Copy brief** includes only open notes. On the current file, **Draft revision** prepares an editable message. Keep the file selected while you send. The model receives the written feedback and relative positions. It does not receive the screenshot. Review changes before resolving notes. A changed file or earlier version can still supply a brief.
+
+For HTML, select a detail in the current review and choose **Edit text**. Confirm the existing label, type its replacement and choose **Save version**. This local edit requires one complete, unique plain text label. It checks the preview and preserves the source outside that label. For layout changes or multiple instructions, use pins and **Draft revision**.
+
+### Project work
+
+Choose **Project work** in the sidebar. Add a task, optionally name a milestone and link a generated file from the current chat. Use the status menu to start, edit or delete a task. Click its circle to complete it, then use **Show done** to reopen it. The line beneath a task opens its original chat or file.
+
+The view combines tasks and unresolved review pins across unarchived chats in the same project folder. Outside a project it shows only the current chat. Tasks live in local chat history and do not run automatically.

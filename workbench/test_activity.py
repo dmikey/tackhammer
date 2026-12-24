@@ -24,10 +24,10 @@ class ActivityTests(unittest.TestCase):
         (self.root / 'main.py').write_text('print(123)')
         result, events = self.chat('/read main.py')
         self.assertIn('123',result['answer'])
-        self.assertEqual(events,['Reading file','Read file'])
+        self.assertEqual([e for e in events if not e.startswith(('Intent · ','Response · '))],['Reading file','Read file'])
         result, events = self.chat('/read missing.py')
         self.assertIn('error',result)
-        self.assertEqual(events,['Reading file'])
+        self.assertEqual([e for e in events if not e.startswith(('Intent · ','Response · '))],['Reading file'])
 
     def test_side_clock(self):
         result, events = self.chat('What time is it?',operation='side')

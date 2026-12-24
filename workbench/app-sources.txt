@@ -1,0 +1,12 @@
+workbench/EditLab.swift
+workbench/CodingTasks.swift
+workbench/Transcript.swift
+workbench/Browser.swift
+workbench/Extensions.swift
+workbench/WorkspacePane.swift
+workbench/ScheduledTasks.swift
+workbench/Bots.swift
+workbench/LocalMedia.swift
+workbench/Recordings.swift
+workbench/Artifacts.swift
+workbench/SandboxCleanup.swift

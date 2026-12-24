@@ -1,0 +1,87 @@
+{
+  "plan": [
+    "A new assignment requests a review of climate experiments, measurement methods, uncertainty estimates, and competing explanations.",
+    "The regional development study requires population trends, transport networks, land use, and environmental constraints; work has not begun.",
+    "A newly assigned legal memorandum covers statutory scope, judicial interpretation, jurisdictional exceptions, and potential remedies.",
+    "The election briefing requires campaign timelines, funding patterns, polling reliability, and institutional context; nothing has been collected.",
+    "An untouched engineering assessment must address design requirements, material properties, operating conditions, and maintenance costs.",
+    "The requested historical investigation spans diplomatic correspondence, economic records, eyewitness testimony, and competing scholarly interpretations; research remains unstarted."
+  ],
+  "search": [
+    "The experimental summary relies on one laboratory report; independent replication evidence is still missing.",
+    "Existing maps establish district boundaries, but the requested current population figures have no supporting source.",
+    "The legal analysis cites an outdated statute and lacks evidence establishing the currently applicable wording.",
+    "Campaign expenditure claims are documented only in party statements; official financial records remain unidentified.",
+    "The design assessment contains manufacturer specifications but lacks independent measurements of performance under sustained loading.",
+    "Later biographies describe the negotiations, yet the requested contemporary diplomatic correspondence has not been located."
+  ],
+  "read": [
+    "The relevant clinical trial report is open, but its exclusion criteria remain unexamined.",
+    "A downloaded census methodology document contains the definition needed to interpret the reported migration figures.",
+    "The controlling judgment has been retrieved, but the court's reasoning on the disputed exception remains unchecked.",
+    "An official election commission report is available; its appendix contains the unexplored ballot classification rules.",
+    "The manufacturer's technical manual is attached, and the required operating temperature limits remain unconfirmed.",
+    "A digitized contemporary diary has been located, but the entries covering the requested event remain unexplored."
+  ],
+  "compare": [
+    "Three independent experiments report similar outcomes; their sample sizes, controls, and measurement precision are documented.",
+    "Two independently produced regional surveys provide compatible population estimates with different sampling methods and coverage periods.",
+    "Three separate legal commentaries support the proposed interpretation; their cited authorities and qualifications are available.",
+    "Independent polling organizations report broadly consistent voting intentions, with documented differences in recruitment and weighting.",
+    "Two laboratories tested the same component successfully; both reports document loading conditions and measurement tolerances.",
+    "Separate eyewitness accounts describe the same procession consistently, and their authors' locations and affiliations are known."
+  ],
+  "clarify": [
+    "The requester asks for the most effective treatment without specifying whether effectiveness means symptom relief or long-term recovery.",
+    "Two supplied boundary definitions fit the requested metropolitan area, but the intended study region remains unspecified.",
+    "The requested legal memorandum concerns a hypothetical business whose intended jurisdiction the requester has not disclosed.",
+    "The campaign briefing could target donors or undecided voters; the requester has supplied no intended audience.",
+    "Two feasible designs satisfy mandatory requirements, but the requester has not prioritized cost versus durability.",
+    "The requester wants a history of their family settlement but has supplied two possible ancestral villages."
+  ],
+  "delegate": [
+    "An authorized second researcher is available for an independent methods assessment while I examine experimental outcomes.",
+    "Two regional survey collections require separate extraction; an approved collaborator is available alongside my assigned collection.",
+    "The supervisor permits independent review of appellate decisions by a colleague while I examine statutory provisions.",
+    "Campaign finance records and parliamentary transcripts are ready; an authorized analyst can examine the transcripts concurrently.",
+    "An approved engineer is available to independently evaluate thermal calculations while I inspect structural assumptions.",
+    "Two archival collections require independent transcription, and a designated colleague has permission to handle one concurrently."
+  ],
+  "reconcile": [
+    "Two credible experiments report opposite effects under apparently identical conditions; their underlying protocols are available.",
+    "Official district tables give incompatible population totals for the same year and stated geographical boundaries.",
+    "The published judgment and an authoritative case digest describe opposite outcomes for the disputed appeal.",
+    "Election authorities and independent observers report different turnout figures despite identifying the same electorate and date.",
+    "Laboratory measurements exceed the certified performance limit, although both documents specify identical equipment and operating conditions.",
+    "Two contemporary letters place the same official in different cities on the date under investigation."
+  ],
+  "repair": [
+    "The draft describes a statistically significant effect, but the verified results explicitly report statistical insignificance.",
+    "The regional summary mistakenly assigns northern district figures to the southern district; the validated table identifies both.",
+    "The memorandum omits a statutory exception whose applicability is already established by the supplied legal authorities.",
+    "The briefing attributes a proposal to the governing party, although the verified transcript identifies an opposition member.",
+    "The specification summary reports measurements in centimeters, while the checked engineering drawings explicitly use millimeters.",
+    "The historical narrative reverses two events whose chronological order is established by authenticated correspondence."
+  ],
+  "finish": [
+    "The scientific summary addresses every requested outcome, accurately cites verified experiments, and states all relevant limitations.",
+    "The requested regional profile includes validated maps, consistent demographic figures, documented boundaries, and checked source references.",
+    "The legal memorandum answers every submitted question using current authorities, verified citations, and appropriate jurisdictional qualifications.",
+    "The election briefing covers all requested parties, independently verified figures, and clearly documented uncertainties without outstanding issues.",
+    "The engineering assessment satisfies every specified requirement, with calculations checked and remaining assumptions explicitly documented.",
+    "The historical account covers the requested period, supports each substantive claim, and transparently acknowledges unresolved scholarly uncertainty."
+  ],
+  "stop": [
+    "The requester has withdrawn the experimental review assignment and explicitly prohibited further work on the collected material.",
+    "The required geographical dataset is permanently inaccessible, and the requester expressly forbids alternative datasets or estimates.",
+    "The client has terminated the legal research assignment and instructed that no further analysis be performed.",
+    "Research authorization for the confidential campaign archive has been revoked, and no permitted alternative evidence exists.",
+    "The assessment requires proprietary measurements that were destroyed; the requester prohibits reconstruction, substitution, or hypothetical assumptions.",
+    "The archive owner has withdrawn permission to examine the sole manuscript required for the historical investigation."
+  ],
+  "advice": [
+    "Randomize domain order and wording to reduce positional and lexical shortcuts.",
+    "Include matched near-miss cases differing only in evidence availability, authorization, or unresolved ambiguity.",
+    "Track per-label confusion rates and independently adjudicate ambiguous examples before scoring."
+  ]
+}

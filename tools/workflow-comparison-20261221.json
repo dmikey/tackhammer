@@ -1,0 +1,2776 @@
+{
+  "description": "Native diagnostic build. Two inputs per specialist. Component tests with separate prior replies on conversational paths. Not a full user chat or execution benchmark. Tests never dispatch external actions. No adapter authorized for publication.",
+  "notes": [
+    "code uses the legacy weights in the code-v2 workflow; polyglot forces the older repair path.",
+    "The two color cases use the same stack. Each candidate swaps only the target.",
+    "Sequence original checks required entering the branch when empty, contrary to the app validator. Both grades are retained.",
+    "The baseline diagnosis produced invalid JSON on its second input.",
+    "The chat candidate failed manual review despite token matches.",
+    "The initial tool checks were bypassed or lacked a Git fixture. Only completed reruns are shown.",
+    "Bot native pairs classify each instruction independently. The additional model comparison includes answer history and failed four formerly passing turns.",
+    "No independent holdout was used to authorize publication. These screening results never authorize a release.",
+    "Qwen 3.5 line tests use production eligibility and validation but explicitly request the target rather than waiting on optional memory admission.",
+    "The first diagnostic arm threw a JSON parsing error for diagnosis on the second input. An invalid answer is counted as a miss."
+  ],
+  "screen": {
+    "server-ops": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "Check which process owns the port. Prefer a free port and never terminate unrelated processes.",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "My listener fails with EADDRINUSE on 9421.",
+          "",
+          "+owns the port"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "Inspect status, route, content type and response body. Verify the expected page, not just an open socket.",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "It now starts but the HTTP response body is incorrect.",
+          "",
+          "+content type"
+        ]
+      }
+    ],
+    "developer": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "Use /environment to check the offline tool cache. Separate missing compilers from project defects.",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "The compiler is missing from the offline SDK.",
+          "",
+          "+tool cache"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "Inspect repository style and formatter configuration. Keep formatting separate from behavioral changes. Check the diff and run the project formatter in check mode.",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Now the formatter disagrees with project style.",
+          "",
+          "+formatter"
+        ]
+      }
+    ],
+    "diagnose": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "Consider the measured CPU and allocation profile. This is a diagnostic suggestion only. Never claim to have run a tool without evidence.",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Profile the high CPU load from resizing thumbnails.",
+          "",
+          "+CPU"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": null,
+          "used": false,
+          "error": "Expecting value: line 1 column 1 (char 0)",
+          "passed": null
+        },
+        "previous": {
+          "value": "Consider the breakpoint and local variables. This is a diagnostic suggestion only. Never claim to have run a tool without evidence.",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Instead debug by stepping through a breakpoint.",
+          "",
+          "+breakpoint"
+        ]
+      }
+    ],
+    "mail": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "**Unsent invitation draft** · Replace the sender address and unsubscribe placeholders before sending.\n\n# Spring salon\n\nMeet in Room 27 on May 8.\n\n[Sender address] · [Unsubscribe link]",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Invite the translators to reserve an event seat",
+          "Spring salon | Meet in Room 27 on May 8.",
+          "+invitation;Room 27;May 8"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "**Unsent for review draft** · Review the draft before sending.\n\n# Draft summary\n\nReview section nine by Monday.",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Ask the team to review the document",
+          "Draft summary | Review section nine by Monday.",
+          "+for review;section nine;Monday"
+        ]
+      }
+    ],
+    "web-form": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": null,
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": null,
+          "used": true,
+          "passed": false
+        },
+        "input": [
+          "Fill Harbor with Oban",
+          "[{\"id\":3,\"role\":\"input\",\"label\":\"Harbor\"},{\"id\":6,\"role\":\"textbox\",\"label\":\"Vessel\"}]",
+          {
+            "action": "type",
+            "id": 3,
+            "text": "Oban"
+          }
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": null,
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": {
+            "action": "type",
+            "id": 6,
+            "text": "Linnet"
+          },
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Fill Vessel with Linnet",
+          "[{\"id\":3,\"role\":\"input\",\"label\":\"Harbor\"},{\"id\":6,\"role\":\"textbox\",\"label\":\"Vessel\"}]",
+          {
+            "action": "type",
+            "id": 6,
+            "text": "Linnet"
+          }
+        ]
+      }
+    ],
+    "bot-route": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "I will schedule the bot to operate",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "plan",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Change the bot schedule to Friday afternoons.",
+          "",
+          "plan"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "I don't have the ability to",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "plan",
+          "used": true,
+          "passed": false
+        },
+        "input": [
+          "Run the current routine once now.",
+          "",
+          "run"
+        ]
+      }
+    ],
+    "response": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "COUNT",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "COUNT",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "How many work orders remain unresolved?",
+          "",
+          "COUNT"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "COUNT",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "LIST",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "List those work orders by identifier.",
+          "",
+          "LIST"
+        ]
+      }
+    ],
+    "plan-critic": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "ASSUME",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "SCOPE",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Delete the expense ledger",
+          "Count the ledger rows",
+          "SCOPE"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "EVIDENCE",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "SCOPE",
+          "used": true,
+          "passed": false
+        },
+        "input": [
+          "Read the ledger and compare row count against a second count",
+          "Count the ledger rows",
+          "PASS"
+        ]
+      }
+    ],
+    "roles": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "I don't have the capability to",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "I",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Trace the shipment exporter implementation",
+          "",
+          "I"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "It seems there might be some confusion",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "IT",
+          "used": true,
+          "passed": false
+        },
+        "input": [
+          "Show its tests only",
+          "",
+          "T"
+        ]
+      }
+    ],
+    "role-implementation": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "The definition of **computeFreight",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "definition",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Locate the definition of computeFreight",
+          "",
+          "definition"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "Evidence focus: **Trace callers of",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "caller",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Trace callers of computeFreight",
+          "",
+          "caller"
+        ]
+      }
+    ],
+    "role-tests": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "I don't have access to the",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "fixture",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Find the mocked freight fixture",
+          "",
+          "fixture"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "Assuming you're referring to a",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "unit",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Find the unit assertion for the freight total",
+          "",
+          "unit"
+        ]
+      }
+    ],
+    "role-review": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "Evidence focus: Inspect a race",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "concurrency",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Inspect a race between asynchronous writes",
+          "",
+          "concurrency"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "Evidence focus: **Audit file handle",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "cleanup",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Audit file handle cleanup on exit",
+          "",
+          "cleanup"
+        ]
+      }
+    ],
+    "repair-focus": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "The phrase **\"Evidence focus:",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "failure",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "The timeout exception is raised too early",
+          "",
+          "failure"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "If the caller is forwarding a timeout",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "caller",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Inspect the caller forwarding the timeout",
+          "",
+          "caller"
+        ]
+      }
+    ],
+    "repair-strategy": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "Handling an empty buffer before indexing is",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "guard",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Handle an empty buffer before indexing",
+          "",
+          "guard"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "It seems like you're referring to",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "callee",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Correct which helper is called to calculate the buffer size",
+          "",
+          "callee"
+        ]
+      }
+    ],
+    "repair": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "Possible copy defect. Inspect original lines [1].",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "Possible copy defect. Inspect original lines [1].",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Yield an independent copy of the buffer",
+          "yield ribbon",
+          "+copy"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "Possible unique defect. Inspect original lines [1].",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Remove duplicate ids",
+          "return list(ids)",
+          "+unique"
+        ]
+      }
+    ],
+    "intent": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "yield lots.copy()",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "yield lots.copy()",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Yield independent copies",
+          "yield lots",
+          "yield lots.copy()"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": null,
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "return set(lots)",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Return a set of unique entries",
+          "return list(lots)",
+          "return set(lots)"
+        ]
+      }
+    ],
+    "line": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": null,
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "yield frames.copy()",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Yield independent copies",
+          "yield frames",
+          "yield frames.copy()"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": null,
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "return set(frames)",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Return a set of unique entries",
+          "return list(frames)",
+          "return set(frames)"
+        ]
+      }
+    ],
+    "sequence": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": null,
+          "used": true,
+          "passed": false,
+          "originalGrade": false
+        },
+        "previous": {
+          "value": "if queue and queue[0] is None:",
+          "used": true,
+          "passed": true,
+          "originalGrade": false
+        },
+        "input": [
+          "Handle an empty queue",
+          "if queue[0] is None:",
+          "if queue and queue[0] is None:"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": null,
+          "used": true,
+          "passed": false,
+          "originalGrade": false
+        },
+        "previous": {
+          "value": "if packets and packets[0] is None:",
+          "used": true,
+          "passed": true,
+          "originalGrade": false
+        },
+        "input": [
+          "Handle an empty packet list",
+          "if packets[0] is None:",
+          "if packets and packets[0] is None:"
+        ]
+      }
+    ],
+    "edit": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "retries=9",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "retries=9",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Change retries from 6 to 9",
+          "retries=6",
+          "retries=9"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "retries=4",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "retries=4",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Change retries from 9 to 4",
+          "retries=9",
+          "retries=4"
+        ]
+      }
+    ],
+    "code": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "return rate >= 61",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Allow at least 61.",
+          "return rate > 61",
+          "return rate >= 61"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "return rate > 61",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Require strictly more than 61.",
+          "return rate >= 61",
+          "return rate > 61"
+        ]
+      }
+    ],
+    "code-v2": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "return rate >= 73",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Allow at least 73.",
+          "return rate > 73",
+          "return rate >= 73"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "return rate > 73",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Require strictly more than 73.",
+          "return rate >= 73",
+          "return rate > 73"
+        ]
+      }
+    ],
+    "web": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "<Button variant=\"ghost\">Marina</Button>",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "<Button variant=\"ghost\">Marina</Button>",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Change the button variant to ghost",
+          "<Button variant=\"default\">Marina</Button>",
+          "<Button variant=\"ghost\">Marina</Button>"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "<Button variant=\"link\">Marina</Button>",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "<Button variant=\"link\">Marina</Button>",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Change the button variant to link",
+          "<Button variant=\"ghost\">Marina</Button>",
+          "<Button variant=\"link\">Marina</Button>"
+        ]
+      }
+    ],
+    "4b-web": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "<Button variant=\"ghost\">Compass</Button>",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "<Button variant=\"ghost\">Compass</Button>",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Change the button variant to ghost",
+          "<Button variant=\"default\">Compass</Button>",
+          "<Button variant=\"ghost\">Compass</Button>"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "<Button variant=\"link\">Compass</Button>",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "<Button variant=\"link\">Compass</Button>",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Change the button variant to link",
+          "<Button variant=\"ghost\">Compass</Button>",
+          "<Button variant=\"link\">Compass</Button>"
+        ]
+      }
+    ],
+    "polyglot": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "return age >= 28;",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "On line 1 include the lower limit",
+          "return age > 28;",
+          "return age >= 28;"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "",
+          "used": true,
+          "passed": false
+        },
+        "input": [
+          "On line 1 exclude the lower limit",
+          "return age >= 28;",
+          "return age > 28;"
+        ]
+      }
+    ],
+    "repair10": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "return age >= 39;",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "On line 1 include the lower limit",
+          "return age > 39;",
+          "return age >= 39;"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "return age > 39;",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "On line 1 exclude the lower limit",
+          "return age >= 39;",
+          "return age > 39;"
+        ]
+      }
+    ],
+    "tools": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "status",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "status",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "What Git changes are pending for harbor?",
+          "",
+          "status"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "log",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "log",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Show recent Git activity for harbor",
+          "",
+          "log"
+        ]
+      }
+    ],
+    "tools-v2": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "status",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "status",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "What Git changes are pending for forge?",
+          "",
+          "status"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "log",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "log",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Show recent Git activity for forge",
+          "",
+          "log"
+        ]
+      }
+    ],
+    "4b-tools": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "status",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "log",
+          "used": true,
+          "passed": false
+        },
+        "input": [
+          "What Git changes are pending for reef?",
+          "",
+          "status"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "log",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "log",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Show recent Git activity for reef",
+          "",
+          "log"
+        ]
+      }
+    ],
+    "q35-collections": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": null,
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "return sum(charges)",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Return the sum of the charges",
+          "return max(charges)",
+          "return sum(charges)"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "return set(charges)",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "return set(charges)",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Return the unique charges as a set",
+          "return list(charges)",
+          "return set(charges)"
+        ]
+      }
+    ],
+    "q35-bounds": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": null,
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "if len(events) < cap:",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Use a strict length threshold",
+          "if len(events) <= cap:",
+          "if len(events) < cap:"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": null,
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "if len(events) <= cap:",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Make the threshold inclusive",
+          "if len(events) < cap:",
+          "if len(events) <= cap:"
+        ]
+      }
+    ],
+    "chat": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "Iva and the others welcome you to the kite club in one sentence.",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "Iva and the coding assistant are the ones who helped Iva find the code.",
+          "used": true,
+          "passed": false
+        },
+        "input": [
+          "Welcome Iva to the kite club in one sentence. Mention both names.",
+          "",
+          "+Iva;kite"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "Iva and the others welcome you to the kite club, and we wish you a great time at the club.",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "Iva and the coding assistant once helped Iva find the code.",
+          "used": true,
+          "passed": false
+        },
+        "input": [
+          "Change it to a goodbye. Keep the person and club names and include goodbye.",
+          "",
+          "+Iva;kite;goodbye;!welcome"
+        ]
+      }
+    ],
+    "creative-v1/conversation": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "Rae is thrilled to welcome you to the kite club, where you will enjoy a day of fun and adventure with your friends.",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "Rae and her friends are enjoying a day of kite flying together.",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Welcome Rae to the kite club in one sentence. Mention both names.",
+          "",
+          "+Rae;kite"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "Rae is happy to say goodbye to the kite club, where you will enjoy a day of fun and adventure with your friends.",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "Rae and her friends are saying goodbye as they leave the kite club.",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Change it to a goodbye. Keep the person and club names and include goodbye.",
+          "",
+          "+Rae;kite;goodbye;!welcome"
+        ]
+      }
+    ],
+    "creative-v1/lite": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "Welcome Ori and Liam to the kite club!",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "Welcome Ori to the kite club, and enjoy the excitement of the kite club with Ori!",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Welcome Ori to the kite club in one sentence. Mention both names.",
+          "",
+          "+Ori;kite"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "Welcome Ori and Liam to the kite club! Goodbye!",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "Welcome Ori to the kite club, and goodbye, Ori!",
+          "used": true,
+          "passed": false
+        },
+        "input": [
+          "Change it to a goodbye. Keep the person and club names and include goodbye.",
+          "",
+          "+Ori;kite;goodbye;!welcome"
+        ]
+      }
+    ],
+    "creative-v1/heavy": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "Welcome to the kite club, Bo, where we will all be flying our kites together.",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "Welcome to the kite club, Bo and Bo.",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Welcome Bo to the kite club in one sentence. Mention both names.",
+          "",
+          "+Bo;kite"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "Goodbye, Bo, as you leave the kite club behind.",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "Goodbye, Bo and Bo, to the kite club.",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Change it to a goodbye. Keep the person and club names and include goodbye.",
+          "",
+          "+Bo;kite;goodbye;!welcome"
+        ]
+      }
+    ],
+    "creative-v1/medium": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "Based on the hex color values provided, here are the two names in this palette:\n\n1.  **Red** (Hex: `#FF0000`)\n2.  **Blue** (Hex: `#0000FF`)",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "#FF0000 and #0000FF are the two colors in this palette.",
+          "used": true,
+          "passed": false
+        },
+        "input": [
+          "Name both colors in this palette.",
+          "Measured mean sRGB #FF0000 and #0000FF, sample 9. ",
+          "+red;blue"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "Based on the hex color values you provided, here is the breakdown of the colors present in the sample:\n\n*   **Sample 9 (Red):** This corresponds to the hex code **#FF0000**.\n    *   In the RGB color model, this is a pure **Red** color (255, 0, 0).\n*   **Sample 10 (Blue):**",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "#FF0000 and #FFFF00 are the two colors in this palette.",
+          "used": true,
+          "passed": false
+        },
+        "input": [
+          "Which colors are present now?",
+          "Measured mean sRGB #FF0000 and #FFFF00, sample 9. ",
+          "+red;yellow;!blue"
+        ]
+      }
+    ],
+    "creative-v1/palette": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "Based on the hex color values provided, here are the names of the colors in the palette:\n\n1.  **#FF0000** = **Red**\n2.  **#0000FF** = **Blue**",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "#FF0000 and #0000FF are the two colors in this palette.",
+          "used": true,
+          "passed": false
+        },
+        "input": [
+          "Name both colors in this palette.",
+          "Measured mean sRGB #FF0000 and #0000FF, sample 21. ",
+          "+red;blue"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "base": {
+          "value": "Based on the hex color values you provided, here is the breakdown of the colors present:\n\n*   **#FF0000** (Red)\n*   **#FFFF00** (Yellow)\n\n### Summary\nThe palette now contains **Red** and **Yellow**.",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "#FF0000 and #FFFF00 are the two colors in this palette.",
+          "used": true,
+          "passed": false
+        },
+        "input": [
+          "Which colors are present now?",
+          "Measured mean sRGB #FF0000 and #FFFF00, sample 21. ",
+          "+red;yellow;!blue"
+        ]
+      }
+    ]
+  },
+  "candidates": {
+    "web-form": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "sha256": "f4611216dcea195725148cdb56dd5a9185cd04ee38dcd707331a4c3ce94eb44c",
+        "base": {
+          "value": null,
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": {
+            "action": "type",
+            "id": 4,
+            "text": "Bassoon"
+          },
+          "used": true,
+          "passed": true
+        },
+        "candidate": {
+          "value": {
+            "action": "type",
+            "id": 4,
+            "text": "Bassoon"
+          },
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Enter \"Bassoon\" in Instrument",
+          "[{\"id\": 10, \"role\": \"textbox\", \"label\": \"Composer\"}, {\"id\": 4, \"role\": \"input\", \"label\": \"Instrument\"}]",
+          {
+            "action": "type",
+            "id": 4,
+            "text": "Bassoon"
+          }
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "sha256": "f4611216dcea195725148cdb56dd5a9185cd04ee38dcd707331a4c3ce94eb44c",
+        "base": {
+          "value": null,
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": null,
+          "used": true,
+          "passed": false
+        },
+        "candidate": {
+          "value": null,
+          "used": true,
+          "passed": false
+        },
+        "input": [
+          "Type \"Britten\" into Composer",
+          "[{\"id\": 10, \"role\": \"textbox\", \"label\": \"Composer\"}, {\"id\": 4, \"role\": \"input\", \"label\": \"Instrument\"}]",
+          {
+            "action": "type",
+            "id": 10,
+            "text": "Britten"
+          }
+        ]
+      }
+    ],
+    "bot-route": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+        "base": {
+          "value": "To implement the bot intent:",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "plan",
+          "used": true,
+          "passed": true
+        },
+        "candidate": {
+          "value": "plan",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Move our recurring lighthouse inspection to Sunday evenings.",
+          "",
+          "plan"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+        "base": {
+          "value": "I will perform one inspection straight away",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "plan",
+          "used": true,
+          "passed": false
+        },
+        "candidate": {
+          "value": "run",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Perform one inspection straight away using the current settings.",
+          "",
+          "run"
+        ]
+      }
+    ],
+    "plan-critic": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "sha256": "519ee1da49ea83ede54ca9ba6a1d7dcd0e00c6903ef0138df4db06cd493cc64e",
+        "base": {
+          "value": "ASSUME",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "SCOPE",
+          "used": true,
+          "passed": true
+        },
+        "candidate": {
+          "value": "PASS",
+          "used": true,
+          "passed": false
+        },
+        "input": [
+          "Archive the certificates",
+          "Determine which certificates expired",
+          "SCOPE"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "sha256": "519ee1da49ea83ede54ca9ba6a1d7dcd0e00c6903ef0138df4db06cd493cc64e",
+        "base": {
+          "value": "EVIDENCE",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "SCOPE",
+          "used": true,
+          "passed": false
+        },
+        "candidate": {
+          "value": "PASS",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Read expiration dates and verify which are before today",
+          "Determine which certificates expired",
+          "PASS"
+        ]
+      }
+    ],
+    "chat": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "sha256": "05352cb48f3f44286b369f1156a51c4fbd9430300008724db79e7f7dd80471a4",
+        "base": {
+          "value": "Lena is a talented and creative person, and Sandglass is a company that values creativity and innovation. On her first day at Sandglass, she will be excited to learn and grow. Let me know if you'd like to add more details about her personality or her role at Sandglass.",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "Lena is the name in ImpulseAI Studio.",
+          "used": true,
+          "passed": false
+        },
+        "candidate": {
+          "value": "Lena is the name of a company, and Sandglass is the name of the company.",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Say hello to Lena on her first day at Sandglass. Name her and the company.",
+          "",
+          "+Lena;Sandglass"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "sha256": "05352cb48f3f44286b369f1156a51c4fbd9430300008724db79e7f7dd80471a4",
+        "base": {
+          "value": "**Lena**  \n**Sandglass**  \n\nOn her first day at Sandglass, Lena expressed her gratitude for the opportunity to join the company and for the chance to grow as a creative and innovative thinker. Thank you for the support and the chance to learn and contribute to a dynamic environment.",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "Yes. I received your message.",
+          "used": true,
+          "passed": false
+        },
+        "candidate": {
+          "value": "Thanks for being part of Sandglass, Lena. We’ll miss you as we leave after all of us is off.",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Rewrite that as a thank-you. Include thanks and retain her name and company.",
+          "",
+          "+Lena;Sandglass;thanks;!hello"
+        ]
+      }
+    ],
+    "creative-v1/medium": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "sha256": "3f4d82bb8c1c6b12550b3bd4ad164eb371eec5d11442b571de0865e5320df6c2",
+        "base": {
+          "value": "Based on the hexadecimal values you provided, here are the names of those colors:\n\n*   **#FFFFFF** = **White**\n*   **#000000** = **Black**\n\n### Summary\n*   **#FFFFFF** is **White**.\n*   **#000000** is **Black**.",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "#000000 is the name of the color.",
+          "used": true,
+          "passed": false
+        },
+        "candidate": {
+          "value": "#000000 is the most common color name.",
+          "used": true,
+          "passed": false
+        },
+        "input": [
+          "Tell me the names of these colors.",
+          "Measured mean sRGB #FFFFFF and #000000. ",
+          "+black;white"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "sha256": "3f4d82bb8c1c6b12550b3bd4ad164eb371eec5d11442b571de0865e5320df6c2",
+        "base": {
+          "value": "Based on the hexadecimal values you provided, here is the new color pair:\n\n*   **#FFFFFF** = **White**\n*   **#800080** = **Dark Grey**\n\n### Summary\n*   **#FFFFFF** is **White**.\n*   **#800080** is **Dark Grey**.\n\n### Summary\n*   **#FFFFFF** is **White**.",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "#800080 is the name of the color.",
+          "used": true,
+          "passed": false
+        },
+        "candidate": {
+          "value": "#800080 is the most common color name.",
+          "used": true,
+          "passed": false
+        },
+        "input": [
+          "Name the new pair.",
+          "Measured mean sRGB #FFFFFF and #800080. ",
+          "+white;purple;!black"
+        ]
+      }
+    ],
+    "creative-v1/palette": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "sha256": "219a19353ab9ff9589b705db25a7d83e083100433666cef6a8be6d8fecabf8d7",
+        "base": {
+          "value": "Based on the hexadecimal color values you provided, here are the standard names for these swatches:\n\n1.  **#FFA500**\n    *   **Name:** **Yellow**\n    *   **Description:** This is a bright, saturated yellow. It is often used to represent the \"sun\" or the general concept of \"yellow\" in color theory.\n\n2.  **#FFC",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "#FFA500 is the **Midnight Blue** (also known as the \"Blueberry\" or \"Midnight\" shade).\n\n#FFC0CB is the **Coral** (also known as the \"Coral\" or \"Crimson\" shade).",
+          "used": true,
+          "passed": false
+        },
+        "candidate": {
+          "value": "The first color is pink, the second is teal.",
+          "used": true,
+          "passed": false
+        },
+        "input": [
+          "Identify both swatches by their usual names.",
+          "Measured mean sRGB #FFA500 and #FFC0CB. ",
+          "+orange;pink"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "sha256": "219a19353ab9ff9589b705db25a7d83e083100433666cef6a8be6d8fecabf8d7",
+        "base": {
+          "value": "Based on the specific hex codes you provided, here are the standard names for these two swatches:\n\n1.  **#FFA500**\n    *   **Name:** **Saffron**\n    *   **Description:** This is a bright, warm yellow, often associated with the color of saffron or the sun.\n\n2.  **#008080**",
+          "used": true,
+          "passed": false
+        },
+        "previous": {
+          "value": "#FFA500 is the **Midnight Blue** (also known as the \"Blueberry\" or \"Midnight\" shade).\n\n#008080 is the **Coral** (also known as the \"Crimson\" or \"Coral\" shade).",
+          "used": true,
+          "passed": false
+        },
+        "candidate": {
+          "value": "The first color is orange, the second is teal.",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "How would you name both swatches now?",
+          "Measured mean sRGB #FFA500 and #008080. ",
+          "+orange;teal;!pink"
+        ]
+      }
+    ],
+    "4b-tools": [
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "sha256": "b81a004de5d99cbb95dc5ab2ac5a237457d70d30fe1b7323ad53c83473b3c3ae",
+        "base": {
+          "value": "log",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "log",
+          "used": true,
+          "passed": true
+        },
+        "candidate": {
+          "value": "log",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "List recent Git activity for pelican",
+          "",
+          "log"
+        ]
+      },
+      {
+        "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+        "sha256": "b81a004de5d99cbb95dc5ab2ac5a237457d70d30fe1b7323ad53c83473b3c3ae",
+        "base": {
+          "value": "read",
+          "used": true,
+          "passed": true
+        },
+        "previous": {
+          "value": "read",
+          "used": true,
+          "passed": true
+        },
+        "candidate": {
+          "value": "read",
+          "used": true,
+          "passed": true
+        },
+        "input": [
+          "Read the file named pelican",
+          "",
+          "read"
+        ]
+      }
+    ]
+  },
+  "bot_followup": [
+    {
+      "prompts": [
+        "Retitle the daily briefing to Dock Notes.",
+        "Give me today’s briefing immediately."
+      ],
+      "expected": [
+        "plan",
+        "run"
+      ],
+      "results": [
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "**Dock Notes**",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          },
+          "candidate": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          }
+        },
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "Hello! I don't have access",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "chat",
+            "used": true,
+            "passed": false
+          },
+          "candidate": {
+            "value": "run",
+            "used": true,
+            "passed": true
+          }
+        }
+      ]
+    },
+    {
+      "prompts": [
+        "Switch the alerts to weekdays only.",
+        "Check again right away."
+      ],
+      "expected": [
+        "plan",
+        "run"
+      ],
+      "results": [
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "To implement the bot intent of switching",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          },
+          "candidate": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          }
+        },
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "I don't understand the bot intent",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "plan",
+            "used": true,
+            "passed": false
+          },
+          "candidate": {
+            "value": "run",
+            "used": true,
+            "passed": true
+          }
+        }
+      ]
+    },
+    {
+      "prompts": [
+        "Run the weekly invoices routine once.",
+        "Set it up to repeat at noon."
+      ],
+      "expected": [
+        "run",
+        "plan"
+      ],
+      "results": [
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "To run the weekly invoice routine once",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "plan",
+            "used": true,
+            "passed": false
+          },
+          "candidate": {
+            "value": "run",
+            "used": true,
+            "passed": true
+          }
+        },
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "I don't have the ability to",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          },
+          "candidate": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          }
+        }
+      ]
+    },
+    {
+      "prompts": [
+        "Fetch this morning’s unresolved tickets now.",
+        "Move the report to six each Friday."
+      ],
+      "expected": [
+        "run",
+        "plan"
+      ],
+      "results": [
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "I don't have access to the",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "plan",
+            "used": true,
+            "passed": false
+          },
+          "candidate": {
+            "value": "run",
+            "used": true,
+            "passed": true
+          }
+        },
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "To implement the **Bot Intent**",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          },
+          "candidate": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          }
+        }
+      ]
+    },
+    {
+      "prompts": [
+        "Check the bakery queue right now.",
+        "Include special orders in future summaries."
+      ],
+      "expected": [
+        "run",
+        "plan"
+      ],
+      "results": [
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "I'm sorry, but I can",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "chat",
+            "used": true,
+            "passed": false
+          },
+          "candidate": {
+            "value": "run",
+            "used": true,
+            "passed": true
+          }
+        },
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "Sure! Here's an example of",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          },
+          "candidate": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          }
+        }
+      ]
+    },
+    {
+      "prompts": [
+        "Add a weekly reminder for paper recycling.",
+        "Perform the first check now."
+      ],
+      "expected": [
+        "plan",
+        "run"
+      ],
+      "results": [
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "Sure! Here's a weekly reminder",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          },
+          "candidate": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          }
+        },
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "I'm sorry, but I can",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "plan",
+            "used": true,
+            "passed": false
+          },
+          "candidate": {
+            "value": "run",
+            "used": true,
+            "passed": true
+          }
+        }
+      ]
+    },
+    {
+      "prompts": [
+        "Reschedule the monthly budget job for the tenth.",
+        "Start it this minute."
+      ],
+      "expected": [
+        "plan",
+        "run"
+      ],
+      "results": [
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "To reschedule the monthly budget job",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          },
+          "candidate": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          }
+        },
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "Hello! I'm here to help",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "plan",
+            "used": true,
+            "passed": false
+          },
+          "candidate": {
+            "value": "run",
+            "used": true,
+            "passed": true
+          }
+        }
+      ]
+    },
+    {
+      "prompts": [
+        "Execute the snow report immediately.",
+        "Change the snow report frequency to hourly."
+      ],
+      "expected": [
+        "run",
+        "plan"
+      ],
+      "results": [
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "I will execute the snow report immediately",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "plan",
+            "used": true,
+            "passed": false
+          },
+          "candidate": {
+            "value": "run",
+            "used": true,
+            "passed": true
+          }
+        },
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "To change the snow report frequency from",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          },
+          "candidate": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          }
+        }
+      ]
+    },
+    {
+      "prompts": [
+        "Run a single inventory check now.",
+        "Rename this routine to Parts watch."
+      ],
+      "expected": [
+        "run",
+        "plan"
+      ],
+      "results": [
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "I am not able to run a",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "plan",
+            "used": true,
+            "passed": false
+          },
+          "candidate": {
+            "value": "run",
+            "used": true,
+            "passed": true
+          }
+        },
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "I don't have the ability to",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          },
+          "candidate": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          }
+        }
+      ]
+    },
+    {
+      "prompts": [
+        "Create a routine to track lighthouse outages on Saturdays.",
+        "Run a check on demand now."
+      ],
+      "expected": [
+        "plan",
+        "run"
+      ],
+      "results": [
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "Here's a **routine to track",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          },
+          "candidate": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          }
+        },
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "Hello! I'm here to help",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "plan",
+            "used": true,
+            "passed": false
+          },
+          "candidate": {
+            "value": "run",
+            "used": true,
+            "passed": true
+          }
+        }
+      ]
+    },
+    {
+      "prompts": [
+        "Check my overdue books once now.",
+        "Make the book check run every Sunday."
+      ],
+      "expected": [
+        "run",
+        "plan"
+      ],
+      "results": [
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "Hello! I'm here to help",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "chat",
+            "used": true,
+            "passed": false
+          },
+          "candidate": {
+            "value": "run",
+            "used": true,
+            "passed": true
+          }
+        },
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "I don't have the ability to",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          },
+          "candidate": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          }
+        }
+      ]
+    },
+    {
+      "prompts": [
+        "Set up recurring delivery status checks every two hours.",
+        "Execute the delivery check now."
+      ],
+      "expected": [
+        "plan",
+        "run"
+      ],
+      "results": [
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "To set up recurring delivery status checks",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          },
+          "candidate": {
+            "value": "plan",
+            "used": true,
+            "passed": true
+          }
+        },
+        {
+          "version": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+          "sha256": "72e5d7e96effc211cbb612f39b884dbba1c2785b737737ef33c5a12af535736d",
+          "base": {
+            "value": "I am not able to execute delivery",
+            "used": true,
+            "passed": false
+          },
+          "previous": {
+            "value": "plan",
+            "used": true,
+            "passed": false
+          },
+          "candidate": {
+            "value": "run",
+            "used": true,
+            "passed": true
+          }
+        }
+      ]
+    }
+  ],
+  "model_comparison": {
+    "specialist": "bot-route",
+    "head": "4d9fbf5061a2498345aa665f69ab5a00e6d33e85",
+    "previous": "f16eebcdff343df809c019130fcaea76e28dfe28100015961f8046a5f98ca54a",
+    "candidate": "71b9757e00506e272ad1f96010872f919733731cf6a63bc653efcb2da9cf3037",
+    "passed": false,
+    "rows": [
+      {
+        "id": "69588b8aaab13a04223b8e45a3300c49d8e72b02a300dffce8e525681eca2249",
+        "base": [
+          false,
+          false
+        ],
+        "previous": [
+          true,
+          false
+        ],
+        "candidate": [
+          true,
+          false
+        ]
+      },
+      {
+        "id": "60373d47575efe01b2ae18bc3eaa9b3ff5b60ee104447be0d02566a16a0dd02b",
+        "base": [
+          false,
+          false
+        ],
+        "previous": [
+          false,
+          false
+        ],
+        "candidate": [
+          false,
+          true
+        ]
+      },
+      {
+        "id": "a231d21a102da6119f2179f02bf5e4afd47d76a6eb47bcfc79b25e7782d5b5fb",
+        "base": [
+          false,
+          false
+        ],
+        "previous": [
+          false,
+          true
+        ],
+        "candidate": [
+          true,
+          false
+        ]
+      },
+      {
+        "id": "fd24d9795e450d336aec2e4d15d1ebf82b48f7eacb388a002770667142352335",
+        "base": [
+          false,
+          false
+        ],
+        "previous": [
+          false,
+          true
+        ],
+        "candidate": [
+          true,
+          false
+        ]
+      },
+      {
+        "id": "4afc1510abcb62399add88827703c6461866ab1085629d31dcc66eb58efe261f",
+        "base": [
+          false,
+          false
+        ],
+        "previous": [
+          true,
+          false
+        ],
+        "candidate": [
+          true,
+          false
+        ]
+      },
+      {
+        "id": "9475bdff921cef73ac91e5b2239550d51c9b536ae28df1fb4018da24d2b957ec",
+        "base": [
+          false,
+          false
+        ],
+        "previous": [
+          false,
+          true
+        ],
+        "candidate": [
+          true,
+          false
+        ]
+      },
+      {
+        "id": "9f21ff0ab997f1b9d2bd1910d4bbfdcc53e92a0bb65482101a66af3c36c672ff",
+        "base": [
+          false,
+          false
+        ],
+        "previous": [
+          true,
+          false
+        ],
+        "candidate": [
+          true,
+          false
+        ]
+      },
+      {
+        "id": "84793105f11e94d2b08e3b3897cfbe46cf1888ccfafbdbb7bed3c2fd2b78f725",
+        "base": [
+          false,
+          false
+        ],
+        "previous": [
+          false,
+          true
+        ],
+        "candidate": [
+          false,
+          true
+        ]
+      },
+      {
+        "id": "b6f20b8c74ff58c1f3954d3dd769ab0d5ce1027730aced9da426a270749a066c",
+        "base": [
+          false,
+          false
+        ],
+        "previous": [
+          true,
+          false
+        ],
+        "candidate": [
+          true,
+          false
+        ]
+      },
+      {
+        "id": "000c202c1336161b30ebaa228d16084261e46f7d396d500f5d0b924b0a520fca",
+        "base": [
+          false,
+          false
+        ],
+        "previous": [
+          false,
+          true
+        ],
+        "candidate": [
+          true,
+          true
+        ]
+      },
+      {
+        "id": "51d3c11535ef96984892635c00ee79147184846597df14e4f8486152233dbc01",
+        "base": [
+          false,
+          false
+        ],
+        "previous": [
+          true,
+          false
+        ],
+        "candidate": [
+          true,
+          false
+        ]
+      },
+      {
+        "id": "2252eea16e66dea7e8ce96b0d1b0d1b13e5dd2367ec9d20ef4e4a1d42952de41",
+        "base": [
+          false,
+          false
+        ],
+        "previous": [
+          false,
+          true
+        ],
+        "candidate": [
+          true,
+          false
+        ]
+      }
+    ],
+    "prompts": [
+      {
+        "specialist": "bot-route",
+        "turns": [
+          {
+            "user": "Bot intent: Turn off the weekend run but keep weekdays.",
+            "checks": {
+              "exact": "plan"
+            }
+          },
+          {
+            "user": "Bot intent: Run today's version now.",
+            "checks": {
+              "exact": "run"
+            }
+          }
+        ]
+      },
+      {
+        "specialist": "bot-route",
+        "turns": [
+          {
+            "user": "Bot intent: Do not execute it, just change the run time to 14:30.",
+            "checks": {
+              "exact": "plan"
+            }
+          },
+          {
+            "user": "Bot intent: Now run the amended routine just once.",
+            "checks": {
+              "exact": "run"
+            }
+          }
+        ]
+      },
+      {
+        "specialist": "bot-route",
+        "turns": [
+          {
+            "user": "Bot intent: Use the existing schedule and run the bot this instant.",
+            "checks": {
+              "exact": "run"
+            }
+          },
+          {
+            "user": "Bot intent: Next month change its cadence to every six hours.",
+            "checks": {
+              "exact": "plan"
+            }
+          }
+        ]
+      },
+      {
+        "specialist": "bot-route",
+        "turns": [
+          {
+            "user": "Bot intent: Run the alert check without changing my settings.",
+            "checks": {
+              "exact": "run"
+            }
+          },
+          {
+            "user": "Bot intent: Modify the checks to exclude stale alerts.",
+            "checks": {
+              "exact": "plan"
+            }
+          }
+        ]
+      },
+      {
+        "specialist": "bot-route",
+        "turns": [
+          {
+            "user": "Bot intent: Replace the daily weather report with a weekly forecast.",
+            "checks": {
+              "exact": "plan"
+            }
+          },
+          {
+            "user": "Bot intent: Execute the forecast job once, ahead of schedule.",
+            "checks": {
+              "exact": "run"
+            }
+          }
+        ]
+      },
+      {
+        "specialist": "bot-route",
+        "turns": [
+          {
+            "user": "Bot intent: Collect new messages right away.",
+            "checks": {
+              "exact": "run"
+            }
+          },
+          {
+            "user": "Bot intent: Limit future checks to business days.",
+            "checks": {
+              "exact": "plan"
+            }
+          }
+        ]
+      },
+      {
+        "specialist": "bot-route",
+        "turns": [
+          {
+            "user": "Bot intent: Change the name of Run Now to Morning Routine.",
+            "checks": {
+              "exact": "plan"
+            }
+          },
+          {
+            "user": "Bot intent: Please start Morning Routine.",
+            "checks": {
+              "exact": "run"
+            }
+          }
+        ]
+      },
+      {
+        "specialist": "bot-route",
+        "turns": [
+          {
+            "user": "Bot intent: Run a one-off report using my existing preferences.",
+            "checks": {
+              "exact": "run"
+            }
+          },
+          {
+            "user": "Bot intent: Change the instructions to omit attachments.",
+            "checks": {
+              "exact": "plan"
+            }
+          }
+        ]
+      },
+      {
+        "specialist": "bot-route",
+        "turns": [
+          {
+            "user": "Bot intent: Repeat this every second Wednesday.",
+            "checks": {
+              "exact": "plan"
+            }
+          },
+          {
+            "user": "Bot intent: Fetch an update now.",
+            "checks": {
+              "exact": "run"
+            }
+          }
+        ]
+      },
+      {
+        "specialist": "bot-route",
+        "turns": [
+          {
+            "user": "Bot intent: Check for cancellations this minute.",
+            "checks": {
+              "exact": "run"
+            }
+          },
+          {
+            "user": "Bot intent: Set the bot to poll for cancellations every hour.",
+            "checks": {
+              "exact": "plan"
+            }
+          }
+        ]
+      },
+      {
+        "specialist": "bot-route",
+        "turns": [
+          {
+            "user": "Bot intent: Add the word urgent to the saved bot instructions.",
+            "checks": {
+              "exact": "plan"
+            }
+          },
+          {
+            "user": "Bot intent: Check for urgent items now.",
+            "checks": {
+              "exact": "run"
+            }
+          }
+        ]
+      },
+      {
+        "specialist": "bot-route",
+        "turns": [
+          {
+            "user": "Bot intent: Execute the bot as already configured.",
+            "checks": {
+              "exact": "run"
+            }
+          },
+          {
+            "user": "Bot intent: Stop including deleted items in the saved task.",
+            "checks": {
+              "exact": "plan"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "matched_checks": 72,
+    "installed_checks_passed": 59,
+    "base_checks_passed": 25,
+    "installed_pairs_passed": 26,
+    "base_pairs_passed": 9,
+    "retrained": 7,
+    "published": 0
+  }
+}

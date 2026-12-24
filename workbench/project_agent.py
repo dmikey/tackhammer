@@ -1,5 +1,6 @@
 """Plan from project evidence, run only typed actions and report verified outcomes."""
 import html
+import json
 import io
 import os
 from pathlib import Path
@@ -8,6 +9,7 @@ import stat
 import tarfile
 
 import console_starter
+import project_creation
 import profiles
 import tool_guest
 
@@ -17,13 +19,43 @@ IGNORE = {'node_modules','target','build','dist','__pycache__','venv','coverage'
 PRIVATE = {'.pem','.key','.p12','.pfx','.jks','.kdbx'}
 
 
-def intent(text):
+def grounded_project(request):
+    """Only an immediately preceding, evidenced project turn can supply a missing target."""
+    history = request.get('history') or []
+    if not history or not request.get('root'):
+        return False
+    last = history[-1]
+    if last.get('outcome') == 'needs-work' or last.get('timer_setup'):
+        return False
+    root = Path(request['root'])
+    # Never execute text from the assistant, a retrieved note or a tool response.
+    if not any((root/name).is_file() for names in MANIFESTS.values() for name in names):
+        return False
+    previous = last.get('user') or ''
+    if intent(previous) in ('build','check','test','run','new-rust','new-console','new-source','new-web'):
+        return True
+    return bool(last.get('source_paths') and
+                re.search(r'(?i)\b(?:fix|repair|edit|implement|refactor|debug)\b',previous))
+
+
+def intent(text, request=None):
+    original=text
     text = re.sub(r'^(?:[$@][\w-]+\s+)+','',text.strip().lower()).rstrip('?.! ')
+    if re.fullmatch(r'/commit [^\n]+',text):return 'commit'
+    if text in ('/debug','/format-check','/environment'):return text
+    if re.fullmatch(r'(?:what|which) (?:runtimes|compilers|toolchains|tools) (?:are|do i have) (?:available offline|cached|installed in the vm)',text):return '/environment'
     if text in ('/skills','/agents','/instructions','/tools','/stop-preview'):return text
     if re.search(r"\b(?:not|never|don.t|without|explain|instructions|tutorial|instead|pretend|simulate|hypothetical)\b",text):
         return
     text = re.sub(r'^(?:(?:can|could|would|will) (?:you|we) )?(?:please )?', '',text)
     text = re.sub(r"^(?:i (?:want|need) you to |let['’]s |go ahead and )", "", text)
+    if request and not request.get('pending_tool'):
+        from preview_state import followup
+        action = followup(text,request)
+        if action:return action
+    if re.fullmatch(r'(?:stop|shut down|close) (?:the |this |my )?(?:local |current )?(?:server|preview|preview server)',text):return '/stop-preview'
+    if re.fullmatch(r'(?:start|restart|launch|run|preview) (?:the |this |my )?(?:local |current )?(?:server|preview server)(?: on port [0-9]{1,5})?',text):return 'server'
+    if re.fullmatch(r'(?:/serve|(?:run|launch|preview|start) (?:the |my |this )?(?:(?:node\.?js|go|golang|rust|local|web) )?server on port) [0-9]{1,5}',text):return 'server'
     if re.fullmatch(r'(?:launch|run|start) (?:this |the |my |our )?(?:it|app|application|project|program|cli)',text):return 'run'
     if console_starter.match(text):
         if text.startswith('build ') and re.fullmatch(r'build (?:node\.?js|python|rust|go|golang|elixir|javascript) (?:app|project)',text):
@@ -31,8 +63,22 @@ def intent(text):
         return 'new-console'
     if re.match(r'^(?:create|build|make|scaffold|generate|start|set up)\b', text) and re.search(r'\b(?:tanstack|react)\b', text) and re.search(r'\b(?:app|application|project|webpage|site|website|starter|demo)\b', text):
         return 'new-web'
-    if re.fullmatch(r'(?:run )?(?:the )?(?:build|compile|build and test|test|check)(?: (?:the |this |my |our )?(?:app|code|project|repo|workspace|package))?(?: (?:for me|now|please))?',text):
-        return 'test' if 'test' in text and 'build' not in text else 'check' if 'check' in text else 'build'
+    # Separate the requested operation from evidence of a target. Politeness,
+    # punctuation and the presence of a folder alone supply neither.
+    match = re.fullmatch(
+        r'(?P<execute>run )?(?:the )?(?P<action>build and test|build|compile|tests?|check)'
+        r'(?P<target> (?:the |this |my |our )?(?:app|code|project|repo|workspace|package))?'
+        r'(?: (?:for me|now|please))?', text)
+    if match:
+        action = match['action']
+        task = 'test' if action.startswith('test') else 'check' if action=='check' else 'build'
+        if match['execute'] or match['target'] or action=='build and test':
+            return task
+        if request is not None:
+            if grounded_project(request):
+                return task
+            request['_ambiguous_project_action'] = task
+        return None
     if re.fullmatch(r'/(?:(?:build|check)(?:\+test)?|test|run)(?: (?:rust|python|ruby|javascript|go|elixir))?',text):
         return text[1:].split()[0]
     if re.fullmatch(r'(?:run )?cargo (build|check|test)(?: --(?:offline|release))*', text):
@@ -45,6 +91,7 @@ def intent(text):
     if re.fullmatch(r'(?:make|create|build|serve|start|preview|show|open|host) (?:me )?(?:a |an |the |new |simple |basic |local )*(?:web ?page|website|site|index\.html|html page|web server)(?: (?:that serves|to serve|serving|for|with|and serve) (?:an? )?index\.html)?(?: locally)?',text):
         return 'serve' if text.startswith(('serve','preview','open','show','host')) else 'page'
     if text=='/serve':return 'serve'
+    if project_creation.plan(original):return 'new-source'
 
 
 
@@ -149,9 +196,9 @@ p {{ color:#c6dbd1; line-height:1.6 }}
 '''.encode()
 
 
-def run(request, progress, ask, repair, release_model):
+def run(request, progress, ask, repair, release_model, *, planned_task=None):
     prompt = request['instruction'].strip()
-    task = intent(prompt)
+    task = planned_task or intent(prompt, request)
     if not task:return None
     root = Path(request['root']).resolve() if request.get('root') else None
     policy = request.get('permissions','Preview only')
@@ -168,13 +215,28 @@ def run(request, progress, ask, repair, release_model):
     if task == '/instructions':
         notes = profiles.context(root,prompt)[0]
         return result(notes or 'No project guidance found in this folder.')
+    if task == '/environment':
+        from developer_tools import environment
+        return result(environment())
     if task == '/tools':
         return result('\n'.join(lang.title()+(' · cached' if tool_guest.manifest(lang).is_file() else ' · available on demand') for lang in tool_guest.PACKAGES))
+    if not root and task in ('server','preview-open','preview-status'):
+        from preview_state import private_root
+        root=private_root(request)
+        if root:request=dict(request,root=str(root))
     if task=='/stop-preview':
         import site_preview
-        site_preview.stop()
-        return result('Local preview stopped.')
-    scratch = not root and task in ('page','new-web','new-rust','new-console') and re.fullmatch(
+        from preview_state import owned
+        current=site_preview._current
+        if not current:return result('There is no active local preview to stop.')
+        server=current[0]
+        if getattr(server,'project_owner',None) and owned(request) is not server:
+            return result('That preview belongs to another session. Stop it from the original chat.')
+        site_preview.stop(expected=server)
+        if server.fileno()!=-1:
+            return result('I could not confirm the preview listener closed.',verified=False)
+        return result('Local preview stopped.',verified=True)
+    scratch = not root and task in ('page','new-web','new-rust','new-console','new-source') and re.fullmatch(
         r'[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}', request.get('session_id') or '')
     if scratch:
         root = Path.home()/'Library/Application Support/Tackhammer/Sandboxes'/request['session_id']
@@ -196,6 +258,8 @@ def run(request, progress, ask, repair, release_model):
                 subprocess.run(['/usr/bin/git','init','--template=','-q'],cwd=root,check=True,timeout=10)
         return True
     def confirm(plan, needs_access):
+        from plan_review import check as review_step
+        review_step('Plan · '+plan)
         progress('Plan · '+plan)
         if auto or (policy=='Allow offline checks' and not needs_access):return True
         return (policy=='Ask first' or policy=='Allow offline checks') and request.get('_interactive') and ask(
@@ -204,12 +268,101 @@ def run(request, progress, ask, repair, release_model):
     def skipped(plan):
         progress('Preview only' if policy=='Preview only' else 'Plan skipped')
         return result(('Preview only' if policy=='Preview only' else 'Plan skipped')+' · '+plan)
+    if task in ('/debug','/format-check'):
+        from developer_tools import style, environment
+        plan='Inspect source whitespace in a read-only snapshot.'
+        if task=='/debug':plan+=' Check one detected toolchain in the offline VM. No files will be changed.'
+        if not approve(plan,False):return skipped(plan)
+        files=project_files(root)
+        summary=style(files)
+        if task=='/format-check':return result(summary)
+        targets=[lang for lang,names in MANIFESTS.items() if any(name in files for name in names)]
+        summary=environment()+'\n\n'+summary
+        if len(targets)!=1 or 'check' not in tool_guest.COMMANDS.get(targets[0],{}):
+            return result(summary+'\nNo single supported check target. No code ran.',verified=False)
+        language=targets[0]
+        if not tool_guest.manifest(language).is_file():
+            return result(summary+'\nThe toolchain is not cached. No code ran.',verified=False)
+        release_model()
+        status,log=tool_guest.run(language,'check',snapshot(files),progress,network=False)
+        return result(summary+f'\n{language} check exited {status}.\n'+log[-1800:],verified=status==0)
+    if task=='commit':
+        from project_version import commit
+        return result(commit(root,prompt.split(' ',1)[1].strip(),approve))
+    if task in ('preview-status','preview-open','server'):
+        import vm_preview
+        from preview_state import owned, probe, bind
+        if not network:return result('Enable browser access for a local preview. The guest stays offline.')
+        current=owned(request)
+        if task!='server' or (current and not re.search(r'(?i)\b(?:restart|port|serve)\b',prompt)):
+            progress('Checking the active preview for this project')
+            live=probe(current)
+            if live:
+                url,status=live
+                return result(f'The current preview responded with HTTP {status} at /.',
+                              preview_url=url if task!='preview-status' else None,verified=True)
+            if task!='server':
+                return result('No responding preview is available for this project in this chat. Ask me to start the server to get a fresh preview.')
+
+        number=re.search(r'(\d+)[?.! ]*$',prompt)
+        port=int(number[1]) if number else 3000
+        if not 1024<=port<=65535:return result('Choose a guest port from 1024 through 65535.')
+        if not network:return result('Enable browser access for a local preview. The guest stays offline.')
+        languages=[lang for lang in vm_preview.COMMANDS if (root/MANIFESTS[lang][0]).is_file()]
+        entry = None
+        if not languages:
+            candidates = [name for name in ('app.js','index.js','server.js','app.mjs','server.mjs','index.mjs')
+                          if (root/name).is_file() and not (root/name).is_symlink()]
+            if len(candidates)==1:
+                entry=candidates[0]
+                languages=['javascript']
+        if len(languages)!=1:return result('Select one server folder containing a supported server manifest or one Node entry point.')
+        language=languages[0]
+        if not tool_guest.manifest(language).is_file():return result('Install the '+language+' VM tools first.')
+        action='Run '+('node '+entry if entry else vm_preview.COMMANDS[language])
+        if language=='javascript':
+            action+=' (for a constant print-only app, serve its text with a temporary Node server instead)'
+        plan=f'{action} in an offline VM with PORT={port}. Replace the current preview and allow local preview reads and small URL-encoded form submissions for 10 minutes.'
+        if not approve(plan,True):return skipped(plan)
+        files=project_files(root)
+        if entry:
+            if entry not in files or 'package.json' in files:
+                return result('The selected server changed. Try again.')
+            files['package.json']=json.dumps({'main':entry}).encode()
+        if MANIFESTS[language][0] not in files:return result('The selected server manifest is unavailable.')
+        console=vm_preview.console_preview(files) if language=='javascript' else None
+        expected=None
+        if console:
+            progress('Console app detected · serving its output in a temporary Node server')
+            files,expected=console
+        release_model()
+        try:
+            url=vm_preview.start(language,port,snapshot(files),progress,expected_body=expected,forms=not console)
+        except vm_preview.ServerExited as exc:
+            return result(str(exc)+' Check the server entry point and PORT before retrying.',verified=False)
+        bind(request,url)
+        progress('Verified guest and loopback HTTP responses')
+        detail=('The app prints once and exits. I started a temporary Node server for its output. Your files are unchanged. '
+                if console else '')
+        return result(detail+f'Guest port {port} responded over HTTP. The preview lasts 10 minutes. Use /stop-preview to stop.',preview_url=url,verified=True)
+    if task == 'new-source':
+        from preview_state import bind
+        response=project_creation.execute(project_creation.plan(prompt),root,request,progress,
+                                         approve,skipped,release_model,network)
+        if response.get('preview_url'):bind(dict(request,root=str(root)),response['preview_url'])
+        return response
     if task == 'new-console':
         # Preserve the original case and punctuation of the requested output.
         start = re.search(r'(?i)\b(?:create|make|write|build|generate|initialize|scaffold|start|set up) ', prompt)
         language, command, files, expected = console_starter.project(prompt[start.start():])
         if any((root/name).resolve()!=root/name or (root/name).exists() or (root/name).is_symlink() for name in files):
-            return result('Starter files already exist. Existing files were left intact.',need_project=True)
+            from preview_state import matches_files
+            if matches_files(root,files):
+                if not (scratch and planned_task):
+                    return result("The requested files already match. I left them intact.",verified=True,_reused=True)
+                return result('Reused the existing project.',verified=True,_reused=True,_console_output=expected)
+            return result('The existing project differs from the requested starter. I left it unchanged.',
+                          verified=False,need_project=not scratch)
         cached = tool_guest.manifest(language).is_file()
         plan = 'Create '+', '.join(files)+' in '+str(root)+'. '
         if not cached and network: plan += 'Cache '+language+' tools from Alpine. '
@@ -232,14 +385,16 @@ def run(request, progress, ask, repair, release_model):
             answer += '\n\nVerified `'+command+'` in the offline VM. Output follows.\n\n    '+output
         else:
             answer += ' Unverified. Cache the runtime to run `'+command+'`.'
-        return result(answer,created=list(files),outputs=list(files),verified=cached)
+        receipt=result(answer,created=list(files),outputs=list(files),verified=cached)
+        if planned_task and cached:receipt['_console_output']=expected
+        return receipt
     if task == 'new-web':
         import web_starter
         files = web_starter.starter(prompt)
         if any((root/name).exists() or (root/name).is_symlink() for name in files):
             return result('Choose an empty folder for the new web app. Existing files were left intact.',need_project=True)
         missing = not tool_guest.manifest('javascript').is_file()
-        preview = network and bool(re.search(r'\b(browser|show|open|preview|serve|launch)\b',prompt,re.I))
+        preview = network
         plan = ('Create a React app with TanStack Query and bundled dependencies. ' +
                 ('Cache Node from Alpine. ' if missing and network else '') +
                 ('Check JavaScript in the offline VM. ' if network or not missing else 'Node checks unavailable offline. ') +
@@ -375,11 +530,15 @@ def run(request, progress, ask, repair, release_model):
         return result('A dependency is unavailable offline. Vendor the dependencies in this project and retry.\n\n'+receipt())
     # Keep a single reviewable diff. Continue only with new evidence on the
     # same file, always re-running the full approved plan in a clean guest.
+    failure_receipt=receipt()
     seen = set()
     path = None
     original = None
     reason = 'No supported compiler diagnostic.'
     while not new and task != 'run':
+        if len(seen)>=3:
+            reason = "Three repair attempts exhausted."
+            break
         target = diagnostic(language,log,files)
         if not target:
             reason = 'No actionable source location.'
@@ -413,7 +572,7 @@ def run(request, progress, ask, repair, release_model):
             progress(f'Recheck {len(seen)} · exit {status}')
             if status==0:
                 patch['validation']='Passed '+cmd+f' in {vm}. Review before applying.'
-                patch['answer']='The proposed fix passed all planned checks. Review the diff in Changes.\n\n'+receipt()
+                patch['answer']='The proposed fix passed all planned checks. Review the diff in Changes.\n\nBefore repair\n'+failure_receipt+'\n\nAfter repair\n'+receipt()
                 return patch
         except Exception as exc:
             reason='Repair unavailable · '+str(exc)[:350]

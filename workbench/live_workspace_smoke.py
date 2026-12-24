@@ -26,13 +26,14 @@ def smoke():
                 process.stdin.write(command+b'\n')
                 process.stdin.flush()
             data=b''
-            deadline=time.monotonic()+25
-            while time.monotonic()<deadline and select.select([process.stdout],[],[],10)[0]:
+            deadline=time.monotonic()+(90 if marker==b"TACK_READY" else 25)
+            while time.monotonic()<deadline:
+                if not select.select([process.stdout],[],[],1)[0]: continue
                 chunk=os.read(process.stdout.fileno(),4096)
                 if not chunk:break
                 data+=chunk
                 if marker in data:return
-            raise AssertionError(data[-500:])
+            raise AssertionError((marker,process.poll(),data[-500:]))
         try:
             wait(b'TACK_READY')
             from guest_shell import login_shell
@@ -50,7 +51,30 @@ def smoke():
                 return engine.handle(dict(operation='chat',mode='Automatic',instruction='/search '+text,
                                     root=str(root),live_workspace=True,permissions='Auto'))['answer']
             assert 'foo.txt' in search('foo')
+            from artifact_tool import dashboard
+            (root/'sales.csv').write_text('Date,Amount\n2026-01-02,12\n')
+            report=dashboard(dict(root=str(root),relative='sales.csv',instruction='Monthly dashboard'),None)
+            html=root/'sales-dashboard.html'
+            html.write_text(report['source'])
+            wait(b'VM_READ_OK',b"grep -q 'dataset' sales-dashboard.html && echo vm_read_ok | tr a-z A-Z")
+            wait(b'VM_EDIT_OK',b"echo '<!-- fern_marker -->' >> sales-dashboard.html && echo vm_edit_ok | tr a-z A-Z")
+            assert 'fern_marker' in html.read_text()
+            assert 'sales-dashboard.html' in search('fern_marker')
+            assert 'sales-dashboard.html' in subprocess.check_output(['/usr/bin/git','status','--short'],cwd=root,text=True)
+            print('Offline VM read the dashboard. Filesystem, Git and agent search saw the VM edit.')
+            chat=dict(operation='chat',mode='Automatic',root=str(root),live_workspace=True,
+                      network_allowed=False,permissions='Auto',browser_page=False,relative='',
+                      needle='',replacement='',history=[])
+            def ask(text):
+                reply=engine.handle(dict(chat,instruction=text))
+                assert reply.get('route')=='Workspace inspection',reply
+                chat['history'].append(dict(user=text,assistant=reply['answer'],
+                                            observation=reply.get('observation'),retry_paths=reply.get('retry_paths'),
+                                            source_paths=[s['path'] for s in reply.get('sources',[])]))
+                return reply['answer']
+            assert 'empty' in ask('Can you see foo.txt on the file system?')
             wait(b'written',b'echo saffron_marker > foo.txt && echo written')
+            assert 'saffron_marker' in ask('how about now?')
             assert 'saffron_marker' in search('saffron_marker')
             reply=engine.handle(dict(operation='bash',root=str(root),live_workspace=True,
                                 permissions='Ask first',online_approved=True,network_allowed=False,
@@ -58,6 +82,7 @@ def smoke():
             assert 'saffron_marker' in reply['answer'],reply
             wait(b'garden_marker',b'cat from_chat.txt')
             wait(b'removed',b'rm foo.txt && echo removed')
+            assert 'couldn’t read' in ask('Is it still there?')
             search('saffron_marker')
             assert 'foo.txt' not in work.files
             print('Live terminal, empty file lookup, content refresh, /bash and deletion passed')

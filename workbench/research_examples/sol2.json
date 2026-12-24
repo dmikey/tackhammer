@@ -1,0 +1,87 @@
+{
+  "plan": [
+    "Handle a duplicate-charge escalation; transaction verification, refund eligibility, and the customer reply are all untouched.",
+    "Prepare the CSV export launch; audience, positioning, channel copy, and approvals have not been organized.",
+    "Set up notification-delay forum monitoring; thread intake, severity criteria, escalation ownership, and reporting remain undefined.",
+    "Refresh the SDK quickstart across three languages; example checks, documentation edits, and reviewer assignments have not started.",
+    "Investigate settings-save failures across browsers; reproduction, log collection, and regression testing have not been scoped.",
+    "Prepare the maintenance email campaign; audience segmentation, timing, translations, and approvals have not been sequenced."
+  ],
+  "search": [
+    "Determine whether a duplicate charge qualifies for a refund; the transaction is confirmed, but no applicable policy has been located.",
+    "Choose messaging for the CSV export launch; product notes are reviewed, but no customer feedback about export needs has surfaced.",
+    "Assess notification-delay reports; last week's threads are reviewed, but no posts from the current incident window are in hand.",
+    "Update the SDK quickstart; the current tutorial is reviewed, but no example for the required version has been located.",
+    "Diagnose settings-save failures; reproduction is confirmed, but no logs from failed saves have been located.",
+    "Complete the maintenance email; the schedule is reviewed, but the affected-region list has not been located."
+  ],
+  "read": [
+    "Check refund eligibility for a duplicate charge; the billing policy link is located but unopened.",
+    "Write CSV export launch copy; the approved feature brief is linked, but its limitations section remains unread.",
+    "Summarize notification-delay complaints; three relevant forum threads are bookmarked, and none has been opened.",
+    "Refresh the SDK quickstart for the current release; the migration guide is linked but still unopened.",
+    "Diagnose settings-save failures; the failing run's trace link is available, but nobody has inspected it.",
+    "Confirm the maintenance email's time window; the schedule link is in the ticket and has not been opened."
+  ],
+  "compare": [
+    "Prioritize duplicate-charge ticket fields; independent support and billing reports are reviewed, with different fields emphasized.",
+    "Choose a CSV export launch headline; reviewed interview notes and independent survey results support different audience priorities.",
+    "Prioritize notification-delay themes; forum threads and independent support transcripts are reviewed, each highlighting a different inconvenience.",
+    "Choose an SDK quickstart sequence; reviewed usability sessions and an independent developer survey favor different starting points.",
+    "Prioritize settings-save fixes; reviewed browser traces and independent QA recordings show complementary symptoms, with no contradictory findings.",
+    "Choose how prominently to state downtime in the maintenance email; reviewed customer interviews and independent campaign metrics offer complementary guidance."
+  ],
+  "clarify": [
+    "Resolve a duplicate-charge ticket; two identical debits appear in the reviewed ledger, and only the requester can identify the disputed one.",
+    "Draft CSV export launch copy; the reviewed brief lists two target audiences, and only the requester can choose the primary one.",
+    "Monitor notification-delay threads; reviewed intake lists two equally urgent communities, and only the requester can decide which takes priority.",
+    "Refresh the SDK quickstart; approved requirements allow either language first, but only the requester knows the workshop audience's preference.",
+    "Diagnose settings-save failures; reviewed logs contain two matching sessions, and only the requester knows which was theirs.",
+    "Send the maintenance email; both recipient lists are approved, but only the requester knows which group their instruction meant."
+  ],
+  "delegate": [
+    "Review a duplicate-charge claim; an approved billing teammate is available to independently inspect the ledger while you review policy.",
+    "Prepare CSV export messaging; an approved teammate can independently review interview notes while you inspect the feature brief.",
+    "Summarize notification-delay reports; an approved moderator is free to independently review one unread forum while you cover the other.",
+    "Update the SDK quickstart; an approved developer advocate can independently review the migration guide while you inspect examples.",
+    "Diagnose settings-save failures; an approved QA teammate can independently inspect the browser trace while you read the server log.",
+    "Prepare the maintenance email; an approved teammate can independently review the schedule while you inspect the recipient list."
+  ],
+  "reconcile": [
+    "Resolve a duplicate-charge claim; the reviewed ledger shows two settled payments, but the processor report says one was voided.",
+    "Confirm CSV export launch limits; the reviewed feature brief says 5,000 rows, but the release checklist says 10,000.",
+    "Verify notification-delay onset; reviewed forum timestamps suggest Monday, but the incident timeline records Tuesday as the first affected day.",
+    "Confirm the SDK quickstart's minimum runtime; reviewed release notes specify version 18, but the sample manifest requires version 20.",
+    "Diagnose settings-save failures; the reviewed browser trace reports success, but the server log records rejection for the same request.",
+    "Confirm the maintenance email's start time; the reviewed calendar and change ticket disagree even after timezone conversion."
+  ],
+  "repair": [
+    "Correct the duplicate-charge reply: it promises a refund, but the reviewed policy supports releasing a pending authorization instead.",
+    "Update the CSV export announcement draft; it says every plan qualifies, while the reviewed feature brief limits access.",
+    "Revise the notification-delay forum summary; the draft says all channels were affected, but reviewed threads mention only email.",
+    "Fix the SDK quickstart draft's install command using the exact syntax already verified in the release guide.",
+    "Correct the settings-save bug report; its reproduction steps omit the account toggle documented in the reviewed QA recording.",
+    "Update the maintenance email draft; its end time is wrong, and the reviewed schedule gives the confirmed time."
+  ],
+  "finish": [
+    "Answer the duplicate-charge ticket; the reply matches the verified ledger and policy, and every customer question is covered.",
+    "Deliver the CSV export launch copy; claims match the reviewed feature brief, and all requested formats are approved.",
+    "Post the notification-delay forum summary; thread citations are checked, escalation items are included, and the report is approved.",
+    "Publish the SDK quickstart; examples passed clean-environment tests, prerequisites are verified, and documentation review is complete.",
+    "Hand off the settings-save diagnosis; reproduction and root cause are verified, and the requested report is complete.",
+    "Send the maintenance email; recipient list, schedule, links, and approved wording have all been verified."
+  ],
+  "stop": [
+    "Handle the duplicate-charge case; the requester withdrew the dispute and explicitly asked that no further action be taken.",
+    "Prepare the CSV export launch announcement; the launch owner canceled the release and withdrew the announcement request.",
+    "Monitor notification-delay discussions; the only authorized forum was removed, and the owner prohibited alternate sources.",
+    "Refresh the SDK quickstart; the release was canceled, and the documentation owner closed the update request.",
+    "Investigate settings-save failures; the only reproducible environment was decommissioned, and the owner closed the investigation.",
+    "Send the maintenance email; the maintenance window was canceled, and the coordinator explicitly withdrew send authorization."
+  ],
+  "advice": [
+    "Keep topics fixed and vary the evidence state to test the next action, not domain familiarity.",
+    "Score missing, unopened, reviewed, and conflicting evidence separately; a found link is not a reviewed source.",
+    "Test that agents distinguish task breakdown from evidence gathering and delegate only with approval and independent work available."
+  ]
+}

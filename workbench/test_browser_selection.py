@@ -31,3 +31,16 @@ class BrowserSelection(unittest.TestCase):
         self.assertIsNone(self.choose(text, 'YES'))
         self.assertIsNone(self.choose(text, 'NO', True))
         self.assertIsNone(self.choose(text, 'shell', True))
+
+class PageOverview(unittest.TestCase):
+    def test_overview_ignores_empty_heading_tags_and_duplicates(self):
+        from browser_agent import read_page
+        tok = Mock()
+        tok.decode.return_value = 'NONE'
+        page = dict(title='Discussions', headings=['H2', 'H2', '  ', 'DIV'], text='New topics\nPopular posts')
+        with patch.dict(sys.modules, run=SimpleNamespace(generate=lambda *args: {'ids': []})):
+            summary = read_page('Describe this page', page, lambda _: (None, tok))
+            self.assertEqual(summary, 'Discussions\n• New topics\n• Popular posts')
+            page['headings'] = ['H1', 'Local news', 'Local news', 'Weekend events']
+            self.assertEqual(read_page('Describe this page', page, lambda _: (None, tok)),
+                             'Discussions\n• Local news\n• Weekend events')

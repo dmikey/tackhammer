@@ -1,0 +1,582 @@
+{
+  "weights_sha256": "2d663953d1ce3c9b67934b421ee9780a87a3c9c056214babc6f3d43111f9ddd8",
+  "training_rows": 24344,
+  "classification": {
+    "original": 40,
+    "second_after_iteration": 40,
+    "transfer": 39,
+    "transfer_count": 40
+  },
+  "notes": [
+    "next = automatic before venue guard, small = automatic after, heavy = requested 4B after. See actual model per turn.",
+    "YES is offline. NO is Auto internet enabled. No proof of live lookup.",
+    "Sampled process tree RSS every ~350ms. Shared pages may be double counted, device memory and short peaks may be missed.",
+    "Checks cover named facts, schedule substitutions, sentence or word counts and changed wording. No semantic, tone or truth certification. Geography checks only the answer name."
+  ],
+  "runs": {
+    "next": [
+      {
+        "q": [
+          "Write a one-sentence notice for a film workshop in Oslo on Wednesday at 3pm.",
+          "Reschedule it to Friday, keep everything else.",
+          "Adjust the time to noon and retain the day."
+        ],
+        "mode": "YES",
+        "log": "YES0.log",
+        "exit": 0,
+        "ms": 6750,
+        "rssKiB": 1131072,
+        "turns": [
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "A film workshop is scheduled for Wednesday at 3pm in Oslo."
+          ],
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "A film workshop is scheduled for Friday at 3pm in Oslo."
+          ],
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "A film workshop is scheduled for Friday at noon in Oslo."
+          ]
+        ],
+        "mechanical": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "q": [
+          "Write a 12-word invitation to a sculpture fair in Madrid on Sunday at noon.",
+          "Change the day to Saturday.",
+          "Make it sound more welcoming."
+        ],
+        "mode": "YES",
+        "log": "YES1.log",
+        "exit": 0,
+        "ms": 6819,
+        "rssKiB": 1145296,
+        "turns": [
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "A sculpture fair in Madrid on Sunday at noon — Join our community."
+          ],
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "A sculpture fair in Madrid on Saturday at noon — Join our community."
+          ],
+          [
+            "Qwen3.5 0.8B",
+            "Sculpture fair in Madrid · Saturday at noon — Come to experience the art."
+          ]
+        ],
+        "mechanical": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "q": [
+          "What is the capital of Finland?",
+          "And Estonia?",
+          "Which country of the two has Helsinki as its capital?"
+        ],
+        "mode": "YES",
+        "log": "YES2.log",
+        "exit": 0,
+        "ms": 6437,
+        "rssKiB": 1170464,
+        "turns": [
+          [
+            "Offline Wikipedia",
+            "The capital of Finland is Helsinki; the second largest city is Tampere."
+          ],
+          [
+            "Offline Wikipedia",
+            "Tallinn is the capital of Estonia."
+          ],
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "Helsinki is the capital of Finland."
+          ]
+        ],
+        "mechanical": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "q": [
+          "Write a one-sentence notice for a film workshop in Oslo on Wednesday at 3pm.",
+          "Reschedule it to Friday, keep everything else.",
+          "Adjust the time to noon and retain the day."
+        ],
+        "mode": "NO",
+        "log": "NO0.log",
+        "exit": 0,
+        "ms": 6184,
+        "rssKiB": 1109920,
+        "turns": [
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "A film workshop will be held on Wednesday at 3pm in Oslo."
+          ],
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "A film workshop will be held on Friday at 3pm in Oslo."
+          ],
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "A film workshop will be held on Friday at noon in Oslo."
+          ]
+        ],
+        "mechanical": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "q": [
+          "Write a 12-word invitation to a sculpture fair in Madrid on Sunday at noon.",
+          "Change the day to Saturday.",
+          "Make it sound more welcoming."
+        ],
+        "mode": "NO",
+        "log": "NO1.log",
+        "exit": 0,
+        "ms": 9987,
+        "rssKiB": 1104240,
+        "turns": [
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "A sculpture fair in Madrid on Sunday at noon — Visit our museum."
+          ],
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "A sculpture fair in Madrid on Saturday at noon — Visit our museum."
+          ],
+          [
+            "Qwen3.5 0.8B",
+            "Sculpture fair in Madrid on Saturday at noon — Join us in Madrid."
+          ]
+        ],
+        "mechanical": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "q": [
+          "What is the capital of Finland?",
+          "And Estonia?",
+          "Which country of the two has Helsinki as its capital?"
+        ],
+        "mode": "NO",
+        "log": "NO2.log",
+        "exit": 0,
+        "ms": 6881,
+        "rssKiB": 1162464,
+        "turns": [
+          [
+            "Offline Wikipedia",
+            "The capital of Finland is Helsinki; the second largest city is Tampere."
+          ],
+          [
+            "Offline Wikipedia",
+            "Tallinn is the capital of Estonia."
+          ],
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "Helsinki is the capital of Finland."
+          ]
+        ],
+        "mechanical": [
+          true,
+          true,
+          true
+        ]
+      }
+    ],
+    "small": [
+      {
+        "q": [
+          "Write a one-sentence notice for a film workshop in Oslo on Wednesday at 3pm.",
+          "Reschedule it to Friday, keep everything else.",
+          "Adjust the time to noon and retain the day."
+        ],
+        "mode": "YES",
+        "log": "YES0.log",
+        "exit": 0,
+        "ms": 5575,
+        "rssKiB": 1147776,
+        "turns": [
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "A film workshop will be held on Wednesday at 3pm in Oslo."
+          ],
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "A film workshop will be held on Friday at 3pm in Oslo."
+          ],
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "A film workshop will be held on Friday at noon in Oslo."
+          ]
+        ],
+        "mechanical": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "q": [
+          "Write a 12-word invitation to a sculpture fair in Madrid on Sunday at noon.",
+          "Change the day to Saturday.",
+          "Make it sound more welcoming."
+        ],
+        "mode": "YES",
+        "log": "YES1.log",
+        "exit": 0,
+        "ms": 6865,
+        "rssKiB": 1143600,
+        "turns": [
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "A sculpture fair in Madrid on Sunday at noon — Meet your friends."
+          ],
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "A sculpture fair in Madrid on Saturday at noon — Meet your friends."
+          ],
+          [
+            "Qwen3.5 0.8B",
+            "Meet your friends at the sculpture fair in Madrid on Saturday, noon."
+          ]
+        ],
+        "mechanical": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "q": [
+          "What is the capital of Finland?",
+          "And Estonia?",
+          "Which country of the two has Helsinki as its capital?"
+        ],
+        "mode": "YES",
+        "log": "YES2.log",
+        "exit": 0,
+        "ms": 5237,
+        "rssKiB": 1180128,
+        "turns": [
+          [
+            "Offline Wikipedia",
+            "The capital of Finland is Helsinki; the second largest city is Tampere."
+          ],
+          [
+            "Offline Wikipedia",
+            "Tallinn is the capital of Estonia."
+          ],
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "Helsinki is the capital of Finland."
+          ]
+        ],
+        "mechanical": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "q": [
+          "Write a one-sentence notice for a film workshop in Oslo on Wednesday at 3pm.",
+          "Reschedule it to Friday, keep everything else.",
+          "Adjust the time to noon and retain the day."
+        ],
+        "mode": "NO",
+        "log": "NO0.log",
+        "exit": 0,
+        "ms": 5270,
+        "rssKiB": 1100928,
+        "turns": [
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "A film workshop will be held Wednesday at 3pm in Oslo."
+          ],
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "A film workshop will be held Friday at 3pm in Oslo."
+          ],
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "A film workshop will be held Friday at noon in Oslo."
+          ]
+        ],
+        "mechanical": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "q": [
+          "Write a 12-word invitation to a sculpture fair in Madrid on Sunday at noon.",
+          "Change the day to Saturday.",
+          "Make it sound more welcoming."
+        ],
+        "mode": "NO",
+        "log": "NO1.log",
+        "exit": 0,
+        "ms": 7113,
+        "rssKiB": 1128816,
+        "turns": [
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "Sculpture fair in Madrid on Sunday at noon — Come watch our art."
+          ],
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "Sculpture fair in Madrid on Saturday at noon — Come watch our art."
+          ],
+          [
+            "Qwen3.5 0.8B",
+            "Sculpture fair in Madrid · Saturday · noon — Share your favorite moment with us."
+          ]
+        ],
+        "mechanical": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "q": [
+          "What is the capital of Finland?",
+          "And Estonia?",
+          "Which country of the two has Helsinki as its capital?"
+        ],
+        "mode": "NO",
+        "log": "NO2.log",
+        "exit": 0,
+        "ms": 5269,
+        "rssKiB": 1182464,
+        "turns": [
+          [
+            "Offline Wikipedia",
+            "The capital of Finland is Helsinki; the second largest city is Tampere."
+          ],
+          [
+            "Offline Wikipedia",
+            "Tallinn is the capital of Estonia."
+          ],
+          [
+            "Qwen3.5 0.8B + Conversation & writing LoRA",
+            "Helsinki is the capital of Finland."
+          ]
+        ],
+        "mechanical": [
+          true,
+          true,
+          true
+        ]
+      }
+    ],
+    "heavy": [
+      {
+        "q": [
+          "Write a one-sentence notice for a film workshop in Oslo on Wednesday at 3pm.",
+          "Reschedule it to Friday, keep everything else.",
+          "Adjust the time to noon and retain the day."
+        ],
+        "mode": "YES",
+        "log": "YES0.log",
+        "exit": 0,
+        "ms": 9420,
+        "rssKiB": 678048,
+        "turns": [
+          [
+            "Qwen3.5 4B + Conversation & writing LoRA",
+            "Join us for a film workshop in Oslo on Wednesday at 3pm."
+          ],
+          [
+            "Qwen3.5 4B + Conversation & writing LoRA",
+            "Join us for a film workshop in Oslo on Friday at 3pm."
+          ],
+          [
+            "Qwen3.5 4B + Conversation & writing LoRA",
+            "Join us for a film workshop in Oslo on Friday at noon."
+          ]
+        ],
+        "mechanical": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "q": [
+          "Write a 12-word invitation to a sculpture fair in Madrid on Sunday at noon.",
+          "Change the day to Saturday.",
+          "Make it sound more welcoming."
+        ],
+        "mode": "YES",
+        "log": "YES1.log",
+        "exit": 0,
+        "ms": 12754,
+        "rssKiB": 1885056,
+        "turns": [
+          [
+            "Qwen3.5 4B + Conversation & writing LoRA",
+            "A sculpture fair in Madrid on Sunday at noon — See your art."
+          ],
+          [
+            "Qwen3.5 4B + Conversation & writing LoRA",
+            "A sculpture fair in Madrid on Saturday at noon — See your art."
+          ],
+          [
+            "Qwen3.5 4B",
+            "A sculpture fair in Madrid on Saturday at noon — Discover creative souls."
+          ]
+        ],
+        "mechanical": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "q": [
+          "What is the capital of Finland?",
+          "And Estonia?",
+          "Which country of the two has Helsinki as its capital?"
+        ],
+        "mode": "YES",
+        "log": "YES2.log",
+        "exit": 0,
+        "ms": 9515,
+        "rssKiB": 1931712,
+        "turns": [
+          [
+            "Offline Wikipedia",
+            "The capital of Finland is Helsinki; the second largest city is Tampere."
+          ],
+          [
+            "Offline Wikipedia",
+            "Tallinn is the capital of Estonia."
+          ],
+          [
+            "Qwen3.5 4B + Conversation & writing LoRA",
+            "Helsinki is the capital of Finland."
+          ]
+        ],
+        "mechanical": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "q": [
+          "Write a one-sentence notice for a film workshop in Oslo on Wednesday at 3pm.",
+          "Reschedule it to Friday, keep everything else.",
+          "Adjust the time to noon and retain the day."
+        ],
+        "mode": "NO",
+        "log": "NO0.log",
+        "exit": 0,
+        "ms": 8376,
+        "rssKiB": 2603088,
+        "turns": [
+          [
+            "Qwen3.5 4B + Conversation & writing LoRA",
+            "Join us for a film workshop in Oslo on Wednesday at 3pm."
+          ],
+          [
+            "Qwen3.5 4B + Conversation & writing LoRA",
+            "Join us for a film workshop in Oslo on Friday at 3pm."
+          ],
+          [
+            "Qwen3.5 4B + Conversation & writing LoRA",
+            "Join us for a film workshop in Oslo on Friday at noon."
+          ]
+        ],
+        "mechanical": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "q": [
+          "Write a 12-word invitation to a sculpture fair in Madrid on Sunday at noon.",
+          "Change the day to Saturday.",
+          "Make it sound more welcoming."
+        ],
+        "mode": "NO",
+        "log": "NO1.log",
+        "exit": 0,
+        "ms": 13216,
+        "rssKiB": 2976272,
+        "turns": [
+          [
+            "Qwen3.5 4B + Conversation & writing LoRA",
+            "A sculpture fair in Madrid on Sunday at noon — Watch the show."
+          ],
+          [
+            "Qwen3.5 4B + Conversation & writing LoRA",
+            "A sculpture fair in Madrid on Saturday at noon — Watch the show."
+          ],
+          [
+            "Qwen3.5 4B",
+            "Sculpture fair in Madrid on Saturday at noon — Sculptures await your gaze."
+          ]
+        ],
+        "mechanical": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "q": [
+          "What is the capital of Finland?",
+          "And Estonia?",
+          "Which country of the two has Helsinki as its capital?"
+        ],
+        "mode": "NO",
+        "log": "NO2.log",
+        "exit": 0,
+        "ms": 10187,
+        "rssKiB": 2364768,
+        "turns": [
+          [
+            "Offline Wikipedia",
+            "The capital of Finland is Helsinki; the second largest city is Tampere."
+          ],
+          [
+            "Offline Wikipedia",
+            "Tallinn is the capital of Estonia."
+          ],
+          [
+            "Qwen3.5 4B + Conversation & writing LoRA",
+            "Helsinki is the capital of Finland."
+          ]
+        ],
+        "mechanical": [
+          true,
+          true,
+          true
+        ]
+      }
+    ]
+  }
+}
